@@ -1887,6 +1887,142 @@ Tutup tab browser yang menggunakan banyak memori dan hentikan helper process yan
       },
     ],
   },
+  {
+    id: "rw-13",
+    title: "Studi Kasus UI/UX Aplikasi Mobile",
+    time: "17 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Bagaimana tahapan design thinking dalam studi kasus redesign UI/UX aplikasi?",
+        time: "11.10",
+      },
+      {
+        role: "claro",
+        text: "Tahapan design thinking meliputi: Empathize (wawancara & observasi pengguna), Define (user persona & problem statement), Ideate (crazy eights & wireframing), Prototype (Figma mockup), dan Test (Usability Testing SUS).",
+        time: "11.11",
+      },
+    ],
+  },
+  {
+    id: "rw-14",
+    title: "Analisis SWOT Bisnis Kopi Lokal",
+    time: "15 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Bantu buatkan matriks SWOT untuk usaha coffee shop modern di kawasan kampus.",
+        time: "13.40",
+      },
+      {
+        role: "claro",
+        text: "Berikut matriks SWOT: Kekuatan (lokasi strategis, fasilitas Wi-Fi cepat), Kelemahan (modal awal tinggi), Peluang (tren WFC mahasiswa), Ancaman (persaingan brand kopi waralaba besar).",
+        time: "13.41",
+      },
+    ],
+  },
+  {
+    id: "rw-15",
+    title: "Teknik Sampling Stratified Random",
+    time: "14 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Kapan sebaiknya menggunakan Stratified Random Sampling dibandingkan Simple Random Sampling?",
+        time: "08.50",
+      },
+      {
+        role: "claro",
+        text: "Gunakan stratified random sampling saat populasi memiliki sub-kelompok (strata) yang heterogen (misalnya mahasiswa angkatan 2021, 2022, 2023) agar tiap tingkatan terwakili secara proporsional.",
+        time: "08.51",
+      },
+    ],
+  },
+  {
+    id: "rw-16",
+    title: "Review Metodologi Kualitatif Fenomenologi",
+    time: "12 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Apa karakteristik utama pendekatan fenomenologi dalam penelitian kualitatif?",
+        time: "16.15",
+      },
+      {
+        role: "claro",
+        text: "Pendekatan fenomenologi berfokus pada eksplorasi dan pemahaman mendalam tentang 'lived experiences' (pengalaman hidup nyata) para partisipan mengenai suatu fenomena tertentu.",
+        time: "16.16",
+      },
+    ],
+  },
+  {
+    id: "rw-17",
+    title: "Pembuatan Kuesioner Skala Likert 5 Poin",
+    time: "10 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Bagaimana menyusun indikator pertanyaan kuesioner dari variabel minat beli?",
+        time: "10.30",
+      },
+      {
+        role: "claro",
+        text: "Minat beli dapat dipecah menjadi 4 indikator menurut Ferdinand: Minat transaksional, Minat refrensial, Minat preferensial, dan Minat eksploratif. Tiap indikator dibuat 2-3 butir pertanyaan.",
+        time: "10.31",
+      },
+    ],
+  },
+  {
+    id: "rw-18",
+    title: "Sintesis Teori Grand Theory Manajemen",
+    time: "08 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Apa contoh Grand Theory, Middle Range Theory, dan Applied Theory di bidang Manajemen Pemasaran?",
+        time: "14.25",
+      },
+      {
+        role: "claro",
+        text: "Grand Theory: Teori Perilaku Konsumen (Theory of Planned Behavior). Middle Theory: Service Marketing & Relationship Marketing. Applied Theory: Customer Satisfaction & Customer Loyalty.",
+        time: "14.26",
+      },
+    ],
+  },
+  {
+    id: "rw-19",
+    title: "Pencegahan Turnitin AI Similarity",
+    time: "05 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Tips menurunkan skor similarity Turnitin tanpa mengubah substansi ilmiah?",
+        time: "09.40",
+      },
+      {
+        role: "claro",
+        text: "Gunakan teknik parafrase aktif-pasif, ubah struktur anak kalimat, sertakan sitasi langsung di awal/akhir paragraf, dan hindari menyalin definisi baku secara utuh tanpa sintesis.",
+        time: "09.41",
+      },
+    ],
+  },
+  {
+    id: "rw-20",
+    title: "Format Penulisan Daftar Isi Otomatis Word",
+    time: "03 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Kenapa nomor halaman di daftar isi Word tidak lurus atau ada judul bab yang tidak muncul?",
+        time: "15.00",
+      },
+      {
+        role: "claro",
+        text: "Pastikan semua judul bab menggunakan Heading 1 dan subbab menggunakan Heading 2. Jangan menekan tombol Space manual untuk meratakan nomor, gunakan Tab stop dengan dot leader.",
+        time: "15.01",
+      },
+    ],
+  },
 ];
 
 const DEADLINES = [
@@ -5936,7 +6072,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   const [selectedProjectId, setSelectedProjectId] = useState<string>("proj-1");
   const [expandedHistory, setExpandedHistory] = useState(false);
   const [isLoadingMoreHistory, setIsLoadingMoreHistory] = useState(false);
-  const [desktopHistoryLimit, setDesktopHistoryLimit] = useState(10);
+  const [desktopHistoryLimit, setDesktopHistoryLimit] = useState(15);
   const [isDesktopLoadingMoreHistory, setIsDesktopLoadingMoreHistory] = useState(false);
   const isDesktopLoadingRef = useRef(false);
   const desktopHistoryScrollRef = useRef<HTMLDivElement>(null);
@@ -5967,6 +6103,20 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   const unpinnedHistoryItems = useMemo(() => {
     return sortedHistoryList.filter((item) => !item.pinned);
   }, [sortedHistoryList]);
+
+  // Pastikan di awal tampilan desktop selalu full mengisi container tanpa celah kosong
+  useEffect(() => {
+    const checkFill = () => {
+      const el = desktopHistoryScrollRef.current;
+      if (!el) return;
+      if (el.scrollHeight <= el.clientHeight && desktopHistoryLimit < unpinnedHistoryItems.length) {
+        setDesktopHistoryLimit((prev) => Math.min(prev + 4, unpinnedHistoryItems.length));
+      }
+    };
+    checkFill();
+    const timer = setTimeout(checkFill, 80);
+    return () => clearTimeout(timer);
+  }, [desktopHistoryLimit, unpinnedHistoryItems.length]);
 
   const saveRiwayatToStorage = (items: RiwayatItem[]) => {
     try {
