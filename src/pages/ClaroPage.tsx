@@ -25164,17 +25164,17 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                       <p className="text-base font-bold text-slate-900">Alerin Plus</p>
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Aktif</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">Paket bulanan</p>
+                    <p className="mt-1 text-xs text-slate-500">Paket 1 bulan</p>
                   </div>
                 </div>
-                <p className="shrink-0 text-right text-base font-bold text-slate-900">Rp49.000<span className="block text-[11px] font-medium text-slate-400">per bulan</span></p>
+                <p className="shrink-0 text-right text-base font-bold text-slate-900">Rp49.000<span className="block text-[11px] font-medium text-slate-400">/bulan</span></p>
               </div>
 
               <dl className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 px-4">
                 {[
-                  ["Status langganan", "Aktif"],
-                  ["Tanggal mulai", "30 Desember 2025"],
-                  ["Tagihan berikutnya", "30 Desember 2026"],
+                  ["Status Paket", "Aktif"],
+                  ["Tanggal Mulai", "30 Desember 2025"],
+                  ["Tanggal Berakhir", "30 Desember 2026"],
                   ["Metode pembayaran", "Visa •••• 2048"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between gap-4 py-3">
@@ -26269,7 +26269,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                         <div>
                           <p className="font-display text-xl font-bold text-slate-900">Paket Alerin Plus</p>
                           <span className="mt-2 inline-flex rounded-full border border-solid border-[#558FDF] bg-[#558FDF] px-2 py-0.5 text-[10px] font-bold text-white">
-                            Masa Aktif Sampai 30 Desember 2026
+                            Tanggal Berakhir: 30 Desember 2026
                           </span>
                         </div>
                       </div>
