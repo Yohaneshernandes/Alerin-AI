@@ -2857,58 +2857,73 @@ export default function UpgradePage() {
               {/* Price Calculation Breakdown */}
               <div className="pt-4 border-t border-slate-200 space-y-2.5 text-xs text-slate-600">
                 {/* Subtotal */}
-                <div className="flex justify-between items-center">
-                  <span>Subtotal Harga Normal</span>
-                  <span className="font-semibold text-slate-800">{formatRupiah(subtotal)}</span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-slate-600">Subtotal Harga Normal</span>
+                  <span className="font-semibold text-slate-800 shrink-0 whitespace-nowrap tabular-nums">
+                    {formatRupiah(subtotal)}
+                  </span>
                 </div>
 
                 {/* Bundling Discount Line */}
                 {bundlingDiscount > 0 && (
-                  <div className="flex justify-between items-center text-brand-600 font-medium">
-                    <div className="flex items-center gap-1.5">
-                      <span>Diskon Bundling</span>
-                      <span className="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.2 rounded font-bold">
+                  <div className="flex justify-between items-center gap-2 text-brand-600 font-medium">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="truncate">Diskon Bundling</span>
+                      <span className="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded font-bold shrink-0 whitespace-nowrap">
                         {bundlingLabel}
                       </span>
                     </div>
-                    <span>-{formatRupiah(bundlingDiscount)}</span>
+                    <span className="shrink-0 whitespace-nowrap tabular-nums font-semibold text-right">
+                      -{formatRupiah(bundlingDiscount)}
+                    </span>
                   </div>
                 )}
 
                 {/* Duration 1 Year Savings Line */}
                 {currentDuration === "1y" && annualSavings > 0 && (
-                  <div className="flex justify-between items-center text-brand-600 font-medium">
-                    <div className="flex items-center gap-1.5">
-                      <span>Diskon Langganan Tahunan</span>
-                      <span className="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.2 rounded font-bold">
+                  <div className="flex justify-between items-center gap-2 text-brand-600 font-medium">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="truncate">
+                        <span className="hidden sm:inline">Diskon Langganan Tahunan</span>
+                        <span className="sm:hidden">Diskon Tahunan</span>
+                      </span>
+                      <span className="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded font-bold shrink-0 whitespace-nowrap">
                         Hemat 20%
                       </span>
                     </div>
-                    <span>-{formatRupiah(annualSavings)}</span>
+                    <span className="shrink-0 whitespace-nowrap tabular-nums font-semibold text-right">
+                      -{formatRupiah(annualSavings)}
+                    </span>
                   </div>
                 )}
 
                 {/* Voucher Discount Line */}
                 {appliedVoucher && voucherDiscount > 0 && (
-                  <div className="flex justify-between items-center text-brand-600 font-medium">
-                    <div className="flex items-center gap-1.5">
-                      <span>Potongan Voucher ({appliedVoucher.code})</span>
+                  <div className="flex justify-between items-center gap-2 text-brand-600 font-medium">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="truncate">
+                        <span className="hidden sm:inline">Potongan Voucher </span>
+                        <span className="sm:hidden">Voucher </span>({appliedVoucher.code})
+                      </span>
                       <button
                         type="button"
                         onClick={handleRemoveVoucher}
-                        className="text-slate-400 hover:text-red-500 text-xs cursor-pointer"
+                        className="text-slate-400 hover:text-red-500 text-xs shrink-0 cursor-pointer ml-0.5"
+                        aria-label="Hapus voucher"
                       >
                         ✕
                       </button>
                     </div>
-                    <span>-{formatRupiah(voucherDiscount)}</span>
+                    <span className="shrink-0 whitespace-nowrap tabular-nums font-semibold text-right">
+                      -{formatRupiah(voucherDiscount)}
+                    </span>
                   </div>
                 )}
 
                 {/* Tax / Admin Fee (Gratis) */}
-                <div className="flex justify-between items-center text-slate-500">
+                <div className="flex justify-between items-center gap-2 text-slate-500">
                   <span>Biaya Penanganan Sistem</span>
-                  <span className="text-brand-600 font-semibold uppercase text-[10px] bg-brand-50 px-1.5 py-0.5 rounded">
+                  <span className="text-brand-600 font-semibold uppercase text-[10px] bg-brand-50 px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">
                     Gratis
                   </span>
                 </div>
