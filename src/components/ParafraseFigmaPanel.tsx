@@ -1,5 +1,4 @@
 import { useRef, useState, type MouseEvent } from "react";
-import { useNavigate } from "react-router";
 
 const assets = "/assets/parafrase-design";
 
@@ -197,7 +196,6 @@ function RiwayatParafraseModal({ open, onClose }: { open: boolean; onClose: () =
 }
 
 export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) {
-  const navigate = useNavigate();
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [style, setStyle] = useState<"academic" | "concise">("academic");
@@ -416,16 +414,11 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
                     <button
                       key={option.id}
                       type="button"
-                      onClick={() => {
-                        if (option.locked) {
-                          navigate("/upgrade?feature=parafrase&checkout=true");
-                        } else {
-                          setStyle(option.id as "academic" | "concise");
-                        }
-                      }}
-                      className={`flex min-h-11 items-center justify-center gap-1 rounded-xl border px-3 font-['Inter:Medium'] text-sm font-medium transition-colors cursor-pointer ${
-                        active ? "border-[#18181b] bg-[#18181b] text-white" : "border-[#e4e4e7] bg-white text-[#27272a] hover:border-slate-300"
-                      } ${option.locked ? "opacity-80 hover:border-amber-400 hover:bg-amber-50/40" : ""}`}
+                      disabled={option.locked}
+                      onClick={() => !option.locked && setStyle(option.id as "academic" | "concise")}
+                      className={`flex min-h-11 items-center justify-center gap-1 rounded-xl border px-3 font-['Inter:Medium'] text-sm font-medium transition-colors ${
+                        active ? "border-[#18181b] bg-[#18181b] text-white" : "border-[#e4e4e7] bg-white text-[#27272a]"
+                      } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
                       {option.label}
                       {option.locked && <img src={`${assets}/21d5e.svg`} alt="" />}

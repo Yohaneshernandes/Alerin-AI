@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 
 interface AlerinSkripsiPanelProps {
   onBack: () => void;
@@ -7,7 +6,6 @@ interface AlerinSkripsiPanelProps {
 }
 
 export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsiPanelProps) {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261124p1`);
 
@@ -18,15 +16,13 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
         else onBack();
       } else if (event.data === "backToAlerin" || event.data?.type === "backToAlerin") {
         onBack();
-      } else if (event.data === "openUpgrade" || event.data?.type === "openUpgrade" || event.data?.action === "upgrade") {
-        navigate("/upgrade?feature=skripsi&checkout=true");
       }
     };
     window.addEventListener("message", handleMessage);
     return () => {
       window.removeEventListener("message", handleMessage);
     };
-  }, [onBack, onOpenChat, navigate]);
+  }, [onBack, onOpenChat]);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-50 w-full h-full overflow-hidden">

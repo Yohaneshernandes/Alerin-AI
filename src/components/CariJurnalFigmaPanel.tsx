@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type UIEvent } from "react";
-import { useNavigate } from "react-router";
 import PlusBadgeIcon from "./PlusBadgeIcon";
 
 type JournalView = "home" | "collection" | "riwayat";
@@ -3007,15 +3006,15 @@ const journalPlanFeatures: JournalPlanFeature[] = [
 ];
 
 function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const navigate = useNavigate();
-  const [selectedPlan, setSelectedPlan] = useState<"plus" | "pro">("pro");
-  const activePlanKey = "plus";
+  const [selectedPlan, setSelectedPlan] = useState<PlanKey>("plus");
+  const activePlanKey: PlanKey = "plus";
 
   if (!open) return null;
 
-  const plans: { key: "plus" | "pro"; title: string; subtitle: string; price: string }[] = [
-    { key: "plus", title: "Alerin Plus", subtitle: "Kembangkan riset dengan akses lebih luas", price: "Rp79.000 /bulan" },
-    { key: "pro", title: "Alerin Pro", subtitle: "Akses terluas untuk kedalaman riset tingkat lanjut", price: "Rp107.000 /bulan" },
+  const plans: { key: PlanKey; title: string; subtitle: string }[] = [
+    { key: "gratis", title: "Gratis", subtitle: "Mulai perjalanan riset lebih dalam" },
+    { key: "plus", title: "Plus", subtitle: "Kembangkan riset dengan akses lebih luas" },
+    { key: "pro", title: "Pro", subtitle: "Akses terluas untuk kedalaman riset tingkat lanjut" },
   ];
 
   return (
@@ -3029,16 +3028,13 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
         aria-modal="true"
         aria-label="Pilih Paket"
         onClick={event => event.stopPropagation()}
-        className="relative flex max-h-[88dvh] sm:max-h-[92dvh] w-full max-w-[540px] flex-col overflow-hidden rounded-2xl sm:rounded-[28px] bg-white p-4.5 sm:p-6 md:p-7 shadow-2xl transition-all"
+        className="relative flex max-h-[88dvh] sm:max-h-[92dvh] w-full max-w-[580px] flex-col overflow-hidden rounded-2xl sm:rounded-[28px] bg-white p-4.5 sm:p-6 md:p-8 shadow-2xl transition-all"
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-1">
-          <div>
-            <h2 className="font-['Plus_Jakarta_Sans:Bold',sans-serif] text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-              Pilihan Paket Alerin Jurnal
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">Pilih tier paket untuk kedalaman akses referensi akademik.</p>
-          </div>
+          <h2 className="font-['Plus_Jakarta_Sans:Bold',sans-serif] text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl md:text-[26px]">
+            Pilih Paket
+          </h2>
           <button
             type="button"
             aria-label="Tutup"
@@ -3051,8 +3047,8 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
           </button>
         </div>
 
-        {/* 2 Tab/Kartu Paket (Alerin Plus & Alerin Pro) */}
-        <div className="mt-3.5 sm:mt-5 grid grid-cols-2 gap-2.5">
+        {/* 3 Kartu Paket */}
+        <div className="mt-3.5 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-2.5">
           {plans.map(plan => {
             const isSelected = selectedPlan === plan.key;
             const isCurrentActive = plan.key === activePlanKey;
@@ -3061,7 +3057,7 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
                 key={plan.key}
                 type="button"
                 onClick={() => setSelectedPlan(plan.key)}
-                className={`relative flex flex-col justify-between rounded-xl sm:rounded-2xl p-3 sm:p-4 text-left transition-all cursor-pointer ${
+                className={`relative flex flex-col justify-between rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 text-left transition-all cursor-pointer ${
                   isSelected
                     ? "bg-[#111827] text-white shadow-sm ring-1 ring-slate-900"
                     : "border border-slate-200/90 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50/60"
@@ -3085,9 +3081,6 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
                       </span>
                     )}
                   </div>
-                  <p className={`mt-1 text-[11px] font-extrabold ${isSelected ? "text-blue-300" : "text-blue-600"}`}>
-                    {plan.price}
-                  </p>
                   <p className={`mt-1 text-[10.5px] sm:text-xs leading-[14px] sm:leading-4 ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
                     {plan.subtitle}
                   </p>
@@ -3097,8 +3090,8 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
           })}
         </div>
 
-        {/* List Fitur / Baris Spesifikasi (Scrollable) */}
-        <div className="modal-custom-scrollbar mt-3.5 sm:mt-4 min-h-0 flex-1 overflow-y-auto pr-2 sm:pr-2.5 pb-2">
+        {/* List Fitur / Baris Spesifikasi (Scrollable dengan scrollbar samping yang terlihat jelas) */}
+        <div className="modal-custom-scrollbar mt-3.5 sm:mt-5 min-h-0 flex-1 overflow-y-auto pr-2 sm:pr-2.5 pb-4">
           <div className="divide-y divide-slate-100">
             {journalPlanFeatures.map((feat, index) => {
               const text = feat.desc[selectedPlan];
@@ -3116,8 +3109,8 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
           </div>
         </div>
 
-        {/* Footer Tombol Aksi */}
-        <div className="mt-3 sm:mt-4 flex items-center justify-end border-t border-slate-100 pt-3 sm:pt-4">
+        {/* Footer Tombol Aksi (Full width di mobile, rapi dan mudah ditekan) */}
+        <div className="mt-3 sm:mt-5 flex items-center justify-end border-t border-slate-100 pt-3 sm:pt-4">
           {selectedPlan === activePlanKey ? (
             <button
               type="button"
@@ -3129,12 +3122,12 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
               </svg>
               Paket Saat Ini
             </button>
-          ) : (
+          ) : selectedPlan === "pro" ? (
             <button
               type="button"
               onClick={() => {
+                window.alert("Upgrade ke Paket Pro Alerin Jurnal diproses.");
                 onClose();
-                navigate(`/upgrade?feature=jurnal&tier=${selectedPlan}&checkout=true`);
               }}
               className="flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-black px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:bg-neutral-800 active:scale-98 cursor-pointer"
             >
@@ -3142,6 +3135,17 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
                 <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z" />
               </svg>
               Upgrade Paket
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                window.alert("Pilihan paket Gratis disimpan.");
+                onClose();
+              }}
+              className="flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-black px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:bg-neutral-800 active:scale-98 cursor-pointer"
+            >
+              Pilih Paket
             </button>
           )}
         </div>
