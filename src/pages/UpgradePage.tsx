@@ -221,9 +221,10 @@ function formatRupiah(num: number): string {
   return num < 0 ? `-Rp${absFormatted}` : `Rp${absFormatted}`;
 }
 
-function getDurationReadable(dur: "7d" | "30d" | "1y", tier?: "plus" | "pro"): string {
+function getDurationReadable(dur: "7d" | "30d" | "1y", tier?: "plus" | "pro" | "mixed"): string {
   const durLabel = dur === "7d" ? "7 Hari" : dur === "30d" ? "30 Hari" : "1 Tahun";
   if (!tier) return durLabel;
+  if (tier === "mixed") return `${durLabel} (Plus & Pro)`;
   return `${durLabel} (${tier === "pro" ? "Pro" : "Plus"})`;
 }
 
@@ -545,6 +546,12 @@ export default function UpgradePage() {
   // State
   const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">("30d");
   const [currentTier, setCurrentTier] = useState<"plus" | "pro">("plus");
+  const [featureTiers, setFeatureTiers] = useState<Record<string, "plus" | "pro">>({
+    chat: "plus",
+    jurnal: "plus",
+    skripsi: "plus",
+    parafrase: "plus",
+  });
   const [openDropdown, setOpenDropdown] = useState<"7d" | "30d" | "1y" | null>(null);
   const [businessModalOpen, setBusinessModalOpen] = useState(false);
 
@@ -665,26 +672,74 @@ export default function UpgradePage() {
     return () => window.removeEventListener("click", handleOutsideClick);
   }, []);
 
-  const getPrice = useCallback((key: string) => {
-    const item = PRICING_DATABASE[key];
-    if (!item) return 0;
-    const base = item.prices[currentDuration];
-    if (currentTier === "pro") {
-      return Math.round((base * 1.35) / 1000) * 1000;
-    }
-    return base;
-  }, [currentDuration, currentTier]);
-
-  const getOriginalYearly = useCallback((key: string) => {
-    const item = PRICING_DATABASE[key];
-    if (!item) return 0;
-    if (currentTier === "pro") {
-      return Math.round((item.original_yearly * 1.35) / 1000) * 1000;
-    }
-    return item.original_yearly;
-  }, [currentTier]);
   const [selectedFeatures, setSelectedFeatures] = useState<Set<string>>(
     () => new Set(["skripsi", "parafrase"])
+  );
+
+  const activeOverallTier = useMemo<"plus" | "pro" | "mixed">(() => {
+    const selectedList = Array.from(selectedFeatures);
+    if (selectedList.length === 0) return "plus";
+    const tiers = selectedList.map((k) => featureTiers[k] || "plus");
+    const hasPlus = tiers.includes("plus");
+    const hasPro = tiers.includes("pro");
+    if (hasPlus && hasPro) return "mixed";
+    if (hasPro) return "pro";
+    return "plus";
+  }, [selectedFeatures, featureTiers]);
+
+  const handleSetFeatureTier = (key: string, tier: "plus" | "pro") => {
+    setFeatureTiers((prev) => ({
+      ...prev,
+      [key]: tier,
+    }));
+    // Pastikan fitur otomatis tercentang jika belum dipilih
+    setSelectedFeatures((prev) => {
+      if (!prev.has(key)) {
+        const next = new Set(prev);
+        next.add(key);
+        return next;
+      }
+      return prev;
+    });
+    const item = PRICING_DATABASE[key];
+    showToast(`${item ? item.name : key} diatur ke paket ${tier === "pro" ? "Pro" : "Plus"}`, "info");
+  };
+
+  const handleSetAllTiers = (tier: "plus" | "pro") => {
+    setCurrentTier(tier);
+    setFeatureTiers({
+      chat: tier,
+      jurnal: tier,
+      skripsi: tier,
+      parafrase: tier,
+    });
+  };
+
+  const getPrice = useCallback(
+    (key: string, tierOverride?: "plus" | "pro") => {
+      const item = PRICING_DATABASE[key];
+      if (!item) return 0;
+      const base = item.prices[currentDuration];
+      const tier = tierOverride ?? featureTiers[key] ?? currentTier ?? "plus";
+      if (tier === "pro") {
+        return Math.round((base * 1.35) / 1000) * 1000;
+      }
+      return base;
+    },
+    [currentDuration, featureTiers, currentTier]
+  );
+
+  const getOriginalYearly = useCallback(
+    (key: string, tierOverride?: "plus" | "pro") => {
+      const item = PRICING_DATABASE[key];
+      if (!item) return 0;
+      const tier = tierOverride ?? featureTiers[key] ?? currentTier ?? "plus";
+      if (tier === "pro") {
+        return Math.round((item.original_yearly * 1.35) / 1000) * 1000;
+      }
+      return item.original_yearly;
+    },
+    [featureTiers, currentTier]
   );
   const [voucherInput, setVoucherInput] = useState("");
   const [appliedVoucher, setAppliedVoucher] = useState<{
@@ -906,10 +961,11 @@ export default function UpgradePage() {
     let orig = 0;
 
     FEATURE_KEYS.forEach((key) => {
-      const price = getPrice(key);
+      const tier = featureTiers[key] || "plus";
+      const price = getPrice(key, tier);
       if (selectedFeatures.has(key)) {
         sub += price;
-        orig += currentDuration === "1y" ? getOriginalYearly(key) : price;
+        orig += currentDuration === "1y" ? getOriginalYearly(key, tier) : price;
       }
     });
 
@@ -983,7 +1039,7 @@ export default function UpgradePage() {
         desc: infoDesc,
       },
     };
-  }, [currentDuration, selectedFeatures, appliedVoucher]);
+  }, [currentDuration, selectedFeatures, featureTiers, appliedVoucher, getPrice, getOriginalYearly]);
 
   // Voucher apply handler
   const handleApplyVoucher = () => {
@@ -1885,7 +1941,7 @@ export default function UpgradePage() {
             </div>
           </div>
 
-          {/* DURATION SELECTOR (Tabs/Pills with Dropdown Plus / Pro) */}
+          {/* DURATION SELECTOR (Tabs/Pills with Dropdown Plus / Pro / Campuran) */}
           {planType === "individual" && (
             <div className="flex justify-center" onClick={(e) => e.stopPropagation()}>
             <div
@@ -1899,7 +1955,13 @@ export default function UpgradePage() {
                   onClick={() => setOpenDropdown((prev) => (prev === "7d" ? null : "7d"))}
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "7d"
-                      ? `font-bold bg-white ${currentTier === "pro" ? "text-slate-900" : "text-[#1A73E8]"} shadow-sm`
+                      ? `font-bold bg-white ${
+                          activeOverallTier === "pro"
+                            ? "text-slate-900"
+                            : activeOverallTier === "mixed"
+                            ? "text-purple-700"
+                            : "text-[#1A73E8]"
+                        } shadow-sm`
                       : "font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
                   }`}
                 >
@@ -1907,12 +1969,18 @@ export default function UpgradePage() {
                   {currentDuration === "7d" && (
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        currentTier === "pro"
+                        activeOverallTier === "pro"
                           ? "bg-slate-100 text-slate-900 border border-slate-300"
+                          : activeOverallTier === "mixed"
+                          ? "bg-purple-100 text-purple-700 border border-purple-200"
                           : "bg-blue-100 text-[#1A73E8]"
                       }`}
                     >
-                      {currentTier === "pro" ? "Pro" : "Plus"}
+                      {activeOverallTier === "pro"
+                        ? "Pro"
+                        : activeOverallTier === "mixed"
+                        ? "Plus & Pro"
+                        : "Plus"}
                     </span>
                   )}
                   <svg
@@ -1942,12 +2010,12 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("7d");
-                        setCurrentTier("plus");
+                        handleSetAllTiers("plus");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 7 Hari Plus", "success");
+                        showToast("Paket dipilih: 7 Hari Plus (Semua Plus)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer ${
-                        currentDuration === "7d" && currentTier === "plus"
+                        currentDuration === "7d" && activeOverallTier === "plus"
                           ? "bg-blue-50/80 border border-blue-200 text-blue-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -1961,9 +2029,9 @@ export default function UpgradePage() {
                             Plus
                           </span>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">Akses fitur esensial</p>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Semua fitur esensial</p>
                       </div>
-                      {currentDuration === "7d" && currentTier === "plus" && (
+                      {currentDuration === "7d" && activeOverallTier === "plus" && (
                         <svg
                           width="16"
                           height="16"
@@ -1983,12 +2051,12 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("7d");
-                        setCurrentTier("pro");
+                        handleSetAllTiers("pro");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 7 Hari Pro", "success");
+                        showToast("Paket dipilih: 7 Hari Pro (Semua Pro)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
-                        currentDuration === "7d" && currentTier === "pro"
+                        currentDuration === "7d" && activeOverallTier === "pro"
                           ? "bg-slate-100/90 border border-slate-300 text-slate-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2002,15 +2070,55 @@ export default function UpgradePage() {
                             Pro
                           </span>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">Kuota & prioritas AI penuh</p>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
                       </div>
-                      {currentDuration === "7d" && currentTier === "pro" && (
+                      {currentDuration === "7d" && activeOverallTier === "pro" && (
                         <svg
                           width="16"
                           height="16"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="#0f172a"
+                          strokeWidth="2.5"
+                          className="shrink-0 ml-2"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      )}
+                    </button>
+
+                    {/* Option: 7 Hari Campuran */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentDuration("7d");
+                        setOpenDropdown(null);
+                        showToast("Mode paket 7 Hari Campuran aktif", "success");
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
+                        currentDuration === "7d" && activeOverallTier === "mixed"
+                          ? "bg-purple-50/80 border border-purple-200 text-purple-900"
+                          : "hover:bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-bold text-slate-900">
+                            7 Hari <span className="text-slate-900">Campuran</span>
+                          </p>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                            Plus & Pro
+                          </span>
+                        </div>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Kombinasi Plus & Pro per fitur</p>
+                      </div>
+                      {currentDuration === "7d" && activeOverallTier === "mixed" && (
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#7e22ce"
                           strokeWidth="2.5"
                           className="shrink-0 ml-2"
                         >
@@ -2029,7 +2137,13 @@ export default function UpgradePage() {
                   onClick={() => setOpenDropdown((prev) => (prev === "30d" ? null : "30d"))}
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "30d"
-                      ? `font-bold bg-white ${currentTier === "pro" ? "text-slate-900" : "text-[#1A73E8]"} shadow-sm`
+                      ? `font-bold bg-white ${
+                          activeOverallTier === "pro"
+                            ? "text-slate-900"
+                            : activeOverallTier === "mixed"
+                            ? "text-purple-700"
+                            : "text-[#1A73E8]"
+                        } shadow-sm`
                       : "font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
                   }`}
                 >
@@ -2037,12 +2151,18 @@ export default function UpgradePage() {
                   {currentDuration === "30d" && (
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        currentTier === "pro"
+                        activeOverallTier === "pro"
                           ? "bg-slate-100 text-slate-900 border border-slate-300"
+                          : activeOverallTier === "mixed"
+                          ? "bg-purple-100 text-purple-700 border border-purple-200"
                           : "bg-blue-100 text-[#1A73E8]"
                       }`}
                     >
-                      {currentTier === "pro" ? "Pro" : "Plus"}
+                      {activeOverallTier === "pro"
+                        ? "Pro"
+                        : activeOverallTier === "mixed"
+                        ? "Plus & Pro"
+                        : "Plus"}
                     </span>
                   )}
                   <svg
@@ -2072,12 +2192,12 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("30d");
-                        setCurrentTier("plus");
+                        handleSetAllTiers("plus");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 30 Hari Plus", "success");
+                        showToast("Paket dipilih: 30 Hari Plus (Semua Plus)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer ${
-                        currentDuration === "30d" && currentTier === "plus"
+                        currentDuration === "30d" && activeOverallTier === "plus"
                           ? "bg-blue-50/80 border border-blue-200 text-blue-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2091,9 +2211,9 @@ export default function UpgradePage() {
                             Plus
                           </span>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">Pilihan bulanan esensial</p>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Semua fitur esensial</p>
                       </div>
-                      {currentDuration === "30d" && currentTier === "plus" && (
+                      {currentDuration === "30d" && activeOverallTier === "plus" && (
                         <svg
                           width="16"
                           height="16"
@@ -2113,12 +2233,12 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("30d");
-                        setCurrentTier("pro");
+                        handleSetAllTiers("pro");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 30 Hari Pro", "success");
+                        showToast("Paket dipilih: 30 Hari Pro (Semua Pro)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
-                        currentDuration === "30d" && currentTier === "pro"
+                        currentDuration === "30d" && activeOverallTier === "pro"
                           ? "bg-slate-100/90 border border-slate-300 text-slate-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2132,15 +2252,55 @@ export default function UpgradePage() {
                             Pro
                           </span>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">Kuota & prioritas AI penuh</p>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
                       </div>
-                      {currentDuration === "30d" && currentTier === "pro" && (
+                      {currentDuration === "30d" && activeOverallTier === "pro" && (
                         <svg
                           width="16"
                           height="16"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="#0f172a"
+                          strokeWidth="2.5"
+                          className="shrink-0 ml-2"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      )}
+                    </button>
+
+                    {/* Option: 30 Hari Campuran */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentDuration("30d");
+                        setOpenDropdown(null);
+                        showToast("Mode paket 30 Hari Campuran aktif", "success");
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
+                        currentDuration === "30d" && activeOverallTier === "mixed"
+                          ? "bg-purple-50/80 border border-purple-200 text-purple-900"
+                          : "hover:bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-bold text-slate-900">
+                            30 Hari <span className="text-slate-900">Campuran</span>
+                          </p>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                            Plus & Pro
+                          </span>
+                        </div>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Kombinasi Plus & Pro per fitur</p>
+                      </div>
+                      {currentDuration === "30d" && activeOverallTier === "mixed" && (
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#7e22ce"
                           strokeWidth="2.5"
                           className="shrink-0 ml-2"
                         >
@@ -2159,7 +2319,13 @@ export default function UpgradePage() {
                   onClick={() => setOpenDropdown((prev) => (prev === "1y" ? null : "1y"))}
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "1y"
-                      ? `font-bold bg-white ${currentTier === "pro" ? "text-slate-900" : "text-[#1A73E8]"} shadow-sm`
+                      ? `font-bold bg-white ${
+                          activeOverallTier === "pro"
+                            ? "text-slate-900"
+                            : activeOverallTier === "mixed"
+                            ? "text-purple-700"
+                            : "text-[#1A73E8]"
+                        } shadow-sm`
                       : "font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
                   }`}
                 >
@@ -2167,12 +2333,18 @@ export default function UpgradePage() {
                   {currentDuration === "1y" && (
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        currentTier === "pro"
+                        activeOverallTier === "pro"
                           ? "bg-slate-100 text-slate-900 border border-slate-300"
+                          : activeOverallTier === "mixed"
+                          ? "bg-purple-100 text-purple-700 border border-purple-200"
                           : "bg-blue-100 text-[#1A73E8]"
                       }`}
                     >
-                      {currentTier === "pro" ? "Pro" : "Plus"}
+                      {activeOverallTier === "pro"
+                        ? "Pro"
+                        : activeOverallTier === "mixed"
+                        ? "Plus & Pro"
+                        : "Plus"}
                     </span>
                   )}
                   <svg
@@ -2202,12 +2374,12 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("1y");
-                        setCurrentTier("plus");
+                        handleSetAllTiers("plus");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 1 Tahun Plus", "success");
+                        showToast("Paket dipilih: 1 Tahun Plus (Semua Plus)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer ${
-                        currentDuration === "1y" && currentTier === "plus"
+                        currentDuration === "1y" && activeOverallTier === "plus"
                           ? "bg-blue-50/80 border border-blue-200 text-blue-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2221,9 +2393,9 @@ export default function UpgradePage() {
                             Plus
                           </span>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">Hemat tahunan esensial</p>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Semua hemat tahunan esensial</p>
                       </div>
-                      {currentDuration === "1y" && currentTier === "plus" && (
+                      {currentDuration === "1y" && activeOverallTier === "plus" && (
                         <svg
                           width="16"
                           height="16"
@@ -2243,12 +2415,12 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("1y");
-                        setCurrentTier("pro");
+                        handleSetAllTiers("pro");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 1 Tahun Pro", "success");
+                        showToast("Paket dipilih: 1 Tahun Pro (Semua Pro)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
-                        currentDuration === "1y" && currentTier === "pro"
+                        currentDuration === "1y" && activeOverallTier === "pro"
                           ? "bg-slate-100/90 border border-slate-300 text-slate-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2262,15 +2434,55 @@ export default function UpgradePage() {
                             Pro
                           </span>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">Kuota & prioritas AI penuh</p>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
                       </div>
-                      {currentDuration === "1y" && currentTier === "pro" && (
+                      {currentDuration === "1y" && activeOverallTier === "pro" && (
                         <svg
                           width="16"
                           height="16"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="#0f172a"
+                          strokeWidth="2.5"
+                          className="shrink-0 ml-2"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      )}
+                    </button>
+
+                    {/* Option: 1 Tahun Campuran */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentDuration("1y");
+                        setOpenDropdown(null);
+                        showToast("Mode paket 1 Tahun Campuran aktif", "success");
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
+                        currentDuration === "1y" && activeOverallTier === "mixed"
+                          ? "bg-purple-50/80 border border-purple-200 text-purple-900"
+                          : "hover:bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-bold text-slate-900">
+                            1 Tahun <span className="text-slate-900">Campuran</span>
+                          </p>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                            Plus & Pro
+                          </span>
+                        </div>
+                        <p className="text-[10.5px] text-slate-500 mt-0.5">Kombinasi Plus & Pro per fitur</p>
+                      </div>
+                      {currentDuration === "1y" && activeOverallTier === "mixed" && (
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#7e22ce"
                           strokeWidth="2.5"
                           className="shrink-0 ml-2"
                         >
@@ -2353,7 +2565,8 @@ export default function UpgradePage() {
                 const item = PRICING_DATABASE[key];
                 if (!item) return null;
                 const isSelected = selectedFeatures.has(key);
-                const price = getPrice(key);
+                const featureTier = featureTiers[key] || "plus";
+                const price = getPrice(key, featureTier);
 
                 return (
                   <div
@@ -2366,12 +2579,12 @@ export default function UpgradePage() {
                     }`}
                   >
                     <div>
-                      {/* Top row: Checkbox + Title on left; Price on right */}
+                      {/* Top row: Checkbox + Title & Tier selector on left; Price on right */}
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex items-start gap-3 min-w-0">
                           {/* Tombol centang di depan */}
                           <div
-                            className={`w-5 h-5 rounded-md flex items-center justify-center transition-all shrink-0 ${
+                            className={`w-5 h-5 rounded-md flex items-center justify-center transition-all shrink-0 mt-0.5 ${
                               isSelected
                                 ? "bg-[#1A73E8] text-white border-2 border-[#1A73E8] shadow-xs"
                                 : "border-2 border-slate-300 bg-white group-hover:border-slate-400"
@@ -2395,13 +2608,43 @@ export default function UpgradePage() {
                             <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#1A73E8] transition-colors tracking-tight truncate">
                               {item.name}
                             </h3>
+                            {/* Pemilihan Paket Plus / Pro per fitur */}
+                            <div
+                              className="mt-1.5 flex items-center gap-1.5"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200/80 shadow-2xs">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetFeatureTier(key, "plus")}
+                                  className={`px-2.5 py-0.5 text-[10.5px] font-bold rounded-[6px] transition-all cursor-pointer ${
+                                    featureTier === "plus"
+                                      ? "bg-white text-[#1A73E8] shadow-xs"
+                                      : "text-slate-500 hover:text-slate-800"
+                                  }`}
+                                >
+                                  Plus
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetFeatureTier(key, "pro")}
+                                  className={`px-2.5 py-0.5 text-[10.5px] font-bold rounded-[6px] transition-all cursor-pointer ${
+                                    featureTier === "pro"
+                                      ? "bg-slate-900 text-white shadow-xs"
+                                      : "text-slate-500 hover:text-slate-800"
+                                  }`}
+                                >
+                                  Pro
+                                </button>
+                              </div>
+                            </div>
                           </div>
                         </div>
 
                         <div className="text-right shrink-0">
                           {currentDuration === "1y" && (
                             <span className="text-[11px] text-slate-400 line-through mr-1 block">
-                              {formatRupiah(item.original_yearly)}
+                              {formatRupiah(getOriginalYearly(key, featureTier))}
                             </span>
                           )}
                           <div className="flex items-baseline justify-end whitespace-nowrap">
@@ -2531,7 +2774,7 @@ export default function UpgradePage() {
                   <p className="text-xs text-slate-500">Pastikan sudah sesuai.</p>
                 </div>
                 <span className="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">
-                  {getDurationReadable(currentDuration, currentTier)}
+                  {getDurationReadable(currentDuration, activeOverallTier)}
                 </span>
               </div>
 
@@ -2544,6 +2787,7 @@ export default function UpgradePage() {
                   {Array.from(selectedFeatures).map((key) => {
                     const item = PRICING_DATABASE[key];
                     if (!item) return null;
+                    const tier = featureTiers[key] || "plus";
                     return (
                       <div
                         key={key}
@@ -2562,9 +2806,18 @@ export default function UpgradePage() {
                           <span className="truncate max-w-[170px] sm:max-w-[200px] text-xs">
                             {item.name}
                           </span>
+                          <span
+                            className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
+                              tier === "pro"
+                                ? "bg-slate-900 text-white"
+                                : "bg-blue-100 text-[#1A73E8]"
+                            }`}
+                          >
+                            {tier === "pro" ? "Pro" : "Plus"}
+                          </span>
                         </div>
                         <span className="font-semibold text-slate-900 text-xs shrink-0">
-                          {formatRupiah(getPrice(key))}
+                          {formatRupiah(getPrice(key, tier))}
                         </span>
                       </div>
                     );
@@ -2681,7 +2934,7 @@ export default function UpgradePage() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-semibold text-slate-700">
-                  {getDurationReadable(currentDuration, currentTier)}
+                  {getDurationReadable(currentDuration, activeOverallTier)}
                 </span>
                 <span className="text-[10px] font-bold text-[#1A73E8] bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-200">
                   {selectedFeatures.size} Fitur
@@ -3103,7 +3356,7 @@ export default function UpgradePage() {
                       Ringkasan Pesanan
                     </h4>
                     <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
-                      {getDurationReadable(currentDuration, currentTier)}
+                      {getDurationReadable(currentDuration, activeOverallTier)}
                     </span>
                   </div>
 
@@ -3112,16 +3365,28 @@ export default function UpgradePage() {
                     {Array.from(selectedFeatures).map((key) => {
                       const item = PRICING_DATABASE[key];
                       if (!item) return null;
+                      const tier = featureTiers[key] || "plus";
                       return (
                         <div
                           key={key}
                           className="flex items-center justify-between gap-3"
                         >
-                          <span className="text-[13px] font-medium text-slate-700 truncate">
-                            {item.name}
-                          </span>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-[13px] font-medium text-slate-700 truncate">
+                              {item.name}
+                            </span>
+                            <span
+                              className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
+                                tier === "pro"
+                                  ? "bg-slate-900 text-white"
+                                  : "bg-blue-100 text-[#1A73E8]"
+                              }`}
+                            >
+                              {tier === "pro" ? "Pro" : "Plus"}
+                            </span>
+                          </div>
                           <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
-                            {formatRupiah(getPrice(key))}
+                            {formatRupiah(getPrice(key, tier))}
                           </span>
                         </div>
                       );
@@ -3419,7 +3684,7 @@ export default function UpgradePage() {
                             onClick={() => {
                               setIsQrisModalOpen(false);
                               setIsCheckoutModalOpen(false);
-                              setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                              setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                               setIsSuccessModalOpen(true);
                             }}
                             title="Simulasi Pembayaran Berhasil"
@@ -3818,7 +4083,7 @@ export default function UpgradePage() {
                               e.stopPropagation();
                               setIsQrisModalOpen(false);
                               setIsCheckoutModalOpen(false);
-                              setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                              setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                               setIsSuccessModalOpen(true);
                             }}
                             title="Simulasi Pembayaran Berhasil"
@@ -3888,7 +4153,7 @@ export default function UpgradePage() {
                             e.stopPropagation();
                             setIsQrisModalOpen(false);
                             setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                             setIsSuccessModalOpen(true);
                           }}
                           className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#3B7CE2] hover:bg-[#2563EB] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
@@ -3918,7 +4183,7 @@ export default function UpgradePage() {
                               e.stopPropagation();
                               setIsQrisModalOpen(false);
                               setIsCheckoutModalOpen(false);
-                              setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                              setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                               setIsSuccessModalOpen(true);
                             }}
                             title="Simulasi Pembayaran Berhasil"
@@ -3987,7 +4252,7 @@ export default function UpgradePage() {
                             e.stopPropagation();
                             setIsQrisModalOpen(false);
                             setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                             setIsSuccessModalOpen(true);
                           }}
                           className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#3B7CE2] hover:bg-[#2563EB] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
@@ -4078,7 +4343,7 @@ export default function UpgradePage() {
                             e.stopPropagation();
                             setIsQrisModalOpen(false);
                             setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                             setIsSuccessModalOpen(true);
                           }}
                           className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
@@ -4291,7 +4556,7 @@ export default function UpgradePage() {
                             e.stopPropagation();
                             setIsQrisModalOpen(false);
                             setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                             setIsSuccessModalOpen(true);
                           }}
                           className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
@@ -4309,7 +4574,7 @@ export default function UpgradePage() {
                             e.stopPropagation();
                             setIsQrisModalOpen(false);
                             setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                             setIsSuccessModalOpen(true);
                           }}
                           title="Simulasi Pembayaran Berhasil"
@@ -4336,7 +4601,7 @@ export default function UpgradePage() {
                             e.stopPropagation();
                             setIsQrisModalOpen(false);
                             setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(currentTier === "pro" ? "Paket: Pro" : "Paket: Plus");
+                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
                             setIsSuccessModalOpen(true);
                           }}
                           title="Simulasi Pembayaran Berhasil"
@@ -5214,6 +5479,7 @@ export default function UpgradePage() {
             const detail = FEATURE_DETAILS[activeModalFeatureKey];
             const pricing = PRICING_DATABASE[activeModalFeatureKey];
             const isSelected = selectedFeatures.has(activeModalFeatureKey);
+            const modalFeatureTier = featureTiers[activeModalFeatureKey] || "plus";
             if (!detail || !pricing) return null;
 
             return (
@@ -5252,9 +5518,35 @@ export default function UpgradePage() {
                     </span>
                     <div>
                       <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">{detail.name}</h3>
-                      <p className="text-xs font-bold text-[#1A73E8] mt-0.5">
-                        {formatRupiah(getPrice(activeModalFeatureKey || ""))}/{getDurationReadable(currentDuration, currentTier)}
-                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                          <button
+                            type="button"
+                            onClick={() => handleSetFeatureTier(activeModalFeatureKey, "plus")}
+                            className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
+                              modalFeatureTier === "plus"
+                                ? "bg-white text-[#1A73E8] shadow-xs"
+                                : "text-slate-500 hover:text-slate-800"
+                            }`}
+                          >
+                            Plus
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSetFeatureTier(activeModalFeatureKey, "pro")}
+                            className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
+                              modalFeatureTier === "pro"
+                                ? "bg-slate-900 text-white shadow-xs"
+                                : "text-slate-500 hover:text-slate-800"
+                            }`}
+                          >
+                            Pro
+                          </button>
+                        </div>
+                        <p className="text-xs font-bold text-[#1A73E8]">
+                          {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier))}/{durationLabel}
+                        </p>
+                      </div>
                     </div>
                   </div>
                   <button
