@@ -1785,6 +1785,108 @@ Tutup tab browser yang menggunakan banyak memori dan hentikan helper process yan
       },
     ],
   },
+  {
+    id: "rw-7",
+    title: "Analisis Variabel Regresi Berganda",
+    time: "25 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Bagaimana cara membaca uji F dan uji t pada regresi linier berganda?",
+        time: "14.10",
+      },
+      {
+        role: "claro",
+        text: "Uji F digunakan untuk melihat pengaruh variabel independen secara simultan terhadap variabel dependen, sedangkan uji t melihat pengaruh secara parsial (individu).",
+        time: "14.11",
+      },
+    ],
+  },
+  {
+    id: "rw-8",
+    title: "Uji Validitas dan Reliabilitas SPSS",
+    time: "24 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Kapan kuesioner dikatakan valid dan reliabel pada uji SPSS?",
+        time: "09.30",
+      },
+      {
+        role: "claro",
+        text: "Kuesioner valid jika r hitung > r tabel (atau Sig. < 0.05). Kuesioner reliabel jika nilai Cronbach's Alpha > 0.60 (atau > 0.70 tergantung referensi yang digunakan).",
+        time: "09.31",
+      },
+    ],
+  },
+  {
+    id: "rw-9",
+    title: "Pencarian Literatur Scopus Q1",
+    time: "23 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Bantu cari kata kunci Boolean operator untuk pencarian literatur AI di bidang pendidikan.",
+        time: "16.45",
+      },
+      {
+        role: "claro",
+        text: 'Gunakan string pencarian seperti: ("artificial intelligence" OR "AI") AND ("higher education" OR "university") AND ("student engagement" OR "learning outcome").',
+        time: "16.46",
+      },
+    ],
+  },
+  {
+    id: "rw-10",
+    title: "Format Tabel dan Gambar APA 7th",
+    time: "22 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Bagaimana aturan penomoran dan judul tabel menurut APA Style edisi ke-7?",
+        time: "13.15",
+      },
+      {
+        role: "claro",
+        text: "Nomor tabel dicetak tebal (misal: Table 1), diikuti satu baris kosong lalu judul tabel ditulis miring dalam Title Case (misal: Descriptive Statistics of Variables). Garis vertikal dihilangkan.",
+        time: "13.16",
+      },
+    ],
+  },
+  {
+    id: "rw-11",
+    title: "Penulisan Batasan Masalah Skripsi",
+    time: "20 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Apa saja komponen yang harus ada dalam subbab Batasan Masalah?",
+        time: "10.05",
+      },
+      {
+        role: "claro",
+        text: "Batasan masalah mencakup batasan objek/populasi penelitian, batasan variabel/indikator yang diteliti, batasan metodologi/alat uji, serta batasan periode waktu pengambilan data.",
+        time: "10.06",
+      },
+    ],
+  },
+  {
+    id: "rw-12",
+    title: "Saran Topik Seminar Proposal",
+    time: "18 Agu",
+    msgs: [
+      {
+        role: "user",
+        text: "Tips menghadapi pertanyaan dosen penguji saat seminar proposal skripsi?",
+        time: "15.20",
+      },
+      {
+        role: "claro",
+        text: "Fokus pada penguasaan Research Gap (kenapa risetmu penting), justifikasi metodologi (kenapa memilih teknik sampling tersebut), dan kesiapan operasional variabel.",
+        time: "15.21",
+      },
+    ],
+  },
 ];
 
 const DEADLINES = [
@@ -5834,6 +5936,10 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   const [selectedProjectId, setSelectedProjectId] = useState<string>("proj-1");
   const [expandedHistory, setExpandedHistory] = useState(false);
   const [isLoadingMoreHistory, setIsLoadingMoreHistory] = useState(false);
+  const [desktopHistoryLimit, setDesktopHistoryLimit] = useState(10);
+  const [isDesktopLoadingMoreHistory, setIsDesktopLoadingMoreHistory] = useState(false);
+  const isDesktopLoadingRef = useRef(false);
+  const desktopHistoryScrollRef = useRef<HTMLDivElement>(null);
 
   const MOVE_TO_PROJECT_FOLDERS = [
     { id: "proj-1", name: "Metodologi Penelitian" },
@@ -5888,6 +5994,38 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
       setIsLoadingMoreHistory(false);
     }, 650);
   };
+
+  const triggerDesktopLoadMore = useCallback(() => {
+    if (isDesktopLoadingRef.current) return;
+    if (desktopHistoryLimit >= unpinnedHistoryItems.length) return;
+
+    isDesktopLoadingRef.current = true;
+    setIsDesktopLoadingMoreHistory(true);
+
+    // Auto-scroll sedikit ke bawah agar skeleton shimmer terlihat jelas oleh pengguna
+    setTimeout(() => {
+      if (desktopHistoryScrollRef.current) {
+        desktopHistoryScrollRef.current.scrollTo({
+          top: desktopHistoryScrollRef.current.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    }, 40);
+
+    setTimeout(() => {
+      setHistoryList((prev) => {
+        const existingIds = new Set(prev.map((i) => i.id));
+        const missing = DEFAULT_RIWAYAT_ITEMS.filter((i) => !existingIds.has(i.id));
+        if (missing.length === 0) return prev;
+        const next = sortPinnedRiwayat([...prev, ...missing]);
+        saveRiwayatToStorage(next);
+        return next;
+      });
+      setDesktopHistoryLimit((prev) => prev + 10);
+      setIsDesktopLoadingMoreHistory(false);
+      isDesktopLoadingRef.current = false;
+    }, 650);
+  }, [desktopHistoryLimit, unpinnedHistoryItems.length]);
 
   const saveRename = (id: string, newTitle?: string) => {
     const rawTitle = (newTitle !== undefined ? newTitle : editTitle).trim();
@@ -6338,7 +6476,26 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
 
             {/* Hanya daftar riwayat ini yang memiliki overflow-y-auto */}
             <div
-              onScroll={() => activeHistoryMenu && setActiveHistoryMenu(null)}
+              ref={isMobileDrawer ? undefined : desktopHistoryScrollRef}
+              onScroll={(e) => {
+                if (activeHistoryMenu) setActiveHistoryMenu(null);
+                if (!isMobileDrawer && !isDesktopLoadingRef.current && desktopHistoryLimit < unpinnedHistoryItems.length) {
+                  const target = e.currentTarget;
+                  if (target.scrollTop + target.clientHeight >= target.scrollHeight - 24) {
+                    triggerDesktopLoadMore();
+                  }
+                }
+              }}
+              onWheel={(e) => {
+                if (!isMobileDrawer && !isDesktopLoadingRef.current && desktopHistoryLimit < unpinnedHistoryItems.length) {
+                  if (e.deltaY > 0) {
+                    const target = e.currentTarget;
+                    if (target.scrollHeight <= target.clientHeight || target.scrollTop + target.clientHeight >= target.scrollHeight - 24) {
+                      triggerDesktopLoadMore();
+                    }
+                  }
+                }
+              }}
               className={`flex-1 min-h-0 overflow-y-auto pr-1 pb-1 ${
                 isMobileDrawer ? "space-y-1" : "space-y-0.5"
               }`}
@@ -6346,17 +6503,27 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
               {unpinnedHistoryItems.length > 0 ? (
                 (isMobileDrawer
                   ? (expandedHistory ? unpinnedHistoryItems : unpinnedHistoryItems.slice(0, 7))
-                  : unpinnedHistoryItems
+                  : unpinnedHistoryItems.slice(0, desktopHistoryLimit)
                 ).map((item) => renderHistoryItem(item, isMobileDrawer))
               ) : (
                 <p className="px-2 py-1 text-xs text-slate-400">Belum ada riwayat lainnya</p>
               )}
 
+              {/* Loading Skeleton Mobile (saat klik Lihat Selengkapnya) */}
               {isMobileDrawer && isLoadingMoreHistory && (
                 <div className="space-y-3 py-2.5 px-1.5 animate-pulse">
                   <div className="h-2.5 w-[68%] rounded-sm bg-neutral-200" />
                   <div className="h-2.5 w-[36%] rounded-sm bg-neutral-200" />
                   <div className="h-2.5 w-[56%] rounded-sm bg-neutral-200" />
+                </div>
+              )}
+
+              {/* Loading Skeleton Desktop (saat di-scroll 10 riwayat) */}
+              {!isMobileDrawer && isDesktopLoadingMoreHistory && (
+                <div className="space-y-3 py-2.5 px-1.5 animate-pulse">
+                  <div className={`h-2.5 w-[68%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
+                  <div className={`h-2.5 w-[36%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
+                  <div className={`h-2.5 w-[56%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
                 </div>
               )}
 
