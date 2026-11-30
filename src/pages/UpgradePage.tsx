@@ -3007,7 +3007,7 @@ export default function UpgradePage() {
                 Pengajuan Kemitraan & Paket Business
               </h3>
               <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
-                Lengkapi formulir khusus calon mitra di bawah ini. Data akan otomatis dikirimkan ke <strong className="text-slate-700 font-semibold">admin@alerin.id</strong>.
+                Lengkapi formulir khusus calon mitra di bawah ini. Pastikan seluruh data yang Anda isi benar.
               </p>
             </div>
 
@@ -3215,14 +3215,13 @@ export default function UpgradePage() {
               {/* Kotak Info */}
               <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 flex items-center gap-3.5">
                 <div className="w-9 h-9 rounded-xl bg-blue-100 text-[#1A73E8] flex items-center justify-center shrink-0">
-                  <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="16" x2="12" y2="12" />
-                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                  <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
                   </svg>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                  Pastikan seluruh data yang Anda isi benar.
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Kami akan segera memproses data yang telah diterima maksimal 7 hari kerja melalui Email atau Nomor WhatsApp yang dikirimkan.
                 </p>
               </div>
 
