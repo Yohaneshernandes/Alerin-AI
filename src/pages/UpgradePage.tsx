@@ -3423,7 +3423,7 @@ export default function UpgradePage() {
               className={`px-4 pt-4 ${isQrisModalOpen ? "pb-10" : "pb-28"} md:p-6 overflow-y-auto overscroll-contain flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 content-start`}
             >
               {/* Left Sub-column: Ringkasan Pesanan */}
-              <div className="md:col-span-6">
+              <div className="md:col-span-6 flex flex-col">
                 {isQrisModalOpen && isQrisLoading ? (
                   /* Skeleton Shimmer: Ringkasan Pesanan (Mobile) */
                   <div className="md:hidden bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
@@ -3463,101 +3463,106 @@ export default function UpgradePage() {
 
                 <div
                   className={`${
-                    isQrisModalOpen && isQrisLoading ? "hidden md:block" : "block"
-                  } bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden ${
+                    isQrisModalOpen && isQrisLoading ? "hidden md:flex" : "flex"
+                  } flex-col justify-between h-full bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden ${
                     isQrisModalOpen ? "animate-[gemini-fade-in_0.25s_ease-out]" : ""
                   }`}
                 >
-                  {/* Header Card */}
-                  <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
-                    <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-                      Ringkasan Pesanan
-                    </h4>
-                    <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
-                      {getDurationReadable(currentDuration, activeOverallTier)}
-                    </span>
-                  </div>
+                  <div className="flex flex-col flex-1 min-h-0">
+                    {/* Header Card */}
+                    <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+                      <h4 className="text-sm font-bold text-slate-900 tracking-tight">
+                        Ringkasan Pesanan
+                      </h4>
+                      <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
+                        {getDurationReadable(currentDuration, activeOverallTier)}
+                      </span>
+                    </div>
 
-                  {/* Daftar Fitur */}
-                  <div className="px-4 py-3.5 space-y-2.5 max-h-44 overflow-y-auto">
-                    {Array.from(selectedFeatures).map((key) => {
-                      const item = PRICING_DATABASE[key];
-                      if (!item) return null;
-                      const tier = featureTiers[key] || "plus";
-                      return (
-                        <div
-                          key={key}
-                          className="flex items-center justify-between gap-3"
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[13px] font-medium text-slate-700 truncate">
-                              {item.name}
-                            </span>
-                            <span
-                              className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
-                                tier === "pro"
-                                  ? "bg-slate-900 text-white"
-                                  : "bg-blue-100 text-[#1A73E8]"
-                              }`}
-                            >
-                              {tier === "pro" ? "Pro" : "Plus"}
+                    {/* Daftar Fitur */}
+                    <div className="px-4 py-3.5 space-y-2.5 max-h-44 md:max-h-none overflow-y-auto flex-1">
+                      {Array.from(selectedFeatures).map((key) => {
+                        const item = PRICING_DATABASE[key];
+                        if (!item) return null;
+                        const tier = featureTiers[key] || "plus";
+                        return (
+                          <div
+                            key={key}
+                            className="flex items-center justify-between gap-3"
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="text-[13px] font-medium text-slate-700 truncate">
+                                {item.name}
+                              </span>
+                              <span
+                                className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
+                                  tier === "pro"
+                                    ? "bg-slate-900 text-white"
+                                    : "bg-blue-100 text-[#1A73E8]"
+                                }`}
+                              >
+                                {tier === "pro" ? "Pro" : "Plus"}
+                              </span>
+                            </div>
+                            <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
+                              {formatRupiah(getPrice(key, tier))}
                             </span>
                           </div>
-                          <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
-                            {formatRupiah(getPrice(key, tier))}
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Rincian Subtotal, Diskon & Total Biaya */}
+                  <div className="shrink-0 mt-auto">
+                    {/* Rincian Subtotal & Diskon */}
+                    <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-100 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-500">Subtotal</span>
+                        <span className="font-medium text-slate-700 tabular-nums">
+                          {formatRupiah(subtotal)}
+                        </span>
+                      </div>
+                      {bundlingDiscount > 0 && (
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">Diskon Bundling</span>
+                          <span className="font-semibold text-emerald-600 tabular-nums">
+                            -{formatRupiah(bundlingDiscount)}
                           </span>
                         </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Rincian Subtotal & Diskon */}
-                  <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-100 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Subtotal</span>
-                      <span className="font-medium text-slate-700 tabular-nums">
-                        {formatRupiah(subtotal)}
-                      </span>
-                    </div>
-                    {bundlingDiscount > 0 && (
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-500">Diskon Bundling</span>
-                        <span className="font-semibold text-emerald-600 tabular-nums">
-                          -{formatRupiah(bundlingDiscount)}
-                        </span>
-                      </div>
-                    )}
-                    {appliedVoucher && voucherDiscount > 0 && (
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-500">Voucher ({appliedVoucher.code})</span>
-                        <span className="font-semibold text-emerald-600 tabular-nums">
-                          -{formatRupiah(voucherDiscount)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Total Biaya */}
-                  <div className="px-4 py-3.5 border-t border-slate-200/70 bg-white flex items-center justify-between gap-3">
-                    <div>
-                      <span className="text-[13px] font-bold text-slate-900 block">
-                        Total Biaya
-                      </span>
-                      {bundlingDiscount + voucherDiscount > 0 && (
-                        <span className="text-[11px] font-medium text-emerald-600 block mt-0.5">
-                          Hemat {formatRupiah(bundlingDiscount + voucherDiscount)}
-                        </span>
+                      )}
+                      {appliedVoucher && voucherDiscount > 0 && (
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">Voucher ({appliedVoucher.code})</span>
+                          <span className="font-semibold text-emerald-600 tabular-nums">
+                            -{formatRupiah(voucherDiscount)}
+                          </span>
+                        </div>
                       )}
                     </div>
-                    <span className="text-[19px] font-extrabold text-slate-950 tracking-tight tabular-nums">
-                      {formatRupiah(grandTotal)}
-                    </span>
+
+                    {/* Total Biaya */}
+                    <div className="px-4 py-3.5 border-t border-slate-200/70 bg-white flex items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[13px] font-bold text-slate-900 block">
+                          Total Biaya
+                        </span>
+                        {bundlingDiscount + voucherDiscount > 0 && (
+                          <span className="text-[11px] font-medium text-emerald-600 block mt-0.5">
+                            Hemat {formatRupiah(bundlingDiscount + voucherDiscount)}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[19px] font-extrabold text-slate-950 tracking-tight tabular-nums">
+                        {formatRupiah(grandTotal)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Right Sub-column: Metode Pembayaran */}
-              <div className="md:col-span-6 space-y-3.5 sm:space-y-4">
+              <div className="md:col-span-6 flex flex-col">
                 {/* Mobile View: QRIS Payment (Skeleton -> Timer + QRIS Card) ATAU Metode Pembayaran List */}
                 {isQrisModalOpen ? (
                   isQrisLoading ? (
@@ -4817,7 +4822,7 @@ export default function UpgradePage() {
                   </div>
                   )
                 ) : (
-                <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-5 border border-slate-200/75 shadow-2xs">
+                <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-5 border border-slate-200/75 shadow-2xs h-full flex flex-col justify-between">
                   <div className="mb-4">
                     <h4 className="text-[17px] font-bold text-black leading-snug tracking-tight">
                       Metode Pembayaran
@@ -5139,9 +5144,11 @@ export default function UpgradePage() {
                   </div>
                 </div>
                 )}
+              </div>
 
-                {/* Simulation Pay Button (Desktop inside right column) */}
-                <div className="hidden md:block pt-3">
+              {/* Desktop Pay Button Row (placed directly under Metode Pembayaran on desktop) */}
+              {!isQrisModalOpen && (
+                <div className="hidden md:block md:col-span-6 md:col-start-7 pt-1">
                   <button
                     type="button"
                     disabled={isPaymentProcessing}
@@ -5189,7 +5196,7 @@ export default function UpgradePage() {
                     )}
                   </button>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Floating Bottom Bar (Mobile Full Page - melayang dengan harga di kiri & tombol Lanjutkan di kanan) */}
