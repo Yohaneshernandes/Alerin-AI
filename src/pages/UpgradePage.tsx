@@ -815,6 +815,7 @@ export default function UpgradePage() {
   const [bizForm, setBizForm] = useState({
     name: "",
     email: "",
+    whatsapp: "",
     institution: "",
     purpose: "",
     features: [] as string[],
@@ -823,11 +824,11 @@ export default function UpgradePage() {
   const [bizConfirmModalOpen, setBizConfirmModalOpen] = useState(false);
   const [isVoucherSuccessModalOpen, setIsVoucherSuccessModalOpen] = useState(false);
   const [bizErrors, setBizErrors] = useState<{
-    name?: boolean;
-    email?: boolean;
-    institution?: boolean;
-    purpose?: boolean;
-    features?: boolean;
+    name?: string;
+    email?: string;
+    institution?: string;
+    purpose?: string;
+    features?: string;
   }>({});
 
   const isAnyModalOpen = Boolean(
@@ -888,22 +889,49 @@ export default function UpgradePage() {
       return { ...prev, features: updated };
     });
     if (bizErrors.features) {
-      setBizErrors((prev) => ({ ...prev, features: false }));
+      setBizErrors((prev) => ({ ...prev, features: undefined }));
     }
   };
 
   const handleBizSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const errors: typeof bizErrors = {};
-    if (!bizForm.name.trim()) errors.name = true;
-    if (!bizForm.email.trim() || !bizForm.email.includes("@")) errors.email = true;
-    if (!bizForm.institution.trim()) errors.institution = true;
-    if (!bizForm.purpose.trim()) errors.purpose = true;
-    if (bizForm.features.length === 0) errors.features = true;
+    const errors: {
+      name?: string;
+      email?: string;
+      institution?: string;
+      purpose?: string;
+      features?: string;
+    } = {};
+
+    if (!bizForm.name.trim()) {
+      errors.name = "Nama wajib diisi";
+    } else if (bizForm.name.length > 25) {
+      errors.name = "Nama maksimal 25 karakter";
+    }
+
+    if (!bizForm.email.trim() || !bizForm.email.includes("@")) {
+      errors.email = "Email valid wajib diisi";
+    }
+
+    if (!bizForm.institution.trim()) {
+      errors.institution = "Instansi wajib diisi";
+    } else if (bizForm.institution.length > 30) {
+      errors.institution = "Instansi maksimal 30 karakter";
+    }
+
+    if (!bizForm.purpose.trim()) {
+      errors.purpose = "Tujuan penggunaan Alerin wajib diisi";
+    } else if (bizForm.purpose.length > 300) {
+      errors.purpose = "Tujuan penggunaan Alerin maksimal 300 karakter";
+    }
+
+    if (bizForm.features.length === 0) {
+      errors.features = "Wajib memilih minimal 1 fitur";
+    }
 
     if (Object.keys(errors).length > 0) {
       setBizErrors(errors);
-      showToast("Harap lengkapi semua kolom formulir yang bertanda bintang (*)", "warning");
+      showToast("Harap periksa kembali kolom formulir yang belum sesuai atau melebihi batas karakter", "warning");
       return;
     }
 
@@ -920,6 +948,7 @@ export default function UpgradePage() {
       setBizForm({
         name: "",
         email: "",
+        whatsapp: "",
         institution: "",
         purpose: "",
         features: [],
@@ -2986,15 +3015,20 @@ export default function UpgradePage() {
               {/* Nama */}
               <div>
                 <label className="block text-sm sm:text-[15px] font-bold text-slate-800 mb-2">
-                  Nama <span className="text-red-500">*</span>
+                  Nama <span className="italic font-normal text-slate-500 text-xs sm:text-sm">(PIC)</span> <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   placeholder="Masukkan nama lengkap Anda"
                   value={bizForm.name}
                   onChange={(e) => {
-                    setBizForm({ ...bizForm, name: e.target.value });
-                    if (bizErrors.name) setBizErrors({ ...bizErrors, name: false });
+                    const val = e.target.value;
+                    setBizForm((prev) => ({ ...prev, name: val }));
+                    if (val.length > 25) {
+                      setBizErrors((prev) => ({ ...prev, name: "Nama maksimal 25 karakter" }));
+                    } else if (bizErrors.name) {
+                      setBizErrors((prev) => ({ ...prev, name: undefined }));
+                    }
                   }}
                   className={`w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border transition-all placeholder:text-slate-400 ${
                     bizErrors.name
@@ -3003,7 +3037,7 @@ export default function UpgradePage() {
                   }`}
                 />
                 {bizErrors.name && (
-                  <p className="text-xs text-red-500 mt-1.5 font-medium">Nama wajib diisi</p>
+                  <p className="text-xs text-red-500 mt-1.5 font-medium">{bizErrors.name}</p>
                 )}
               </div>
 
@@ -3017,8 +3051,9 @@ export default function UpgradePage() {
                   placeholder="nama@instansi.ac.id atau nama@email.com"
                   value={bizForm.email}
                   onChange={(e) => {
-                    setBizForm({ ...bizForm, email: e.target.value });
-                    if (bizErrors.email) setBizErrors({ ...bizErrors, email: false });
+                    const val = e.target.value;
+                    setBizForm((prev) => ({ ...prev, email: val }));
+                    if (bizErrors.email) setBizErrors((prev) => ({ ...prev, email: undefined }));
                   }}
                   className={`w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border transition-all placeholder:text-slate-400 ${
                     bizErrors.email
@@ -3027,8 +3062,24 @@ export default function UpgradePage() {
                   }`}
                 />
                 {bizErrors.email && (
-                  <p className="text-xs text-red-500 mt-1.5 font-medium">Email valid wajib diisi</p>
+                  <p className="text-xs text-red-500 mt-1.5 font-medium">{bizErrors.email}</p>
                 )}
+              </div>
+
+              {/* Nomor WhatsApp (opsional) */}
+              <div>
+                <label className="block text-sm sm:text-[15px] font-bold text-slate-800 mb-2">
+                  Nomor WhatsApp <span className="text-xs sm:text-sm font-normal text-slate-500 italic">(opsional)</span>
+                </label>
+                <input
+                  type="tel"
+                  placeholder="Contoh: 081234567890"
+                  value={bizForm.whatsapp}
+                  onChange={(e) => {
+                    setBizForm((prev) => ({ ...prev, whatsapp: e.target.value }));
+                  }}
+                  className="w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border border-slate-200 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-slate-400"
+                />
               </div>
 
               {/* Instansi */}
@@ -3041,8 +3092,13 @@ export default function UpgradePage() {
                   placeholder="Nama universitas, fakultas, sekolah, atau instansi"
                   value={bizForm.institution}
                   onChange={(e) => {
-                    setBizForm({ ...bizForm, institution: e.target.value });
-                    if (bizErrors.institution) setBizErrors({ ...bizErrors, institution: false });
+                    const val = e.target.value;
+                    setBizForm((prev) => ({ ...prev, institution: val }));
+                    if (val.length > 30) {
+                      setBizErrors((prev) => ({ ...prev, institution: "Instansi maksimal 30 karakter" }));
+                    } else if (bizErrors.institution) {
+                      setBizErrors((prev) => ({ ...prev, institution: undefined }));
+                    }
                   }}
                   className={`w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border transition-all placeholder:text-slate-400 ${
                     bizErrors.institution
@@ -3051,7 +3107,7 @@ export default function UpgradePage() {
                   }`}
                 />
                 {bizErrors.institution && (
-                  <p className="text-xs text-red-500 mt-1.5 font-medium">Instansi wajib diisi</p>
+                  <p className="text-xs text-red-500 mt-1.5 font-medium">{bizErrors.institution}</p>
                 )}
               </div>
 
@@ -3065,8 +3121,13 @@ export default function UpgradePage() {
                   placeholder="Jelaskan kebutuhan atau tujuan penggunaan Alerin di instansi Anda..."
                   value={bizForm.purpose}
                   onChange={(e) => {
-                    setBizForm({ ...bizForm, purpose: e.target.value });
-                    if (bizErrors.purpose) setBizErrors({ ...bizErrors, purpose: false });
+                    const val = e.target.value;
+                    setBizForm((prev) => ({ ...prev, purpose: val }));
+                    if (val.length > 300) {
+                      setBizErrors((prev) => ({ ...prev, purpose: "Tujuan penggunaan Alerin maksimal 300 karakter" }));
+                    } else if (bizErrors.purpose) {
+                      setBizErrors((prev) => ({ ...prev, purpose: undefined }));
+                    }
                   }}
                   className={`w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border transition-all resize-y placeholder:text-slate-400 ${
                     bizErrors.purpose
@@ -3075,7 +3136,7 @@ export default function UpgradePage() {
                   }`}
                 />
                 {bizErrors.purpose && (
-                  <p className="text-xs text-red-500 mt-1.5 font-medium">Tujuan penggunaan Alerin wajib diisi</p>
+                  <p className="text-xs text-red-500 mt-1.5 font-medium">{bizErrors.purpose}</p>
                 )}
               </div>
 
@@ -3147,7 +3208,7 @@ export default function UpgradePage() {
                   })}
                 </div>
                 {bizErrors.features && (
-                  <p className="text-xs text-red-500 mt-2 font-medium">Pilih minimal 1 fitur yang ingin digunakan</p>
+                  <p className="text-xs text-red-500 mt-2 font-medium">{bizErrors.features}</p>
                 )}
               </div>
 
