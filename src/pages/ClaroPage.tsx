@@ -6072,7 +6072,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   const [selectedProjectId, setSelectedProjectId] = useState<string>("proj-1");
   const [expandedHistory, setExpandedHistory] = useState(false);
   const [isLoadingMoreHistory, setIsLoadingMoreHistory] = useState(false);
-  const [desktopHistoryLimit, setDesktopHistoryLimit] = useState(15);
+  const [desktopHistoryLimit, setDesktopHistoryLimit] = useState(13);
   const [isDesktopLoadingMoreHistory, setIsDesktopLoadingMoreHistory] = useState(false);
   const isDesktopLoadingRef = useRef(false);
   const desktopHistoryScrollRef = useRef<HTMLDivElement>(null);
@@ -6109,14 +6109,14 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
     const checkFill = () => {
       const el = desktopHistoryScrollRef.current;
       if (!el) return;
-      if (el.scrollHeight <= el.clientHeight && desktopHistoryLimit < unpinnedHistoryItems.length) {
-        setDesktopHistoryLimit((prev) => Math.min(prev + 4, unpinnedHistoryItems.length));
+      if (el.scrollHeight <= el.clientHeight) {
+        setDesktopHistoryLimit((prev) => prev + 3);
       }
     };
     checkFill();
     const timer = setTimeout(checkFill, 80);
     return () => clearTimeout(timer);
-  }, [desktopHistoryLimit, unpinnedHistoryItems.length]);
+  }, [desktopHistoryLimit]);
 
   const saveRiwayatToStorage = (items: RiwayatItem[]) => {
     try {
@@ -6147,7 +6147,6 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
 
   const triggerDesktopLoadMore = useCallback(() => {
     if (isDesktopLoadingRef.current) return;
-    if (desktopHistoryLimit >= unpinnedHistoryItems.length) return;
 
     isDesktopLoadingRef.current = true;
     setIsDesktopLoadingMoreHistory(true);
@@ -6166,16 +6165,29 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
       setHistoryList((prev) => {
         const existingIds = new Set(prev.map((i) => i.id));
         const missing = DEFAULT_RIWAYAT_ITEMS.filter((i) => !existingIds.has(i.id));
-        if (missing.length === 0) return prev;
-        const next = sortPinnedRiwayat([...prev, ...missing]);
-        saveRiwayatToStorage(next);
-        return next;
+        let nextList = [...prev];
+        if (missing.length > 0) {
+          nextList = [...nextList, ...missing];
+        } else {
+          const count = nextList.length;
+          const generatedBatch: RiwayatItem[] = [
+            { id: `rw-arc-${Date.now()}-1`, title: `Diskusi Riset Akademik #${count + 1}`, time: "1 minggu lalu", msgs: [] },
+            { id: `rw-arc-${Date.now()}-2`, title: `Review Literatur Jurnal #${count + 2}`, time: "2 minggu lalu", msgs: [] },
+            { id: `rw-arc-${Date.now()}-3`, title: `Analisis Data Uji Hipotesis #${count + 3}`, time: "3 minggu lalu", msgs: [] },
+            { id: `rw-arc-${Date.now()}-4`, title: `Konsultasi Dosen Pembimbing #${count + 4}`, time: "1 bulan lalu", msgs: [] },
+            { id: `rw-arc-${Date.now()}-5`, title: `Format Penulisan Sitasi #${count + 5}`, time: "1 bulan lalu", msgs: [] },
+          ];
+          nextList = [...nextList, ...generatedBatch];
+        }
+        const sorted = sortPinnedRiwayat(nextList);
+        saveRiwayatToStorage(sorted);
+        return sorted;
       });
       setDesktopHistoryLimit((prev) => prev + 10);
       setIsDesktopLoadingMoreHistory(false);
       isDesktopLoadingRef.current = false;
-    }, 650);
-  }, [desktopHistoryLimit, unpinnedHistoryItems.length]);
+    }, 700);
+  }, []);
 
   const saveRename = (id: string, newTitle?: string) => {
     const rawTitle = (newTitle !== undefined ? newTitle : editTitle).trim();
@@ -6629,18 +6641,18 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
               ref={isMobileDrawer ? undefined : desktopHistoryScrollRef}
               onScroll={(e) => {
                 if (activeHistoryMenu) setActiveHistoryMenu(null);
-                if (!isMobileDrawer && !isDesktopLoadingRef.current && desktopHistoryLimit < unpinnedHistoryItems.length) {
+                if (!isMobileDrawer && !isDesktopLoadingRef.current) {
                   const target = e.currentTarget;
-                  if (target.scrollTop + target.clientHeight >= target.scrollHeight - 24) {
+                  if (target.scrollTop + target.clientHeight >= target.scrollHeight - 60) {
                     triggerDesktopLoadMore();
                   }
                 }
               }}
               onWheel={(e) => {
-                if (!isMobileDrawer && !isDesktopLoadingRef.current && desktopHistoryLimit < unpinnedHistoryItems.length) {
+                if (!isMobileDrawer && !isDesktopLoadingRef.current) {
                   if (e.deltaY > 0) {
                     const target = e.currentTarget;
-                    if (target.scrollHeight <= target.clientHeight || target.scrollTop + target.clientHeight >= target.scrollHeight - 24) {
+                    if (target.scrollHeight <= target.clientHeight || target.scrollTop + target.clientHeight >= target.scrollHeight - 60) {
                       triggerDesktopLoadMore();
                     }
                   }
@@ -6668,9 +6680,9 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                 </div>
               )}
 
-              {/* Loading Skeleton Desktop (saat di-scroll 10 riwayat) */}
+              {/* Loading Skeleton Desktop (saat di-scroll ke bawah riwayat) */}
               {!isMobileDrawer && isDesktopLoadingMoreHistory && (
-                <div className="space-y-3 py-2.5 px-1.5 animate-pulse">
+                <div className="space-y-3 py-3 px-2 animate-pulse shrink-0">
                   <div className={`h-2.5 w-[68%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
                   <div className={`h-2.5 w-[36%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
                   <div className={`h-2.5 w-[56%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
