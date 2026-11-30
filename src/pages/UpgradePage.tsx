@@ -3273,12 +3273,11 @@ export default function UpgradePage() {
                 </div>
 
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                  Berhasil mengirim. Mohon ditunggu maksimal 3x24 jam
+                  Berhasil terkirim. Mohon ditunggu maksimal 7 hari kerja.
                 </h3>
 
                 <p className="text-xs sm:text-[13px] text-slate-600 mt-2.5 leading-relaxed">
-                  Data formulir Anda telah otomatis dikirim ke email{" "}
-                  <strong className="text-slate-900 font-semibold">admin@alerin.id</strong>. Tim Alerin akan segera meninjau dan menghubungi Anda kembali.
+                  Terimakasih telah mempercayakan kebutuhan Akademik Anda dengan Alerin. Kami akan segera menghubungi Anda kembali melalui Email atau Nomor WhatsApp yang dikirimkan.
                 </p>
 
                 <button
