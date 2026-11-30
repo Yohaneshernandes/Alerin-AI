@@ -5328,189 +5328,186 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
 // ─── Upgrade modal ────────────────────────────────────────────────────────────
 function UpgradeModal({ onClose, onToast }: { onClose: () => void; onToast: (m: string) => void }) {
   const navigate = useNavigate();
-  const plans = [
-    {
-      id: "gratis", name: "Gratis", tagline: "Mulai tanpa biaya",
-      desc: "Coba semua fitur dasar Alerin dan rasakan bagaimana AI bisa membantu perkuliahanmu.",
-      price: 0, current: true,
-      cta: "Paket saat ini",
-      features: [
-        "20 kredit per bulan",
-        "Percakapan akademik dasar",
-        "3 proyek tersimpan",
-        "QUIZLAB terbatas (5 sesi)",
-        "Cari Jurnal & Cari Judul",
-        "Parafrase Online terbatas",
-      ],
-      accent: "#4f46e5",
-    },
-    {
-      id: "pro", name: "Alerin Pro", tagline: "Asisten kampus penuh",
-      desc: "Akses semua fitur tanpa batas. Ideal untuk mahasiswa yang aktif mengerjakan skripsi atau tugas besar.",
-      price: 49000, current: false,
-      cta: "Upgrade ke Pro",
-      popular: true,
-      features: [
-        "200 kredit per bulan",
-        "Semua fitur Alerin tanpa batas",
-        "Proyek tersimpan tak terbatas",
-        "QUIZLAB penuh & adaptive",
-        "Upload PDF & DOCX",
-        "Mode Profesor & Berpikir",
-        "Cari Jurnal prioritas (Scopus Q1)",
-        "Outline skripsi otomatis",
-      ],
-      accent: "#2563eb",
-    },
-    {
-      id: "kampus", name: "Alerin Max", tagline: "Daya penuh + mentor",
-      desc: "Untuk mahasiswa tingkat akhir yang butuh pendampingan nyata dari mentor akademik berpengalaman.",
-      price: 99000, current: false,
-      cta: "Mulai Alerin Max",
-      features: [
-        "500 kredit per bulan",
-        "Semua fitur Pro",
-        "Konsultasi Mentor 2× / bulan",
-        "Laporan progres akademik",
-        "Review skripsi oleh mentor",
-        "Prioritas dukungan 24 jam",
-        "Akses fitur beta eksklusif",
-        "Tanpa iklan",
-      ],
-      accent: "#7c3aed",
-    },
-  ];
+  const [activeTier, setActiveTier] = useState<"plus" | "pro">("plus");
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
 
-  const fmt = (n: number) => n === 0 ? "Rp 0" : `Rp ${n.toLocaleString("id-ID")}`;
+  const plans = {
+    plus: {
+      name: "Alerin Plus",
+      badge: "Favorit Mahasiswa",
+      desc: "Akses esensial fitur AI Alerin untuk kelancaran tugas kuliah, outline skripsi, dan referensi akademik.",
+      monthlyPrice: "Rp49.000",
+      yearlyPrice: "Rp468.000",
+      features: [
+        "Akses 4 fitur utama Alerin (Chat, Jurnal, Skripsi, Parafrase)",
+        "Pencarian jurnal terindeks Scopus & SINTA",
+        "Bimbingan outline & revisi Bab 1 - 5",
+        "Parafrase naskah akademik bebas plagiasi",
+        "Kuota 200 kredit per bulan",
+      ],
+      cta: "Pilih Alerin Plus",
+    },
+    pro: {
+      name: "Alerin Pro",
+      badge: "✦ Akses Penuh & Prioritas Tertinggi",
+      desc: "Performa maksimal tanpa batas kuota dengan respons tercepat dan analisis riset mendalam.",
+      monthlyPrice: "Rp99.000",
+      yearlyPrice: "Rp948.000",
+      features: [
+        "Semua kemampuan Alerin Plus tanpa batasan",
+        "Prioritas komputasi & respons AI tercepat",
+        "Upload dan parafrase naskah hingga 10.000 kata",
+        "Matriks sintesis jurnal otomatis & sitasi instan",
+        "Kuota tak terbatas untuk bimbingan & riset intensif",
+      ],
+      cta: "Upgrade ke Alerin Pro",
+    },
+  };
+
+  const currentPlan = plans[activeTier];
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-start md:items-center justify-center overflow-y-auto py-4 md:py-8 px-3"
-      style={{ background: "rgba(15,23,42,0.55)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
-      onClick={onClose}>
-      <div className="w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-2xl" style={{ boxShadow: "0 32px 80px rgba(37,99,235,0.15), 0 8px 32px rgba(0,0,0,0.12)" }} onClick={e => e.stopPropagation()}>
-
+    <div
+      className="fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto p-4 backdrop-blur-md bg-slate-950/50"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl transition-all"
+        style={{ boxShadow: "0 24px 60px rgba(15,23,42,0.18)" }}
+        onClick={e => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="px-6 pt-6 pb-0">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "linear-gradient(135deg,#3b82f6,#6366f1)" }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                </div>
-                <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Upgrade Alerin</span>
-              </div>
-              <h2 className="font-display font-800 text-xl md:text-2xl text-slate-900">Pilih paket yang tepat untukmu</h2>
-              <p className="text-slate-500 text-sm mt-1">Mulai gratis, upgrade kapan saja</p>
-            </div>
-            <button onClick={onClose}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0 mt-1">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <div className="relative border-b border-slate-100 px-6 pt-6 pb-4">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition-colors cursor-pointer"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </span>
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-600">Upgrade Langganan</span>
+          </div>
+          <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900">Katalog Paket Alerin</h2>
+          <p className="mt-0.5 text-xs text-slate-500">Pilih paket terbaik untuk mendukung seluruh proses akademikmu.</p>
+
+          {/* Segmented Tab View: Alerin Plus vs Alerin Pro */}
+          <div className="mt-4 flex rounded-xl bg-slate-100 p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTier("plus")}
+              className={`flex-1 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                activeTier === "plus"
+                  ? "bg-white text-blue-600 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Alerin Plus
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTier("pro")}
+              className={`flex-1 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                activeTier === "pro"
+                  ? "bg-slate-900 text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Alerin Pro
             </button>
           </div>
         </div>
 
-        {/* Cards */}
-        <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-3">
-          {plans.map((p) => (
-            <div key={p.id}
-              className="relative rounded-2xl flex flex-col overflow-hidden"
-              style={p.popular ? {
-                background: "linear-gradient(155deg,#1e40af 0%,#2563eb 55%,#4f46e5 100%)",
-                boxShadow: "0 8px 32px rgba(37,99,235,0.35)",
-              } : {
-                background: "#f8fafc",
-                border: "1.5px solid #e2e8f0",
-              }}>
-
-              {/* Popular badge */}
-              {p.popular && (
-                <div className="absolute top-4 right-4">
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold text-blue-700 border border-blue-200" style={{ background: "rgba(255,255,255,0.92)" }}>
-                    ✦ POPULER
-                  </span>
-                </div>
-              )}
-
-              <div className="p-5 flex flex-col flex-1">
-                {/* Tier label */}
-                <p className="text-[10px] font-bold uppercase tracking-widest mb-1.5"
-                  style={{ color: p.popular ? "rgba(191,219,254,0.85)" : p.id === "kampus" ? "#7c3aed" : "#2563eb" }}>
-                  {p.name}
-                </p>
-
-                {/* Tagline */}
-                <p className="font-display font-800 text-lg leading-tight mb-2"
-                  style={{ color: p.popular ? "#fff" : "#0f172a" }}>
-                  {p.tagline}
-                </p>
-
-                {/* Desc */}
-                <p className="text-xs leading-relaxed mb-5"
-                  style={{ color: p.popular ? "rgba(191,219,254,0.8)" : "#64748b" }}>
-                  {p.desc}
-                </p>
-
-                {/* Price */}
-                <div className="mb-5">
-                  <div className="flex items-baseline gap-0.5">
-                    <span className="text-sm font-bold" style={{ color: p.popular ? "#93c5fd" : "#64748b" }}>Rp</span>
-                    <span className="font-display font-800 text-3xl ml-0.5"
-                      style={{ color: p.popular ? "#fff" : "#0f172a" }}>
-                      {p.price === 0 ? "0" : (p.price / 1000).toLocaleString("id-ID") + ".000"}
-                    </span>
-                    <span className="text-xs ml-1" style={{ color: p.popular ? "rgba(147,197,253,0.7)" : "#94a3b8" }}>/bulan</span>
-                  </div>
-                </div>
-
-                {/* CTA */}
-                <button
-                  onClick={() => { if (!p.current) { onClose(); navigate("/upgrade"); } }}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold transition-all mb-5"
-                  style={p.current
-                    ? { background: "#e2e8f0", color: "#94a3b8", cursor: "default" }
-                    : p.popular
-                      ? { background: "#fff", color: "#1d4ed8", boxShadow: "0 2px 12px rgba(0,0,0,0.15)" }
-                      : p.id === "kampus"
-                        ? { background: "linear-gradient(135deg,#7c3aed,#6366f1)", color: "#fff", boxShadow: "0 2px 12px rgba(99,102,241,0.3)" }
-                        : { background: "linear-gradient(135deg,#3b82f6,#6366f1)", color: "#fff", boxShadow: "0 2px 12px rgba(59,130,246,0.3)" }}>
-                  {p.current ? "Paket saat ini" : `✦ ${p.cta}`}
-                </button>
-
-                {/* Divider */}
-                <div className="mb-4" style={{ height: "1px", background: p.popular ? "rgba(255,255,255,0.15)" : "#e2e8f0" }} />
-
-                {/* Features label */}
-                <p className="text-[10px] font-bold uppercase tracking-wider mb-3"
-                  style={{ color: p.popular ? "rgba(147,197,253,0.75)" : "#94a3b8" }}>
-                  {p.id === "gratis" ? "Termasuk:" : p.id === "pro" ? "Semua Gratis, ditambah:" : "Semua Pro, ditambah:"}
-                </p>
-
-                {/* Feature list */}
-                <ul className="space-y-2 flex-1">
-                  {p.features.map(f => (
-                    <li key={f} className="flex items-start gap-2 text-xs"
-                      style={{ color: p.popular ? "rgba(219,234,254,0.9)" : "#475569" }}>
-                      <span className="shrink-0 w-4 h-4 rounded-full flex items-center justify-center mt-0.5"
-                        style={{ background: p.popular ? "rgba(255,255,255,0.15)" : p.id === "kampus" ? "#ede9fe" : "#eff6ff" }}>
-                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none"
-                          stroke={p.popular ? "#fff" : p.id === "kampus" ? "#7c3aed" : "#3b82f6"} strokeWidth="3">
-                          <path d="M20 6L9 17l-5-5"/>
-                        </svg>
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+        {/* Plan Body */}
+        <div className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                activeTier === "pro" ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-700"
+              }`}>
+                {currentPlan.badge}
+              </span>
+              <p className="mt-1 text-sm font-bold text-slate-900">{currentPlan.name}</p>
             </div>
-          ))}
-        </div>
+            {/* Cycle toggle: 1 Bulan / 1 Tahun */}
+            <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("monthly")}
+                className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                  billingCycle === "monthly" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                1 Bulan
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("yearly")}
+                className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                  billingCycle === "yearly" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                1 Tahun
+              </button>
+            </div>
+          </div>
 
-        {/* Footer */}
-        <div className="px-6 pb-5 flex items-center justify-center gap-4">
-          <p className="text-center text-xs text-slate-400">
-            🔒 Pembayaran aman · Batalkan kapan saja · Tanpa biaya tersembunyi
-          </p>
+          {/* Pricing info */}
+          <div className="mt-4 flex items-baseline gap-1.5">
+            <span className="text-3xl font-extrabold text-slate-900">
+              {billingCycle === "monthly" ? currentPlan.monthlyPrice : currentPlan.yearlyPrice}
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              {billingCycle === "monthly" ? "/bulan" : "/tahun"}
+            </span>
+            {billingCycle === "yearly" && (
+              <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                Hemat 20%
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-slate-500">{currentPlan.desc}</p>
+
+          {/* Feature points */}
+          <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Keunggulan Paket:</p>
+            {currentPlan.features.map(feat => (
+              <div key={feat} className="flex items-start gap-2.5 text-xs text-slate-700">
+                <svg className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+                <span>{feat}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Primary CTA */}
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate(`/upgrade?tier=${activeTier}&dur=${billingCycle === "yearly" ? "1y" : "30d"}`);
+              }}
+              className={`w-full rounded-xl py-3 text-sm font-bold text-white transition-all shadow-md cursor-pointer ${
+                activeTier === "pro"
+                  ? "bg-slate-900 hover:bg-slate-800 active:scale-98"
+                  : "bg-blue-600 hover:bg-blue-700 active:scale-98"
+              }`}
+            >
+              {currentPlan.cta}
+            </button>
+            <p className="mt-2 text-center text-[10.5px] text-slate-400">
+              Tanpa biaya tersembunyi. Pembayaran aman via QRIS, Virtual Account, dan E-Wallet.
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -5991,10 +5988,10 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   }, [showToast]);
 
   useEffect(() => {
-    const handleOpenUpgrade = () => navigate("/upgrade");
+    const handleOpenUpgrade = () => setUpgradeOpen(true);
     window.addEventListener("alerin-open-upgrade", handleOpenUpgrade);
     return () => window.removeEventListener("alerin-open-upgrade", handleOpenUpgrade);
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -6540,7 +6537,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
             <button
               type="button"
               onClick={() => {
-                navigate("/upgrade");
+                setUpgradeOpen(true);
               }}
               className="h-10 px-4 py-2 rounded-full border border-slate-200/90 bg-white/70 hover:bg-blue-50/50 text-blue-600 flex items-center gap-1.5 shrink-0 shadow-xs active:scale-95 transition-all cursor-pointer"
             >
@@ -7209,7 +7206,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
             <button
               type="button"
               onClick={() => {
-                navigate("/upgrade");
+                setUpgradeOpen(true);
               }}
               className={`h-[46px] px-4 rounded-full backdrop-blur-md border flex items-center gap-2 transition-colors shrink-0 cursor-pointer active:scale-95 ${
                 isDarkTheme
@@ -24838,6 +24835,34 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
   const [packageModalOpen, setPackageModalOpen] = useState(false);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [upgradeBillingCycle, setUpgradeBillingCycle] = useState<"monthly" | "yearly">("yearly");
+  const [upgradeActiveTab, setUpgradeActiveTab] = useState<"plus" | "pro">("plus");
+  const [accountPlan, setAccountPlan] = useState<"free" | "plus" | "pro">(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("alerin_user_package") || localStorage.getItem("alerin_user_plan") || localStorage.getItem("alerin_profile_plan");
+        if (saved && saved.toLowerCase().includes("pro")) return "pro";
+        if (saved && (saved.toLowerCase().includes("free") || saved.toLowerCase().includes("gratis"))) return "free";
+      } catch {}
+    }
+    return "plus";
+  });
+
+  useEffect(() => {
+    const handlePlanChange = () => {
+      try {
+        const saved = localStorage.getItem("alerin_user_package") || localStorage.getItem("alerin_user_plan");
+        if (saved && saved.toLowerCase().includes("pro")) setAccountPlan("pro");
+        else if (saved && (saved.toLowerCase().includes("free") || saved.toLowerCase().includes("gratis"))) setAccountPlan("free");
+        else if (saved && saved.toLowerCase().includes("plus")) setAccountPlan("plus");
+      } catch {}
+    };
+    window.addEventListener("alerin_plan_change", handlePlanChange);
+    return () => window.removeEventListener("alerin_plan_change", handlePlanChange);
+  }, []);
+
+  const isProUser = accountPlan === "pro";
+  const isFreeUser = accountPlan === "free";
+  const isPlusUser = accountPlan === "plus" || (!isProUser && !isFreeUser);
   const [profilePhoto, setProfilePhoto] = useState(() => (
     typeof window !== "undefined" ? window.localStorage.getItem("alerin-profile-photo") || "" : ""
   ));
@@ -25161,21 +25186,24 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   <img src="/assets/7052b.png" alt="" className="h-12 w-12 shrink-0 object-contain" />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-base font-bold text-slate-900">Alerin Plus</p>
+                      <p className="text-base font-bold text-slate-900">{isProUser ? "Alerin Pro" : isFreeUser ? "Alerin Gratis" : "Alerin Plus"}</p>
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Aktif</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">Paket bulanan</p>
+                    <p className="mt-1 text-xs text-slate-500">Paket 1 bulan</p>
                   </div>
                 </div>
-                <p className="shrink-0 text-right text-base font-bold text-slate-900">Rp49.000<span className="block text-[11px] font-medium text-slate-400">per bulan</span></p>
+                <p className="shrink-0 text-right text-base font-bold text-slate-900">
+                  {isProUser ? "Rp99.000" : isFreeUser ? "Rp0" : "Rp49.000"}
+                  <span className="block text-[11px] font-medium text-slate-400">/bulan</span>
+                </p>
               </div>
 
               <dl className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 px-4">
                 {[
-                  ["Status langganan", "Aktif"],
-                  ["Tanggal mulai", "30 Desember 2025"],
-                  ["Tagihan berikutnya", "30 Desember 2026"],
-                  ["Metode pembayaran", "Visa •••• 2048"],
+                  ["Status Paket", "Aktif"],
+                  ["Tanggal Mulai", "30 Desember 2025"],
+                  ["Tanggal Berakhir", "30 Desember 2026"],
+                  ["Metode pembayaran", isFreeUser ? "Gratis" : "Visa •••• 2048"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-xs text-slate-500">{label}</dt>
@@ -25198,42 +25226,30 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
 
               <div className="mt-6 border-t border-slate-200 pt-5">
                 <p className="text-sm font-bold text-[#1D293D]">Tindakan paket</p>
-                <div className="mt-3 space-y-3">
-                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">Batalkan Langganan</p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-500">Hentikan perpanjangan otomatis. Paket tetap aktif sampai 30 Desember 2026.</p>
+                <div className="mt-3">
+                  {!isProUser ? (
+                    <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-800">Upgrade ke Alerin Pro</p>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-500">Tingkatkan kuota akses dan nikmati dukungan bimbingan akademik tanpa batas.</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPackageModalOpen(false);
+                          setUpgradeModalOpen(true);
+                        }}
+                        className="shrink-0 rounded-lg bg-[#347CEA] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-700 shadow-sm cursor-pointer"
+                      >
+                        Upgrade
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPackageModalOpen(false);
-                        setNotice("Perpanjangan otomatis berhasil dibatalkan.");
-                        window.setTimeout(() => setNotice(""), 2600);
-                      }}
-                      className="shrink-0 rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-                    >
-                      Batalkan Langganan
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">Batalkan Paket</p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-500">Akhiri paket sekarang. Akun akan kembali ke Alerin Basic dan benefit Plus langsung berhenti.</p>
+                  ) : (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
+                      <p className="text-xs font-semibold text-slate-700">Anda telah berada di paket tertinggi (Alerin Pro).</p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">Seluruh fitur akademik dan prioritas performa maksimal telah aktif.</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPackageModalOpen(false);
-                        setNotice("Permintaan pembatalan paket berhasil dikirim.");
-                        window.setTimeout(() => setNotice(""), 2600);
-                      }}
-                      className="shrink-0 rounded-lg border border-[#D33D3D] bg-[#D33D3D] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#bd3434]"
-                    >
-                      Batalkan Paket
-                    </button>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -25251,88 +25267,153 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
             if (event.target === event.currentTarget) setUpgradeModalOpen(false);
           }}
         >
-          <div className="my-auto w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="relative px-6 pb-6 pt-5">
+          <div className="my-auto w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+            <div className="relative border-b border-slate-100 px-6 pt-6 pb-4">
               <button
                 type="button"
                 onClick={() => setUpgradeModalOpen(false)}
                 aria-label="Tutup pilihan paket"
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M18 6 6 18M6 6l12 12" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
 
-              <div className="text-center">
-                <div className="mx-auto mt-6 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-blue-100 bg-blue-50 shadow-sm">
-                  <img src="/assets/73c1a.png" alt="Logo Alerin" className="h-full w-full object-cover" />
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-600">Upgrade Langganan</span>
+              </div>
+              <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900">Katalog Paket Alerin</h2>
+              <p className="mt-0.5 text-xs text-slate-500">Pilih paket terbaik untuk mendukung seluruh proses akademikmu.</p>
+
+              {/* Segmented Tab View: Alerin Plus vs Alerin Pro */}
+              <div className="mt-4 flex rounded-xl bg-slate-100 p-1">
+                <button
+                  type="button"
+                  onClick={() => setUpgradeActiveTab("plus")}
+                  className={`flex-1 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                    upgradeActiveTab === "plus"
+                      ? "bg-white text-blue-600 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Alerin Plus
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUpgradeActiveTab("pro")}
+                  className={`flex-1 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                    upgradeActiveTab === "pro"
+                      ? "bg-slate-900 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Alerin Pro
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                    upgradeActiveTab === "pro" ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-700"
+                  }`}>
+                    {upgradeActiveTab === "pro" ? "✦ Akses Penuh & Prioritas Tertinggi" : "Favorit Mahasiswa"}
+                  </span>
+                  <p className="mt-1 text-sm font-bold text-slate-900">
+                    {upgradeActiveTab === "pro" ? "Alerin Pro" : "Alerin Plus"}
+                  </p>
                 </div>
-              <p className="mt-4 text-[18px] font-bold text-slate-800">Buka semua fitur Alerin</p>
-                <p className="mt-1 text-xs leading-5 text-slate-500">Dapatkan dukungan penuh untuk belajar, riset, dan menyelesaikan target akademikmu.</p>
+                {/* Cycle toggle: 1 Bulan / 1 Tahun */}
+                <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setUpgradeBillingCycle("monthly")}
+                    className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                      upgradeBillingCycle === "monthly" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    1 Bulan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUpgradeBillingCycle("yearly")}
+                    className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                      upgradeBillingCycle === "yearly" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    1 Tahun
+                  </button>
+                </div>
               </div>
 
-              <div className="mt-6 space-y-4">
-                {[
-                  ["Akses tanpa batas", "Gunakan seluruh fitur Alerin tanpa batas harian."],
-                  ["Mentor akademik", "Dapatkan sesi pendampingan untuk tugas dan penelitian."],
-                  ["Prioritas tertinggi", "Respons lebih cepat dan review dokumen lanjutan."],
-                ].map(([title, description], index) => (
-                  <div key={title} className="flex items-start gap-3">
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${index < 3 ? "bg-[#558FDF] text-white" : "bg-blue-50 text-[#347CEA]"}`}>
-                      {index === 0 ? (
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2"><path d="M5 12h14M12 5v14" /></svg>
-                      ) : index === 1 ? (
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-                      ) : (
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2"><path d="m13 2-2 7h7l-9 13 2-9H4z" /></svg>
-                      )}
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">{title}</p>
-                      <p className="mt-0.5 text-xs leading-5 text-slate-500">{description}</p>
-                    </div>
+              <div className="mt-4 flex items-baseline gap-1.5">
+                <span className="text-3xl font-extrabold text-slate-900">
+                  {upgradeActiveTab === "pro"
+                    ? upgradeBillingCycle === "monthly" ? "Rp99.000" : "Rp948.000"
+                    : upgradeBillingCycle === "monthly" ? "Rp49.000" : "Rp468.000"}
+                </span>
+                <span className="text-xs text-slate-500 font-medium">
+                  {upgradeBillingCycle === "monthly" ? "/bulan" : "/tahun"}
+                </span>
+                {upgradeBillingCycle === "yearly" && (
+                  <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                    Hemat 20%
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Keunggulan Paket:</p>
+                {(upgradeActiveTab === "pro"
+                  ? [
+                      "Semua kemampuan Alerin Plus tanpa batasan",
+                      "Prioritas komputasi & respons AI tercepat",
+                      "Upload dan parafrase naskah hingga 10.000 kata",
+                      "Matriks sintesis jurnal otomatis & sitasi instan",
+                      "Kuota tak terbatas untuk bimbingan & riset intensif",
+                    ]
+                  : [
+                      "Akses 4 fitur utama Alerin (Chat, Jurnal, Skripsi, Parafrase)",
+                      "Pencarian jurnal terindeks Scopus & SINTA",
+                      "Bimbingan outline & revisi Bab 1 - 5",
+                      "Parafrase naskah akademik bebas plagiasi",
+                      "Kuota 200 kredit per bulan",
+                    ]
+                ).map(feat => (
+                  <div key={feat} className="flex items-start gap-2.5 text-xs text-slate-700">
+                    <svg className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <path d="m5 12 4 4L19 6" />
+                    </svg>
+                    <span>{feat}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                {[
-                  { id: "monthly" as const, label: "Bulanan", price: "Rp99.000", caption: "Ditagih setiap bulan" },
-                  { id: "yearly" as const, label: "Tahunan", price: "Rp990.000", caption: "Hemat Rp198.000" },
-                ].map(option => {
-                  const active = upgradeBillingCycle === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => setUpgradeBillingCycle(option.id)}
-                      className={`rounded-xl border p-4 text-left transition-colors ${active ? "border-[#347CEA] bg-blue-50/50" : "border-slate-200 bg-white hover:border-blue-200"}`}
-                    >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-slate-600">{option.label}</span>
-                        <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${active ? "border-[#347CEA]" : "border-slate-300"}`}>
-                          {active && <span className="h-2 w-2 rounded-full bg-[#347CEA]" />}
-                        </span>
-                      </span>
-                      <span className="mt-3 block text-base font-bold text-slate-900">{option.price}</span>
-                      <span className={`mt-1 block text-[10px] ${active && option.id === "yearly" ? "font-semibold text-[#347CEA]" : "text-slate-400"}`}>{option.caption}</span>
-                    </button>
-                  );
-                })}
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUpgradeModalOpen(false);
+                    navigate(`/upgrade?tier=${upgradeActiveTab}&dur=${upgradeBillingCycle === "yearly" ? "1y" : "30d"}`);
+                  }}
+                  className={`w-full rounded-xl py-3 text-sm font-bold text-white transition-all shadow-md cursor-pointer ${
+                    upgradeActiveTab === "pro"
+                      ? "bg-slate-900 hover:bg-slate-800 active:scale-98"
+                      : "bg-blue-600 hover:bg-blue-700 active:scale-98"
+                  }`}
+                >
+                  {upgradeActiveTab === "pro" ? "Upgrade ke Alerin Pro" : "Pilih Alerin Plus"}
+                </button>
+                <p className="mt-2 text-center text-[10.5px] text-slate-400">
+                  Tanpa biaya tersembunyi. Pembayaran aman via QRIS, Virtual Account, dan E-Wallet.
+                </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setUpgradeModalOpen(false);
-                  navigate("/upgrade");
-                }}
-                className="mt-5 w-full rounded-xl bg-[#347CEA] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-blue-700"
-              >
-                Upgrade Sekarang
-              </button>
-              <p className="mt-3 text-center text-[11px] leading-5 text-slate-400">Batalkan kapan saja. Paket diperpanjang otomatis sesuai periode yang dipilih.</p>
             </div>
           </div>
         </div>
@@ -26023,8 +26104,8 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                         <div className="flex items-center gap-4">
                           <img src="/assets/7052b.png" alt="Alerin Plus" className="h-16 w-16 shrink-0 object-contain" />
                           <div>
-                            <p className="font-display text-xl font-bold text-slate-900">Alerin Plus</p>
-                            <p className="mt-1 text-xs text-slate-500">Aktif sampai 30 Desember 2026</p>
+                            <p className="font-display text-xl font-bold text-slate-900">{isProUser ? "Alerin Pro" : isFreeUser ? "Alerin Gratis" : "Alerin Plus"}</p>
+                            <p className="mt-1 text-xs text-slate-500">Tanggal Berakhir: 30 Desember 2026</p>
                           </div>
                         </div>
                         <div className="mt-5 space-y-2">
@@ -26267,19 +26348,21 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                       <div className="flex items-center gap-3">
                         <img src="/assets/7052b.png" alt="Alerin Plus" className="h-16 w-16 shrink-0 object-contain" />
                         <div>
-                          <p className="font-display text-xl font-bold text-slate-900">Paket Alerin Plus</p>
+                          <p className="font-display text-xl font-bold text-slate-900">{isProUser ? "Paket Alerin Pro" : isFreeUser ? "Paket Alerin Gratis" : "Paket Alerin Plus"}</p>
                           <span className="mt-2 inline-flex rounded-full border border-solid border-[#558FDF] bg-[#558FDF] px-2 py-0.5 text-[10px] font-bold text-white">
-                            Masa Aktif Sampai 30 Desember 2026
+                            Tanggal Berakhir: 30 Desember 2026
                           </span>
                         </div>
                       </div>
                       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-                        <button type="button" onClick={() => setPackageModalOpen(true)} className="flex items-center justify-center rounded-lg border border-[#347CEA] bg-white px-5 py-3 text-xs font-bold uppercase text-[#347CEA] transition-colors hover:bg-blue-50">
+                        <button type="button" onClick={() => setPackageModalOpen(true)} className="flex items-center justify-center rounded-lg border border-[#347CEA] bg-white px-5 py-3 text-xs font-bold uppercase text-[#347CEA] transition-colors hover:bg-blue-50 cursor-pointer">
                           Kelola Paket
                         </button>
-                        <button type="button" onClick={() => navigate("/upgrade")} className="flex items-center justify-center rounded-lg bg-[#347CEA] px-5 py-3 text-xs font-bold uppercase text-white transition-colors hover:bg-blue-700">
-                          Upgrade Paket
-                        </button>
+                        {!isProUser && (
+                          <button type="button" onClick={() => setUpgradeModalOpen(true)} className="flex items-center justify-center rounded-lg bg-[#347CEA] px-5 py-3 text-xs font-bold uppercase text-white transition-colors hover:bg-blue-700 cursor-pointer">
+                            Upgrade Paket
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
