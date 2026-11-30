@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, Link, useSearchParams, useLocation } from "react-router";
 import PlusBadgeIcon from "@/components/PlusBadgeIcon";
 import AlerinBusinessModal from "@/components/AlerinBusinessModal";
 import SaranLaporanModal from "@/components/SaranLaporanModal";
@@ -534,6 +534,34 @@ function UpgradeNotifModal({
 
 export default function UpgradePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+
+  const targetFeature = useMemo(() => {
+    const qFeature = searchParams.get("feature") || (location.state as any)?.feature;
+    if (!qFeature) return null;
+    const lower = String(qFeature).toLowerCase().trim();
+    if (FEATURE_KEYS.includes(lower)) return lower;
+    return null;
+  }, [searchParams, location.state]);
+
+  const targetTier = useMemo(() => {
+    const qTier = searchParams.get("tier") || (location.state as any)?.tier;
+    if (qTier === "pro") return "pro";
+    if (qTier === "plus") return "plus";
+    return null;
+  }, [searchParams, location.state]);
+
+  const targetDuration = useMemo(() => {
+    const qDur = searchParams.get("dur") || searchParams.get("duration") || (location.state as any)?.duration;
+    if (qDur === "7d" || qDur === "30d" || qDur === "1y") return qDur;
+    return null;
+  }, [searchParams, location.state]);
+
+  const shouldAutoCheckout = useMemo(() => {
+    const qCheckout = searchParams.get("checkout") || (location.state as any)?.checkout;
+    return qCheckout === "true" || (targetFeature !== null && qCheckout !== "false");
+  }, [searchParams, location.state, targetFeature]);
 
   const [toast, setToast] = useState<string | { title: string; description?: string } | null>(null);
   const showToast = useCallback(
@@ -544,14 +572,14 @@ export default function UpgradePage() {
   );
 
   // State
-  const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">("30d");
-  const [currentTier, setCurrentTier] = useState<"plus" | "pro">("plus");
-  const [featureTiers, setFeatureTiers] = useState<Record<string, "plus" | "pro">>({
-    chat: "plus",
-    jurnal: "plus",
-    skripsi: "plus",
-    parafrase: "plus",
-  });
+  const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">(() => targetDuration || "30d");
+  const [currentTier, setCurrentTier] = useState<"plus" | "pro">(() => targetTier || "plus");
+  const [featureTiers, setFeatureTiers] = useState<Record<string, "plus" | "pro">>(() => ({
+    chat: targetFeature === "chat" && targetTier ? targetTier : "plus",
+    jurnal: targetFeature === "jurnal" && targetTier ? targetTier : "plus",
+    skripsi: targetFeature === "skripsi" && targetTier ? targetTier : "plus",
+    parafrase: targetFeature === "parafrase" && targetTier ? targetTier : "plus",
+  }));
   const [openDropdown, setOpenDropdown] = useState<"7d" | "30d" | "1y" | null>(null);
   const [businessModalOpen, setBusinessModalOpen] = useState(false);
 
@@ -672,9 +700,24 @@ export default function UpgradePage() {
     return () => window.removeEventListener("click", handleOutsideClick);
   }, []);
 
-  const [selectedFeatures, setSelectedFeatures] = useState<Set<string>>(
-    () => new Set(["skripsi", "parafrase"])
-  );
+  const [selectedFeatures, setSelectedFeatures] = useState<Set<string>>(() => {
+    if (targetFeature) {
+      return new Set([targetFeature]);
+    }
+    return new Set(["skripsi", "parafrase"]);
+  });
+
+  useEffect(() => {
+    if (targetFeature) {
+      setSelectedFeatures(new Set([targetFeature]));
+      if (targetTier) {
+        setFeatureTiers((prev) => ({ ...prev, [targetFeature]: targetTier }));
+      }
+      if (shouldAutoCheckout) {
+        setIsCheckoutModalOpen(true);
+      }
+    }
+  }, [targetFeature, targetTier, shouldAutoCheckout]);
 
   const activeOverallTier = useMemo<"plus" | "pro" | "mixed">(() => {
     const selectedList = Array.from(selectedFeatures);
@@ -750,7 +793,7 @@ export default function UpgradePage() {
 
 
   const [activeModalFeatureKey, setActiveModalFeatureKey] = useState<string | null>(null);
-  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
+  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState<boolean>(() => shouldAutoCheckout);
   const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
   const [mobilePaymentType, setMobilePaymentType] = useState<"qris" | "va_bca" | "shopeepay" | "card" | "gopay" | "akulaku">("qris");
   const [bcaGuideTab, setBcaGuideTab] = useState<"atm" | "klikbca" | "mbca" | null>("atm");

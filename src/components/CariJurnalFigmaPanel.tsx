@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type UIEvent } from "react";
+import { useNavigate } from "react-router";
 import PlusBadgeIcon from "./PlusBadgeIcon";
 
 type JournalView = "home" | "collection" | "riwayat";
@@ -3006,6 +3007,7 @@ const journalPlanFeatures: JournalPlanFeature[] = [
 ];
 
 function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const navigate = useNavigate();
   const [selectedPlan, setSelectedPlan] = useState<PlanKey>("plus");
   const activePlanKey: PlanKey = "plus";
 
@@ -3122,30 +3124,29 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
               </svg>
               Paket Saat Ini
             </button>
-          ) : selectedPlan === "pro" ? (
-            <button
-              type="button"
-              onClick={() => {
-                window.alert("Upgrade ke Paket Pro Alerin Jurnal diproses.");
-                onClose();
-              }}
-              className="flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-black px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:bg-neutral-800 active:scale-98 cursor-pointer"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z" />
-              </svg>
-              Upgrade Paket
-            </button>
           ) : (
             <button
               type="button"
               onClick={() => {
-                window.alert("Pilihan paket Gratis disimpan.");
                 onClose();
+                if (selectedPlan === "gratis") {
+                  window.alert("Pilihan paket Gratis disimpan.");
+                } else {
+                  navigate(`/upgrade?feature=jurnal&tier=${selectedPlan}&checkout=true`);
+                }
               }}
               className="flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-black px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:bg-neutral-800 active:scale-98 cursor-pointer"
             >
-              Pilih Paket
+              {selectedPlan === "pro" ? (
+                <>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z" />
+                  </svg>
+                  Upgrade Paket
+                </>
+              ) : (
+                "Pilih Paket"
+              )}
             </button>
           )}
         </div>

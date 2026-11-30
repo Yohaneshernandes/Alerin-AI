@@ -259,6 +259,12 @@ Object.assign(ACTIONS, {
   'open-plan-modal': () => planModal(),
   'plan-modal': () => planModal(),
   'upgrade-plan': arg => {
+    const tier = String(arg).toLowerCase() === 'pro' ? 'pro' : 'plus';
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'openUpgrade', feature: 'skripsi', tier, checkout: true }, '*');
+      closeModal(true);
+      return;
+    }
     if (!ALERIN.planLimits[arg]) return;
     S.plan = arg;
     record('Paket diubah', arg + ' · pratinjau tanpa transaksi');

@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent } from "react";
+import { useNavigate } from "react-router";
 
 const assets = "/assets/parafrase-design";
 
@@ -196,6 +197,7 @@ function RiwayatParafraseModal({ open, onClose }: { open: boolean; onClose: () =
 }
 
 export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) {
+  const navigate = useNavigate();
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [style, setStyle] = useState<"academic" | "concise">("academic");
@@ -291,7 +293,8 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-[15px] py-2 font-['Inter:Medium'] text-xs font-medium text-[#3b82f6]"
+            onClick={() => navigate("/upgrade?feature=parafrase&tier=plus&checkout=true")}
+            className="flex items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-[15px] py-2 font-['Inter:Medium'] text-xs font-medium text-[#3b82f6] cursor-pointer hover:bg-blue-100 transition-colors"
           >
             <img src={`${assets}/5ce6f.svg`} alt="" />
             Gratis
@@ -414,11 +417,16 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
                     <button
                       key={option.id}
                       type="button"
-                      disabled={option.locked}
-                      onClick={() => !option.locked && setStyle(option.id as "academic" | "concise")}
-                      className={`flex min-h-11 items-center justify-center gap-1 rounded-xl border px-3 font-['Inter:Medium'] text-sm font-medium transition-colors ${
-                        active ? "border-[#18181b] bg-[#18181b] text-white" : "border-[#e4e4e7] bg-white text-[#27272a]"
-                      } disabled:cursor-not-allowed disabled:opacity-50`}
+                      onClick={() => {
+                        if (option.locked) {
+                          navigate("/upgrade?feature=parafrase&tier=pro&checkout=true");
+                        } else {
+                          setStyle(option.id as "academic" | "concise");
+                        }
+                      }}
+                      className={`flex min-h-11 items-center justify-center gap-1 rounded-xl border px-3 font-['Inter:Medium'] text-sm font-medium transition-colors cursor-pointer ${
+                        active ? "border-[#18181b] bg-[#18181b] text-white" : "border-[#e4e4e7] bg-white text-[#27272a] hover:border-slate-300"
+                      } ${option.locked ? "opacity-80 hover:border-amber-400 hover:bg-amber-50/40" : ""}`}
                     >
                       {option.label}
                       {option.locked && <img src={`${assets}/21d5e.svg`} alt="" />}
@@ -453,7 +461,12 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
                 >
                   Sedang
                 </button>
-                <button type="button" disabled className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-sm opacity-50">
+                <button
+                  type="button"
+                  onClick={() => navigate("/upgrade?feature=parafrase&tier=pro&checkout=true")}
+                  className="flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-sm opacity-60 hover:opacity-100 hover:bg-amber-50 cursor-pointer"
+                  title="Upgrade untuk membuka level Mendalam"
+                >
                   Mendalam <img src={`${assets}/b8416.svg`} alt="" />
                 </button>
               </div>
