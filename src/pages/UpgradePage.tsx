@@ -1391,6 +1391,7 @@ export default function UpgradePage() {
             <button
               type="button"
               onClick={(e) => {
+                e.stopPropagation();
                 const rect = e.currentTarget.getBoundingClientRect();
                 setProfileMenuPos({
                   top: rect.bottom + 8,
@@ -1466,6 +1467,7 @@ export default function UpgradePage() {
                   type="button"
                   ref={profileBtnRef}
                   onClick={(e) => {
+                    e.stopPropagation();
                     const pillEl = profileBtnRef.current?.parentElement ?? profileBtnRef.current;
                     const rect = pillEl?.getBoundingClientRect();
                     if (rect) {
@@ -2666,12 +2668,12 @@ export default function UpgradePage() {
                     }`}
                   >
                     <div>
-                      {/* Top row: Checkbox + Title & Tier selector on left; Price on right */}
+                      {/* Top row: Checkbox + Title on left; Price on right */}
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3 min-w-0">
+                        <div className="flex items-center gap-3 min-w-0">
                           {/* Tombol centang di depan */}
                           <div
-                            className={`w-5 h-5 rounded-md flex items-center justify-center transition-all shrink-0 mt-0.5 ${
+                            className={`w-5 h-5 rounded-md flex items-center justify-center transition-all shrink-0 ${
                               isSelected
                                 ? "bg-[#1A73E8] text-white border-2 border-[#1A73E8] shadow-xs"
                                 : "border-2 border-slate-300 bg-white group-hover:border-slate-400"
@@ -2695,36 +2697,6 @@ export default function UpgradePage() {
                             <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#1A73E8] transition-colors tracking-tight truncate">
                               {item.name}
                             </h3>
-                            {/* Pemilihan Paket Plus / Pro per fitur */}
-                            <div
-                              className="mt-1.5 flex items-center gap-1.5"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200/80 shadow-2xs">
-                                <button
-                                  type="button"
-                                  onClick={() => handleSetFeatureTier(key, "plus")}
-                                  className={`px-2.5 py-0.5 text-[10.5px] font-bold rounded-[6px] transition-all cursor-pointer ${
-                                    featureTier === "plus"
-                                      ? "bg-white text-[#1A73E8] shadow-xs"
-                                      : "text-slate-500 hover:text-slate-800"
-                                  }`}
-                                >
-                                  Plus
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleSetFeatureTier(key, "pro")}
-                                  className={`px-2.5 py-0.5 text-[10.5px] font-bold rounded-[6px] transition-all cursor-pointer ${
-                                    featureTier === "pro"
-                                      ? "bg-slate-900 text-white shadow-xs"
-                                      : "text-slate-500 hover:text-slate-800"
-                                  }`}
-                                >
-                                  Pro
-                                </button>
-                              </div>
-                            </div>
                           </div>
                         </div>
 

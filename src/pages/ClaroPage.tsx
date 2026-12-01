@@ -6108,15 +6108,15 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   useEffect(() => {
     const checkFill = () => {
       const el = desktopHistoryScrollRef.current;
-      if (!el) return;
-      if (el.scrollHeight <= el.clientHeight) {
-        setDesktopHistoryLimit((prev) => prev + 3);
+      if (!el || el.clientHeight === 0) return;
+      if (el.scrollHeight <= el.clientHeight && desktopHistoryLimit < unpinnedHistoryItems.length) {
+        setDesktopHistoryLimit((prev) => Math.min(prev + 3, unpinnedHistoryItems.length));
       }
     };
     checkFill();
     const timer = setTimeout(checkFill, 80);
     return () => clearTimeout(timer);
-  }, [desktopHistoryLimit]);
+  }, [desktopHistoryLimit, unpinnedHistoryItems.length]);
 
   const saveRiwayatToStorage = (items: RiwayatItem[]) => {
     try {
