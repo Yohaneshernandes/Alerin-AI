@@ -1140,64 +1140,48 @@ export default function UpgradePage() {
     showToast("Voucher telah dihapus.", "info");
   };
 
-  // Payment Execution Simulation
-  const handleExecutePayment = (forceMobile = false) => {
-    if (forceMobile || (typeof window !== "undefined" && window.innerWidth < 768)) {
-      if (selectedPaymentMethod === "qris") {
+  // Payment Execution Simulation (Desktop & Mobile membuka layar instruksi pembayaran)
+  const handleExecutePayment = (_forceMobile = false) => {
+    const paymentSetupMap: Record<string, () => void> = {
+      qris: () => {
         setMobilePaymentType("qris");
         setQrisGuideOpen(true);
-        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
-        setIsQrisLoading(true);
-        setIsQrisModalOpen(true);
-        checkoutScrollRef.current?.scrollTo({ top: 0 });
-        return;
-      }
-      if (selectedPaymentMethod === "va") {
+      },
+      va: () => {
         setMobilePaymentType("va_bca");
         setBcaGuideTab("atm");
         setBriGuideTab("atm");
-        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
-        setIsQrisLoading(true);
-        setIsQrisModalOpen(true);
-        checkoutScrollRef.current?.scrollTo({ top: 0 });
-        return;
-      }
-      if (selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet") {
+      },
+      gopay: () => {
         setMobilePaymentType("gopay");
         setGopayGuideOpen(true);
-        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
-        setIsQrisLoading(true);
-        setIsQrisModalOpen(true);
-        checkoutScrollRef.current?.scrollTo({ top: 0 });
-        return;
-      }
-      if (selectedPaymentMethod === "akulaku") {
+      },
+      ewallet: () => {
+        setMobilePaymentType("gopay");
+        setGopayGuideOpen(true);
+      },
+      akulaku: () => {
         setMobilePaymentType("akulaku");
         setAkulakuGuideOpen(true);
-        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
-        setIsQrisLoading(true);
-        setIsQrisModalOpen(true);
-        checkoutScrollRef.current?.scrollTo({ top: 0 });
-        return;
-      }
-      if (selectedPaymentMethod === "shopeepay") {
+      },
+      shopeepay: () => {
         setMobilePaymentType("shopeepay");
         setShopeeGuideOpen(true);
-        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
-        setIsQrisLoading(true);
-        setIsQrisModalOpen(true);
-        checkoutScrollRef.current?.scrollTo({ top: 0 });
-        return;
-      }
-      if (selectedPaymentMethod === "cc") {
+      },
+      cc: () => {
         setMobilePaymentType("card");
         setCardGuideOpen(true);
-        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
-        setIsQrisLoading(true);
-        setIsQrisModalOpen(true);
-        checkoutScrollRef.current?.scrollTo({ top: 0 });
-        return;
-      }
+      },
+    };
+
+    const setupPayment = paymentSetupMap[selectedPaymentMethod];
+    if (setupPayment) {
+      setupPayment();
+      setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
+      setIsQrisLoading(true);
+      setIsQrisModalOpen(true);
+      checkoutScrollRef.current?.scrollTo({ top: 0 });
+      return;
     }
 
     setIsPaymentProcessing(true);
@@ -1275,6 +1259,76 @@ export default function UpgradePage() {
 
   const durationLabel =
     currentDuration === "7d" ? "/7 hari" : currentDuration === "30d" ? "/1 bulan" : "/tahun";
+
+  const countdownTimerSkeleton = (
+    <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+      <div className="flex items-center gap-3">
+        <div className="size-10 rounded-full bg-slate-200/85 shimmer-sweep shrink-0" />
+        <div className="flex-1 space-y-2">
+          <div className="h-3.5 w-11/12 rounded-md bg-slate-200/85 shimmer-sweep" />
+          <div className="h-2.5 w-3/5 rounded-md bg-slate-200/70 shimmer-sweep" />
+        </div>
+      </div>
+      <div className="border-t border-slate-100 my-3" />
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="h-9 rounded-lg bg-slate-200/80 shimmer-sweep" />
+        <div className="h-9 rounded-lg bg-slate-200/80 shimmer-sweep" />
+        <div className="h-9 rounded-lg bg-slate-200/80 shimmer-sweep" />
+      </div>
+    </div>
+  );
+
+  const countdownTimerCard = (
+    <div className="bg-[#3E76BE] rounded-2xl p-4 text-white shadow-sm">
+      <div className="flex items-center gap-3">
+        <div className="size-10 rounded-full bg-white text-[#3E76BE] flex items-center justify-center shrink-0 shadow-2xs">
+          <svg
+            className="w-6 h-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[12.5px] font-bold leading-snug text-white">
+            Bayar sebelum waktu habis dan simpan bukti sebagai konfirmasi.
+          </p>
+          <p className="text-[10.5px] text-white/75 mt-0.5 leading-tight">
+            *Voucher hangus jika terlambat bayar
+          </p>
+        </div>
+      </div>
+
+      <div className="border-t border-dashed border-white/30 my-3" />
+
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="bg-white rounded-lg py-2 px-2 flex items-baseline justify-center gap-1 shadow-2xs">
+          <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+            {qrisHours}
+          </span>
+          <span className="text-xs font-bold text-[#C26B27]">Jam</span>
+        </div>
+        <div className="bg-white rounded-lg py-2 px-2 flex items-baseline justify-center gap-1 shadow-2xs">
+          <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+            {String(qrisMinutes).padStart(2, "0")}
+          </span>
+          <span className="text-xs font-bold text-[#C26B27]">Menit</span>
+        </div>
+        <div className="bg-white rounded-lg py-2 px-2 flex items-baseline justify-center gap-1 shadow-2xs">
+          <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+            {String(qrisSeconds).padStart(2, "0")}
+          </span>
+          <span className="text-xs font-bold text-[#C26B27]">Detik</span>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -3364,7 +3418,9 @@ export default function UpgradePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full h-full md:h-auto md:max-h-[90vh] md:max-w-3xl bg-[#F8FAFC] md:bg-white rounded-none md:rounded-3xl flex flex-col shadow-none md:shadow-2xl border-0 md:border md:border-slate-200 overflow-hidden transform transition-all md:animate-[gemini-zoom-in_0.15s_ease-out]"
+            className={`w-full h-full md:h-auto md:max-h-[90vh] ${
+              isQrisModalOpen ? "md:max-w-4xl" : "md:max-w-3xl"
+            } bg-[#F8FAFC] md:bg-white rounded-none md:rounded-3xl flex flex-col shadow-none md:shadow-2xl border-0 md:border md:border-slate-200 overflow-hidden transform transition-all md:animate-[gemini-zoom-in_0.15s_ease-out]`}
           >
             {/* Header (Sticky Top Bar di Mobile, Modal Header di Desktop) */}
             <div className="px-4 md:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] md:pt-4 pb-3.5 md:pb-4 border-b border-slate-200/80 md:border-slate-100 flex items-center justify-between bg-white md:bg-slate-50/80 shrink-0">
@@ -3423,10 +3479,10 @@ export default function UpgradePage() {
             {/* Body (Halaman Scrollable di Mobile, 2-Kolom Modal di Desktop) */}
             <div
               ref={checkoutScrollRef}
-              className={`px-4 pt-4 ${isQrisModalOpen ? "pb-10" : "pb-28"} md:p-6 overflow-y-auto overscroll-contain flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 content-start`}
+              className={`px-4 pt-4 ${isQrisModalOpen ? "pb-10 md:p-5" : "pb-28 md:p-6"} overflow-y-auto overscroll-contain flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-5 content-start`}
             >
               {/* Left Sub-column: Ringkasan Pesanan */}
-              <div className="md:col-span-6 flex flex-col">
+              <div className={`md:col-span-6 flex flex-col ${isQrisModalOpen ? "md:gap-4" : ""}`}>
                 {isQrisModalOpen && isQrisLoading ? (
                   /* Skeleton Shimmer: Ringkasan Pesanan (Mobile) */
                   <div className="md:hidden bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
@@ -3467,7 +3523,9 @@ export default function UpgradePage() {
                 <div
                   className={`${
                     isQrisModalOpen && isQrisLoading ? "hidden md:flex" : "flex"
-                  } flex-col justify-between h-full bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden ${
+                  } flex-col justify-between ${
+                    isQrisModalOpen ? "md:h-auto" : "h-full"
+                  } bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden ${
                     isQrisModalOpen ? "animate-[gemini-fade-in_0.25s_ease-out]" : ""
                   }`}
                 >
@@ -3562,30 +3620,29 @@ export default function UpgradePage() {
                     </div>
                   </div>
                 </div>
+
+                {/* Desktop Landscape: Kartu Timer Pembayaran tepat di bawah Ringkasan Pesanan */}
+                {isQrisModalOpen && (
+                  <div className="hidden md:block">
+                    {isQrisLoading ? (
+                      countdownTimerSkeleton
+                    ) : (
+                      <div className="animate-[gemini-fade-in_0.25s_ease-out]">
+                        {countdownTimerCard}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {/* Right Sub-column: Metode Pembayaran */}
+              {/* Right Sub-column: Metode Pembayaran & Detail Instruksi Pembayaran */}
               <div className="md:col-span-6 flex flex-col">
-                {/* Mobile View: QRIS Payment (Skeleton -> Timer + QRIS Card) ATAU Metode Pembayaran List */}
+                {/* Payment Detail View (Skeleton -> Timer + QRIS / VA / E-Wallet Card) */}
                 {isQrisModalOpen ? (
                   isQrisLoading ? (
-                    <div className="md:hidden space-y-3.5">
-                      {/* Skeleton Shimmer: Countdown Timer Card */}
-                      <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-                        <div className="flex items-center gap-3">
-                          <div className="size-10 rounded-full bg-slate-200/85 shimmer-sweep shrink-0" />
-                          <div className="flex-1 space-y-2">
-                            <div className="h-3.5 w-11/12 rounded-md bg-slate-200/85 shimmer-sweep" />
-                            <div className="h-2.5 w-3/5 rounded-md bg-slate-200/70 shimmer-sweep" />
-                          </div>
-                        </div>
-                        <div className="border-t border-slate-100 my-3" />
-                        <div className="grid grid-cols-3 gap-2.5">
-                          <div className="h-9 rounded-lg bg-slate-200/80 shimmer-sweep" />
-                          <div className="h-9 rounded-lg bg-slate-200/80 shimmer-sweep" />
-                          <div className="h-9 rounded-lg bg-slate-200/80 shimmer-sweep" />
-                        </div>
-                      </div>
+                    <div className="space-y-3.5">
+                      {/* Skeleton Shimmer: Countdown Timer Card (Mobile only; desktop shows it under Ringkasan) */}
+                      <div className="md:hidden">{countdownTimerSkeleton}</div>
 
                       {/* Skeleton Shimmer: Payment Detail Card (BCA VA atau QRIS) */}
                       {mobilePaymentType === "va_bca" ? (
@@ -3720,8 +3777,8 @@ export default function UpgradePage() {
                           </div>
 
                           {/* QR Code Square shape */}
-                          <div className="my-6 flex justify-center">
-                            <div className="w-[220px] h-[220px] rounded-2xl bg-slate-200/80 shimmer-sweep" />
+                          <div className="my-6 md:my-2 flex justify-center">
+                            <div className="w-[220px] h-[220px] md:w-[140px] md:h-[140px] rounded-2xl bg-slate-200/80 shimmer-sweep" />
                           </div>
 
                           {/* Download QR Button shape */}
@@ -3748,57 +3805,9 @@ export default function UpgradePage() {
                       )}
                     </div>
                   ) : (
-                  <div className="md:hidden space-y-3.5 animate-[gemini-fade-in_0.25s_ease-out]">
-                    {/* Blue Countdown Timer Card */}
-                    <div className="bg-[#3E76BE] rounded-2xl p-4 text-white shadow-sm">
-                      <div className="flex items-center gap-3">
-                        <div className="size-10 rounded-full bg-white text-[#3E76BE] flex items-center justify-center shrink-0 shadow-2xs">
-                          <svg
-                            className="w-6 h-6"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <circle cx="12" cy="12" r="9" />
-                            <polyline points="12 7 12 12 15.5 14" />
-                          </svg>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-[12.5px] font-bold leading-snug text-white">
-                            Bayar sebelum waktu habis dan simpan bukti sebagai konfirmasi.
-                          </p>
-                          <p className="text-[10.5px] text-white/75 mt-0.5 leading-tight">
-                            *Voucher hangus jika terlambat bayar
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="border-t border-dashed border-white/30 my-3" />
-
-                      <div className="grid grid-cols-3 gap-2.5">
-                        <div className="bg-white rounded-lg py-2 px-2 flex items-baseline justify-center gap-1 shadow-2xs">
-                          <span className="text-sm font-extrabold text-slate-900 tabular-nums">
-                            {qrisHours}
-                          </span>
-                          <span className="text-xs font-bold text-[#C26B27]">Jam</span>
-                        </div>
-                        <div className="bg-white rounded-lg py-2 px-2 flex items-baseline justify-center gap-1 shadow-2xs">
-                          <span className="text-sm font-extrabold text-slate-900 tabular-nums">
-                            {String(qrisMinutes).padStart(2, "0")}
-                          </span>
-                          <span className="text-xs font-bold text-[#C26B27]">Menit</span>
-                        </div>
-                        <div className="bg-white rounded-lg py-2 px-2 flex items-baseline justify-center gap-1 shadow-2xs">
-                          <span className="text-sm font-extrabold text-slate-900 tabular-nums">
-                            {String(qrisSeconds).padStart(2, "0")}
-                          </span>
-                          <span className="text-xs font-bold text-[#C26B27]">Detik</span>
-                        </div>
-                      </div>
-                    </div>
+                  <div className="space-y-3.5 animate-[gemini-fade-in_0.25s_ease-out]">
+                    {/* Blue Countdown Timer Card (Mobile only; desktop displays it under Ringkasan) */}
+                    <div className="md:hidden">{countdownTimerCard}</div>
 
                     {/* White Payment Card: BCA Virtual Account ATAU QRIS */}
                     {mobilePaymentType === "va_bca" ? (
@@ -4691,7 +4700,7 @@ export default function UpgradePage() {
                         </button>
                       </div>
                     ) : (
-                    <div className="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-2xs">
+                    <div className="bg-white rounded-3xl p-5 md:p-4 border border-slate-200/75 shadow-2xs">
                       {/* Logo QRIS (klik untuk simulasi pembayaran berhasil) */}
                       <div className="flex items-center justify-between">
                         <button
@@ -4709,18 +4718,18 @@ export default function UpgradePage() {
                           <img
                             src="/assets/payment-logos/qris.png"
                             alt="QRIS"
-                            className="h-7 w-auto object-contain shrink-0"
+                            className="h-7 md:h-6 w-auto object-contain shrink-0"
                           />
                         </button>
                       </div>
 
                       {/* Deskripsi */}
-                      <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
+                      <p className="text-[13px] md:text-[12px] leading-[1.6] md:leading-snug text-neutral-700 mt-4 md:mt-2">
                         Scan kode QR menggunakan e-wallet atau m-banking pilihan kamu, kemudian lakukan pembayaran sesuai nominal yang tertera.
                       </p>
 
                       {/* Kode QR (klik juga bisa untuk simulasi pembayaran berhasil) */}
-                      <div className="my-6 flex justify-center">
+                      <div className="my-6 md:my-2 flex justify-center">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -4731,10 +4740,10 @@ export default function UpgradePage() {
                             setIsSuccessModalOpen(true);
                           }}
                           title="Simulasi Pembayaran Berhasil"
-                          className="p-2 bg-white rounded-xl cursor-pointer active:scale-[0.98] transition-transform"
+                          className="p-2 md:p-1 bg-white rounded-xl cursor-pointer active:scale-[0.98] transition-transform"
                         >
                           <svg
-                            className="w-[220px] h-[220px] block"
+                            className="w-[220px] h-[220px] md:w-[140px] md:h-[140px] block"
                             viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`}
                             shapeRendering="crispEdges"
                             aria-label="Kode QR Pembayaran QRIS"
@@ -4762,13 +4771,13 @@ export default function UpgradePage() {
                       <button
                         type="button"
                         onClick={handleDownloadQris}
-                        className="w-full py-3.5 px-6 rounded-2xl bg-[#475D85] hover:bg-[#3a4d70] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+                        className="w-full py-3.5 md:py-2.5 px-6 rounded-2xl bg-[#475D85] hover:bg-[#3a4d70] active:scale-[0.98] text-white font-bold text-sm md:text-[13px] shadow-sm transition-all cursor-pointer"
                       >
                         Download QR
                       </button>
 
                       {/* Petunjuk Penggunaan */}
-                      <div className="mt-5">
+                      <div className="mt-5 md:mt-2.5">
                         <button
                           type="button"
                           onClick={() => setQrisGuideOpen((prev) => !prev)}
@@ -4777,7 +4786,7 @@ export default function UpgradePage() {
                           <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                             ?
                           </span>
-                          <span className="text-[13.5px] font-bold text-sky-900">
+                          <span className="text-[13.5px] md:text-[12.5px] font-bold text-sky-900">
                             Petunjuk Penggunaan
                           </span>
                           <svg
@@ -4795,7 +4804,7 @@ export default function UpgradePage() {
                         </button>
 
                         {qrisGuideOpen && (
-                          <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                          <ol className="mt-3 md:mt-1.5 py-4 md:py-2 pr-4 pl-8 md:pl-7 rounded-xl bg-blue-500/15 text-[12.5px] md:text-[11px] text-black font-medium leading-relaxed md:leading-snug space-y-2 md:space-y-0.5 list-decimal list-outside">
                             <li>Buka aplikasi m-banking atau e-wallet pilihan kamu.</li>
                             <li>Pilih menu Scan atau QRIS.</li>
                             <li>
@@ -4816,7 +4825,7 @@ export default function UpgradePage() {
                           setCancelPaymentReason("Saya berubah pikiran");
                           setCancelPaymentModalOpen(true);
                         }}
-                        className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
+                        className="mt-5 md:mt-2.5 w-full py-3.5 md:py-2.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm md:text-[13px] transition-all cursor-pointer shadow-sm"
                       >
                         Batalkan
                       </button>
