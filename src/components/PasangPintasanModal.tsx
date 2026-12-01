@@ -270,8 +270,8 @@ export default function PasangPintasanModal({
             )}
           </button>
 
-          <p className={`text-center text-[11px] ${isDark ? "text-slate-500" : "text-slate-400"}`}>
-            Didukung di HP Android, iPhone / iPad, Windows, dan Mac
+          <p className={`text-center text-[clamp(9.5px,2.7vw,11px)] sm:text-[11px] whitespace-nowrap ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+            Didukung di Android, iPhone / iPad, Windows, dan Mac
           </p>
         </div>
       </div>
