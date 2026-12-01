@@ -2395,46 +2395,6 @@ export default function UpgradePage() {
                         </svg>
                       )}
                     </button>
-
-                    {/* Option: 1 Bulan Campuran */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCurrentDuration("30d");
-                        setOpenDropdown(null);
-                        showToast("Mode paket 1 Bulan Campuran aktif", "success");
-                      }}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
-                        currentDuration === "30d" && activeOverallTier === "mixed"
-                          ? "bg-purple-50/80 border border-purple-200 text-purple-900"
-                          : "hover:bg-slate-50 text-slate-700"
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-slate-900">
-                            1 Bulan <span className="text-slate-900">Campuran</span>
-                          </p>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
-                            Plus & Pro
-                          </span>
-                        </div>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">Kombinasi Plus & Pro per fitur</p>
-                      </div>
-                      {currentDuration === "30d" && activeOverallTier === "mixed" && (
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#7e22ce"
-                          strokeWidth="2.5"
-                          className="shrink-0 ml-2"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      )}
-                    </button>
                   </div>
                 )}
               </div>
