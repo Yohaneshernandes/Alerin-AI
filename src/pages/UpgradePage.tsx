@@ -809,7 +809,8 @@ export default function UpgradePage() {
   const [cancelPaymentModalOpen, setCancelPaymentModalOpen] = useState(false);
   const [cancelPaymentReason, setCancelPaymentReason] = useState<string>("Saya berubah pikiran");
   const [qrisGuideOpen, setQrisGuideOpen] = useState(true);
-  const [qrisSecondsLeft, setQrisSecondsLeft] = useState(3 * 3600 + 54 * 60 + 57);
+  const PAYMENT_TIMER_SECONDS = 12 * 3600;
+  const [qrisSecondsLeft, setQrisSecondsLeft] = useState(PAYMENT_TIMER_SECONDS);
   const checkoutScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -1145,7 +1146,7 @@ export default function UpgradePage() {
       if (selectedPaymentMethod === "qris") {
         setMobilePaymentType("qris");
         setQrisGuideOpen(true);
-        setQrisSecondsLeft(3 * 3600 + 54 * 60 + 57);
+        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
         setIsQrisLoading(true);
         setIsQrisModalOpen(true);
         checkoutScrollRef.current?.scrollTo({ top: 0 });
@@ -1155,7 +1156,7 @@ export default function UpgradePage() {
         setMobilePaymentType("va_bca");
         setBcaGuideTab("atm");
         setBriGuideTab("atm");
-        setQrisSecondsLeft(3 * 3600 + 54 * 60 + 57);
+        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
         setIsQrisLoading(true);
         setIsQrisModalOpen(true);
         checkoutScrollRef.current?.scrollTo({ top: 0 });
@@ -1164,7 +1165,7 @@ export default function UpgradePage() {
       if (selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet") {
         setMobilePaymentType("gopay");
         setGopayGuideOpen(true);
-        setQrisSecondsLeft(3 * 3600 + 54 * 60 + 57);
+        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
         setIsQrisLoading(true);
         setIsQrisModalOpen(true);
         checkoutScrollRef.current?.scrollTo({ top: 0 });
@@ -1173,7 +1174,7 @@ export default function UpgradePage() {
       if (selectedPaymentMethod === "akulaku") {
         setMobilePaymentType("akulaku");
         setAkulakuGuideOpen(true);
-        setQrisSecondsLeft(3 * 3600 + 54 * 60 + 57);
+        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
         setIsQrisLoading(true);
         setIsQrisModalOpen(true);
         checkoutScrollRef.current?.scrollTo({ top: 0 });
@@ -1182,7 +1183,7 @@ export default function UpgradePage() {
       if (selectedPaymentMethod === "shopeepay") {
         setMobilePaymentType("shopeepay");
         setShopeeGuideOpen(true);
-        setQrisSecondsLeft(3 * 3600 + 54 * 60 + 57);
+        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
         setIsQrisLoading(true);
         setIsQrisModalOpen(true);
         checkoutScrollRef.current?.scrollTo({ top: 0 });
@@ -1191,7 +1192,7 @@ export default function UpgradePage() {
       if (selectedPaymentMethod === "cc") {
         setMobilePaymentType("card");
         setCardGuideOpen(true);
-        setQrisSecondsLeft(3 * 3600 + 54 * 60 + 57);
+        setQrisSecondsLeft(PAYMENT_TIMER_SECONDS);
         setIsQrisLoading(true);
         setIsQrisModalOpen(true);
         checkoutScrollRef.current?.scrollTo({ top: 0 });
