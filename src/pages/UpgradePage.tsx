@@ -3018,22 +3018,24 @@ export default function UpgradePage() {
       {/* MOBILE FLOATING BOTTOM BAR (MELAYANG & AGAK KOTAK / ROUNDED-2XL) - HANYA INDIVIDU */}
       {planType === "individual" && (
         <div className="lg:hidden fixed bottom-3.5 inset-x-3.5 sm:bottom-5 sm:inset-x-4 max-w-md mx-auto z-40 bg-white/95 backdrop-blur-md border border-slate-300 rounded-2xl px-4.5 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_4px_12px_rgba(15,23,42,0.06)]">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-700">
+          <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[11px] font-semibold text-slate-700 truncate">
                   {getDurationReadable(currentDuration, activeOverallTier)}
                 </span>
-                <span className="text-[10px] font-bold text-[#1A73E8] bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-200">
+                <span className="text-[10px] font-bold text-[#1A73E8] bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-200 shrink-0">
                   {selectedFeatures.size} Fitur
                 </span>
               </div>
-              <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="text-lg font-extrabold text-slate-900 leading-tight">
+              <div className="flex items-baseline gap-1.5 mt-0.5 min-w-0">
+                <span className="text-lg font-extrabold text-slate-900 leading-tight shrink-0">
                   {formatRupiah(grandTotal)}
                 </span>
                 {(bundlingDiscount > 0 || voucherDiscount > 0) && (
-                  <span className="text-xs text-slate-400 line-through">{formatRupiah(subtotal)}</span>
+                  <span className="text-xs text-slate-400 line-through truncate min-w-0">
+                    {formatRupiah(subtotal)}
+                  </span>
                 )}
               </div>
             </div>
@@ -5203,17 +5205,17 @@ export default function UpgradePage() {
             {/* Floating Bottom Bar (Mobile Full Page - melayang dengan harga di kiri & tombol Lanjutkan di kanan) */}
             {!isQrisModalOpen && (
               <div className="md:hidden fixed bottom-3.5 inset-x-3.5 sm:bottom-5 sm:inset-x-4 max-w-md mx-auto z-[60] bg-white/95 backdrop-blur-md border border-slate-300 rounded-2xl px-4.5 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_4px_12px_rgba(15,23,42,0.06)]">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-slate-500 block">
+                <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+                  <div className="min-w-0 flex-1 overflow-hidden">
+                    <span className="text-[11px] font-semibold text-slate-500 block truncate">
                       Total Biaya
                     </span>
-                    <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span className="text-lg font-extrabold text-slate-900 leading-tight">
+                    <div className="flex items-baseline gap-1.5 mt-0.5 min-w-0">
+                      <span className="text-lg font-extrabold text-slate-900 leading-tight shrink-0">
                         {formatRupiah(grandTotal)}
                       </span>
                       {(bundlingDiscount > 0 || voucherDiscount > 0) && (
-                        <span className="text-xs text-slate-400 line-through">
+                        <span className="text-xs text-slate-400 line-through truncate min-w-0">
                           {formatRupiah(subtotal)}
                         </span>
                       )}
