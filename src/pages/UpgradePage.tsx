@@ -222,7 +222,7 @@ function formatRupiah(num: number): string {
 }
 
 function getDurationReadable(dur: "7d" | "30d" | "1y", tier?: "plus" | "pro" | "mixed"): string {
-  const durLabel = dur === "7d" ? "7 Hari" : dur === "30d" ? "30 Hari" : "1 Tahun";
+  const durLabel = dur === "7d" ? "7 Hari" : dur === "30d" ? "1 Bulan" : "1 Tahun";
   if (!tier) return durLabel;
   if (tier === "mixed") return `${durLabel} (Plus & Pro)`;
   return `${durLabel} (${tier === "pro" ? "Pro" : "Plus"})`;
@@ -1274,7 +1274,7 @@ export default function UpgradePage() {
   };
 
   const durationLabel =
-    currentDuration === "7d" ? "/7 hari" : currentDuration === "30d" ? "/30 hari" : "/tahun";
+    currentDuration === "7d" ? "/7 hari" : currentDuration === "30d" ? "/1 bulan" : "/tahun";
 
   return (
     <div
@@ -2203,7 +2203,7 @@ export default function UpgradePage() {
                 )}
               </div>
 
-              {/* Tab 2: 30 Hari */}
+              {/* Tab 2: 1 Bulan */}
               <div className="relative">
                 <button
                   type="button"
@@ -2220,7 +2220,7 @@ export default function UpgradePage() {
                       : "font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
                   }`}
                 >
-                  <span>30 Hari</span>
+                  <span>1 Bulan</span>
                   {currentDuration === "30d" && (
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
@@ -2251,7 +2251,7 @@ export default function UpgradePage() {
                   </svg>
                 </button>
 
-                {/* Dropdown for 30 Hari */}
+                {/* Dropdown for 1 Bulan */}
                 {openDropdown === "30d" && (
                   <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 text-left animate-[gemini-zoom-in_0.15s_ease-out]">
                     {/* Speech bubble pointer / arrow */}
@@ -2260,14 +2260,14 @@ export default function UpgradePage() {
                       aria-hidden="true"
                     />
 
-                    {/* Option: 30 Hari Plus */}
+                    {/* Option: 1 Bulan Plus */}
                     <button
                       type="button"
                       onClick={() => {
                         setCurrentDuration("30d");
                         handleSetAllTiers("plus");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 30 Hari Plus (Semua Plus)", "success");
+                        showToast("Paket dipilih: 1 Bulan Plus (Semua Plus)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer ${
                         currentDuration === "30d" && activeOverallTier === "plus"
@@ -2278,7 +2278,7 @@ export default function UpgradePage() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs font-bold text-slate-900">
-                            30 Hari <span className="text-slate-900">Plus</span>
+                            1 Bulan <span className="text-slate-900">Plus</span>
                           </p>
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#1A73E8]">
                             Plus
@@ -2301,14 +2301,14 @@ export default function UpgradePage() {
                       )}
                     </button>
 
-                    {/* Option: 30 Hari Pro */}
+                    {/* Option: 1 Bulan Pro */}
                     <button
                       type="button"
                       onClick={() => {
                         setCurrentDuration("30d");
                         handleSetAllTiers("pro");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 30 Hari Pro (Semua Pro)", "success");
+                        showToast("Paket dipilih: 1 Bulan Pro (Semua Pro)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
                         currentDuration === "30d" && activeOverallTier === "pro"
@@ -2319,7 +2319,7 @@ export default function UpgradePage() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs font-bold text-slate-900">
-                            30 Hari <span className="text-slate-900">Pro</span>
+                            1 Bulan <span className="text-slate-900">Pro</span>
                           </p>
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300">
                             Pro
@@ -2342,13 +2342,13 @@ export default function UpgradePage() {
                       )}
                     </button>
 
-                    {/* Option: 30 Hari Campuran */}
+                    {/* Option: 1 Bulan Campuran */}
                     <button
                       type="button"
                       onClick={() => {
                         setCurrentDuration("30d");
                         setOpenDropdown(null);
-                        showToast("Mode paket 30 Hari Campuran aktif", "success");
+                        showToast("Mode paket 1 Bulan Campuran aktif", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
                         currentDuration === "30d" && activeOverallTier === "mixed"
@@ -2359,7 +2359,7 @@ export default function UpgradePage() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs font-bold text-slate-900">
-                            30 Hari <span className="text-slate-900">Campuran</span>
+                            1 Bulan <span className="text-slate-900">Campuran</span>
                           </p>
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
                             Plus & Pro
@@ -5533,7 +5533,7 @@ export default function UpgradePage() {
                           </button>
                         </div>
                         <p className="text-xs font-bold text-[#1A73E8]">
-                          {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier))}/{durationLabel}
+                          {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier))}{durationLabel}
                         </p>
                       </div>
                     </div>
