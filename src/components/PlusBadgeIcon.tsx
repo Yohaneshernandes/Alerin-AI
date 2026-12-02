@@ -19,7 +19,7 @@ export default function PlusBadgeIcon({
   variant,
 }: PlusBadgeIconProps) {
   const isPro = tier === "pro" || variant === "crown";
-  const iconSrc = isPro ? "/assets/badge-pro-crown.png" : "/assets/badge-plus-star.png";
+  const iconSrc = isPro ? "/assets/badge-pro-crown.png?v=2" : "/assets/badge-plus-star.png?v=2";
   const altText = isPro ? "Pro" : "Plus";
 
   return (
