@@ -554,7 +554,8 @@ export default function UpgradePage() {
 
   const targetDuration = useMemo(() => {
     const qDur = searchParams.get("dur") || searchParams.get("duration") || (location.state as any)?.duration;
-    if (qDur === "7d" || qDur === "30d" || qDur === "1y") return qDur;
+    if (qDur === "7d" || qDur === "30d") return qDur;
+    if (qDur === "1y") return "30d";
     return null;
   }, [searchParams, location.state]);
 
@@ -590,9 +591,10 @@ export default function UpgradePage() {
   }, []);
 
   // State
-  const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">(
-    () => targetDuration || savedUpgradeDraft?.duration || "30d"
-  );
+  const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">(() => {
+    const restored = targetDuration || savedUpgradeDraft?.duration;
+    return restored === "7d" || restored === "30d" ? restored : "30d";
+  });
   const [currentTier, setCurrentTier] = useState<"plus" | "pro">(
     () => targetTier || savedUpgradeDraft?.tier || "plus"
   );
@@ -2307,10 +2309,10 @@ export default function UpgradePage() {
 
                 {/* Dropdown for 1 Bulan */}
                 {openDropdown === "30d" && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[272px] sm:w-[284px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 text-left animate-[gemini-zoom-in_0.15s_ease-out]">
+                  <div className="absolute top-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2 w-[272px] sm:w-[284px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 text-left animate-[gemini-zoom-in_0.15s_ease-out]">
                     {/* Speech bubble pointer / arrow */}
                     <div
-                      className="absolute -top-[5px] left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-t border-l border-slate-200/90 rotate-45 rounded-tl-[1.5px] pointer-events-none z-10"
+                      className="absolute -top-[5px] right-12 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 w-3 h-3 bg-white border-t border-l border-slate-200/90 rotate-45 rounded-tl-[1.5px] pointer-events-none z-10"
                       aria-hidden="true"
                     />
 
@@ -2403,7 +2405,8 @@ export default function UpgradePage() {
                 )}
               </div>
 
-              {/* Tab 3: 1 Tahun */}
+              {/* Tab 3: 1 Tahun (disembunyikan sementara) */}
+              {false && (
               <div className="relative">
                 <button
                   type="button"
@@ -2551,6 +2554,7 @@ export default function UpgradePage() {
                   </div>
                 )}
               </div>
+              )}
             </div>
           </div>
           )}
