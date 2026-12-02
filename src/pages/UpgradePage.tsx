@@ -2269,7 +2269,7 @@ export default function UpgradePage() {
 
                 {/* Dropdown for 1 Bulan */}
                 {openDropdown === "30d" && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 text-left animate-[gemini-zoom-in_0.15s_ease-out]">
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[272px] sm:w-[284px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 text-left animate-[gemini-zoom-in_0.15s_ease-out]">
                     {/* Speech bubble pointer / arrow */}
                     <div
                       className="absolute -top-[5px] left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-t border-l border-slate-200/90 rotate-45 rounded-tl-[1.5px] pointer-events-none z-10"
@@ -2291,13 +2291,16 @@ export default function UpgradePage() {
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-slate-900">
+                      <div className="min-w-0 text-left">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="text-xs font-bold text-slate-900 whitespace-nowrap">
                             1 Bulan <span className="text-slate-900">Plus</span>
                           </p>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#1A73E8]">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#1A73E8] shrink-0">
                             Plus
+                          </span>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                            Diskon 10%
                           </span>
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua fitur esensial</p>
@@ -2332,13 +2335,16 @@ export default function UpgradePage() {
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-slate-900">
+                      <div className="min-w-0 text-left">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="text-xs font-bold text-slate-900 whitespace-nowrap">
                             1 Bulan <span className="text-slate-900">Pro</span>
                           </p>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300 shrink-0">
                             Pro
+                          </span>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                            Diskon 10%
                           </span>
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
@@ -2411,7 +2417,7 @@ export default function UpgradePage() {
 
                 {/* Dropdown for 1 Tahun */}
                 {openDropdown === "1y" && (
-                  <div className="absolute top-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 text-left animate-[gemini-zoom-in_0.15s_ease-out]">
+                  <div className="absolute top-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2 w-[272px] sm:w-[284px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 text-left animate-[gemini-zoom-in_0.15s_ease-out]">
                     {/* Speech bubble pointer / arrow */}
                     <div
                       className="absolute -top-[5px] right-14 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 w-3 h-3 bg-white border-t border-l border-slate-200/90 rotate-45 rounded-tl-[1.5px] pointer-events-none z-10"
@@ -2433,13 +2439,16 @@ export default function UpgradePage() {
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-slate-900">
+                      <div className="min-w-0 text-left">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="text-xs font-bold text-slate-900 whitespace-nowrap">
                             1 Tahun <span className="text-slate-900">Plus</span>
                           </p>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#1A73E8]">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#1A73E8] shrink-0">
                             Plus
+                          </span>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                            Diskon 20%
                           </span>
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua hemat tahunan esensial</p>
@@ -2474,13 +2483,16 @@ export default function UpgradePage() {
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-slate-900">
+                      <div className="min-w-0 text-left">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="text-xs font-bold text-slate-900 whitespace-nowrap">
                             1 Tahun <span className="text-slate-900">Pro</span>
                           </p>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300 shrink-0">
                             Pro
+                          </span>
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                            Diskon 20%
                           </span>
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
