@@ -574,6 +574,7 @@ export default function UpgradePage() {
   // Restore persisted upgrade draft across page navigation
   const savedUpgradeDraft = useMemo<{
     duration?: "7d" | "30d" | "1y";
+    tier?: "plus" | "pro";
     featureTiers?: Record<string, "plus" | "pro">;
     selectedFeatures?: string[];
   } | null>(() => {
@@ -592,7 +593,9 @@ export default function UpgradePage() {
   const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">(
     () => targetDuration || savedUpgradeDraft?.duration || "30d"
   );
-  const [currentTier, setCurrentTier] = useState<"plus" | "pro">(() => targetTier || "plus");
+  const [currentTier, setCurrentTier] = useState<"plus" | "pro">(
+    () => targetTier || savedUpgradeDraft?.tier || "plus"
+  );
   const [featureTiers, setFeatureTiers] = useState<Record<string, "plus" | "pro">>(() => {
     const baseTiers: Record<string, "plus" | "pro"> = {
       chat: savedUpgradeDraft?.featureTiers?.chat === "pro" ? "pro" : "plus",
@@ -740,6 +743,7 @@ export default function UpgradePage() {
     if (targetFeature) {
       setSelectedFeatures(new Set([targetFeature]));
       if (targetTier) {
+        setCurrentTier(targetTier);
         setFeatureTiers((prev) => ({ ...prev, [targetFeature]: targetTier }));
       }
       if (shouldAutoCheckout) {
@@ -755,12 +759,13 @@ export default function UpgradePage() {
         "alerin_upgrade_draft",
         JSON.stringify({
           duration: currentDuration,
+          tier: currentTier,
           featureTiers,
           selectedFeatures: Array.from(selectedFeatures),
         })
       );
     } catch {}
-  }, [currentDuration, featureTiers, selectedFeatures]);
+  }, [currentDuration, currentTier, featureTiers, selectedFeatures]);
 
   const activeOverallTier = useMemo<"plus" | "pro" | "mixed">(() => {
     const selectedList = Array.from(selectedFeatures);
@@ -789,16 +794,6 @@ export default function UpgradePage() {
     });
     const item = PRICING_DATABASE[key];
     showToast(`${item ? item.name : key} diatur ke paket ${tier === "pro" ? "Pro" : "Plus"}`, "info");
-  };
-
-  const handleSetAllTiers = (tier: "plus" | "pro") => {
-    setCurrentTier(tier);
-    setFeatureTiers({
-      chat: tier,
-      jurnal: tier,
-      skripsi: tier,
-      parafrase: tier,
-    });
   };
 
   const getPrice = useCallback(
@@ -1044,15 +1039,28 @@ export default function UpgradePage() {
     }, 700);
   };
 
-  // Toggle Features
-  const toggleFeature = (key: string) => {
+  // Toggle Features per active tier view ("plus" vs "pro")
+  const toggleFeature = (key: string, tierOverride?: "plus" | "pro") => {
+    const targetTierForFeature = tierOverride ?? currentTier;
+    const isSelectedInTargetTier =
+      selectedFeatures.has(key) && (featureTiers[key] || "plus") === targetTierForFeature;
+
+    if (isSelectedInTargetTier) {
+      setSelectedFeatures((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+      return;
+    }
+
+    setFeatureTiers((prev) => ({
+      ...prev,
+      [key]: targetTierForFeature,
+    }));
     setSelectedFeatures((prev) => {
       const next = new Set(prev);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
+      next.add(key);
       return next;
     });
   };
@@ -2114,10 +2122,10 @@ export default function UpgradePage() {
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "7d"
                       ? `font-bold bg-white ${
-                          activeOverallTier === "pro"
-                            ? "text-slate-900"
-                            : activeOverallTier === "mixed"
+                          activeOverallTier === "mixed"
                             ? "text-purple-700"
+                            : currentTier === "pro"
+                            ? "text-slate-900"
                             : "text-[#1A73E8]"
                         } shadow-sm`
                       : "font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
@@ -2127,17 +2135,17 @@ export default function UpgradePage() {
                   {currentDuration === "7d" && (
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        activeOverallTier === "pro"
-                          ? "bg-slate-100 text-slate-900 border border-slate-300"
-                          : activeOverallTier === "mixed"
+                        activeOverallTier === "mixed"
                           ? "bg-purple-100 text-purple-700 border border-purple-200"
+                          : currentTier === "pro"
+                          ? "bg-slate-100 text-slate-900 border border-slate-300"
                           : "bg-blue-100 text-[#1A73E8]"
                       }`}
                     >
-                      {activeOverallTier === "pro"
-                        ? "Pro"
-                        : activeOverallTier === "mixed"
+                      {activeOverallTier === "mixed"
                         ? "Plus & Pro"
+                        : currentTier === "pro"
+                        ? "Pro"
                         : "Plus"}
                     </span>
                   )}
@@ -2168,12 +2176,11 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("7d");
-                        handleSetAllTiers("plus");
+                        setCurrentTier("plus");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 7 Hari Plus (Semua Plus)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer ${
-                        currentDuration === "7d" && activeOverallTier === "plus"
+                        currentDuration === "7d" && currentTier === "plus"
                           ? "bg-blue-50/80 border border-blue-200 text-blue-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2189,7 +2196,7 @@ export default function UpgradePage() {
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua fitur esensial</p>
                       </div>
-                      {currentDuration === "7d" && activeOverallTier === "plus" && (
+                      {currentDuration === "7d" && currentTier === "plus" && (
                         <svg
                           width="16"
                           height="16"
@@ -2209,12 +2216,11 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("7d");
-                        handleSetAllTiers("pro");
+                        setCurrentTier("pro");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 7 Hari Pro (Semua Pro)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
-                        currentDuration === "7d" && activeOverallTier === "pro"
+                        currentDuration === "7d" && currentTier === "pro"
                           ? "bg-slate-100/90 border border-slate-300 text-slate-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2230,7 +2236,7 @@ export default function UpgradePage() {
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
                       </div>
-                      {currentDuration === "7d" && activeOverallTier === "pro" && (
+                      {currentDuration === "7d" && currentTier === "pro" && (
                         <svg
                           width="16"
                           height="16"
@@ -2259,10 +2265,10 @@ export default function UpgradePage() {
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "30d"
                       ? `font-bold bg-white ${
-                          activeOverallTier === "pro"
-                            ? "text-slate-900"
-                            : activeOverallTier === "mixed"
+                          activeOverallTier === "mixed"
                             ? "text-purple-700"
+                            : currentTier === "pro"
+                            ? "text-slate-900"
                             : "text-[#1A73E8]"
                         } shadow-sm`
                       : "font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
@@ -2272,17 +2278,17 @@ export default function UpgradePage() {
                   {currentDuration === "30d" && (
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        activeOverallTier === "pro"
-                          ? "bg-slate-100 text-slate-900 border border-slate-300"
-                          : activeOverallTier === "mixed"
+                        activeOverallTier === "mixed"
                           ? "bg-purple-100 text-purple-700 border border-purple-200"
+                          : currentTier === "pro"
+                          ? "bg-slate-100 text-slate-900 border border-slate-300"
                           : "bg-blue-100 text-[#1A73E8]"
                       }`}
                     >
-                      {activeOverallTier === "pro"
-                        ? "Pro"
-                        : activeOverallTier === "mixed"
+                      {activeOverallTier === "mixed"
                         ? "Plus & Pro"
+                        : currentTier === "pro"
+                        ? "Pro"
                         : "Plus"}
                     </span>
                   )}
@@ -2313,12 +2319,11 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("30d");
-                        handleSetAllTiers("plus");
+                        setCurrentTier("plus");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 1 Bulan Plus (Semua Plus)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer ${
-                        currentDuration === "30d" && activeOverallTier === "plus"
+                        currentDuration === "30d" && currentTier === "plus"
                           ? "bg-blue-50/80 border border-blue-200 text-blue-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2337,7 +2342,7 @@ export default function UpgradePage() {
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua fitur esensial</p>
                       </div>
-                      {currentDuration === "30d" && activeOverallTier === "plus" && (
+                      {currentDuration === "30d" && currentTier === "plus" && (
                         <svg
                           width="16"
                           height="16"
@@ -2357,12 +2362,11 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("30d");
-                        handleSetAllTiers("pro");
+                        setCurrentTier("pro");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 1 Bulan Pro (Semua Pro)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
-                        currentDuration === "30d" && activeOverallTier === "pro"
+                        currentDuration === "30d" && currentTier === "pro"
                           ? "bg-slate-100/90 border border-slate-300 text-slate-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2381,7 +2385,7 @@ export default function UpgradePage() {
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
                       </div>
-                      {currentDuration === "30d" && activeOverallTier === "pro" && (
+                      {currentDuration === "30d" && currentTier === "pro" && (
                         <svg
                           width="16"
                           height="16"
@@ -2410,10 +2414,10 @@ export default function UpgradePage() {
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "1y"
                       ? `font-bold bg-white ${
-                          activeOverallTier === "pro"
-                            ? "text-slate-900"
-                            : activeOverallTier === "mixed"
+                          activeOverallTier === "mixed"
                             ? "text-purple-700"
+                            : currentTier === "pro"
+                            ? "text-slate-900"
                             : "text-[#1A73E8]"
                         } shadow-sm`
                       : "font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
@@ -2423,17 +2427,17 @@ export default function UpgradePage() {
                   {currentDuration === "1y" && (
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        activeOverallTier === "pro"
-                          ? "bg-slate-100 text-slate-900 border border-slate-300"
-                          : activeOverallTier === "mixed"
+                        activeOverallTier === "mixed"
                           ? "bg-purple-100 text-purple-700 border border-purple-200"
+                          : currentTier === "pro"
+                          ? "bg-slate-100 text-slate-900 border border-slate-300"
                           : "bg-blue-100 text-[#1A73E8]"
                       }`}
                     >
-                      {activeOverallTier === "pro"
-                        ? "Pro"
-                        : activeOverallTier === "mixed"
+                      {activeOverallTier === "mixed"
                         ? "Plus & Pro"
+                        : currentTier === "pro"
+                        ? "Pro"
                         : "Plus"}
                     </span>
                   )}
@@ -2464,12 +2468,11 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("1y");
-                        handleSetAllTiers("plus");
+                        setCurrentTier("plus");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 1 Tahun Plus (Semua Plus)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer ${
-                        currentDuration === "1y" && activeOverallTier === "plus"
+                        currentDuration === "1y" && currentTier === "plus"
                           ? "bg-blue-50/80 border border-blue-200 text-blue-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2488,7 +2491,7 @@ export default function UpgradePage() {
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua hemat tahunan esensial</p>
                       </div>
-                      {currentDuration === "1y" && activeOverallTier === "plus" && (
+                      {currentDuration === "1y" && currentTier === "plus" && (
                         <svg
                           width="16"
                           height="16"
@@ -2508,12 +2511,11 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => {
                         setCurrentDuration("1y");
-                        handleSetAllTiers("pro");
+                        setCurrentTier("pro");
                         setOpenDropdown(null);
-                        showToast("Paket dipilih: 1 Tahun Pro (Semua Pro)", "success");
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer mt-1 ${
-                        currentDuration === "1y" && activeOverallTier === "pro"
+                        currentDuration === "1y" && currentTier === "pro"
                           ? "bg-slate-100/90 border border-slate-300 text-slate-900"
                           : "hover:bg-slate-50 text-slate-700"
                       }`}
@@ -2532,7 +2534,7 @@ export default function UpgradePage() {
                         </div>
                         <p className="text-[10.5px] text-slate-500 mt-0.5">Semua kuota & prioritas AI penuh</p>
                       </div>
-                      {currentDuration === "1y" && activeOverallTier === "pro" && (
+                      {currentDuration === "1y" && currentTier === "pro" && (
                         <svg
                           width="16"
                           height="16"
@@ -2620,8 +2622,8 @@ export default function UpgradePage() {
               {FEATURE_KEYS.map((key) => {
                 const item = PRICING_DATABASE[key];
                 if (!item) return null;
-                const isSelected = selectedFeatures.has(key);
-                const featureTier = featureTiers[key] || "plus";
+                const isSelected = selectedFeatures.has(key) && (featureTiers[key] || "plus") === currentTier;
+                const featureTier = currentTier;
                 const price = getPrice(key, featureTier);
 
                 return (
@@ -2705,6 +2707,9 @@ export default function UpgradePage() {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
+                          if (!selectedFeatures.has(key)) {
+                            setFeatureTiers((prev) => ({ ...prev, [key]: currentTier }));
+                          }
                           setActiveModalFeatureKey(key);
                         }}
                         className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-[#1A73E8] hover:bg-[#1557b0] px-3 py-1.5 rounded-lg shadow-sm shadow-[#1A73E8]/20 transition-all shrink-0 active:scale-95 cursor-pointer"
@@ -5505,7 +5510,7 @@ export default function UpgradePage() {
                       <button
                         type="button"
                         onClick={() => {
-                          toggleFeature(activeModalFeatureKey);
+                          toggleFeature(activeModalFeatureKey, modalFeatureTier);
                           setActiveModalFeatureKey(null);
                         }}
                         className="px-4 py-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] bg-slate-100 text-slate-700 border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 shrink-0"
@@ -5547,7 +5552,7 @@ export default function UpgradePage() {
                     <button
                       type="button"
                       onClick={() => {
-                        toggleFeature(activeModalFeatureKey);
+                        toggleFeature(activeModalFeatureKey, modalFeatureTier);
                         setActiveModalFeatureKey(null);
                       }}
                       className="w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
