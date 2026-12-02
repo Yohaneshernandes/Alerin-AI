@@ -571,15 +571,40 @@ export default function UpgradePage() {
     []
   );
 
+  // Restore persisted upgrade draft across page navigation
+  const savedUpgradeDraft = useMemo<{
+    duration?: "7d" | "30d" | "1y";
+    featureTiers?: Record<string, "plus" | "pro">;
+    selectedFeatures?: string[];
+  } | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.sessionStorage.getItem("alerin_upgrade_draft");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
   // State
-  const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">(() => targetDuration || "30d");
+  const [currentDuration, setCurrentDuration] = useState<"7d" | "30d" | "1y">(
+    () => targetDuration || savedUpgradeDraft?.duration || "30d"
+  );
   const [currentTier, setCurrentTier] = useState<"plus" | "pro">(() => targetTier || "plus");
-  const [featureTiers, setFeatureTiers] = useState<Record<string, "plus" | "pro">>(() => ({
-    chat: targetFeature === "chat" && targetTier ? targetTier : "plus",
-    jurnal: targetFeature === "jurnal" && targetTier ? targetTier : "plus",
-    skripsi: targetFeature === "skripsi" && targetTier ? targetTier : "plus",
-    parafrase: targetFeature === "parafrase" && targetTier ? targetTier : "plus",
-  }));
+  const [featureTiers, setFeatureTiers] = useState<Record<string, "plus" | "pro">>(() => {
+    const baseTiers: Record<string, "plus" | "pro"> = {
+      chat: savedUpgradeDraft?.featureTiers?.chat === "pro" ? "pro" : "plus",
+      jurnal: savedUpgradeDraft?.featureTiers?.jurnal === "pro" ? "pro" : "plus",
+      skripsi: savedUpgradeDraft?.featureTiers?.skripsi === "pro" ? "pro" : "plus",
+      parafrase: savedUpgradeDraft?.featureTiers?.parafrase === "pro" ? "pro" : "plus",
+    };
+    if (targetFeature && targetTier) {
+      baseTiers[targetFeature] = targetTier;
+    }
+    return baseTiers;
+  });
   const [openDropdown, setOpenDropdown] = useState<"7d" | "30d" | "1y" | null>(null);
   const [businessModalOpen, setBusinessModalOpen] = useState(false);
 
@@ -704,6 +729,10 @@ export default function UpgradePage() {
     if (targetFeature) {
       return new Set([targetFeature]);
     }
+    if (Array.isArray(savedUpgradeDraft?.selectedFeatures)) {
+      const valid = savedUpgradeDraft.selectedFeatures.filter((k) => FEATURE_KEYS.includes(k));
+      return new Set(valid);
+    }
     return new Set(["chat"]);
   });
 
@@ -718,6 +747,20 @@ export default function UpgradePage() {
       }
     }
   }, [targetFeature, targetTier, shouldAutoCheckout]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.sessionStorage.setItem(
+        "alerin_upgrade_draft",
+        JSON.stringify({
+          duration: currentDuration,
+          featureTiers,
+          selectedFeatures: Array.from(selectedFeatures),
+        })
+      );
+    } catch {}
+  }, [currentDuration, featureTiers, selectedFeatures]);
 
   const activeOverallTier = useMemo<"plus" | "pro" | "mixed">(() => {
     const selectedList = Array.from(selectedFeatures);
@@ -2064,7 +2107,10 @@ export default function UpgradePage() {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setOpenDropdown((prev) => (prev === "7d" ? null : "7d"))}
+                  onClick={() => {
+                    setCurrentDuration("7d");
+                    setOpenDropdown((prev) => (prev === "7d" ? null : "7d"));
+                  }}
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "7d"
                       ? `font-bold bg-white ${
@@ -2206,7 +2252,10 @@ export default function UpgradePage() {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setOpenDropdown((prev) => (prev === "30d" ? null : "30d"))}
+                  onClick={() => {
+                    setCurrentDuration("30d");
+                    setOpenDropdown((prev) => (prev === "30d" ? null : "30d"));
+                  }}
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "30d"
                       ? `font-bold bg-white ${
@@ -2354,7 +2403,10 @@ export default function UpgradePage() {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setOpenDropdown((prev) => (prev === "1y" ? null : "1y"))}
+                  onClick={() => {
+                    setCurrentDuration("1y");
+                    setOpenDropdown((prev) => (prev === "1y" ? null : "1y"));
+                  }}
                   className={`duration-btn relative px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     currentDuration === "1y"
                       ? `font-bold bg-white ${
@@ -2785,15 +2837,18 @@ export default function UpgradePage() {
                             <span className="truncate max-w-[170px] sm:max-w-[200px] text-xs">
                               {item.name}
                             </span>
-                            <span
-                              className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
+                            <button
+                              type="button"
+                              onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
+                              title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
+                              className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
                                 tier === "pro"
                                   ? "bg-slate-900 text-white"
                                   : "bg-blue-100 text-[#1A73E8]"
                               }`}
                             >
                               {tier === "pro" ? "Pro" : "Plus"}
-                            </span>
+                            </button>
                           </div>
                           <span className="font-semibold text-slate-900 text-xs shrink-0">
                             {formatRupiah(getPrice(key, tier))}
@@ -3410,15 +3465,18 @@ export default function UpgradePage() {
                               <span className="text-[13px] font-medium text-slate-700 truncate">
                                 {item.name}
                               </span>
-                              <span
-                                className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
+                              <button
+                                type="button"
+                                onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
+                                title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
+                                className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
                                   tier === "pro"
                                     ? "bg-slate-900 text-white"
                                     : "bg-blue-100 text-[#1A73E8]"
                                 }`}
                               >
                                 {tier === "pro" ? "Pro" : "Plus"}
-                              </span>
+                              </button>
                             </div>
                             <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
                               {formatRupiah(getPrice(key, tier))}
@@ -5441,21 +5499,17 @@ export default function UpgradePage() {
                 </div>
 
                 {/* Modal Footer (Tanpa garis pembatas & tanpa background shape) */}
-                <div className="px-6 pb-6 pt-2 flex items-center justify-center shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toggleFeature(activeModalFeatureKey);
-                      setActiveModalFeatureKey(null);
-                    }}
-                    className={`w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] ${
-                      isSelected
-                        ? "bg-slate-100 text-slate-700 border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
-                        : "bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
-                    }`}
-                  >
-                    {isSelected ? (
-                      <>
+                <div className="px-6 pb-6 pt-2 flex items-center justify-center gap-2.5 shrink-0">
+                  {isSelected ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleFeature(activeModalFeatureKey);
+                          setActiveModalFeatureKey(null);
+                        }}
+                        className="px-4 py-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] bg-slate-100 text-slate-700 border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 shrink-0"
+                      >
                         <svg
                           className="w-4 h-4 text-slate-500"
                           viewBox="0 0 24 24"
@@ -5468,10 +5522,13 @@ export default function UpgradePage() {
                           <line x1="18" y1="6" x2="6" y2="18" />
                           <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
-                        <span>Batal Pilih Fitur</span>
-                      </>
-                    ) : (
-                      <>
+                        <span>Batal Pilih</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalFeatureKey(null)}
+                        className="flex-1 py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
+                      >
                         <svg
                           className="w-4 h-4"
                           viewBox="0 0 24 24"
@@ -5483,10 +5540,32 @@ export default function UpgradePage() {
                         >
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        <span>Pilih Fitur Ini</span>
-                      </>
-                    )}
-                  </button>
+                        <span>Simpan &amp; Tutup</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toggleFeature(activeModalFeatureKey);
+                        setActiveModalFeatureKey(null);
+                      }}
+                      className="w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span>Pilih Fitur Ini</span>
+                    </button>
+                  )}
                 </div>
               </div>
             );
