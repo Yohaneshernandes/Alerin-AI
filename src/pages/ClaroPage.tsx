@@ -7589,7 +7589,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                         }
                       }}
                       title={accountPlan === "pro" ? "Klik untuk ganti ke Plus" : "Klik untuk ganti ke Pro"}
-                      className={`mt-0.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none ${
+                      className={`mt-0.5 inline-flex items-center gap-0.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none ${
                         isDarkTheme
                           ? "border-blue-500/40 bg-slate-900 text-slate-100 hover:border-blue-400"
                           : "border-blue-200 bg-white text-slate-900 hover:border-blue-300 hover:bg-blue-50/60"
@@ -7656,7 +7656,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                       toggleAccountPlan();
                     }}
                     title={accountPlan === "pro" ? "Klik untuk ganti ke Plus" : "Klik untuk ganti ke Pro"}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none shrink-0 ${
+                    className={`inline-flex items-center gap-0.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none shrink-0 ${
                       isDarkTheme
                         ? "border-blue-500/40 bg-slate-900 text-slate-100 hover:border-blue-400"
                         : "border-blue-200 bg-white text-slate-900 hover:border-blue-300 hover:bg-blue-50/60"
