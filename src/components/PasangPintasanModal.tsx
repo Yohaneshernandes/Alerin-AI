@@ -64,7 +64,7 @@ export default function PasangPintasanModal({
       return;
     }
 
-    // 2. Jika di iOS Safari (iPhone / iPad) - Apple tidak mengizinkan trigger programmatic share sheet
+    // 2. Jika di iOS Safari (iPhone/iPad) - Apple tidak mengizinkan trigger programmatic share sheet
     if (isIos) {
       setShowIosGuide(true);
       onToast?.("Ketuk tombol Bagikan [↑] di Safari, lalu pilih 'Tambahkan ke Layar Utama'.", "info");
@@ -221,7 +221,7 @@ export default function PasangPintasanModal({
             <div className="p-3.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs space-y-1.5 animate-[gemini-fade-in_0.2s_ease-out]">
               <p className="font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
                 <span>📱</span>
-                <span>Langkah Pemasangan di iPhone / iPad:</span>
+                <span>Langkah Pemasangan di iPhone/iPad:</span>
               </p>
               <ol className="list-decimal list-inside space-y-1 text-amber-800 dark:text-amber-400 leading-relaxed">
                 <li>Ketuk ikon <strong>Bagikan [↑]</strong> di bilah bawah Safari.</li>
@@ -271,7 +271,7 @@ export default function PasangPintasanModal({
           </button>
 
           <p className={`text-center text-[clamp(9.5px,2.7vw,11px)] sm:text-[11px] whitespace-nowrap ${isDark ? "text-slate-500" : "text-slate-400"}`}>
-            Didukung di Android, iPhone / iPad, Windows, dan Mac
+            Didukung di Android, iPhone/iPad, Windows, dan Mac
           </p>
         </div>
       </div>
