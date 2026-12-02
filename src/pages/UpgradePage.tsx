@@ -3277,7 +3277,7 @@ export default function UpgradePage() {
                 <button
                   type="submit"
                   disabled={bizSubmitting}
-                  className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-2xl bg-[#1A73E8] hover:bg-[#1557b0] active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-2.5 transition-all shadow-md shadow-[#1A73E8]/25 cursor-pointer disabled:opacity-75"
+                  className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-2xl bg-black hover:bg-neutral-800 active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-2.5 transition-all shadow-md shadow-black/20 cursor-pointer disabled:opacity-75"
                 >
                   {bizSubmitting ? (
                     <>
