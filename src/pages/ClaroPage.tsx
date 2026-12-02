@@ -12128,8 +12128,8 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
           key={`tbl-${i}`}
           className={`my-3.5 select-text ${isFitScreen ? "overflow-hidden" : "overflow-x-auto"} ${
             isBleedTable
-              ? "-mr-4 md:mr-0 w-[calc(100%+16px)] md:w-full rounded-l-xl rounded-r-none md:rounded-r-xl border-y border-l border-r-0 md:border-r border-neutral-300 bg-white shadow-xs"
-              : "w-full rounded-xl border border-neutral-300 bg-white shadow-xs"
+              ? "-mr-4 md:mr-0 w-[calc(100%+16px)] md:w-full border-y border-neutral-300 bg-white"
+              : "w-full border-y border-neutral-300 bg-white"
           }`}
           style={{
             WebkitOverflowScrolling: "touch",
