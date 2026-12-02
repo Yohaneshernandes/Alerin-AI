@@ -2299,7 +2299,7 @@ export default function UpgradePage() {
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#1A73E8] shrink-0">
                             Plus
                           </span>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#1A73E8] text-white whitespace-nowrap shrink-0">
                             Diskon 10%
                           </span>
                         </div>
@@ -2343,7 +2343,7 @@ export default function UpgradePage() {
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300 shrink-0">
                             Pro
                           </span>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#1A73E8] text-white whitespace-nowrap shrink-0">
                             Diskon 10%
                           </span>
                         </div>
@@ -2447,7 +2447,7 @@ export default function UpgradePage() {
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#1A73E8] shrink-0">
                             Plus
                           </span>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#1A73E8] text-white whitespace-nowrap shrink-0">
                             Diskon 20%
                           </span>
                         </div>
@@ -2491,7 +2491,7 @@ export default function UpgradePage() {
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300 shrink-0">
                             Pro
                           </span>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#1A73E8] text-white whitespace-nowrap shrink-0">
                             Diskon 20%
                           </span>
                         </div>
