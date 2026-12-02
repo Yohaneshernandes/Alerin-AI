@@ -1715,25 +1715,6 @@ export default function UpgradePage() {
                   <span className="text-[11px] text-slate-400">Cara cepat mengakses Alerin</span>
                 </span>
               </button>
-
-              <div className={`my-1 border-t ${isDarkTheme ? "border-slate-800" : "border-slate-100"}`} />
-
-              <button
-                type="button"
-                onClick={() => {
-                  showToast("Berhasil keluar dari akun.", "info");
-                  setProfileMenuOpen(false);
-                  navigate("/");
-                }}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-              >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                <span className="text-sm font-medium">Keluar</span>
-              </button>
             </div>
           </div>
         </>
