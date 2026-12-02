@@ -704,7 +704,7 @@ export default function UpgradePage() {
     if (targetFeature) {
       return new Set([targetFeature]);
     }
-    return new Set(["skripsi", "parafrase"]);
+    return new Set(["chat"]);
   });
 
   useEffect(() => {
@@ -1006,10 +1006,6 @@ export default function UpgradePage() {
     setSelectedFeatures((prev) => {
       const next = new Set(prev);
       if (next.has(key)) {
-        if (next.size <= 1) {
-          showToast("Pilih minimal 1 fitur utama untuk melanjutkan.", "warning");
-          return prev;
-        }
         next.delete(key);
       } else {
         next.add(key);
@@ -1072,7 +1068,13 @@ export default function UpgradePage() {
     let infoBadgeClass = "";
     let infoDesc = "";
 
-    if (count === 1) {
+    if (count === 0) {
+      infoTitle = "Pilih Fitur untuk Paket Anda";
+      infoBadge = "Belum Ada Fitur Dipilih";
+      infoBadgeClass = "bg-slate-200 text-slate-700";
+      infoDesc =
+        "Pilih 1 fitur untuk mulai, atau pilih 2+ fitur sekaligus untuk hemat hingga 35%.";
+    } else if (count === 1) {
       infoTitle = "Tambah 1 Fitur Lagi untuk Diskon!";
       infoBadge = "Harga Normal (1 Fitur)";
       infoBadgeClass = "bg-slate-200 text-slate-700";
@@ -2557,7 +2559,7 @@ export default function UpgradePage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Pilih minimal 1 fitur atau kombinasikan beberapa fitur sesuai kebutuhan akademik Anda.
+                Pilih fitur satuan atau kombinasikan beberapa fitur sesuai kebutuhan akademik Anda.
               </p>
             </div>
 
@@ -2756,44 +2758,50 @@ export default function UpgradePage() {
                   Fitur yang diaktifkan:
                 </span>
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                  {Array.from(selectedFeatures).map((key) => {
-                    const item = PRICING_DATABASE[key];
-                    if (!item) return null;
-                    const tier = featureTiers[key] || "plus";
-                    return (
-                      <div
-                        key={key}
-                        className="flex items-center justify-between text-slate-700 font-medium py-1"
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <svg
-                            className="w-3.5 h-3.5 text-brand-600 shrink-0"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                          >
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                          <span className="truncate max-w-[170px] sm:max-w-[200px] text-xs">
-                            {item.name}
-                          </span>
-                          <span
-                            className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
-                              tier === "pro"
-                                ? "bg-slate-900 text-white"
-                                : "bg-blue-100 text-[#1A73E8]"
-                            }`}
-                          >
-                            {tier === "pro" ? "Pro" : "Plus"}
+                  {selectedFeatures.size === 0 ? (
+                    <p className="text-xs text-slate-400 italic py-1.5">
+                      Belum ada fitur yang dipilih.
+                    </p>
+                  ) : (
+                    Array.from(selectedFeatures).map((key) => {
+                      const item = PRICING_DATABASE[key];
+                      if (!item) return null;
+                      const tier = featureTiers[key] || "plus";
+                      return (
+                        <div
+                          key={key}
+                          className="flex items-center justify-between text-slate-700 font-medium py-1"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <svg
+                              className="w-3.5 h-3.5 text-brand-600 shrink-0"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                            >
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span className="truncate max-w-[170px] sm:max-w-[200px] text-xs">
+                              {item.name}
+                            </span>
+                            <span
+                              className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
+                                tier === "pro"
+                                  ? "bg-slate-900 text-white"
+                                  : "bg-blue-100 text-[#1A73E8]"
+                              }`}
+                            >
+                              {tier === "pro" ? "Pro" : "Plus"}
+                            </span>
+                          </div>
+                          <span className="font-semibold text-slate-900 text-xs shrink-0">
+                            {formatRupiah(getPrice(key, tier))}
                           </span>
                         </div>
-                        <span className="font-semibold text-slate-900 text-xs shrink-0">
-                          {formatRupiah(getPrice(key, tier))}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               </div>
 
@@ -2879,7 +2887,7 @@ export default function UpgradePage() {
                     <span className="text-base sm:text-lg font-bold text-slate-900 block">Total Biaya</span>
                   </div>
                   <div className="text-right">
-                    {(bundlingDiscount > 0 || voucherDiscount > 0 || currentDuration === "1y") && (
+                    {subtotal > 0 && (bundlingDiscount > 0 || voucherDiscount > 0 || currentDuration === "1y") && (
                       <span className="text-xs text-slate-400 line-through block">
                         {formatRupiah(currentDuration === "1y" ? originalTotal : subtotal)}
                       </span>
@@ -2894,8 +2902,9 @@ export default function UpgradePage() {
               {/* Checkout CTA Button */}
               <button
                 type="button"
+                disabled={selectedFeatures.size === 0}
                 onClick={() => setIsCheckoutModalOpen(true)}
-                className="w-full py-4 px-6 bg-[#1A73E8] hover:bg-[#1557b0] text-white font-bold text-sm sm:text-base rounded-2xl shadow-lg shadow-[#1A73E8]/25 transition-all flex items-center justify-center gap-2 group active:scale-[0.98] cursor-pointer"
+                className="w-full py-4 px-6 bg-[#1A73E8] hover:bg-[#1557b0] text-white font-bold text-sm sm:text-base rounded-2xl shadow-lg shadow-[#1A73E8]/25 transition-all flex items-center justify-center gap-2 group active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#1A73E8] disabled:active:scale-100"
               >
                 <span>Lanjut ke Pembayaran</span>
                 <svg
@@ -2940,8 +2949,9 @@ export default function UpgradePage() {
             </div>
             <button
               type="button"
+              disabled={selectedFeatures.size === 0}
               onClick={() => setIsCheckoutModalOpen(true)}
-              className="px-5 py-3 bg-[#1A73E8] hover:bg-[#1557b0] text-white font-bold text-xs rounded-xl shadow-md shadow-[#1A73E8]/25 transition-all shrink-0 flex items-center gap-1.5 active:scale-95 cursor-pointer"
+              className="px-5 py-3 bg-[#1A73E8] hover:bg-[#1557b0] text-white font-bold text-xs rounded-xl shadow-md shadow-[#1A73E8]/25 transition-all shrink-0 flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#1A73E8] disabled:active:scale-100"
             >
               <span>Lanjut Bayar</span>
               <svg
