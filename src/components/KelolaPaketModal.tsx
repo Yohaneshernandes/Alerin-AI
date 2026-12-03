@@ -466,10 +466,12 @@ export default function KelolaPaketModal({
           </svg>
         </button>
 
-        <div className="border-b border-slate-100 px-4 pb-3.5 pt-4 sm:px-6">
+        <div className="border-b border-slate-100 pl-6 pr-4 pb-3.5 pt-4 sm:px-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">Kelola Paket</h2>
+              <h2 className="text-[17px] font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                Kelola Paket
+              </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 Pilih paket di bawah untuk melihat rincian, benefit, atau mengelola statusnya.
               </p>
