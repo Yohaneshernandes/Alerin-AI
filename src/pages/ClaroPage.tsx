@@ -3650,7 +3650,7 @@ const OFFICIAL_FEATURES: Record<
   },
   parafrase: {
     label: "Alerin Parafrase",
-    desc: "Ubah teks skripsi otomatis dengan pilihan gaya & intensitas.",
+    desc: "Tingkatkan kualitas tulisan sesuai gaya, bahasa, dan tingkat perubahan.",
     tab: "fitur",
     featureKey: "parafrase",
     icon: "✍️",

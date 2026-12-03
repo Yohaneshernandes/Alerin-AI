@@ -49,7 +49,7 @@ export default function FiturLandingFigma({
     },
     {
       title: "Alerin Parafrase",
-      description: "Ubah teks skripsi otomatis dengan pilihan gaya & intensitas.",
+      description: "Tingkatkan kualitas tulisan sesuai gaya, bahasa, dan tingkat perubahan.",
       icon: "377ce.svg",
       mobileIcon: "bff8f.svg",
       iconClass: "h-[16.103px] w-[18.116px]",
