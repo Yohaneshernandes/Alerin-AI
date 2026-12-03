@@ -564,6 +564,8 @@ export default function UpgradePage() {
     return qCheckout === "true" || (targetFeature !== null && qCheckout !== "false");
   }, [searchParams, location.state, targetFeature]);
 
+  const isFeatureDirectCheckout = Boolean(targetFeature && shouldAutoCheckout);
+
   const [toast, setToast] = useState<string | { title: string; description?: string } | null>(null);
   const showToast = useCallback(
     (msg: string | { title: string; description?: string }, _type?: string) => {
@@ -3523,6 +3525,75 @@ export default function UpgradePage() {
                         </div>
                       )}
                     </div>
+
+                    {/* Kolom Terapkan Voucher (Khusus saat masuk langsung dari fitur) */}
+                    {isFeatureDirectCheckout && !isQrisModalOpen && (
+                      <div className="px-4 py-3 border-t border-slate-100 bg-white space-y-2">
+                        <label
+                          htmlFor="feature-checkout-voucher-input"
+                          className="block text-[11px] font-bold text-slate-600"
+                        >
+                          Punya Kode Voucher?
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <div className="relative flex-1 min-w-0">
+                            <input
+                              id="feature-checkout-voucher-input"
+                              type="text"
+                              value={voucherInput}
+                              onChange={(e) => setVoucherInput(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") handleApplyVoucher();
+                              }}
+                              placeholder="Masukkan kode (ALLERIHEMAT)"
+                              className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold uppercase tracking-wider text-slate-800 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8] transition-all"
+                            />
+                            <svg
+                              className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            >
+                              <path d="M2.586 16.726A2 2 0 0 1 2 15.312V9c0-.55.45-1 1-1h1.5a1.5 1.5 0 0 0 0-3H3c-.55 0-1-.45-1-1V3a1 1 0 0 1 1-1h6.312a2 2 0 0 1 1.414.586l10.688 10.688a2 2 0 0 1 0 2.828l-6.312 6.312a2 2 0 0 1-2.828 0L2.586 16.726Z" />
+                            </svg>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleApplyVoucher}
+                            className="px-3.5 py-2 bg-[#1A73E8] hover:bg-[#1557b0] text-white font-semibold text-xs rounded-xl transition-all shadow-xs active:scale-95 shrink-0 cursor-pointer"
+                          >
+                            Terapkan
+                          </button>
+                        </div>
+
+                        {appliedVoucher && (
+                          <div className="flex items-center justify-between gap-2 text-[11px] pt-0.5">
+                            <span className="text-emerald-600 font-semibold flex items-center gap-1 min-w-0 truncate">
+                              <svg
+                                className="w-3.5 h-3.5 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                              >
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                              <span className="truncate">
+                                Voucher {appliedVoucher.code} aktif (-{formatRupiah(voucherDiscount)})
+                              </span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleRemoveVoucher}
+                              className="text-red-500 hover:underline font-semibold shrink-0 cursor-pointer"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     {/* Total Biaya */}
                     <div className="px-4 py-3.5 border-t border-slate-200/70 bg-white flex items-center justify-between gap-3">
