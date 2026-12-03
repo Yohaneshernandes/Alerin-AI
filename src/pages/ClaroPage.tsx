@@ -3623,7 +3623,7 @@ const OFFICIAL_FEATURES: Record<
 > = {
   chat: {
     label: "Alerin Chat",
-    desc: "Tanya jawab materi kuliah, tugas, dan riset.",
+    desc: "Asisten AI untuk kebutuhan akademik, riset, dan analisis materi.",
     tab: "percakapan",
     featureKey: "chat",
     icon: "💬",
