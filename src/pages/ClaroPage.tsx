@@ -19,6 +19,7 @@ import PlusBadgeIcon, {
   ACCOUNT_TIER_NEXT_TITLE,
   ACCOUNT_TIER_TOAST,
   getNextAccountTier,
+  parseAccountTier,
   type AccountTier,
 } from "@/components/PlusBadgeIcon";
 import AlerinBusinessModal from "@/components/AlerinBusinessModal";
@@ -5999,18 +6000,28 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
     } catch {}
   }, []);
 
-  const toggleAccountPlan = useCallback(() => {
-    setAccountPlan((prev) => {
-      const next = getNextAccountTier(prev);
+  useEffect(() => {
+    const syncPlan = () => {
       try {
-        localStorage.setItem("alerin_user_package", next);
-        localStorage.setItem("alerin_user_plan", next);
-        window.dispatchEvent(new Event("alerin_plan_change"));
+        const saved = localStorage.getItem("alerin_user_package") || localStorage.getItem("alerin_user_plan");
+        if (saved) setAccountPlan(parseAccountTier(saved));
       } catch {}
-      showToast(ACCOUNT_TIER_TOAST[next]);
-      return next;
-    });
-  }, [showToast]);
+    };
+    window.addEventListener("alerin_plan_change", syncPlan);
+    return () => window.removeEventListener("alerin_plan_change", syncPlan);
+  }, []);
+
+  const toggleAccountPlan = useCallback(() => {
+    const next = getNextAccountTier(accountPlan);
+    setAccountPlan(next);
+    try {
+      localStorage.setItem("alerin_profile_plan", next);
+      localStorage.setItem("alerin_user_package", next);
+      localStorage.setItem("alerin_user_plan", next);
+      window.dispatchEvent(new Event("alerin_plan_change"));
+    } catch {}
+    showToast(ACCOUNT_TIER_TOAST[next]);
+  }, [accountPlan, showToast]);
   const [isDarkTheme, setIsDarkTheme] = useState(() => {
     if (typeof window !== "undefined") {
       return window.localStorage.getItem("alerin-theme") === "dark";
@@ -25191,6 +25202,39 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
   const [draftProfilePhoto, setDraftProfilePhoto] = useState(profilePhoto);
   const [selectedStage, setSelectedStage] = useState("Revisi Bab III & instrumen");
   const [notice, setNotice] = useState("");
+  const [profileAccountPlan, setProfileAccountPlan] = useState<AccountTier>(() => {
+    if (typeof window === "undefined") return "plus";
+    try {
+      const saved = window.localStorage.getItem("alerin_user_package") || window.localStorage.getItem("alerin_user_plan");
+      return saved ? parseAccountTier(saved) : "plus";
+    } catch {
+      return "plus";
+    }
+  });
+
+  useEffect(() => {
+    const syncProfilePlan = () => {
+      try {
+        const saved = window.localStorage.getItem("alerin_user_package") || window.localStorage.getItem("alerin_user_plan");
+        if (saved) setProfileAccountPlan(parseAccountTier(saved));
+      } catch {}
+    };
+    window.addEventListener("alerin_plan_change", syncProfilePlan);
+    return () => window.removeEventListener("alerin_plan_change", syncProfilePlan);
+  }, []);
+
+  const toggleProfileAccountPlan = () => {
+    const next = getNextAccountTier(profileAccountPlan);
+    setProfileAccountPlan(next);
+    try {
+      window.localStorage.setItem("alerin_profile_plan", next);
+      window.localStorage.setItem("alerin_user_package", next);
+      window.localStorage.setItem("alerin_user_plan", next);
+      window.dispatchEvent(new Event("alerin_plan_change"));
+    } catch {}
+    setNotice(ACCOUNT_TIER_TOAST[next]);
+    window.setTimeout(() => setNotice(""), 2400);
+  };
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [privacyPersonalization, setPrivacyPersonalization] = useState(true);
   const [knownItems, setKnownItems] = useState(["Manajemen", "Universitas Indonesia", "Semester 6", "Skripsi (Bab 2)", "Target Sidang Nov 2026", "Preferensi: Contoh + latihan"]);
@@ -25671,10 +25715,15 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
               <div className="absolute inset-x-0 top-[147px] min-w-0 py-1.5 text-center md:static md:flex-1 md:py-0 md:text-left">
                 <div className="flex items-center justify-center md:justify-start md:gap-2">
                   <p className="font-['Plus_Jakarta_Sans:Bold'] text-profile-name font-bold text-slate-900">{nama}</p>
-                  <span className="absolute left-1/2 top-[-33px] mt-[5px] inline-flex h-profile-badge w-[107px] -translate-x-1/2 items-center justify-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 font-['Inter:Bold'] text-profile-badge font-bold text-slate-900 shadow-sm md:static md:mt-0 md:w-auto md:translate-x-0 md:bg-white md:text-slate-900 md:shadow-none">
-                    Alerin Plus
-                    <PlusBadgeIcon size={13} />
-                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleProfileAccountPlan}
+                    title={ACCOUNT_TIER_NEXT_TITLE[profileAccountPlan]}
+                    className="absolute left-1/2 top-[-33px] mt-[5px] inline-flex h-profile-badge min-w-[107px] -translate-x-1/2 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-blue-200 bg-white px-3 font-['Inter:Bold'] text-profile-badge font-bold text-slate-900 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-50/60 active:scale-95 md:static md:mt-0 md:w-auto md:min-w-0 md:translate-x-0 md:bg-white md:text-slate-900 md:shadow-none"
+                  >
+                    <span>Alerin {ACCOUNT_TIER_LABEL[profileAccountPlan]}</span>
+                    <PlusBadgeIcon tier={profileAccountPlan} size={13} />
+                  </button>
                 </div>
                 <p className="mt-1 font-['Inter:Medium'] text-sm font-medium leading-5 text-[#3e3f40]">{jenjang.replace(/\s*\([^)]*\)/, "")} · {prodi} · {universitas}</p>
               </div>

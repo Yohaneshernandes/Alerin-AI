@@ -642,17 +642,16 @@ export default function UpgradePage() {
   });
 
   const toggleAccountPlan = useCallback(() => {
-    setAccountPlan((prev) => {
-      const next = getNextAccountTier(prev);
-      try {
-        localStorage.setItem("alerin_user_package", next);
-        localStorage.setItem("alerin_user_plan", next);
-        window.dispatchEvent(new Event("alerin_plan_change"));
-      } catch {}
-      showToast(ACCOUNT_TIER_TOAST[next], "success");
-      return next;
-    });
-  }, [showToast]);
+    const next = getNextAccountTier(accountPlan);
+    setAccountPlan(next);
+    try {
+      localStorage.setItem("alerin_profile_plan", next);
+      localStorage.setItem("alerin_user_package", next);
+      localStorage.setItem("alerin_user_plan", next);
+      window.dispatchEvent(new Event("alerin_plan_change"));
+    } catch {}
+    showToast(ACCOUNT_TIER_TOAST[next], "success");
+  }, [accountPlan, showToast]);
 
   useEffect(() => {
     const handlePlanChange = () => {
