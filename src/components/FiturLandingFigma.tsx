@@ -27,7 +27,7 @@ export default function FiturLandingFigma({
     },
     {
       title: "Alerin Jurnal",
-      description: "Temukan referensi akademik terindeks Scopus & Sinta.",
+      description: "Eksplorasi jurnal terindeks, analisis literatur, dan peta penelitian.",
       icon: "5ad2c.svg",
       mobileIcon: "0a094.svg",
       iconClass: "h-[44.283px] w-[44.283px]",

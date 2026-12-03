@@ -3632,7 +3632,7 @@ const OFFICIAL_FEATURES: Record<
   },
   jurnal: {
     label: "Alerin Jurnal",
-    desc: "Temukan referensi akademik terindeks Scopus & Sinta.",
+    desc: "Eksplorasi jurnal terindeks, analisis literatur, dan peta penelitian.",
     tab: "fitur",
     featureKey: "jurnal",
     icon: "🔍",
