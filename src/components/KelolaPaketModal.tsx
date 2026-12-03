@@ -13,6 +13,7 @@ export interface ManagedPackageItem {
   startDateIso: string;
   paymentMethod: string;
   status: "Aktif";
+  remainingPercent?: number;
 }
 
 interface FeatureMeta {
@@ -134,6 +135,7 @@ export const DEFAULT_ACTIVE_PACKAGES: ManagedPackageItem[] = [
     startDateIso: "2026-12-01",
     paymentMethod: "GoPay",
     status: "Aktif",
+    remainingPercent: 100,
   },
   {
     id: "pkg-skripsi-pro",
@@ -144,6 +146,7 @@ export const DEFAULT_ACTIVE_PACKAGES: ManagedPackageItem[] = [
     startDateIso: "2026-11-20",
     paymentMethod: "Virtual Account BCA",
     status: "Aktif",
+    remainingPercent: 76,
   },
   {
     id: "pkg-parafrase-plus",
@@ -154,6 +157,7 @@ export const DEFAULT_ACTIVE_PACKAGES: ManagedPackageItem[] = [
     startDateIso: "2026-11-15",
     paymentMethod: "QRIS",
     status: "Aktif",
+    remainingPercent: 42,
   },
   {
     id: "pkg-jurnal-pro",
@@ -164,6 +168,7 @@ export const DEFAULT_ACTIVE_PACKAGES: ManagedPackageItem[] = [
     startDateIso: "2026-11-30",
     paymentMethod: "Visa •••• 2048",
     status: "Aktif",
+    remainingPercent: 88,
   },
 ];
 
@@ -255,6 +260,7 @@ export function KelolaPaketContent({
         const period = getFormattedPeriod(pkg.startDateIso, pkg.duration);
         const benefits = FEATURE_BENEFITS[pkg.featureKey][pkg.tier] || [];
         const canUpgrade = pkg.tier === "gratis" || pkg.tier === "plus";
+        const remainingPercent = Math.max(0, Math.min(100, pkg.remainingPercent ?? 100));
 
         return (
           <div
@@ -367,6 +373,37 @@ export function KelolaPaketContent({
                           <span>{benefit}</span>
                         </div>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* Batas Penggunaan Fitur (100% -> 0% selama masa aktif paket) */}
+                  <div className="mt-4 border-t border-slate-200 pt-4">
+                    <p className="text-sm font-bold text-[#1D293D]">Batas penggunaan</p>
+                    <div className="mt-2.5 rounded-xl border border-slate-200 bg-white p-3.5">
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <span className="font-semibold text-slate-900">
+                          Penggunaan {meta.name}
+                        </span>
+                        <span className="shrink-0 font-semibold text-slate-600 tabular-nums">
+                          {remainingPercent}% tersisa
+                        </span>
+                      </div>
+                      <div
+                        className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100"
+                        role="progressbar"
+                        aria-label={`Sisa penggunaan ${meta.name}`}
+                        aria-valuenow={remainingPercent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className="h-full rounded-full bg-[#1A73E8] transition-all duration-300"
+                          style={{ width: `${remainingPercent}%` }}
+                        />
+                      </div>
+                      <p className="mt-2 text-[11px] text-slate-500">
+                        Berlaku selama masa aktif paket hingga {period.end}
+                      </p>
                     </div>
                   </div>
 
