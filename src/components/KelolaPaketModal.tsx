@@ -226,6 +226,7 @@ export function KelolaPaketContent({
   onExplorePackages,
 }: KelolaPaketContentProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [pendingCancelPkg, setPendingCancelPkg] = useState<ManagedPackageItem | null>(null);
 
   if (packages.length === 0) {
     return (
@@ -402,7 +403,7 @@ export function KelolaPaketContent({
                         </div>
                         <button
                           type="button"
-                          onClick={() => onCancelPackage(pkg)}
+                          onClick={() => setPendingCancelPkg(pkg)}
                           className="shrink-0 cursor-pointer rounded-lg border border-[#D33D3D] bg-[#D33D3D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#bd3434]"
                         >
                           Batalkan Paket
@@ -416,6 +417,58 @@ export function KelolaPaketContent({
           </div>
         );
       })}
+
+      {/* Pop-up Konfirmasi Pembatalan Paket */}
+      {pendingCancelPkg && (
+        <div
+          className="fixed inset-0 z-[450] flex items-center justify-center bg-slate-950/55 px-4 backdrop-blur-xs"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="cancel-package-confirm-title"
+          onMouseDown={(event) => {
+            event.stopPropagation();
+            if (event.target === event.currentTarget) setPendingCancelPkg(null);
+          }}
+        >
+          <div
+            onMouseDown={(event) => event.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xl animate-[gemini-zoom-in_0.16s_ease-out] sm:p-6"
+          >
+            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[#D33D3D]">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+            <h3 id="cancel-package-confirm-title" className="text-base font-extrabold text-slate-900">
+              Apakah kamu yakin untuk membatalkan paket?
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              Paket <span className="font-semibold text-slate-700">{FEATURE_META[pendingCancelPkg.featureKey].name} - {TIER_LABEL[pendingCancelPkg.tier]}</span> akan langsung dihentikan dan seluruh benefit aktifnya tidak lagi berlaku.
+            </p>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingCancelPkg(null)}
+                className="flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Tidak, Kembali
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onCancelPackage(pendingCancelPkg);
+                  setPendingCancelPkg(null);
+                }}
+                className="flex-1 cursor-pointer rounded-xl bg-[#D33D3D] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#bd3434]"
+              >
+                Ya, Batalkan Paket
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
