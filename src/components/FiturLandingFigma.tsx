@@ -67,7 +67,7 @@ export default function FiturLandingFigma({
           <div className="relative block md:flex md:items-start md:justify-between md:gap-5">
             <div className="w-full md:w-auto">
               <span className="inline-flex rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1 font-['Inter:Bold'] text-xs font-bold text-[#3b82f6]">
-                {features.length} alur akademik
+                {features.length} fitur utama
               </span>
               <h1 className="mt-3 font-['Plus_Jakarta_Sans:SemiBold'] text-[25px] font-semibold leading-8 text-[#0f172b] md:text-2xl">
                 Pilih cara Alerin membantumu
