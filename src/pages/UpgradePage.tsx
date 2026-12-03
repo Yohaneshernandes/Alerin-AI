@@ -1,6 +1,13 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate, Link, useSearchParams, useLocation } from "react-router";
-import PlusBadgeIcon from "@/components/PlusBadgeIcon";
+import PlusBadgeIcon, {
+  ACCOUNT_TIER_LABEL,
+  ACCOUNT_TIER_NEXT_TITLE,
+  ACCOUNT_TIER_TOAST,
+  getNextAccountTier,
+  parseAccountTier,
+  type AccountTier,
+} from "@/components/PlusBadgeIcon";
 import AlerinBusinessModal from "@/components/AlerinBusinessModal";
 import SaranLaporanModal from "@/components/SaranLaporanModal";
 import PasangPintasanModal from "@/components/PasangPintasanModal";
@@ -624,11 +631,11 @@ export default function UpgradePage() {
   const [profileMenuPos, setProfileMenuPos] = useState<{ top: number; right: number } | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement>(null);
   const [currentAccountPlan, setCurrentAccountPlan] = useState("Paket: Plus");
-  const [accountPlan, setAccountPlan] = useState<"plus" | "pro">(() => {
+  const [accountPlan, setAccountPlan] = useState<AccountTier>(() => {
     if (typeof window !== "undefined") {
       try {
         const saved = localStorage.getItem("alerin_user_package") || localStorage.getItem("alerin_user_plan");
-        if (saved && saved.toLowerCase().includes("pro")) return "pro";
+        if (saved) return parseAccountTier(saved);
       } catch {}
     }
     return "plus";
@@ -636,13 +643,13 @@ export default function UpgradePage() {
 
   const toggleAccountPlan = useCallback(() => {
     setAccountPlan((prev) => {
-      const next = prev === "plus" ? "pro" : "plus";
+      const next = getNextAccountTier(prev);
       try {
         localStorage.setItem("alerin_user_package", next);
         localStorage.setItem("alerin_user_plan", next);
         window.dispatchEvent(new Event("alerin_plan_change"));
       } catch {}
-      showToast(next === "pro" ? "Beralih ke akun Pro" : "Beralih ke akun Plus", "success");
+      showToast(ACCOUNT_TIER_TOAST[next], "success");
       return next;
     });
   }, [showToast]);
@@ -651,8 +658,7 @@ export default function UpgradePage() {
     const handlePlanChange = () => {
       try {
         const saved = localStorage.getItem("alerin_user_package") || localStorage.getItem("alerin_user_plan");
-        if (saved && saved.toLowerCase().includes("pro")) setAccountPlan("pro");
-        else if (saved && saved.toLowerCase().includes("plus")) setAccountPlan("plus");
+        if (saved) setAccountPlan(parseAccountTier(saved));
       } catch {}
     };
     window.addEventListener("alerin_plan_change", handlePlanChange);
@@ -1560,10 +1566,10 @@ export default function UpgradePage() {
                           toggleAccountPlan();
                         }
                       }}
-                      title={accountPlan === "pro" ? "Klik untuk ganti ke Plus" : "Klik untuk ganti ke Pro"}
+                      title={ACCOUNT_TIER_NEXT_TITLE[accountPlan]}
                       className="mt-0.5 inline-flex items-center gap-0.5 rounded-full border border-blue-200 bg-white px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap text-slate-900 shadow-2xs hover:border-blue-300 hover:bg-blue-50/60 transition-all active:scale-95 cursor-pointer select-none"
                     >
-                      <span>{accountPlan === "pro" ? "Pro" : "Plus"}</span>
+                      <span>{ACCOUNT_TIER_LABEL[accountPlan]}</span>
                       <PlusBadgeIcon tier={accountPlan} size={12} />
                     </span>
                   </div>
@@ -1671,14 +1677,14 @@ export default function UpgradePage() {
                       e.stopPropagation();
                       toggleAccountPlan();
                     }}
-                    title={accountPlan === "pro" ? "Klik untuk ganti ke Plus" : "Klik untuk ganti ke Pro"}
+                    title={ACCOUNT_TIER_NEXT_TITLE[accountPlan]}
                     className={`inline-flex items-center gap-0.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none shrink-0 ${
                       isDarkTheme
                         ? "border-blue-500/40 bg-slate-900 text-slate-100 hover:border-blue-400"
                         : "border-blue-200 bg-white text-slate-900 hover:border-blue-300 hover:bg-blue-50/60"
                     }`}
                   >
-                    <span>{accountPlan === "pro" ? "Pro" : "Plus"}</span>
+                    <span>{ACCOUNT_TIER_LABEL[accountPlan]}</span>
                     <PlusBadgeIcon tier={accountPlan} size={12} />
                   </button>
                 </div>

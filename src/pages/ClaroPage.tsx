@@ -14,7 +14,13 @@ import AlerinSkripsiPanel from "@/components/AlerinSkripsiPanel";
 import FiturLandingFigma from "@/components/FiturLandingFigma";
 import FileContentPreview from "@/components/FileContentPreview";
 import PdfViewer from "@/components/PdfViewer";
-import PlusBadgeIcon from "@/components/PlusBadgeIcon";
+import PlusBadgeIcon, {
+  ACCOUNT_TIER_LABEL,
+  ACCOUNT_TIER_NEXT_TITLE,
+  ACCOUNT_TIER_TOAST,
+  getNextAccountTier,
+  type AccountTier,
+} from "@/components/PlusBadgeIcon";
 import AlerinBusinessModal from "@/components/AlerinBusinessModal";
 import SaranLaporanModal from "@/components/SaranLaporanModal";
 import PasangPintasanModal from "@/components/PasangPintasanModal";
@@ -5983,7 +5989,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [profileMenuPos, setProfileMenuPos] = useState<{ top: number; right: number } | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement>(null);
-  const [accountPlan, setAccountPlan] = useState<"plus" | "pro">("plus");
+  const [accountPlan, setAccountPlan] = useState<AccountTier>("plus");
 
   useEffect(() => {
     try {
@@ -5995,8 +6001,13 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
 
   const toggleAccountPlan = useCallback(() => {
     setAccountPlan((prev) => {
-      const next = prev === "plus" ? "pro" : "plus";
-      showToast(next === "pro" ? "Beralih ke akun Pro" : "Beralih ke akun Plus");
+      const next = getNextAccountTier(prev);
+      try {
+        localStorage.setItem("alerin_user_package", next);
+        localStorage.setItem("alerin_user_plan", next);
+        window.dispatchEvent(new Event("alerin_plan_change"));
+      } catch {}
+      showToast(ACCOUNT_TIER_TOAST[next]);
       return next;
     });
   }, [showToast]);
@@ -7593,14 +7604,14 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                           toggleAccountPlan();
                         }
                       }}
-                      title={accountPlan === "pro" ? "Klik untuk ganti ke Plus" : "Klik untuk ganti ke Pro"}
+                      title={ACCOUNT_TIER_NEXT_TITLE[accountPlan]}
                       className={`mt-0.5 inline-flex items-center gap-0.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none ${
                         isDarkTheme
                           ? "border-blue-500/40 bg-slate-900 text-slate-100 hover:border-blue-400"
                           : "border-blue-200 bg-white text-slate-900 hover:border-blue-300 hover:bg-blue-50/60"
                       }`}
                     >
-                      <span>{accountPlan === "pro" ? "Pro" : "Plus"}</span>
+                      <span>{ACCOUNT_TIER_LABEL[accountPlan]}</span>
                       <PlusBadgeIcon tier={accountPlan} size={12} />
                     </span>
                   </div>
@@ -7660,14 +7671,14 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                       e.stopPropagation();
                       toggleAccountPlan();
                     }}
-                    title={accountPlan === "pro" ? "Klik untuk ganti ke Plus" : "Klik untuk ganti ke Pro"}
+                    title={ACCOUNT_TIER_NEXT_TITLE[accountPlan]}
                     className={`inline-flex items-center gap-0.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none shrink-0 ${
                       isDarkTheme
                         ? "border-blue-500/40 bg-slate-900 text-slate-100 hover:border-blue-400"
                         : "border-blue-200 bg-white text-slate-900 hover:border-blue-300 hover:bg-blue-50/60"
                     }`}
                   >
-                    <span>{accountPlan === "pro" ? "Pro" : "Plus"}</span>
+                    <span>{ACCOUNT_TIER_LABEL[accountPlan]}</span>
                     <PlusBadgeIcon tier={accountPlan} size={12} />
                   </button>
                 </div>
