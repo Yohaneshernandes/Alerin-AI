@@ -282,15 +282,15 @@ export function KelolaPaketContent({
                   />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="max-w-full truncate text-[13px] font-bold text-slate-900 sm:text-[15px]">
-                      {meta.name} - {tierLabel}
-                    </p>
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                  <p className="max-w-full truncate text-[13px] font-bold text-slate-900 sm:text-[15px]">
+                    {meta.name} - {tierLabel}
+                  </p>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                       {pkg.status}
                     </span>
+                    <p className="truncate text-xs text-slate-500">{getDurationText(pkg.duration)}</p>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">{getDurationText(pkg.duration)}</p>
                 </div>
               </div>
 
