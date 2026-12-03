@@ -126,13 +126,13 @@ const FEATURE_BENEFITS: Record<PackageFeatureKey, Record<PackageTier, string[]>>
 
 export const DEFAULT_ACTIVE_PACKAGES: ManagedPackageItem[] = [
   {
-    id: "pkg-parafrase-plus",
-    featureKey: "parafrase",
-    tier: "plus",
+    id: "pkg-chat-pro",
+    featureKey: "chat",
+    tier: "pro",
     duration: "1_bulan",
-    price: 69000,
-    startDateIso: "2026-11-15",
-    paymentMethod: "QRIS",
+    price: 80000,
+    startDateIso: "2026-12-01",
+    paymentMethod: "GoPay",
     status: "Aktif",
   },
   {
@@ -146,13 +146,13 @@ export const DEFAULT_ACTIVE_PACKAGES: ManagedPackageItem[] = [
     status: "Aktif",
   },
   {
-    id: "pkg-chat-plus",
-    featureKey: "chat",
+    id: "pkg-parafrase-plus",
+    featureKey: "parafrase",
     tier: "plus",
     duration: "1_bulan",
-    price: 59000,
-    startDateIso: "2026-12-01",
-    paymentMethod: "GoPay",
+    price: 69000,
+    startDateIso: "2026-11-15",
+    paymentMethod: "QRIS",
     status: "Aktif",
   },
   {
