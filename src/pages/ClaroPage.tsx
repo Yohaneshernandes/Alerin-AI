@@ -3641,7 +3641,7 @@ const OFFICIAL_FEATURES: Record<
   },
   skripsi: {
     label: "Alerin Skripsi",
-    desc: "Dapatkan arahan sesuai tahap penelitian dan revisi kamu.",
+    desc: "Pendamping skripsi dari perencanaan, penyusunan, hingga revisi dosen.",
     tab: "fitur",
     featureKey: "skripsi",
     icon: "🎓",

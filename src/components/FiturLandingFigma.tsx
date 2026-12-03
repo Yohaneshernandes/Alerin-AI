@@ -38,7 +38,7 @@ export default function FiturLandingFigma({
     },
     {
       title: "Alerin Skripsi",
-      description: "Dapatkan arahan sesuai tahap penelitian dan revisi kamu.",
+      description: "Pendamping skripsi dari perencanaan, penyusunan, hingga revisi dosen.",
       icon: "4d2e9.svg",
       mobileIcon: "52023.svg",
       iconClass: "h-[16.606px] w-[20.296px]",
