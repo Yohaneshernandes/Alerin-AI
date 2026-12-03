@@ -2133,7 +2133,7 @@ export default function UpgradePage() {
                     currentDuration === "7d"
                       ? `font-bold bg-white ${
                           activeOverallTier === "mixed"
-                            ? "text-purple-700"
+                            ? "text-[#1A73E8]"
                             : currentTier === "pro"
                             ? "text-slate-900"
                             : "text-[#1A73E8]"
@@ -2146,7 +2146,7 @@ export default function UpgradePage() {
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
                         activeOverallTier === "mixed"
-                          ? "bg-purple-100 text-purple-700 border border-purple-200"
+                          ? "bg-blue-100 text-[#1A73E8] border border-blue-200"
                           : currentTier === "pro"
                           ? "bg-slate-100 text-slate-900 border border-slate-300"
                           : "bg-blue-100 text-[#1A73E8]"
@@ -2276,7 +2276,7 @@ export default function UpgradePage() {
                     currentDuration === "30d"
                       ? `font-bold bg-white ${
                           activeOverallTier === "mixed"
-                            ? "text-purple-700"
+                            ? "text-[#1A73E8]"
                             : currentTier === "pro"
                             ? "text-slate-900"
                             : "text-[#1A73E8]"
@@ -2289,7 +2289,7 @@ export default function UpgradePage() {
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
                         activeOverallTier === "mixed"
-                          ? "bg-purple-100 text-purple-700 border border-purple-200"
+                          ? "bg-blue-100 text-[#1A73E8] border border-blue-200"
                           : currentTier === "pro"
                           ? "bg-slate-100 text-slate-900 border border-slate-300"
                           : "bg-blue-100 text-[#1A73E8]"
@@ -2426,7 +2426,7 @@ export default function UpgradePage() {
                     currentDuration === "1y"
                       ? `font-bold bg-white ${
                           activeOverallTier === "mixed"
-                            ? "text-purple-700"
+                            ? "text-[#1A73E8]"
                             : currentTier === "pro"
                             ? "text-slate-900"
                             : "text-[#1A73E8]"
@@ -2439,7 +2439,7 @@ export default function UpgradePage() {
                     <span
                       className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
                         activeOverallTier === "mixed"
-                          ? "bg-purple-100 text-purple-700 border border-purple-200"
+                          ? "bg-blue-100 text-[#1A73E8] border border-blue-200"
                           : currentTier === "pro"
                           ? "bg-slate-100 text-slate-900 border border-slate-300"
                           : "bg-blue-100 text-[#1A73E8]"
