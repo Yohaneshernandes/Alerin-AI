@@ -73,7 +73,7 @@ export default function FiturLandingFigma({
                 Pilih cara Alerin membantumu
               </h1>
               <p className="mt-1 max-w-[685px] font-['Inter:Regular'] text-sm leading-5 text-[#62748e] md:leading-[19px]">
-                Setiap fitur memberi formulir dan hasil berbeda agar mahasiswa tidak memulai dari ruang chat kosong.
+                Temukan fitur yang sesuai dengan kebutuhan akademikmu dalam satu platform.
               </p>
             </div>
             <button
