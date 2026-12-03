@@ -18,6 +18,11 @@ import PlusBadgeIcon from "@/components/PlusBadgeIcon";
 import AlerinBusinessModal from "@/components/AlerinBusinessModal";
 import SaranLaporanModal from "@/components/SaranLaporanModal";
 import PasangPintasanModal from "@/components/PasangPintasanModal";
+import KelolaPaketModal, {
+  KelolaPaketContent,
+  DEFAULT_ACTIVE_PACKAGES,
+  type ManagedPackageItem,
+} from "@/components/KelolaPaketModal";
 import { downloadAttachmentFile } from "@/utils/generateDownloadFile";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -25165,6 +25170,8 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [packageModalOpen, setPackageModalOpen] = useState(false);
+  const [managedPackages, setManagedPackages] = useState<ManagedPackageItem[]>(DEFAULT_ACTIVE_PACKAGES);
+  const [packageModalFeedback, setPackageModalFeedback] = useState<string | null>(null);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [upgradeBillingCycle, setUpgradeBillingCycle] = useState<"monthly" | "yearly">("yearly");
   const [profilePhoto, setProfilePhoto] = useState(() => (
@@ -25462,113 +25469,34 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
         </div>
       )}
 
-      {packageModalOpen && (
-        <div
-          className="fixed inset-0 z-[400] flex items-center justify-center overflow-y-auto bg-slate-950/55 px-4 py-6 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Detail paket"
-          onMouseDown={event => {
-            if (event.target === event.currentTarget) setPackageModalOpen(false);
-          }}
-        >
-          <div className="relative my-auto w-full max-w-2xl overflow-visible rounded-2xl bg-white shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setPackageModalOpen(false)}
-              aria-label="Tutup detail paket"
-              className="absolute -right-3 -top-3 z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-md transition-colors hover:bg-slate-100 hover:text-slate-800"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
-
-            <div className="my-[11px] max-h-[75vh] overflow-y-auto px-5 py-[10px] sm:px-6">
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <img src="/assets/7052b.png" alt="" className="h-12 w-12 shrink-0 object-contain" />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-base font-bold text-slate-900">Alerin Plus</p>
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Aktif</span>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500">Paket 1 bulan</p>
-                  </div>
-                </div>
-                <p className="shrink-0 text-right text-base font-bold text-slate-900">Rp49.000<span className="block text-[11px] font-medium text-slate-400">/bulan</span></p>
-              </div>
-
-              <dl className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 px-4">
-                {[
-                  ["Status Paket", "Aktif"],
-                  ["Tanggal Mulai", "30 Desember 2025"],
-                  ["Tanggal Berakhir", "30 Desember 2026"],
-                  ["Metode pembayaran", "Visa •••• 2048"],
-                ].map(([label, value]) => (
-                  <div key={label} className="flex items-center justify-between gap-4 py-3">
-                    <dt className="text-xs text-slate-500">{label}</dt>
-                    <dd className="text-right text-xs font-semibold text-slate-800">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              <div className="mt-5">
-                <p className="text-sm font-bold text-[#1D293D]">Benefit paket</p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {["Akses semua fitur Alerin", "Analisis akademik mendalam", "Respons prioritas", "Riwayat proyek tanpa batas"].map(benefit => (
-                    <div key={benefit} className="flex items-center gap-2 text-xs text-slate-600">
-                      <svg className="shrink-0 text-emerald-600" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m5 12 4 4L19 6" /></svg>
-                      {benefit}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 border-t border-slate-200 pt-5">
-                <p className="text-sm font-bold text-[#1D293D]">Tindakan paket</p>
-                <div className="mt-3 space-y-3">
-                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">Batalkan Langganan</p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-500">Hentikan perpanjangan otomatis. Paket tetap aktif sampai 30 Desember 2026.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPackageModalOpen(false);
-                        setNotice("Perpanjangan otomatis berhasil dibatalkan.");
-                        window.setTimeout(() => setNotice(""), 2600);
-                      }}
-                      className="shrink-0 rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-                    >
-                      Batalkan Langganan
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">Batalkan Paket</p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-500">Akhiri paket sekarang. Akun akan kembali ke Alerin Basic dan benefit Plus langsung berhenti.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPackageModalOpen(false);
-                        setNotice("Permintaan pembatalan paket berhasil dikirim.");
-                        window.setTimeout(() => setNotice(""), 2600);
-                      }}
-                      className="shrink-0 rounded-lg border border-[#D33D3D] bg-[#D33D3D] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#bd3434]"
-                    >
-                      Batalkan Paket
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <KelolaPaketModal
+        open={packageModalOpen}
+        onClose={() => {
+          setPackageModalOpen(false);
+          setPackageModalFeedback(null);
+        }}
+        packages={managedPackages}
+        feedbackMessage={packageModalFeedback}
+        onUpgradePackage={(pkg) => {
+          setPackageModalOpen(false);
+          setPackageModalFeedback(null);
+          const nextTier = pkg.tier === "gratis" ? "plus" : "pro";
+          navigate(`/upgrade?feature=${pkg.featureKey}&tier=${nextTier}&checkout=true`);
+        }}
+        onCancelPackage={(pkg) => {
+          setManagedPackages(prev => prev.filter(item => item.id !== pkg.id));
+          setPackageModalFeedback("Paket berhasil dibatalkan.");
+          setNotice("Paket berhasil dibatalkan.");
+          window.setTimeout(() => {
+            setNotice("");
+            setPackageModalFeedback(null);
+          }, 3000);
+        }}
+        onExplorePackages={() => {
+          setPackageModalOpen(false);
+          navigate("/upgrade");
+        }}
+      />
 
       {upgradeModalOpen && (
         <div
@@ -26347,25 +26275,19 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   )}
 
                   {profileView === "package" && (
-                    <div className="mx-auto max-w-xl">
-                      <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-                        <div className="flex items-center gap-4">
-                          <img src="/assets/7052b.png" alt="Alerin Plus" className="h-16 w-16 shrink-0 object-contain" />
-                          <div>
-                            <p className="font-display text-xl font-bold text-slate-900">Alerin Plus</p>
-                            <p className="mt-1 text-xs text-slate-500">Aktif sampai 30 Desember 2026</p>
-                          </div>
-                        </div>
-                        <div className="mt-5 space-y-2">
-                          {["Akses semua fitur AI", "Analisis akademik mendalam", "Prioritas respons", "Riwayat proyek tanpa batas"].map(feature => (
-                            <div key={feature} className="flex items-center gap-2 text-xs text-slate-700">
-                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m5 12 4 4L19 6"/></svg></span>
-                              {feature}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <button type="button" onClick={() => completeProfileAction("Simulasi upgrade paket berhasil.")} className="mt-4 w-full rounded-xl bg-blue-600 py-3 text-xs font-bold text-white">Simulasikan upgrade paket</button>
+                    <div className="mx-auto max-w-2xl">
+                      <KelolaPaketContent
+                        packages={managedPackages}
+                        onUpgradePackage={(pkg) => {
+                          const nextTier = pkg.tier === "gratis" ? "plus" : "pro";
+                          navigate(`/upgrade?feature=${pkg.featureKey}&tier=${nextTier}&checkout=true`);
+                        }}
+                        onCancelPackage={(pkg) => {
+                          setManagedPackages(prev => prev.filter(item => item.id !== pkg.id));
+                          completeProfileAction("Paket berhasil dibatalkan.");
+                        }}
+                        onExplorePackages={() => navigate("/upgrade")}
+                      />
                     </div>
                   )}
 
