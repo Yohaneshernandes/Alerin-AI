@@ -27340,6 +27340,7 @@ export default function AlerinPage() {
   });
   const [usageLimitModalOpen, setUsageLimitModalOpen] = useState(false);
   const [usageLimitFeedback, setUsageLimitFeedback] = useState<string | null>(null);
+  const [usageLimitExpandedId, setUsageLimitExpandedId] = useState<string>("pkg-chat-plus-limit");
   const [usageLimitPackages, setUsageLimitPackages] = useState<ManagedPackageItem[]>(() =>
     DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
       pkg.featureKey === "chat"
@@ -27350,22 +27351,42 @@ export default function AlerinPage() {
 
   useEffect(() => {
     const handleOpenUsageModal = (event: Event) => {
-      const requestedTier =
-        (event as CustomEvent<{ tier?: "plus" | "pro" }>).detail?.tier === "pro" ? "pro" : "plus";
+      const detail = (event as CustomEvent<{ featureKey?: "chat" | "jurnal"; tier?: "plus" | "pro" }>).detail;
+      const featureKey = detail?.featureKey === "jurnal" ? "jurnal" : "chat";
+      const requestedTier = detail?.tier === "pro" ? "pro" : "plus";
       setUsageLimitFeedback(null);
-      setUsageLimitPackages(
-        DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
-          pkg.featureKey === "chat"
-            ? {
-                ...pkg,
-                id: "pkg-chat-plus-limit",
-                tier: requestedTier,
-                price: requestedTier === "pro" ? 80000 : 59000,
-                remainingPercent: 0,
-              }
-            : pkg
-        )
-      );
+      if (featureKey === "jurnal") {
+        setUsageLimitExpandedId("pkg-jurnal-limit");
+        setUsageLimitPackages(
+          DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
+            pkg.featureKey === "jurnal"
+              ? {
+                  ...pkg,
+                  id: "pkg-jurnal-limit",
+                  tier: requestedTier,
+                  duration: "7_hari",
+                  price: requestedTier === "pro" ? 47000 : 35000,
+                  remainingPercent: 0,
+                }
+              : pkg
+          )
+        );
+      } else {
+        setUsageLimitExpandedId("pkg-chat-plus-limit");
+        setUsageLimitPackages(
+          DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
+            pkg.featureKey === "chat"
+              ? {
+                  ...pkg,
+                  id: "pkg-chat-plus-limit",
+                  tier: requestedTier,
+                  price: requestedTier === "pro" ? 80000 : 59000,
+                  remainingPercent: 0,
+                }
+              : pkg
+          )
+        );
+      }
       setUsageLimitModalOpen(true);
     };
     window.addEventListener("alerin-open-usage-modal", handleOpenUsageModal);
@@ -27516,7 +27537,7 @@ export default function AlerinPage() {
           setUsageLimitFeedback(null);
         }}
         packages={usageLimitPackages}
-        initialExpandedId="pkg-chat-plus-limit"
+        initialExpandedId={usageLimitExpandedId}
         feedbackMessage={usageLimitFeedback}
         onUpgradePackage={(pkg) => {
           const nextTier = pkg.tier === "gratis" ? "plus" : "pro";

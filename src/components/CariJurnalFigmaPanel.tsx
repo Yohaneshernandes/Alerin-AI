@@ -1370,6 +1370,318 @@ function SlowSearchModal({
   );
 }
 
+type JurnalLimitMode = "gratis" | "plus" | "pro";
+
+const JURNAL_LIMIT_COPY: Record<
+  JurnalLimitMode,
+  {
+    tierLabel: string;
+    title: string;
+    description: string;
+    periodHint: string;
+  }
+> = {
+  gratis: {
+    tierLabel: "Gratis",
+    title: "Batas Paket Gratis Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Jurnal Gratis kamu sudah mencapai batas (0% tersisa). Untuk melanjutkan pencarian referensi dan membuka akses penuh fitur riset, silakan pilih Upgrade Paket Plus/Pro.",
+    periodHint: "Kuota gratis untuk pencarian dan pratinjau jurnal telah habis.",
+  },
+  plus: {
+    tierLabel: "Plus",
+    title: "Batas Paket Plus Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Jurnal Plus kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian, Upgrade ke Pro, atau Beli Ulang Paket Plus.",
+    periodHint: "Kuota fitur Alerin Jurnal Plus pada periode aktif telah habis.",
+  },
+  pro: {
+    tierLabel: "Pro",
+    title: "Batas Paket Pro Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Jurnal Pro kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian melalui Batas Penggunaan atau klik Beli Ulang Paket.",
+    periodHint: "Kuota fitur Alerin Jurnal Pro pada periode aktif telah habis.",
+  },
+};
+
+function JurnalLimitModal({
+  open,
+  onClose,
+  isDarkMode,
+}: {
+  open: boolean;
+  onClose: () => void;
+  isDarkMode: boolean;
+}) {
+  const navigate = useNavigate();
+  const [limitMode, setLimitMode] = useState<JurnalLimitMode>("plus");
+
+  if (!open) return null;
+
+  const content = JURNAL_LIMIT_COPY[limitMode];
+  const modes: { key: JurnalLimitMode; label: string }[] = [
+    { key: "gratis", label: "Gratis" },
+    { key: "plus", label: "Plus" },
+    { key: "pro", label: "Pro" },
+  ];
+
+  const handleOpenUsage = (tier: "plus" | "pro") => {
+    onClose();
+    window.dispatchEvent(
+      new CustomEvent("alerin-open-usage-modal", {
+        detail: { featureKey: "jurnal", tier },
+      }),
+    );
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[390] flex items-center justify-center bg-slate-950/50 px-4 py-6 backdrop-blur-[3px] animate-in fade-in duration-150"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Informasi Batas Penggunaan Alerin Jurnal"
+        onClick={(event) => event.stopPropagation()}
+        className={`relative w-full max-w-[560px] rounded-2xl border p-5 shadow-2xl transition-all sm:rounded-[28px] sm:p-7 animate-in zoom-in-95 duration-150 ${
+          isDarkMode
+            ? "border-slate-700 bg-slate-900 text-slate-100"
+            : "border-slate-100 bg-white text-slate-900"
+        }`}
+      >
+        {/* Header Modal */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <img
+              src={`${searchAssets}/24a8e.svg`}
+              alt="Alerin Jurnal"
+              className="h-11 w-11 shrink-0"
+            />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2
+                  className={`font-['Plus_Jakarta_Sans:Bold',sans-serif] text-base font-bold sm:text-lg ${
+                    isDarkMode ? "text-slate-100" : "text-slate-900"
+                  }`}
+                >
+                  Alerin Jurnal
+                </h2>
+                <span
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                    isDarkMode
+                      ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                      : "border-rose-200 bg-rose-50 text-rose-600"
+                  }`}
+                >
+                  Sisa kuota 0%
+                </span>
+              </div>
+              <p
+                className={`mt-0.5 text-xs ${
+                  isDarkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Informasi status dan batas penggunaan paket Alerin Jurnal
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup pop up batas penggunaan Alerin Jurnal"
+            className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
+              isDarkMode
+                ? "bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200"
+                : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
+            }`}
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Switcher Mode Limit Khusus Alerin Jurnal: Gratis / Plus / Pro */}
+        <div
+          role="tablist"
+          aria-label="Ganti mode limit Alerin Jurnal"
+          className={`mt-5 grid grid-cols-3 gap-1 rounded-xl p-1 ${
+            isDarkMode ? "bg-slate-800" : "bg-slate-100"
+          }`}
+        >
+          {modes.map((item) => {
+            const active = limitMode === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setLimitMode(item.key)}
+                className={`cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:text-[13px] ${
+                  active
+                    ? isDarkMode
+                      ? "bg-slate-700 text-white shadow-xs"
+                      : "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/70 font-bold"
+                    : isDarkMode
+                      ? "text-slate-400 hover:text-slate-200"
+                      : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                Limit {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Kartu Progress Batas Penggunaan (0% tersisa) */}
+        <div
+          className={`mt-4 rounded-2xl border p-4 ${
+            isDarkMode
+              ? "border-slate-700/80 bg-slate-800/60"
+              : "border-slate-200/90 bg-slate-50/75"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 text-xs sm:text-[13px]">
+            <span
+              className={`font-semibold ${
+                isDarkMode ? "text-slate-100" : "text-slate-900"
+              }`}
+            >
+              Penggunaan Alerin Jurnal ({content.tierLabel})
+            </span>
+            <span className="shrink-0 font-semibold text-red-600 tabular-nums">
+              0% tersisa
+            </span>
+          </div>
+          <div
+            className={`mt-2.5 h-2 w-full overflow-hidden rounded-full ${
+              isDarkMode ? "bg-slate-700" : "bg-slate-200/75"
+            }`}
+            role="progressbar"
+            aria-label={`Sisa penggunaan Alerin Jurnal ${content.tierLabel}`}
+            aria-valuenow={0}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="h-full rounded-full bg-[#1A73E8]" style={{ width: "0%" }} />
+          </div>
+          <p
+            className={`mt-2 text-[11.5px] ${
+              isDarkMode ? "text-slate-400" : "text-slate-500"
+            }`}
+          >
+            {content.periodHint}
+          </p>
+        </div>
+
+        {/* Judul & Redaksi Sesuai Mode */}
+        <div className="mt-4">
+          <h3
+            className={`font-['Plus_Jakarta_Sans:Bold',sans-serif] text-base font-bold leading-snug sm:text-lg ${
+              isDarkMode ? "text-slate-100" : "text-slate-900"
+            }`}
+          >
+            {content.title}
+          </h3>
+          <p
+            className={`mt-1.5 text-[13px] leading-relaxed sm:text-sm ${
+              isDarkMode ? "text-slate-300" : "text-slate-600"
+            }`}
+          >
+            {content.description}
+          </p>
+        </div>
+
+        {/* Tombol Aksi Sesuai Mode Limit (Gratis / Plus / Pro) */}
+        <div
+          className={`mt-6 flex flex-wrap items-center justify-end gap-2 border-t pt-4 sm:flex-nowrap ${
+            isDarkMode ? "border-slate-800" : "border-slate-100"
+          }`}
+        >
+          {limitMode === "gratis" ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate("/upgrade");
+              }}
+              className="w-full cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99] sm:w-auto"
+            >
+              Upgrade Paket Plus/Pro
+            </button>
+          ) : limitMode === "pro" ? (
+            <>
+              <button
+                type="button"
+                onClick={() => handleOpenUsage("pro")}
+                className={`cursor-pointer whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                  isDarkMode
+                    ? "text-slate-200 hover:bg-slate-800"
+                    : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                Batas Penggunaan
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigate("/upgrade");
+                }}
+                className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99]"
+              >
+                Beli Ulang Paket
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => handleOpenUsage("plus")}
+                className={`cursor-pointer whitespace-nowrap rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition-colors sm:text-[13px] ${
+                  isDarkMode
+                    ? "text-slate-200 hover:bg-slate-800"
+                    : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                Batas Penggunaan
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigate("/upgrade?feature=jurnal&tier=pro&checkout=true");
+                }}
+                className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99] sm:text-[13px]"
+              >
+                Upgrade ke Pro
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigate("/upgrade?feature=jurnal&tier=plus&checkout=true");
+                }}
+                className={`cursor-pointer whitespace-nowrap rounded-xl border px-4 py-2.5 text-[12.5px] font-semibold transition-colors sm:text-[13px] ${
+                  isDarkMode
+                    ? "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                    : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                }`}
+              >
+                Beli Ulang Paket Plus
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function UpgradeLockedConfirmModal({
   open,
   onClose,
@@ -1732,6 +2044,7 @@ function Sidebar({
   onSelectRiwayatKey,
   isDarkMode,
   onToggleDarkMode,
+  onOpenLimitModal,
 }: {
   view: JournalView;
   onView: (view: JournalView) => void;
@@ -1745,6 +2058,7 @@ function Sidebar({
   onSelectRiwayatKey: (key: string | null) => void;
   isDarkMode: boolean;
   onToggleDarkMode: () => void;
+  onOpenLimitModal: () => void;
 }) {
   const assets = view === "collection" ? collectionAssets : searchAssets;
   const homeIcon = view === "collection" ? "62b0b.svg" : "b4a91.svg";
@@ -1765,10 +2079,17 @@ function Sidebar({
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => setCollapsed(false)}
-          aria-label={collapsed ? "Buka sidebar" : "Alerin Jurnal"}
-          className={`group relative flex shrink-0 cursor-pointer items-center justify-center ${
-            collapsed ? "h-11 w-11 rounded-xl" : "h-[52px] w-[52px]"
+          onClick={() => {
+            if (collapsed) {
+              setCollapsed(false);
+            } else {
+              onOpenLimitModal();
+            }
+          }}
+          aria-label={collapsed ? "Buka sidebar" : "Informasi batas penggunaan Alerin Jurnal"}
+          title={collapsed ? "Buka sidebar" : "Informasi Batas Penggunaan"}
+          className={`group relative flex shrink-0 cursor-pointer items-center justify-center transition-transform hover:scale-[1.04] active:scale-95 ${
+            collapsed ? "h-11 w-11 rounded-xl" : "h-[52px] w-[52px] rounded-full"
           }`}
         >
           <img
@@ -12504,6 +12825,7 @@ export default function CariJurnalFigmaPanel({
   const toastTimer = useRef<number | undefined>(undefined);
   const [openedLiteratureJournals, setOpenedLiteratureJournals] = useState<string[]>([]);
   const [upgradeLockedConfirmOpen, setUpgradeLockedConfirmOpen] = useState(false);
+  const [jurnalLimitModalOpen, setJurnalLimitModalOpen] = useState(false);
 
   const handleOpenLiteratureJournal = (title: string) => {
     if (openedLiteratureJournals.includes(title)) {
@@ -13274,14 +13596,20 @@ export default function CariJurnalFigmaPanel({
         onSelectRiwayatKey={setActiveRiwayatKey}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
+        onOpenLimitModal={() => setJurnalLimitModalOpen(true)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="relative z-[360] flex h-[65px] shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/95 px-[18px] shadow-[0_1px_3px_rgba(0,0,0,0.02)] backdrop-blur-md md:hidden">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setJurnalLimitModalOpen(true)}
+              aria-label="Informasi batas penggunaan Alerin Jurnal"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform active:scale-95"
+            >
               <img src={`${mobileAssets}/90eed.svg`} alt="" className="max-w-none origin-center scale-[0.6667]" />
-            </span>
+            </button>
             <div className="min-w-0">
               <p className="truncate font-['Plus_Jakarta_Sans:Bold'] text-base font-bold leading-5 text-slate-900">Alerin Jurnal</p>
               <div className="mt-0.5 flex items-center">
@@ -15563,6 +15891,11 @@ export default function CariJurnalFigmaPanel({
       <SlowSearchModal
         open={showSlowSearchPopup}
         onClose={() => setShowSlowSearchPopup(false)}
+      />
+      <JurnalLimitModal
+        open={jurnalLimitModalOpen}
+        onClose={() => setJurnalLimitModalOpen(false)}
+        isDarkMode={isDarkMode}
       />
       <Toast message={toast} />
     </div>
