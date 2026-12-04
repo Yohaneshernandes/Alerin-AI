@@ -7942,17 +7942,37 @@ const MODES: {
   },
 ];
 
-type ChatLimitBannerMode = "plus" | "gratis" | null;
+type ChatLimitBannerMode = "plus" | "gratis" | "pro" | null;
+type ActiveChatLimitMode = Exclude<ChatLimitBannerMode, null>;
+
 const getLimitBannerMode = (text: string): ChatLimitBannerMode => {
   const clean = text.trim();
   if (/\blimp?it\s+gratis\b/i.test(clean)) return "gratis";
-  if (/\blimit\s+plus\b/i.test(clean)) return "plus";
+  if (/\blimp?it\s+pro\b/i.test(clean)) return "pro";
+  if (/\blimp?it\s+plus\b/i.test(clean)) return "plus";
   return null;
 };
-const LIMIT_PLUS_AI_REPLY =
-  "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Lihat Batas Penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli Ulang Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.";
-const LIMIT_GRATIS_AI_REPLY =
-  "Yah, kuota penggunaan paket **Gratis** Alerin kamu sudah mencapai batas (**0% tersisa**).\n\nUntuk melanjutkan percakapan tanpa batas dan membuka akses penuh fitur akademik, silakan pilih **Upgrade Paket Plus/Pro** guna memilih paket yang sesuai dengan kebutuhanmu.";
+
+const LIMIT_REPLY_BY_MODE: Record<ActiveChatLimitMode, string> = {
+  plus:
+    "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Lihat Batas Penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli Ulang Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.",
+  gratis:
+    "Yah, kuota penggunaan paket **Gratis** Alerin kamu sudah mencapai batas (**0% tersisa**).\n\nUntuk melanjutkan percakapan tanpa batas dan membuka akses penuh fitur akademik, silakan pilih **Upgrade Paket Plus/Pro** guna memilih paket yang sesuai dengan kebutuhanmu.",
+  pro:
+    "Yah, kuota penggunaan paket **Alerin Pro** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nUntuk kembali menikmati akses penuh seluruh fitur akademik Alerin tanpa menunggu periode berikutnya, silakan pilih **Beli Ulang Paket** guna memperbarui paketmu.",
+};
+
+const LIMIT_STATUS_LABEL_BY_MODE: Record<ActiveChatLimitMode, string> = {
+  plus: "Batas paket Plus tercapai · Sisa kuota 0%",
+  gratis: "Batas paket Gratis tercapai · Sisa kuota 0%",
+  pro: "Batas paket Pro tercapai · Sisa kuota 0%",
+};
+
+const LIMIT_ARIA_LABEL_BY_MODE: Record<ActiveChatLimitMode, string> = {
+  plus: "Batas penggunaan paket Plus tercapai",
+  gratis: "Batas penggunaan paket Gratis tercapai",
+  pro: "Batas penggunaan paket Pro tercapai",
+};
 
 function ChatInputBox({
   input, setInput, onSend, onSendWithFile, onNewChat, activeCategory, setActiveCategory, hideTopSuggestions, mobileFloat, onPopupOpenChange, loading, onStop,
@@ -8015,7 +8035,11 @@ function ChatInputBox({
   useEffect(() => {
     const handleLimitReached = (e: Event) => {
       const mode = (e as CustomEvent<ChatLimitBannerMode>).detail;
-      setLimitBannerMode(mode === "gratis" ? "gratis" : "plus");
+      if (mode === "gratis" || mode === "pro" || mode === "plus") {
+        setLimitBannerMode(mode);
+      } else {
+        setLimitBannerMode("plus");
+      }
     };
     const handleLimitPlusLegacy = () => setLimitBannerMode("plus");
     const handleResetLimit = () => setLimitBannerMode(null);
@@ -8465,11 +8489,11 @@ function ChatInputBox({
                   : undefined,
           transition: "box-shadow 0.2s, border-color 0.2s",
         }}>
-        {/* Pop-up Batas Penggunaan Paket Plus / Gratis di atas input setelah dijawab Alerin */}
+        {/* Pop-up Batas Penggunaan Paket Plus / Gratis / Pro di atas input setelah dijawab Alerin */}
         {limitBannerMode && (
           <div
             role="region"
-            aria-label={limitBannerMode === "gratis" ? "Batas penggunaan paket Gratis tercapai" : "Batas penggunaan paket Plus tercapai"}
+            aria-label={LIMIT_ARIA_LABEL_BY_MODE[limitBannerMode]}
             className={`flex flex-col gap-2 rounded-t-2xl border-b px-3.5 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3 animate-[gemini-fade-in_0.16s_ease-out] ${
               isDark
                 ? "border-slate-700/80 bg-slate-800/70 text-slate-200"
@@ -8478,9 +8502,7 @@ function ChatInputBox({
           >
             <div className="flex min-w-0 items-center justify-between gap-2">
               <p className={`text-[12px] font-medium leading-snug lg:whitespace-nowrap ${isDark ? "text-slate-300" : "text-slate-600"}`}>
-                {limitBannerMode === "gratis"
-                  ? "Batas paket Gratis tercapai · Sisa kuota 0%"
-                  : "Batas paket Plus tercapai · Sisa kuota 0%"}
+                {LIMIT_STATUS_LABEL_BY_MODE[limitBannerMode]}
               </p>
               <button
                 type="button"
@@ -8497,13 +8519,13 @@ function ChatInputBox({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:flex-nowrap lg:shrink-0">
-              {limitBannerMode === "gratis" ? (
+              {limitBannerMode === "gratis" || limitBannerMode === "pro" ? (
                 <button
                   type="button"
                   onClick={() => navigate("/upgrade")}
                   className="cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                 >
-                  Upgrade Paket Plus/Pro
+                  {limitBannerMode === "pro" ? "Beli Ulang Paket" : "Upgrade Paket Plus/Pro"}
                 </button>
               ) : (
                 <>
@@ -13503,7 +13525,7 @@ function PercakapanTab({
       const limitMode = getLimitBannerMode(text)!;
       window.dispatchEvent(new Event("alerin-reset-limit-plus"));
       setTyping(true);
-      const replyText = limitMode === "gratis" ? LIMIT_GRATIS_AI_REPLY : LIMIT_PLUS_AI_REPLY;
+      const replyText = LIMIT_REPLY_BY_MODE[limitMode];
       responseTimeoutRef.current = setTimeout(() => {
         setTyping(false);
         streamResponse(replyText, {}, () => {
@@ -17740,7 +17762,7 @@ function ProyekTab({
       return;
     }
 
-    // Standard Alerin AI Response matching Alerin Chat di awal (serta trigger "limit plus" / "limit gratis")
+    // Standard Alerin AI Response matching Alerin Chat di awal (serta trigger "limit plus" / "limit gratis" / "limit pro")
     const projectLimitMode = getLimitBannerMode(queryText);
     if (projectLimitMode) {
       window.dispatchEvent(new Event("alerin-reset-limit-plus"));
@@ -17748,9 +17770,7 @@ function ProyekTab({
     projResponseTimeoutRef.current = setTimeout(() => {
       setIsGenerating(false);
       const replyText = projectLimitMode
-        ? projectLimitMode === "gratis"
-          ? LIMIT_GRATIS_AI_REPLY
-          : LIMIT_PLUS_AI_REPLY
+        ? LIMIT_REPLY_BY_MODE[projectLimitMode]
         : getAIResponse(queryText);
       const suggestions = projectLimitMode ? [] : getSuggestions(queryText, replyText);
       const sources = projectLimitMode ? [] : getSources(queryText, replyText);
