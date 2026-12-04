@@ -7959,7 +7959,7 @@ const LIMIT_REPLY_BY_MODE: Record<ActiveChatLimitMode, string> = {
   gratis:
     "Yah, kuota penggunaan paket **Gratis** Alerin kamu sudah mencapai batas (**0% tersisa**).\n\nUntuk melanjutkan percakapan tanpa batas dan membuka akses penuh fitur akademik, silakan pilih **Upgrade Paket Plus/Pro** guna memilih paket yang sesuai dengan kebutuhanmu.",
   pro:
-    "Yah, kuota penggunaan paket **Alerin Pro** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nUntuk kembali menikmati akses penuh seluruh fitur akademik Alerin tanpa menunggu periode berikutnya, silakan pilih **Beli Ulang Paket** guna memperbarui paketmu.",
+    "Yah, kuota penggunaan paket **Alerin Pro** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Lihat Batas Penggunaan** atau klik **Beli Ulang Paket** guna memperbarui paketmu.",
 };
 
 const LIMIT_STATUS_LABEL_BY_MODE: Record<ActiveChatLimitMode, string> = {
@@ -8519,20 +8519,43 @@ function ChatInputBox({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:flex-nowrap lg:shrink-0">
-              {limitBannerMode === "gratis" || limitBannerMode === "pro" ? (
+              {limitBannerMode === "gratis" ? (
                 <button
                   type="button"
                   onClick={() => navigate("/upgrade")}
                   className="cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                 >
-                  {limitBannerMode === "pro" ? "Beli Ulang Paket" : "Upgrade Paket Plus/Pro"}
+                  Upgrade Paket Plus/Pro
                 </button>
+              ) : limitBannerMode === "pro" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "pro" } }));
+                    }}
+                    className={`cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                      isDark
+                        ? "text-slate-200 hover:bg-slate-700/80"
+                        : "text-slate-800 hover:bg-slate-200/70"
+                    }`}
+                  >
+                    Lihat Batas Penggunaan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/upgrade")}
+                    className="cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                  >
+                    Beli Ulang Paket
+                  </button>
+                </>
               ) : (
                 <>
                   <button
                     type="button"
                     onClick={() => {
-                      window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat" } }));
+                      window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "plus" } }));
                     }}
                     className={`cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
                       isDark
@@ -27307,12 +27330,20 @@ export default function AlerinPage() {
   );
 
   useEffect(() => {
-    const handleOpenUsageModal = () => {
+    const handleOpenUsageModal = (event: Event) => {
+      const requestedTier =
+        (event as CustomEvent<{ tier?: "plus" | "pro" }>).detail?.tier === "pro" ? "pro" : "plus";
       setUsageLimitFeedback(null);
       setUsageLimitPackages(
         DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
           pkg.featureKey === "chat"
-            ? { ...pkg, id: "pkg-chat-plus-limit", tier: "plus", price: 59000, remainingPercent: 0 }
+            ? {
+                ...pkg,
+                id: "pkg-chat-plus-limit",
+                tier: requestedTier,
+                price: requestedTier === "pro" ? 80000 : 59000,
+                remainingPercent: 0,
+              }
             : pkg
         )
       );
