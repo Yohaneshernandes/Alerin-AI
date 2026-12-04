@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 export type PackageFeatureKey = "parafrase" | "skripsi" | "chat" | "jurnal";
 export type PackageTier = "gratis" | "plus" | "pro";
@@ -216,6 +216,7 @@ function getSlashUnit(duration: PackageDuration): string {
 
 interface KelolaPaketContentProps {
   packages: ManagedPackageItem[];
+  initialExpandedId?: string | null;
   onUpgradePackage: (pkg: ManagedPackageItem) => void;
   onCancelPackage: (pkg: ManagedPackageItem) => void;
   onExplorePackages: () => void;
@@ -226,12 +227,19 @@ interface KelolaPaketContentProps {
  */
 export function KelolaPaketContent({
   packages,
+  initialExpandedId = null,
   onUpgradePackage,
   onCancelPackage,
   onExplorePackages,
 }: KelolaPaketContentProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(initialExpandedId);
   const [pendingCancelPkg, setPendingCancelPkg] = useState<ManagedPackageItem | null>(null);
+
+  useEffect(() => {
+    if (initialExpandedId !== undefined) {
+      setExpandedId(initialExpandedId);
+    }
+  }, [initialExpandedId]);
 
   if (packages.length === 0) {
     return (
@@ -514,6 +522,7 @@ interface KelolaPaketModalProps {
   open: boolean;
   onClose: () => void;
   packages: ManagedPackageItem[];
+  initialExpandedId?: string | null;
   feedbackMessage?: string | null;
   onUpgradePackage: (pkg: ManagedPackageItem) => void;
   onCancelPackage: (pkg: ManagedPackageItem) => void;
@@ -527,6 +536,7 @@ export default function KelolaPaketModal({
   open,
   onClose,
   packages,
+  initialExpandedId = null,
   feedbackMessage,
   onUpgradePackage,
   onCancelPackage,
@@ -596,6 +606,7 @@ export default function KelolaPaketModal({
           )}
           <KelolaPaketContent
             packages={packages}
+            initialExpandedId={initialExpandedId}
             onUpgradePackage={onUpgradePackage}
             onCancelPackage={onCancelPackage}
             onExplorePackages={onExplorePackages}

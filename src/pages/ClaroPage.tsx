@@ -7998,6 +7998,17 @@ function ChatInputBox({
   const [modeDropdownPos, setModeDropdownPos] = useState<{ bottom: number; left: number; arrowLeft: number } | null>(null);
   const [canExpand, setCanExpand] = useState(false);
   const [isFullscreenInput, setIsFullscreenInput] = useState(false);
+  const [limitPlusSticky, setLimitPlusSticky] = useState(false);
+  const [limitPlusDismissed, setLimitPlusDismissed] = useState(false);
+
+  const isLimitPlusInput = /\blimit\s+plus\b/i.test(input);
+  const showLimitPlusBanner = !limitPlusDismissed && (limitPlusSticky || isLimitPlusInput);
+
+  useEffect(() => {
+    if (isLimitPlusInput) {
+      setLimitPlusDismissed(false);
+    }
+  }, [isLimitPlusInput]);
 
   // Status pembukaan kunci model (Vera & Alta) via Luma (independen dari profil user)
   const [isProUser, setIsProUser] = useState<boolean>(() => {
@@ -8321,6 +8332,12 @@ function ChatInputBox({
   };
 
   const handleSend = async () => {
+    if (isLimitPlusInput && uploadedItems.length === 0) {
+      setLimitPlusSticky(true);
+      setLimitPlusDismissed(false);
+      setInput("");
+      return;
+    }
     if (uploadedItems.length > 0) {
       // Pastikan semua foto telah terbaca sebagai Data URL jika belum selesai dibaca
       const resolvedFiles = await Promise.all(
@@ -8435,6 +8452,73 @@ function ChatInputBox({
                   : undefined,
           transition: "box-shadow 0.2s, border-color 0.2s",
         }}>
+        {/* Pop-up Batas Penggunaan Paket Plus di atas input (trigger teks "limit plus") */}
+        {showLimitPlusBanner && (
+          <div
+            role="region"
+            aria-label="Batas penggunaan paket Plus tercapai"
+            className={`flex flex-col gap-2 rounded-t-2xl border-b px-3.5 py-2.5 sm:px-4 animate-[gemini-fade-in_0.16s_ease-out] ${
+              isDark
+                ? "border-slate-700/80 bg-slate-800/70 text-slate-200"
+                : "border-slate-200/80 bg-slate-50/75 text-slate-700"
+            }`}
+          >
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <p className={`text-[12px] font-medium leading-snug ${isDark ? "text-slate-300" : "text-slate-600"}`}>
+                Batas paket Plus tercapai · Sisa kuota 0%
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setLimitPlusDismissed(true);
+                  setLimitPlusSticky(false);
+                }}
+                aria-label="Tutup informasi batas paket Plus"
+                className={`shrink-0 cursor-pointer rounded-full p-1 transition-colors ${
+                  isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                }`}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat" } }));
+                }}
+                className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                  isDark
+                    ? "text-slate-200 hover:bg-slate-700/80"
+                    : "text-slate-800 hover:bg-slate-200/70"
+                }`}
+              >
+                Batas penggunaan
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/upgrade?feature=chat&tier=pro&checkout=true")}
+                className="cursor-pointer rounded-full bg-[#1A73E8] px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+              >
+                Upgrade ke Pro
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/upgrade?feature=chat&tier=plus&checkout=true")}
+                className={`cursor-pointer rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                  isDark
+                    ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
+                    : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
+                }`}
+              >
+                Beli lagi Paket Plus
+              </button>
+            </div>
+          </div>
+        )}
         {/* Attachment preview thumbnails inside card (supports multiple photos & files, matching Gambar user) */}
         {uploadedItems.length > 0 && (
           <div className="pt-3 px-3 pb-2 flex items-center gap-2.5 overflow-x-auto max-w-full" style={{ scrollbarWidth: "none" }}>
@@ -27120,10 +27204,36 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 export default function AlerinPage() {
+  const navigate = useNavigate();
   useState(() => {
     pruneStoredProjectsToDefaultFive();
     return true;
   });
+  const [usageLimitModalOpen, setUsageLimitModalOpen] = useState(false);
+  const [usageLimitFeedback, setUsageLimitFeedback] = useState<string | null>(null);
+  const [usageLimitPackages, setUsageLimitPackages] = useState<ManagedPackageItem[]>(() =>
+    DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
+      pkg.featureKey === "chat"
+        ? { ...pkg, id: "pkg-chat-plus-limit", tier: "plus", price: 59000, remainingPercent: 0 }
+        : pkg
+    )
+  );
+
+  useEffect(() => {
+    const handleOpenUsageModal = () => {
+      setUsageLimitFeedback(null);
+      setUsageLimitPackages(
+        DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
+          pkg.featureKey === "chat"
+            ? { ...pkg, id: "pkg-chat-plus-limit", tier: "plus", price: 59000, remainingPercent: 0 }
+            : pkg
+        )
+      );
+      setUsageLimitModalOpen(true);
+    };
+    window.addEventListener("alerin-open-usage-modal", handleOpenUsageModal);
+    return () => window.removeEventListener("alerin-open-usage-modal", handleOpenUsageModal);
+  }, []);
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<NavTab>(() => {
     if (typeof window !== "undefined") {
@@ -27262,6 +27372,30 @@ export default function AlerinPage() {
         />
         </RegisterErrorBoundary>
       )}
+      <KelolaPaketModal
+        open={usageLimitModalOpen}
+        onClose={() => {
+          setUsageLimitModalOpen(false);
+          setUsageLimitFeedback(null);
+        }}
+        packages={usageLimitPackages}
+        initialExpandedId="pkg-chat-plus-limit"
+        feedbackMessage={usageLimitFeedback}
+        onUpgradePackage={(pkg) => {
+          const nextTier = pkg.tier === "gratis" ? "plus" : "pro";
+          setUsageLimitModalOpen(false);
+          navigate(`/upgrade?feature=${pkg.featureKey}&tier=${nextTier}&checkout=true`);
+        }}
+        onCancelPackage={(pkg) => {
+          setUsageLimitPackages((prev) => prev.filter((item) => item.id !== pkg.id));
+          setUsageLimitFeedback("Paket berhasil dibatalkan.");
+          window.setTimeout(() => setUsageLimitFeedback(null), 2600);
+        }}
+        onExplorePackages={() => {
+          setUsageLimitModalOpen(false);
+          navigate("/upgrade");
+        }}
+      />
     </Shell>
   );
 }
