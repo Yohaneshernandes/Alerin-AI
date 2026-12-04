@@ -1378,7 +1378,6 @@ const JURNAL_LIMIT_COPY: Record<
     tierLabel: string;
     title: string;
     description: string;
-    periodHint: string;
   }
 > = {
   gratis: {
@@ -1386,21 +1385,18 @@ const JURNAL_LIMIT_COPY: Record<
     title: "Batas Paket Gratis Tercapai",
     description:
       "Yah, kuota penggunaan paket Alerin Jurnal Gratis kamu sudah mencapai batas (0% tersisa). Untuk melanjutkan pencarian referensi dan membuka akses penuh fitur riset, silakan pilih Upgrade Paket Plus/Pro.",
-    periodHint: "Kuota gratis untuk pencarian dan pratinjau jurnal telah habis.",
   },
   plus: {
     tierLabel: "Plus",
     title: "Batas Paket Plus Tercapai",
     description:
       "Yah, kuota penggunaan paket Alerin Jurnal Plus kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian, Upgrade ke Pro, atau Beli Ulang Paket Plus.",
-    periodHint: "Kuota fitur Alerin Jurnal Plus pada periode aktif telah habis.",
   },
   pro: {
     tierLabel: "Pro",
     title: "Batas Paket Pro Tercapai",
     description:
       "Yah, kuota penggunaan paket Alerin Jurnal Pro kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian melalui Batas Penggunaan atau klik Beli Ulang Paket.",
-    periodHint: "Kuota fitur Alerin Jurnal Pro pada periode aktif telah habis.",
   },
 };
 
@@ -1419,11 +1415,11 @@ function JurnalLimitModal({
   if (!open) return null;
 
   const content = JURNAL_LIMIT_COPY[limitMode];
-  const modes: { key: JurnalLimitMode; label: string }[] = [
-    { key: "gratis", label: "Gratis" },
-    { key: "plus", label: "Plus" },
-    { key: "pro", label: "Pro" },
-  ];
+  const cycleLimitMode = () => {
+    setLimitMode((prev) =>
+      prev === "plus" ? "pro" : prev === "pro" ? "gratis" : "plus",
+    );
+  };
 
   const handleOpenUsage = (tier: "plus" | "pro") => {
     onClose();
@@ -1454,11 +1450,19 @@ function JurnalLimitModal({
         {/* Header Modal */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <img
-              src={`${searchAssets}/24a8e.svg`}
-              alt="Alerin Jurnal"
-              className="h-11 w-11 shrink-0"
-            />
+            <button
+              type="button"
+              onClick={cycleLimitMode}
+              aria-label={`Ganti mode limit paket Alerin Jurnal (saat ini: ${content.tierLabel})`}
+              title={`Klik logo untuk ganti mode limit (saat ini: ${content.tierLabel})`}
+              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-[1.06] active:scale-95"
+            >
+              <img
+                src={`${searchAssets}/24a8e.svg`}
+                alt="Alerin Jurnal"
+                className="h-11 w-11"
+              />
+            </button>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2
@@ -1504,82 +1508,8 @@ function JurnalLimitModal({
           </button>
         </div>
 
-        {/* Switcher Mode Limit Khusus Alerin Jurnal: Gratis / Plus / Pro */}
-        <div
-          role="tablist"
-          aria-label="Ganti mode limit Alerin Jurnal"
-          className={`mt-5 grid grid-cols-3 gap-1 rounded-xl p-1 ${
-            isDarkMode ? "bg-slate-800" : "bg-slate-100"
-          }`}
-        >
-          {modes.map((item) => {
-            const active = limitMode === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setLimitMode(item.key)}
-                className={`cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:text-[13px] ${
-                  active
-                    ? isDarkMode
-                      ? "bg-slate-700 text-white shadow-xs"
-                      : "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/70 font-bold"
-                    : isDarkMode
-                      ? "text-slate-400 hover:text-slate-200"
-                      : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                Limit {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Kartu Progress Batas Penggunaan (0% tersisa) */}
-        <div
-          className={`mt-4 rounded-2xl border p-4 ${
-            isDarkMode
-              ? "border-slate-700/80 bg-slate-800/60"
-              : "border-slate-200/90 bg-slate-50/75"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-3 text-xs sm:text-[13px]">
-            <span
-              className={`font-semibold ${
-                isDarkMode ? "text-slate-100" : "text-slate-900"
-              }`}
-            >
-              Penggunaan Alerin Jurnal ({content.tierLabel})
-            </span>
-            <span className="shrink-0 font-semibold text-red-600 tabular-nums">
-              0% tersisa
-            </span>
-          </div>
-          <div
-            className={`mt-2.5 h-2 w-full overflow-hidden rounded-full ${
-              isDarkMode ? "bg-slate-700" : "bg-slate-200/75"
-            }`}
-            role="progressbar"
-            aria-label={`Sisa penggunaan Alerin Jurnal ${content.tierLabel}`}
-            aria-valuenow={0}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full rounded-full bg-[#1A73E8]" style={{ width: "0%" }} />
-          </div>
-          <p
-            className={`mt-2 text-[11.5px] ${
-              isDarkMode ? "text-slate-400" : "text-slate-500"
-            }`}
-          >
-            {content.periodHint}
-          </p>
-        </div>
-
         {/* Judul & Redaksi Sesuai Mode */}
-        <div className="mt-4">
+        <div className="mt-5">
           <h3
             className={`font-['Plus_Jakarta_Sans:Bold',sans-serif] text-base font-bold leading-snug sm:text-lg ${
               isDarkMode ? "text-slate-100" : "text-slate-900"
