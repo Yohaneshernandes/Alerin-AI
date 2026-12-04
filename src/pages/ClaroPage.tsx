@@ -7955,11 +7955,11 @@ const getLimitBannerMode = (text: string): ChatLimitBannerMode => {
 
 const LIMIT_REPLY_BY_MODE: Record<ActiveChatLimitMode, string> = {
   plus:
-    "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Lihat Batas Penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli Ulang Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.",
+    "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Batas Penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli Ulang Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.",
   gratis:
     "Yah, kuota penggunaan paket **Gratis** Alerin kamu sudah mencapai batas (**0% tersisa**).\n\nUntuk melanjutkan percakapan tanpa batas dan membuka akses penuh fitur akademik, silakan pilih **Upgrade Paket Plus/Pro** guna memilih paket yang sesuai dengan kebutuhanmu.",
   pro:
-    "Yah, kuota penggunaan paket **Alerin Pro** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Lihat Batas Penggunaan** atau klik **Beli Ulang Paket** guna memperbarui paketmu.",
+    "Yah, kuota penggunaan paket **Alerin Pro** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Batas Penggunaan** atau klik **Beli Ulang Paket** guna memperbarui paketmu.",
 };
 
 const LIMIT_STATUS_LABEL_BY_MODE: Record<ActiveChatLimitMode, string> = {
@@ -8494,13 +8494,13 @@ function ChatInputBox({
           <div
             role="region"
             aria-label={LIMIT_ARIA_LABEL_BY_MODE[limitBannerMode]}
-            className={`flex flex-col gap-2 rounded-t-2xl border-b px-3.5 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3 animate-[gemini-fade-in_0.16s_ease-out] ${
+            className={`flex flex-col gap-2 rounded-t-2xl border-b px-2.5 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3 animate-[gemini-fade-in_0.16s_ease-out] ${
               isDark
                 ? "border-slate-700/80 bg-slate-800/70 text-slate-200"
                 : "border-slate-200/80 bg-slate-50/75 text-slate-700"
             }`}
           >
-            <div className="flex min-w-0 items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center justify-between gap-2 px-1 sm:px-0">
               <p className={`text-[12px] font-medium leading-snug lg:whitespace-nowrap ${isDark ? "text-slate-300" : "text-slate-600"}`}>
                 {LIMIT_STATUS_LABEL_BY_MODE[limitBannerMode]}
               </p>
@@ -8518,12 +8518,15 @@ function ChatInputBox({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:flex-nowrap lg:shrink-0">
+            <div
+              className="flex flex-nowrap items-center gap-1 overflow-x-auto sm:gap-2 lg:overflow-visible lg:shrink-0"
+              style={{ scrollbarWidth: "none" }}
+            >
               {limitBannerMode === "gratis" ? (
                 <button
                   type="button"
                   onClick={() => navigate("/upgrade")}
-                  className="cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                  className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                 >
                   Upgrade Paket Plus/Pro
                 </button>
@@ -8534,18 +8537,18 @@ function ChatInputBox({
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "pro" } }));
                     }}
-                    className={`cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
                       isDark
                         ? "text-slate-200 hover:bg-slate-700/80"
                         : "text-slate-800 hover:bg-slate-200/70"
                     }`}
                   >
-                    Lihat Batas Penggunaan
+                    Batas Penggunaan
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate("/upgrade")}
-                    className="cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                    className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                   >
                     Beli Ulang Paket
                   </button>
@@ -8557,25 +8560,25 @@ function ChatInputBox({
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "plus" } }));
                     }}
-                    className={`cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full px-1.5 sm:px-2 py-1 text-[10.5px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
                       isDark
                         ? "text-slate-200 hover:bg-slate-700/80"
                         : "text-slate-800 hover:bg-slate-200/70"
                     }`}
                   >
-                    Lihat Batas Penggunaan
+                    Batas Penggunaan
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate("/upgrade?feature=chat&tier=pro&checkout=true")}
-                    className="cursor-pointer rounded-full bg-[#1A73E8] px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                    className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                   >
                     Upgrade ke Pro
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate("/upgrade?feature=chat&tier=plus&checkout=true")}
-                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full border px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
                       isDark
                         ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
                         : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
