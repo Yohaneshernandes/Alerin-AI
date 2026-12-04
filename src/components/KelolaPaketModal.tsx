@@ -218,6 +218,7 @@ interface KelolaPaketContentProps {
   packages: ManagedPackageItem[];
   initialExpandedId?: string | null;
   onUpgradePackage: (pkg: ManagedPackageItem) => void;
+  onRenewPackage?: (pkg: ManagedPackageItem) => void;
   onCancelPackage: (pkg: ManagedPackageItem) => void;
   onExplorePackages: () => void;
 }
@@ -229,6 +230,7 @@ export function KelolaPaketContent({
   packages,
   initialExpandedId = null,
   onUpgradePackage,
+  onRenewPackage,
   onCancelPackage,
   onExplorePackages,
 }: KelolaPaketContentProps) {
@@ -392,7 +394,11 @@ export function KelolaPaketContent({
                         <span className="font-semibold text-slate-900">
                           Penggunaan {meta.name}
                         </span>
-                        <span className="shrink-0 font-semibold text-slate-600 tabular-nums">
+                        <span
+                          className={`shrink-0 font-semibold tabular-nums ${
+                            remainingPercent === 0 ? "text-red-600" : "text-slate-600"
+                          }`}
+                        >
                           {remainingPercent}% tersisa
                         </span>
                       </div>
@@ -409,9 +415,22 @@ export function KelolaPaketContent({
                           style={{ width: `${remainingPercent}%` }}
                         />
                       </div>
-                      <p className="mt-2 text-[11px] text-slate-500">
-                        Berlaku selama masa aktif paket hingga {period.end}
-                      </p>
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[11px] text-slate-500">
+                          Berlaku selama masa aktif paket hingga {period.end}
+                        </p>
+                        {remainingPercent === 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onRenewPackage ? onRenewPackage(pkg) : onExplorePackages()
+                            }
+                            className="shrink-0 cursor-pointer rounded-lg bg-[#1A73E8] px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#1557b0]"
+                          >
+                            Beli Lagi
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -525,6 +544,7 @@ interface KelolaPaketModalProps {
   initialExpandedId?: string | null;
   feedbackMessage?: string | null;
   onUpgradePackage: (pkg: ManagedPackageItem) => void;
+  onRenewPackage?: (pkg: ManagedPackageItem) => void;
   onCancelPackage: (pkg: ManagedPackageItem) => void;
   onExplorePackages: () => void;
 }
@@ -539,6 +559,7 @@ export default function KelolaPaketModal({
   initialExpandedId = null,
   feedbackMessage,
   onUpgradePackage,
+  onRenewPackage,
   onCancelPackage,
   onExplorePackages,
 }: KelolaPaketModalProps) {
@@ -608,6 +629,7 @@ export default function KelolaPaketModal({
             packages={packages}
             initialExpandedId={initialExpandedId}
             onUpgradePackage={onUpgradePackage}
+            onRenewPackage={onRenewPackage}
             onCancelPackage={onCancelPackage}
             onExplorePackages={onExplorePackages}
           />

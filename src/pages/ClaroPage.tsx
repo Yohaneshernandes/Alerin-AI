@@ -25732,6 +25732,15 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
           const nextTier = pkg.tier === "gratis" ? "plus" : "pro";
           navigate(`/upgrade?feature=${pkg.featureKey}&tier=${nextTier}&checkout=true`);
         }}
+        onRenewPackage={(pkg) => {
+          setPackageModalOpen(false);
+          setPackageModalFeedback(null);
+          navigate(
+            pkg.tier === "gratis"
+              ? "/upgrade"
+              : `/upgrade?feature=${pkg.featureKey}&tier=${pkg.tier}&checkout=true`,
+          );
+        }}
         onCancelPackage={(pkg) => {
           setManagedPackages(prev => prev.filter(item => item.id !== pkg.id));
           setPackageModalFeedback("Paket berhasil dibatalkan.");
@@ -26535,6 +26544,13 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                         onUpgradePackage={(pkg) => {
                           const nextTier = pkg.tier === "gratis" ? "plus" : "pro";
                           navigate(`/upgrade?feature=${pkg.featureKey}&tier=${nextTier}&checkout=true`);
+                        }}
+                        onRenewPackage={(pkg) => {
+                          navigate(
+                            pkg.tier === "gratis"
+                              ? "/upgrade"
+                              : `/upgrade?feature=${pkg.featureKey}&tier=${pkg.tier}&checkout=true`,
+                          );
                         }}
                         onCancelPackage={(pkg) => {
                           setManagedPackages(prev => prev.filter(item => item.id !== pkg.id));
@@ -27503,6 +27519,14 @@ export default function AlerinPage() {
           const nextTier = pkg.tier === "gratis" ? "plus" : "pro";
           setUsageLimitModalOpen(false);
           navigate(`/upgrade?feature=${pkg.featureKey}&tier=${nextTier}&checkout=true`);
+        }}
+        onRenewPackage={(pkg) => {
+          setUsageLimitModalOpen(false);
+          navigate(
+            pkg.tier === "gratis"
+              ? "/upgrade"
+              : `/upgrade?feature=${pkg.featureKey}&tier=${pkg.tier}&checkout=true`,
+          );
         }}
         onCancelPackage={(pkg) => {
           setUsageLimitPackages((prev) => prev.filter((item) => item.id !== pkg.id));
