@@ -7942,9 +7942,17 @@ const MODES: {
   },
 ];
 
-const isLimitPlusQuery = (text: string) => /\blimit\s+plus\b/i.test(text.trim());
+type ChatLimitBannerMode = "plus" | "gratis" | null;
+const getLimitBannerMode = (text: string): ChatLimitBannerMode => {
+  const clean = text.trim();
+  if (/\blimp?it\s+gratis\b/i.test(clean)) return "gratis";
+  if (/\blimit\s+plus\b/i.test(clean)) return "plus";
+  return null;
+};
 const LIMIT_PLUS_AI_REPLY =
   "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Lihat Batas Penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli Ulang Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.";
+const LIMIT_GRATIS_AI_REPLY =
+  "Yah, kuota penggunaan paket **Gratis** Alerin kamu sudah mencapai batas (**0% tersisa**).\n\nUntuk melanjutkan percakapan tanpa batas dan membuka akses penuh fitur akademik, silakan pilih **Upgrade Paket Plus/Pro** guna memilih paket yang sesuai dengan kebutuhanmu.";
 
 function ChatInputBox({
   input, setInput, onSend, onSendWithFile, onNewChat, activeCategory, setActiveCategory, hideTopSuggestions, mobileFloat, onPopupOpenChange, loading, onStop,
@@ -8002,16 +8010,22 @@ function ChatInputBox({
   const [modeDropdownPos, setModeDropdownPos] = useState<{ bottom: number; left: number; arrowLeft: number } | null>(null);
   const [canExpand, setCanExpand] = useState(false);
   const [isFullscreenInput, setIsFullscreenInput] = useState(false);
-  const [showLimitPlusBanner, setShowLimitPlusBanner] = useState(false);
+  const [limitBannerMode, setLimitBannerMode] = useState<ChatLimitBannerMode>(null);
 
   useEffect(() => {
-    const handleLimitPlusReached = () => setShowLimitPlusBanner(true);
-    const handleResetLimitPlus = () => setShowLimitPlusBanner(false);
-    window.addEventListener("alerin-limit-plus-reached", handleLimitPlusReached);
-    window.addEventListener("alerin-reset-limit-plus", handleResetLimitPlus);
+    const handleLimitReached = (e: Event) => {
+      const mode = (e as CustomEvent<ChatLimitBannerMode>).detail;
+      setLimitBannerMode(mode === "gratis" ? "gratis" : "plus");
+    };
+    const handleLimitPlusLegacy = () => setLimitBannerMode("plus");
+    const handleResetLimit = () => setLimitBannerMode(null);
+    window.addEventListener("alerin-limit-reached", handleLimitReached);
+    window.addEventListener("alerin-limit-plus-reached", handleLimitPlusLegacy);
+    window.addEventListener("alerin-reset-limit-plus", handleResetLimit);
     return () => {
-      window.removeEventListener("alerin-limit-plus-reached", handleLimitPlusReached);
-      window.removeEventListener("alerin-reset-limit-plus", handleResetLimitPlus);
+      window.removeEventListener("alerin-limit-reached", handleLimitReached);
+      window.removeEventListener("alerin-limit-plus-reached", handleLimitPlusLegacy);
+      window.removeEventListener("alerin-reset-limit-plus", handleResetLimit);
     };
   }, []);
 
@@ -8451,11 +8465,11 @@ function ChatInputBox({
                   : undefined,
           transition: "box-shadow 0.2s, border-color 0.2s",
         }}>
-        {/* Pop-up Batas Penggunaan Paket Plus di atas input (trigger teks "limit plus") */}
-        {showLimitPlusBanner && (
+        {/* Pop-up Batas Penggunaan Paket Plus / Gratis di atas input setelah dijawab Alerin */}
+        {limitBannerMode && (
           <div
             role="region"
-            aria-label="Batas penggunaan paket Plus tercapai"
+            aria-label={limitBannerMode === "gratis" ? "Batas penggunaan paket Gratis tercapai" : "Batas penggunaan paket Plus tercapai"}
             className={`flex flex-col gap-2 rounded-t-2xl border-b px-3.5 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3 animate-[gemini-fade-in_0.16s_ease-out] ${
               isDark
                 ? "border-slate-700/80 bg-slate-800/70 text-slate-200"
@@ -8464,12 +8478,14 @@ function ChatInputBox({
           >
             <div className="flex min-w-0 items-center justify-between gap-2">
               <p className={`text-[12px] font-medium leading-snug lg:whitespace-nowrap ${isDark ? "text-slate-300" : "text-slate-600"}`}>
-                Batas paket Plus tercapai · Sisa kuota 0%
+                {limitBannerMode === "gratis"
+                  ? "Batas paket Gratis tercapai · Sisa kuota 0%"
+                  : "Batas paket Plus tercapai · Sisa kuota 0%"}
               </p>
               <button
                 type="button"
-                onClick={() => setShowLimitPlusBanner(false)}
-                aria-label="Tutup informasi batas paket Plus"
+                onClick={() => setLimitBannerMode(null)}
+                aria-label="Tutup informasi batas penggunaan"
                 className={`shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:hidden ${
                   isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
                 }`}
@@ -8481,41 +8497,53 @@ function ChatInputBox({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:flex-nowrap lg:shrink-0">
+              {limitBannerMode === "gratis" ? (
+                <button
+                  type="button"
+                  onClick={() => navigate("/upgrade")}
+                  className="cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                >
+                  Upgrade Paket Plus/Pro
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat" } }));
+                    }}
+                    className={`cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                      isDark
+                        ? "text-slate-200 hover:bg-slate-700/80"
+                        : "text-slate-800 hover:bg-slate-200/70"
+                    }`}
+                  >
+                    Lihat Batas Penggunaan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/upgrade?feature=chat&tier=pro&checkout=true")}
+                    className="cursor-pointer rounded-full bg-[#1A73E8] px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                  >
+                    Upgrade ke Pro
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/upgrade?feature=chat&tier=plus&checkout=true")}
+                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                      isDark
+                        ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
+                        : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
+                    }`}
+                  >
+                    Beli Ulang Paket Plus
+                  </button>
+                </>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat" } }));
-                }}
-                className={`cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
-                  isDark
-                    ? "text-slate-200 hover:bg-slate-700/80"
-                    : "text-slate-800 hover:bg-slate-200/70"
-                }`}
-              >
-                Lihat Batas Penggunaan
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/upgrade?feature=chat&tier=pro&checkout=true")}
-                className="cursor-pointer rounded-full bg-[#1A73E8] px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
-              >
-                Upgrade ke Pro
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/upgrade?feature=chat&tier=plus&checkout=true")}
-                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
-                  isDark
-                    ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
-                    : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
-                }`}
-              >
-                Beli Ulang Paket Plus
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowLimitPlusBanner(false)}
-                aria-label="Tutup informasi batas paket Plus"
+                onClick={() => setLimitBannerMode(null)}
+                aria-label="Tutup informasi batas penggunaan"
                 className={`hidden shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:inline-flex ${
                   isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
                 }`}
@@ -13471,13 +13499,15 @@ function PercakapanTab({
           )
         );
       }, 8000);
-    } else if (isLimitPlusQuery(text)) {
+    } else if (getLimitBannerMode(text)) {
+      const limitMode = getLimitBannerMode(text)!;
       window.dispatchEvent(new Event("alerin-reset-limit-plus"));
       setTyping(true);
+      const replyText = limitMode === "gratis" ? LIMIT_GRATIS_AI_REPLY : LIMIT_PLUS_AI_REPLY;
       responseTimeoutRef.current = setTimeout(() => {
         setTyping(false);
-        streamResponse(LIMIT_PLUS_AI_REPLY, {}, () => {
-          window.dispatchEvent(new Event("alerin-limit-plus-reached"));
+        streamResponse(replyText, {}, () => {
+          window.dispatchEvent(new CustomEvent("alerin-limit-reached", { detail: limitMode }));
         });
       }, 900);
     } else if (isParaphraseRequest(text)) {
@@ -17710,18 +17740,22 @@ function ProyekTab({
       return;
     }
 
-    // Standard Alerin AI Response matching Alerin Chat di awal (serta trigger "limit plus")
-    const isLimitPlus = isLimitPlusQuery(queryText);
-    if (isLimitPlus) {
+    // Standard Alerin AI Response matching Alerin Chat di awal (serta trigger "limit plus" / "limit gratis")
+    const projectLimitMode = getLimitBannerMode(queryText);
+    if (projectLimitMode) {
       window.dispatchEvent(new Event("alerin-reset-limit-plus"));
     }
     projResponseTimeoutRef.current = setTimeout(() => {
       setIsGenerating(false);
-      const replyText = isLimitPlus ? LIMIT_PLUS_AI_REPLY : getAIResponse(queryText);
-      const suggestions = isLimitPlus ? [] : getSuggestions(queryText, replyText);
-      const sources = isLimitPlus ? [] : getSources(queryText, replyText);
-      const featureRec = isLimitPlus ? undefined : getFeatureRec(queryText);
-      const extras: Partial<ChatMsg> = isLimitPlus
+      const replyText = projectLimitMode
+        ? projectLimitMode === "gratis"
+          ? LIMIT_GRATIS_AI_REPLY
+          : LIMIT_PLUS_AI_REPLY
+        : getAIResponse(queryText);
+      const suggestions = projectLimitMode ? [] : getSuggestions(queryText, replyText);
+      const sources = projectLimitMode ? [] : getSources(queryText, replyText);
+      const featureRec = projectLimitMode ? undefined : getFeatureRec(queryText);
+      const extras: Partial<ChatMsg> = projectLimitMode
         ? {}
         : {
             suggestions,
@@ -17757,8 +17791,8 @@ function ProyekTab({
 
       if (isDoneInitially) {
         updateChatInStateAndStorage(chatSoFar);
-        if (isLimitPlus) {
-          window.dispatchEvent(new Event("alerin-limit-plus-reached"));
+        if (projectLimitMode) {
+          window.dispatchEvent(new CustomEvent("alerin-limit-reached", { detail: projectLimitMode }));
         }
         return;
       }
@@ -17793,12 +17827,12 @@ function ProyekTab({
             projStreamIntervalRef.current = null;
           }
           updateChatInStateAndStorage(chatSoFar);
-          if (isLimitPlus) {
-            window.dispatchEvent(new Event("alerin-limit-plus-reached"));
+          if (projectLimitMode) {
+            window.dispatchEvent(new CustomEvent("alerin-limit-reached", { detail: projectLimitMode }));
           }
         }
       }, intervalMs);
-    }, isLimitPlus ? 900 : 3800);
+    }, projectLimitMode ? 900 : 3800);
   }, [updateChatInStateAndStorage]);
 
   const handleStartNewProjectChat = useCallback((text: string) => {
