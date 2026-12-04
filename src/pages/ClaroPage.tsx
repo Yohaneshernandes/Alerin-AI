@@ -7942,6 +7942,10 @@ const MODES: {
   },
 ];
 
+const isLimitPlusQuery = (text: string) => /\blimit\s+plus\b/i.test(text.trim());
+const LIMIT_PLUS_AI_REPLY =
+  "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Batas penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli lagi Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.";
+
 function ChatInputBox({
   input, setInput, onSend, onSendWithFile, onNewChat, activeCategory, setActiveCategory, hideTopSuggestions, mobileFloat, onPopupOpenChange, loading, onStop,
   suggestionsPlacement = "top",
@@ -7998,17 +8002,18 @@ function ChatInputBox({
   const [modeDropdownPos, setModeDropdownPos] = useState<{ bottom: number; left: number; arrowLeft: number } | null>(null);
   const [canExpand, setCanExpand] = useState(false);
   const [isFullscreenInput, setIsFullscreenInput] = useState(false);
-  const [limitPlusSticky, setLimitPlusSticky] = useState(false);
-  const [limitPlusDismissed, setLimitPlusDismissed] = useState(false);
-
-  const isLimitPlusInput = /\blimit\s+plus\b/i.test(input);
-  const showLimitPlusBanner = !limitPlusDismissed && (limitPlusSticky || isLimitPlusInput);
+  const [showLimitPlusBanner, setShowLimitPlusBanner] = useState(false);
 
   useEffect(() => {
-    if (isLimitPlusInput) {
-      setLimitPlusDismissed(false);
-    }
-  }, [isLimitPlusInput]);
+    const handleLimitPlusReached = () => setShowLimitPlusBanner(true);
+    const handleResetLimitPlus = () => setShowLimitPlusBanner(false);
+    window.addEventListener("alerin-limit-plus-reached", handleLimitPlusReached);
+    window.addEventListener("alerin-reset-limit-plus", handleResetLimitPlus);
+    return () => {
+      window.removeEventListener("alerin-limit-plus-reached", handleLimitPlusReached);
+      window.removeEventListener("alerin-reset-limit-plus", handleResetLimitPlus);
+    };
+  }, []);
 
   // Status pembukaan kunci model (Vera & Alta) via Luma (independen dari profil user)
   const [isProUser, setIsProUser] = useState<boolean>(() => {
@@ -8332,12 +8337,6 @@ function ChatInputBox({
   };
 
   const handleSend = async () => {
-    if (isLimitPlusInput && uploadedItems.length === 0) {
-      setLimitPlusSticky(true);
-      setLimitPlusDismissed(false);
-      setInput("");
-      return;
-    }
     if (uploadedItems.length > 0) {
       // Pastikan semua foto telah terbaca sebagai Data URL jika belum selesai dibaca
       const resolvedFiles = await Promise.all(
@@ -8469,10 +8468,7 @@ function ChatInputBox({
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setLimitPlusDismissed(true);
-                  setLimitPlusSticky(false);
-                }}
+                onClick={() => setShowLimitPlusBanner(false)}
                 aria-label="Tutup informasi batas paket Plus"
                 className={`shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:hidden ${
                   isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
@@ -8518,10 +8514,7 @@ function ChatInputBox({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setLimitPlusDismissed(true);
-                  setLimitPlusSticky(false);
-                }}
+                onClick={() => setShowLimitPlusBanner(false)}
                 aria-label="Tutup informasi batas paket Plus"
                 className={`hidden shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:inline-flex ${
                   isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
@@ -13292,7 +13285,7 @@ function PercakapanTab({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const streamResponse = useCallback((fullText: string, extras: Partial<ChatMsg>) => {
+  const streamResponse = useCallback((fullText: string, extras: Partial<ChatMsg>, onComplete?: () => void) => {
     if (streamIntervalRef.current) {
       clearInterval(streamIntervalRef.current);
       streamIntervalRef.current = null;
@@ -13322,7 +13315,10 @@ function PercakapanTab({
       },
     ]);
 
-    if (isDoneInitially) return;
+    if (isDoneInitially) {
+      onComplete?.();
+      return;
+    }
 
     streamIntervalRef.current = setInterval(() => {
       tokenIdx = Math.min(totalTokens, tokenIdx + stepSize);
@@ -13348,6 +13344,7 @@ function PercakapanTab({
           clearInterval(streamIntervalRef.current);
           streamIntervalRef.current = null;
         }
+        onComplete?.();
       }
     }, intervalMs);
   }, []);
@@ -13474,6 +13471,15 @@ function PercakapanTab({
           )
         );
       }, 8000);
+    } else if (isLimitPlusQuery(text)) {
+      window.dispatchEvent(new Event("alerin-reset-limit-plus"));
+      setTyping(true);
+      responseTimeoutRef.current = setTimeout(() => {
+        setTyping(false);
+        streamResponse(LIMIT_PLUS_AI_REPLY, {}, () => {
+          window.dispatchEvent(new Event("alerin-limit-plus-reached"));
+        });
+      }, 900);
     } else if (isParaphraseRequest(text)) {
       setTyping(true);
       responseTimeoutRef.current = setTimeout(() => {
@@ -17704,18 +17710,24 @@ function ProyekTab({
       return;
     }
 
-    // Standard Alerin AI Response matching Alerin Chat di awal
+    // Standard Alerin AI Response matching Alerin Chat di awal (serta trigger "limit plus")
+    const isLimitPlus = isLimitPlusQuery(queryText);
+    if (isLimitPlus) {
+      window.dispatchEvent(new Event("alerin-reset-limit-plus"));
+    }
     projResponseTimeoutRef.current = setTimeout(() => {
       setIsGenerating(false);
-      const replyText = getAIResponse(queryText);
-      const suggestions = getSuggestions(queryText, replyText);
-      const sources = getSources(queryText, replyText);
-      const featureRec = getFeatureRec(queryText);
-      const extras: Partial<ChatMsg> = {
-        suggestions,
-        sources,
-        featureRec,
-      };
+      const replyText = isLimitPlus ? LIMIT_PLUS_AI_REPLY : getAIResponse(queryText);
+      const suggestions = isLimitPlus ? [] : getSuggestions(queryText, replyText);
+      const sources = isLimitPlus ? [] : getSources(queryText, replyText);
+      const featureRec = isLimitPlus ? undefined : getFeatureRec(queryText);
+      const extras: Partial<ChatMsg> = isLimitPlus
+        ? {}
+        : {
+            suggestions,
+            sources,
+            featureRec,
+          };
 
       const cleanFullText = stripEmoticons(replyText);
       const tokens = cleanFullText.match(/(\s+|\S+)/g) || [cleanFullText];
@@ -17745,6 +17757,9 @@ function ProyekTab({
 
       if (isDoneInitially) {
         updateChatInStateAndStorage(chatSoFar);
+        if (isLimitPlus) {
+          window.dispatchEvent(new Event("alerin-limit-plus-reached"));
+        }
         return;
       }
 
@@ -17778,9 +17793,12 @@ function ProyekTab({
             projStreamIntervalRef.current = null;
           }
           updateChatInStateAndStorage(chatSoFar);
+          if (isLimitPlus) {
+            window.dispatchEvent(new Event("alerin-limit-plus-reached"));
+          }
         }
       }, intervalMs);
-    }, 3800);
+    }, isLimitPlus ? 900 : 3800);
   }, [updateChatInStateAndStorage]);
 
   const handleStartNewProjectChat = useCallback((text: string) => {
