@@ -8457,14 +8457,14 @@ function ChatInputBox({
           <div
             role="region"
             aria-label="Batas penggunaan paket Plus tercapai"
-            className={`flex flex-col gap-2 rounded-t-2xl border-b px-3.5 py-2.5 sm:px-4 animate-[gemini-fade-in_0.16s_ease-out] ${
+            className={`flex flex-col gap-2 rounded-t-2xl border-b px-3.5 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3 animate-[gemini-fade-in_0.16s_ease-out] ${
               isDark
                 ? "border-slate-700/80 bg-slate-800/70 text-slate-200"
                 : "border-slate-200/80 bg-slate-50/75 text-slate-700"
             }`}
           >
             <div className="flex min-w-0 items-center justify-between gap-2">
-              <p className={`text-[12px] font-medium leading-snug ${isDark ? "text-slate-300" : "text-slate-600"}`}>
+              <p className={`text-[12px] font-medium leading-snug lg:whitespace-nowrap ${isDark ? "text-slate-300" : "text-slate-600"}`}>
                 Batas paket Plus tercapai · Sisa kuota 0%
               </p>
               <button
@@ -8474,7 +8474,7 @@ function ChatInputBox({
                   setLimitPlusSticky(false);
                 }}
                 aria-label="Tutup informasi batas paket Plus"
-                className={`shrink-0 cursor-pointer rounded-full p-1 transition-colors ${
+                className={`shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:hidden ${
                   isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
                 }`}
               >
@@ -8484,13 +8484,13 @@ function ChatInputBox({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:flex-nowrap lg:shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat" } }));
                 }}
-                className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                className={`cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
                   isDark
                     ? "text-slate-200 hover:bg-slate-700/80"
                     : "text-slate-800 hover:bg-slate-200/70"
@@ -8501,20 +8501,35 @@ function ChatInputBox({
               <button
                 type="button"
                 onClick={() => navigate("/upgrade?feature=chat&tier=pro&checkout=true")}
-                className="cursor-pointer rounded-full bg-[#1A73E8] px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                className="cursor-pointer rounded-full bg-[#1A73E8] px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
               >
                 Upgrade ke Pro
               </button>
               <button
                 type="button"
                 onClick={() => navigate("/upgrade?feature=chat&tier=plus&checkout=true")}
-                className={`cursor-pointer rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
                   isDark
                     ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
                     : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
                 }`}
               >
                 Beli lagi Paket Plus
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLimitPlusDismissed(true);
+                  setLimitPlusSticky(false);
+                }}
+                aria-label="Tutup informasi batas paket Plus"
+                className={`hidden shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:inline-flex ${
+                  isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                }`}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
             </div>
           </div>
