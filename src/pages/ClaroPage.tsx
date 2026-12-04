@@ -7944,7 +7944,7 @@ const MODES: {
 
 const isLimitPlusQuery = (text: string) => /\blimit\s+plus\b/i.test(text.trim());
 const LIMIT_PLUS_AI_REPLY =
-  "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Batas penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli lagi Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.";
+  "Yah, kuota penggunaan paket **Alerin Plus** kamu telah mencapai batas (**0% tersisa**) untuk periode masa aktif paket saat ini.\n\nKamu tetap bisa memeriksa detail pemakaian melalui **Lihat Batas Penggunaan**, melakukan **Upgrade ke Pro** untuk kuota yang lebih luas, atau **Beli Ulang Paket Plus** agar dapat melanjutkan obrolan bersama Alerin.";
 
 function ChatInputBox({
   input, setInput, onSend, onSendWithFile, onNewChat, activeCategory, setActiveCategory, hideTopSuggestions, mobileFloat, onPopupOpenChange, loading, onStop,
@@ -8492,7 +8492,7 @@ function ChatInputBox({
                     : "text-slate-800 hover:bg-slate-200/70"
                 }`}
               >
-                Batas penggunaan
+                Lihat Batas Penggunaan
               </button>
               <button
                 type="button"
@@ -8510,7 +8510,7 @@ function ChatInputBox({
                     : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
                 }`}
               >
-                Beli lagi Paket Plus
+                Beli Ulang Paket Plus
               </button>
               <button
                 type="button"
