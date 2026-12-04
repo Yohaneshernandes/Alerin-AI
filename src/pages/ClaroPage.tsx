@@ -8494,7 +8494,7 @@ function ChatInputBox({
           <div
             role="region"
             aria-label={LIMIT_ARIA_LABEL_BY_MODE[limitBannerMode]}
-            className={`flex flex-col gap-2 rounded-t-2xl border-b px-2.5 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3 animate-[gemini-fade-in_0.16s_ease-out] ${
+            className={`flex flex-col gap-2 rounded-t-2xl border-b px-2 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3 animate-[gemini-fade-in_0.16s_ease-out] ${
               isDark
                 ? "border-slate-700/80 bg-slate-800/70 text-slate-200"
                 : "border-slate-200/80 bg-slate-50/75 text-slate-700"
@@ -8526,7 +8526,7 @@ function ChatInputBox({
                 <button
                   type="button"
                   onClick={() => navigate("/upgrade")}
-                  className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                  className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-4 py-2 text-[11.5px] sm:text-[12px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                 >
                   Upgrade Paket Plus/Pro
                 </button>
@@ -8537,7 +8537,7 @@ function ChatInputBox({
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "pro" } }));
                     }}
-                    className={`shrink-0 cursor-pointer rounded-full px-2 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full px-2.5 py-2 text-[11.5px] sm:text-[12px] font-semibold transition-colors whitespace-nowrap ${
                       isDark
                         ? "text-slate-200 hover:bg-slate-700/80"
                         : "text-slate-800 hover:bg-slate-200/70"
@@ -8548,7 +8548,7 @@ function ChatInputBox({
                   <button
                     type="button"
                     onClick={() => navigate("/upgrade")}
-                    className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                    className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-4 py-2 text-[11.5px] sm:text-[12px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                   >
                     Beli Ulang Paket
                   </button>
@@ -8560,7 +8560,7 @@ function ChatInputBox({
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "plus" } }));
                     }}
-                    className={`shrink-0 cursor-pointer rounded-full px-1.5 sm:px-2 py-1 text-[10.5px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full px-0.5 sm:px-2.5 py-2 text-[11px] sm:text-[12px] font-semibold transition-colors whitespace-nowrap ${
                       isDark
                         ? "text-slate-200 hover:bg-slate-700/80"
                         : "text-slate-800 hover:bg-slate-200/70"
@@ -8571,14 +8571,14 @@ function ChatInputBox({
                   <button
                     type="button"
                     onClick={() => navigate("/upgrade?feature=chat&tier=pro&checkout=true")}
-                    className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                    className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-2.5 sm:px-3 py-2 text-[11px] sm:text-[12px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                   >
                     Upgrade ke Pro
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate("/upgrade?feature=chat&tier=plus&checkout=true")}
-                    className={`shrink-0 cursor-pointer rounded-full border px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full border px-2 sm:px-3 py-2 text-[11px] sm:text-[12px] font-semibold transition-colors whitespace-nowrap ${
                       isDark
                         ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
                         : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
