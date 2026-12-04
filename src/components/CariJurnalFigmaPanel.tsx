@@ -1404,10 +1404,12 @@ function JurnalLimitModal({
   open,
   onClose,
   isDarkMode,
+  onOpenPricing,
 }: {
   open: boolean;
   onClose: () => void;
   isDarkMode: boolean;
+  onOpenPricing: () => void;
 }) {
   const navigate = useNavigate();
   const [limitMode, setLimitMode] = useState<JurnalLimitMode>("plus");
@@ -1537,7 +1539,7 @@ function JurnalLimitModal({
               type="button"
               onClick={() => {
                 onClose();
-                navigate("/upgrade");
+                onOpenPricing();
               }}
               className="w-full cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99] sm:w-auto"
             >
@@ -1560,7 +1562,7 @@ function JurnalLimitModal({
                 type="button"
                 onClick={() => {
                   onClose();
-                  navigate("/upgrade");
+                  onOpenPricing();
                 }}
                 className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99]"
               >
@@ -15826,6 +15828,7 @@ export default function CariJurnalFigmaPanel({
         open={jurnalLimitModalOpen}
         onClose={() => setJurnalLimitModalOpen(false)}
         isDarkMode={isDarkMode}
+        onOpenPricing={() => setUpgradeOpen(true)}
       />
       <Toast message={toast} />
     </div>
