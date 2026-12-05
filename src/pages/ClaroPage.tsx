@@ -10596,7 +10596,7 @@ function renderInlineMd(text: string): React.ReactNode[] {
     if (part.startsWith("*") && part.endsWith("*"))
       return <em key={i} className="italic text-black">{part.slice(1, -1)}</em>;
     if (part.startsWith("`") && part.endsWith("`"))
-      return <code key={i} className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-[0.82em] font-mono">{part.slice(1, -1)}</code>;
+      return <code key={i} className="bg-slate-100 text-black md:text-slate-800 px-1.5 py-0.5 rounded text-[0.82em] font-mono">{part.slice(1, -1)}</code>;
     if (part.startsWith("[[") && part.endsWith("]]") && part.includes("|")) {
       const [badgeLabel, badgeTone] = part.slice(2, -2).split("|");
       const toneCls: Record<string, string> = {
@@ -12379,8 +12379,8 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
                             key={ci}
                             className={`py-2.5 sm:py-3.5 px-2 sm:px-3 text-black leading-snug sm:leading-relaxed align-top break-words ${cellAlign} border-r border-neutral-200/70 last:border-r-0 ${
                               ci === 0
-                                ? "font-semibold sm:font-medium text-slate-900"
-                                : "text-slate-800"
+                                ? "font-semibold sm:font-medium text-black md:text-slate-900"
+                                : "font-medium md:font-normal text-black md:text-slate-800"
                             } ${!isFitScreen ? "min-w-[120px] px-4" : ""} ${isBleedTable ? "last:pr-6 md:last:pr-4" : ""}`}
                           >
                             {renderInlineMd(cleanMdText(cell))}
