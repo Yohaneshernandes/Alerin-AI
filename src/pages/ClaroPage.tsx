@@ -12279,7 +12279,7 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
           : "text-[0.95rem] font-bold text-slate-900 mt-4 mb-1.5 leading-snug"
         : h1m
           ? "text-[1.1rem] font-bold text-slate-900 mt-6 mb-2.5 leading-snug"
-          : "text-[0.9375rem] font-semibold text-slate-800 mt-6 mb-2.5 leading-snug";
+          : "text-[0.9375rem] font-semibold text-slate-900 md:text-slate-800 mt-6 mb-2.5 leading-snug";
       const isLast = i === lastNonEmptyLineIdx;
       if (isStreaming && isLast) cursorRendered = true;
       elements.push(
@@ -12409,8 +12409,8 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
         if (isStreaming && isLastItem) cursorRendered = true;
         items.push(
           <li key={itemLineIdx} className="flex gap-2 items-start">
-            <span className="shrink-0 font-normal text-slate-800 text-[0.9375rem] leading-7 select-none">{n}.</span>
-            <span className="flex-1 text-[0.9375rem] text-slate-700 leading-7">
+            <span className="shrink-0 font-normal text-slate-900 md:text-slate-800 text-[0.9375rem] leading-7 select-none">{n}.</span>
+            <span className="flex-1 text-[0.9375rem] text-slate-900 md:text-slate-700 leading-7">
               {renderInlineMd(c)}
               {isStreaming && isLastItem && <StreamingCursor />}
             </span>
@@ -12433,8 +12433,8 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
         if (isStreaming && isLastItem) cursorRendered = true;
         items.push(
           <li key={itemLineIdx} className="flex gap-2.5 items-start">
-            <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-slate-400 mt-[0.6rem]" />
-            <span className="flex-1 text-[0.9375rem] text-slate-700 leading-7">
+            <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-slate-600 md:bg-slate-400 mt-[0.6rem]" />
+            <span className="flex-1 text-[0.9375rem] text-slate-900 md:text-slate-700 leading-7">
               {renderInlineMd(c)}
               {isStreaming && isLastItem && <StreamingCursor />}
             </span>
@@ -12451,7 +12451,7 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
     const isLast = i === lastNonEmptyLineIdx;
     if (isStreaming && isLast) cursorRendered = true;
     elements.push(
-      <p key={i} className={`text-[0.9375rem] text-slate-700 leading-7 ${compact ? "mb-2.5" : "mb-4.5 sm:mb-5"} last:mb-0`}>
+      <p key={i} className={`text-[0.9375rem] text-slate-900 md:text-slate-700 leading-7 ${compact ? "mb-2.5" : "mb-4.5 sm:mb-5"} last:mb-0`}>
         {renderInlineMd(cleanLine)}
         {isStreaming && isLast && <StreamingCursor />}
       </p>
