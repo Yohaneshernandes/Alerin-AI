@@ -242,8 +242,18 @@ const PRICING_DATABASE: Record<
       "1y": 758000,
     },
     original_yearly: 948000,
-    description: "Dapatkan arahan sesuai tahap penelitian dan revisi kamu.",
-    badges: ["Review Metodologi", "Format Bab 1-5"],
+    description: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
+    badges: ["Skripsian dari Awal", "Cek Progres tiap Bab"],
+    tierCopy: {
+      plus: {
+        description: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
+        badges: ["Skripsian dari Awal", "Cek Progres tiap Bab"],
+      },
+      pro: {
+        description: "Pendampingan skripsi lebih intens buat kamu yang kejar target sidang.",
+        badges: ["Kuota Lebih Besar", "Selesaikan Lebih Cepat"],
+      },
+    },
     icon: "4d2e9.svg",
     mobileIcon: "52023.svg",
     iconClass: "h-[16.6px] w-[20.3px]",
