@@ -26792,9 +26792,6 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                         <img src="/assets/badge-pro-plus.png" alt="Alerin Pro+" className="h-16 w-16 shrink-0 object-contain p-1" />
                         <div>
                           <p className="font-display text-xl font-bold text-slate-900">Alerin Pro+</p>
-                          <span className="mt-2 inline-flex rounded-full border border-solid border-[#558FDF] bg-[#558FDF] px-2 py-0.5 text-[10px] font-bold text-white">
-                            Tanggal Berakhir: 30 Desember 2026
-                          </span>
                         </div>
                       </div>
                       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
