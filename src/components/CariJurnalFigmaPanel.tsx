@@ -3262,15 +3262,28 @@ const journalPlanFeatures: JournalPlanFeature[] = [
 function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const [selectedPlan, setSelectedPlan] = useState<PlanKey>("plus");
+  const [selectedDuration, setSelectedDuration] = useState<"7d" | "30d">("30d");
   const activePlanKey: PlanKey = "plus";
+  const activeDurationKey: "7d" | "30d" = "30d";
 
   if (!open) return null;
+
+  const durationPriceMap: Record<PlanKey, Record<"7d" | "30d", string>> = {
+    gratis: { "7d": "Gratis", "30d": "Gratis" },
+    plus: { "7d": "Rp35.000", "30d": "Rp79.000" },
+    pro: { "7d": "Rp47.000", "30d": "Rp107.000" },
+  };
+  const durationSuffix = selectedDuration === "7d" ? "/7 hari" : "/1 bulan";
 
   const plans: { key: PlanKey; title: string; subtitle: string }[] = [
     { key: "gratis", title: "Gratis", subtitle: "Mulai perjalanan riset lebih dalam" },
     { key: "plus", title: "Plus", subtitle: "Kembangkan riset dengan akses lebih luas" },
     { key: "pro", title: "Pro", subtitle: "Akses terluas untuk kedalaman riset tingkat lanjut" },
   ];
+
+  const isCurrentPackage =
+    selectedPlan === activePlanKey &&
+    (selectedPlan === "gratis" || selectedDuration === activeDurationKey);
 
   return (
     <div
@@ -3302,11 +3315,42 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
           </button>
         </div>
 
+        {/* Pilihan Tab Durasi: 7 Hari / 1 Bulan */}
+        <div
+          role="tablist"
+          aria-label="Pilih durasi paket"
+          className="mt-3 sm:mt-4 grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100 p-1"
+        >
+          {[
+            { key: "7d" as const, label: "7 Hari" },
+            { key: "30d" as const, label: "1 Bulan" },
+          ].map(dur => {
+            const isDurSelected = selectedDuration === dur.key;
+            return (
+              <button
+                key={dur.key}
+                type="button"
+                role="tab"
+                aria-selected={isDurSelected}
+                onClick={() => setSelectedDuration(dur.key)}
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs sm:text-[13px] font-semibold transition-all ${
+                  isDurSelected
+                    ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/70 font-bold"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                {dur.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* 3 Kartu Paket */}
-        <div className="mt-3.5 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-2.5">
+        <div className="mt-3 sm:mt-4 grid grid-cols-3 gap-2 sm:gap-2.5">
           {plans.map(plan => {
             const isSelected = selectedPlan === plan.key;
-            const isCurrentActive = plan.key === activePlanKey;
+            const isCurrentActive = plan.key === activePlanKey && selectedDuration === activeDurationKey;
+            const priceText = durationPriceMap[plan.key][selectedDuration];
             return (
               <button
                 key={plan.key}
@@ -3340,13 +3384,23 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
                     {plan.subtitle}
                   </p>
                 </div>
+                <div className={`mt-2 pt-1.5 border-t text-[11px] sm:text-xs font-bold leading-tight ${
+                  isSelected ? "border-white/15 text-white" : "border-slate-100 text-slate-900"
+                }`}>
+                  <span>{priceText}</span>
+                  {plan.key !== "gratis" && (
+                    <span className={`font-normal text-[9.5px] sm:text-[10.5px] ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
+                      {durationSuffix}
+                    </span>
+                  )}
+                </div>
               </button>
             );
           })}
         </div>
 
         {/* List Fitur / Baris Spesifikasi (Scrollable dengan scrollbar samping yang terlihat jelas) */}
-        <div className="modal-custom-scrollbar mt-3.5 sm:mt-5 min-h-0 flex-1 overflow-y-auto pr-2 sm:pr-2.5 pb-4">
+        <div className="modal-custom-scrollbar mt-3.5 sm:mt-4 min-h-0 flex-1 overflow-y-auto pr-2 sm:pr-2.5 pb-4">
           <div className="divide-y divide-slate-100">
             {journalPlanFeatures.map((feat, index) => {
               const text = feat.desc[selectedPlan];
@@ -3365,8 +3419,8 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
         </div>
 
         {/* Footer Tombol Aksi (Full width di mobile, rapi dan mudah ditekan) */}
-        <div className="mt-3 sm:mt-5 flex items-center justify-end border-t border-slate-100 pt-3 sm:pt-4">
-          {selectedPlan === activePlanKey ? (
+        <div className="mt-3 sm:mt-4 flex items-center justify-end border-t border-slate-100 pt-3 sm:pt-4">
+          {isCurrentPackage ? (
             <button
               type="button"
               disabled
@@ -3385,7 +3439,7 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
                 if (selectedPlan === "gratis") {
                   window.alert("Pilihan paket Gratis disimpan.");
                 } else {
-                  navigate(`/upgrade?feature=jurnal&tier=${selectedPlan}&checkout=true`);
+                  navigate(`/upgrade?feature=jurnal&tier=${selectedPlan}&duration=${selectedDuration}&checkout=true`);
                 }
               }}
               className="flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-black px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:bg-neutral-800 active:scale-98 cursor-pointer"
