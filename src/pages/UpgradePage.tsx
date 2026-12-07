@@ -149,6 +149,7 @@ const PRICING_DATABASE: Record<
     original_yearly: number;
     description: string;
     badges: string[];
+    tierCopy?: Record<"plus" | "pro", { description: string; badges: string[] }>;
     icon: string;
     mobileIcon?: string;
     iconClass?: string;
@@ -180,8 +181,18 @@ const PRICING_DATABASE: Record<
       "1y": 758000,
     },
     original_yearly: 948000,
-    description: "Temukan referensi akademik terindeks Scopus & Sinta.",
-    badges: ["Akses 200M+ Paper", "Ekspor Sitasi Instan"],
+    description: "Temukan Jutaan Jurnal Berkualitas untuk Penelitianmu.",
+    badges: ["Literature Review hingga 500 Jurnal", "Peta Penelitian cakupan 500 Jurnal"],
+    tierCopy: {
+      plus: {
+        description: "Temukan Jutaan Jurnal Berkualitas untuk Penelitianmu.",
+        badges: ["Literature Review hingga 500 Jurnal", "Peta Penelitian cakupan 500 Jurnal"],
+      },
+      pro: {
+        description: "Temukan Jurnal Berkualitas dan Tanpa Batas untuk Penelitianmu.",
+        badges: ["Literature Review Lebih Maksimal", "Jaringan Peta Penelitian Tanpa Batas"],
+      },
+    },
     icon: "5ad2c.svg",
     mobileIcon: "0a094.svg",
     iconClass: "h-[44px] w-[44px]",
@@ -2636,6 +2647,9 @@ export default function UpgradePage() {
                 const isSelected = selectedFeatures.has(key) && (featureTiers[key] || "plus") === currentTier;
                 const featureTier = currentTier;
                 const price = getPrice(key, featureTier);
+                const tierCopy = item.tierCopy?.[featureTier];
+                const cardDescription = tierCopy ? tierCopy.description : item.description;
+                const cardBadges = tierCopy ? tierCopy.badges : item.badges;
 
                 return (
                   <div
@@ -2698,13 +2712,13 @@ export default function UpgradePage() {
                       </div>
 
                       <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">
-                        {item.description}
+                        {cardDescription}
                       </p>
                     </div>
 
                     <div className="mt-3.5 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2">
                       <div className="flex flex-wrap gap-1.5 text-[10px] font-medium text-slate-500">
-                        {item.badges.map((b) => (
+                        {cardBadges.map((b) => (
                           <span
                             key={b}
                             className="bg-slate-100 px-2 py-0.5 rounded border border-slate-200/80"
