@@ -87,6 +87,7 @@ const FEATURE_DETAILS: Record<
     tag: string;
     desc: string;
     capabilities: string[];
+    tierDetails?: Record<"plus" | "pro", { desc: string; capabilities: string[] }>;
   }
 > = {
   chat: {
@@ -104,14 +105,48 @@ const FEATURE_DETAILS: Record<
   jurnal: {
     name: "Alerin Jurnal",
     tag: "Scopus & SINTA",
-    desc: "Pencarian referensi jurnal nasional terakreditasi SINTA dan jurnal internasional bereputasi Scopus untuk memperkuat dasar teorimu.",
+    desc: "Kembangkan riset lebih optimal dengan akses yang lebih luas ke berbagai referensi dan sumber ilmiah untuk memperkaya perspektif penelitian.",
     capabilities: [
-      "Akses ke 200 juta+ artikel ilmiah dan repositori dunia",
-      "Ringkasan matriks sintesis otomatis (metode, hasil, gap riset)",
-      "Tanya-jawab interaktif langsung ke dalam dokumen jurnal PDF",
-      "Format sitasi instan: APA 7th, IEEE, Harvard, dan Vancouver",
-      "Ekspor referensi mudah ke Mendeley dan Zotero",
+      "Kuota Cari Jurnal, Literature Review dan Peta Penelitian lebih besar",
+      "Literature Review dengan cakupan hingga 500 jurnal",
+      "Analisis Peta Penelitian hingga 500 jurnal",
+      "Bandingkan lebih banyak jurnal dalam tabel penelitian",
+      "Pencarian berbasis paragraf dengan input lebih panjang",
+      "Pencarian jurnal melalui unggahan file hingga 20 MB",
+      "Kapasitas koleksi jurnal lebih besar",
+      "Lebih banyak rekomendasi jurnal sesuai topik riset",
+      "Pembaruan rekomendasi lebih sering",
     ],
+    tierDetails: {
+      plus: {
+        desc: "Kembangkan riset lebih optimal dengan akses yang lebih luas ke berbagai referensi dan sumber ilmiah untuk memperkaya perspektif penelitian.",
+        capabilities: [
+          "Kuota Cari Jurnal, Literature Review dan Peta Penelitian lebih besar",
+          "Literature Review dengan cakupan hingga 500 jurnal",
+          "Analisis Peta Penelitian hingga 500 jurnal",
+          "Bandingkan lebih banyak jurnal dalam tabel penelitian",
+          "Pencarian berbasis paragraf dengan input lebih panjang",
+          "Pencarian jurnal melalui unggahan file hingga 20 MB",
+          "Kapasitas koleksi jurnal lebih besar",
+          "Lebih banyak rekomendasi jurnal sesuai topik riset",
+          "Pembaruan rekomendasi lebih sering",
+        ],
+      },
+      pro: {
+        desc: "Jelajahi riset tanpa batas dengan akses terluas untuk analisis mendalam dan eksplorasi akademik tingkat lanjut.",
+        capabilities: [
+          "Akses Cari Jurnal, Literature Review dan Peta Penelitian paling tinggi",
+          "Literature Review dengan analisis jurnal paling maksimal",
+          "Analisis Peta Penelitian dengan pemetaan jurnal tanpa batas",
+          "Kapasitas perbandingan jurnal terbesar dalam tabel penelitian",
+          "Pencarian berbasis paragraf dengan kapasitas input terbesar",
+          "Pencarian jurnal melalui unggahan file hingga 30 MB",
+          "Kapasitas koleksi pribadi terbesar",
+          "Pilihan rekomendasi jurnal paling banyak",
+          "Kuota pembaruan rekomendasi tertinggi",
+        ],
+      },
+    },
   },
   skripsi: {
     name: "Alerin Skripsi",
@@ -5491,6 +5526,7 @@ export default function UpgradePage() {
             const isSelected = selectedFeatures.has(activeModalFeatureKey);
             const modalFeatureTier = featureTiers[activeModalFeatureKey] || "plus";
             if (!detail || !pricing) return null;
+            const modalDetail = detail.tierDetails?.[modalFeatureTier] ?? detail;
 
             return (
               <div
@@ -5575,7 +5611,7 @@ export default function UpgradePage() {
                 {/* Modal Body */}
                 <div className="p-6 space-y-4 overflow-y-auto overscroll-contain flex-1">
                   <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50/80 via-sky-50/50 to-indigo-50/30 border border-blue-100/90 text-slate-700 text-[13px] sm:text-[13.5px] leading-relaxed font-normal">
-                    {detail.desc}
+                    {modalDetail.desc}
                   </div>
 
                   <div className="pt-1">
@@ -5583,7 +5619,7 @@ export default function UpgradePage() {
                       Keunggulan & Manfaat
                     </h4>
                     <div className="space-y-2.5">
-                      {detail.capabilities.map((cap) => (
+                      {modalDetail.capabilities.map((cap) => (
                         <div key={cap} className="flex items-start gap-2.5 text-[13px] text-slate-700 leading-snug">
                           <div className="size-5 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 mt-0.5 text-[#1A73E8]">
                             <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
