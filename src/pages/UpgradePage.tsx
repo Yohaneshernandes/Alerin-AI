@@ -290,8 +290,18 @@ const PRICING_DATABASE: Record<
       "1y": 662000,
     },
     original_yearly: 828000,
-    description: "Ubah teks skripsi otomatis dengan pilihan gaya & intensitas.",
-    badges: ["Bypass AI Detector", "Bebas Plagiasi"],
+    description: "Susun ulang paragraf akademik secara lebih mendalam dengan akses penuh ke seluruh mode bahasa dan batas kata yang lebih leluasa.",
+    badges: ["Perubahan Mendalam", "Semua Mode Bahasa"],
+    tierCopy: {
+      plus: {
+        description: "Susun ulang paragraf akademik secara lebih mendalam dengan akses penuh ke seluruh mode bahasa dan batas kata yang lebih leluasa.",
+        badges: ["Perubahan Mendalam", "Semua Mode Bahasa"],
+      },
+      pro: {
+        description: "Kapasitas lebih besar untuk menyunting naskah akademik panjang dan meninjau perubahan redaksi secara menyeluruh.",
+        badges: ["Kuota Lebih Besar", "Kapasitas Tinggi"],
+      },
+    },
     icon: "377ce.svg",
     mobileIcon: "bff8f.svg",
     iconClass: "h-[16.1px] w-[18.1px]",
