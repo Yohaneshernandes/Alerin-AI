@@ -151,14 +151,36 @@ const FEATURE_DETAILS: Record<
   skripsi: {
     name: "Alerin Skripsi",
     tag: "Bimbingan Bab 1 - 5",
-    desc: "Panduan terarah untuk menyusun draf Bab 1 hingga Bab 5 sesuai pedoman penulisan karya ilmiah perguruan tinggi di Indonesia.",
+    desc: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
     capabilities: [
-      "Panduan langkah demi langkah Bab 1 sampai Bab 5",
-      "Review kecocokan rumusan masalah, tujuan, dan metode riset",
-      "Format penulisan otomatis: daftar pustaka, tabel, dan lampiran",
-      "Eksplorasi instrumen dan teknik pengumpulan data",
-      "Konsultasi intensif kapan saja saat menghadapi revisi dosen",
+      "Kuota pemeriksaan dan penyusunan skripsi lebih besar",
+      "Rekomendasi hingga 4 opsi judul penelitian",
+      "Pemeriksaan teks lebih panjang hingga 40 ribu karakter",
+      "Unggah rekaman audio hingga 15 MB",
+      "Kapasitas penyimpanan hingga 20 berkas dan 20 sumber referensi",
     ],
+    tierDetails: {
+      plus: {
+        desc: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
+        capabilities: [
+          "Kuota pemeriksaan dan penyusunan skripsi lebih besar",
+          "Rekomendasi hingga 4 opsi judul penelitian",
+          "Pemeriksaan teks lebih panjang hingga 40 ribu karakter",
+          "Unggah rekaman audio hingga 15 MB",
+          "Kapasitas penyimpanan hingga 20 berkas dan 20 sumber referensi",
+        ],
+      },
+      pro: {
+        desc: "Pendampingan skripsi lebih intens buat kamu yang kejar target sidang.",
+        capabilities: [
+          "Akses penyusunan dan revisi skripsi paling maksimal",
+          "Rekomendasi hingga 5 opsi judul penelitian",
+          "Pemeriksaan teks terpanjang hingga 60 ribu karakter",
+          "Unggah rekaman audio hingga 30 MB",
+          "Kapasitas penyimpanan terbesar hingga 50 berkas dan 50 sumber referensi",
+        ],
+      },
+    },
   },
   parafrase: {
     name: "Alerin Parafrase",
