@@ -13723,7 +13723,11 @@ function PercakapanTab({
               <span className={`block font-bold ${isDarkTheme ? "text-blue-400" : "text-blue-500"}`}>Alerin siap bantu kamu.</span>
             </h2>
             <p className={`mt-3 text-xs font-normal leading-relaxed ${isDarkTheme ? "text-slate-400" : "text-slate-500"}`}>
-              Pahami materi kuliah, diskusikan tugas, cari referensi, hingga kembangkan ide baru. Semua bisa dimulai dari sini.
+              Pahami materi kuliah, diskusikan tugas,
+              <br />
+              cari referensi, hingga kembangkan ide baru.
+              <br />
+              Semua bisa dimulai dari sini.
             </p>
           </div>
         </div>
