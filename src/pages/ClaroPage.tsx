@@ -10592,7 +10592,7 @@ function renderInlineMd(text: string): React.ReactNode[] {
     if (part.startsWith("$") && part.endsWith("$") && part.length > 2)
       return <MathInline key={i} math={part.slice(1, -1).trim()} />;
     if (part.startsWith("**") && part.endsWith("**"))
-      return <strong key={i} className="font-bold md:font-semibold text-black">{part.slice(2, -2)}</strong>;
+      return <strong key={i} className="font-semibold text-black">{part.slice(2, -2)}</strong>;
     if (part.startsWith("*") && part.endsWith("*"))
       return <em key={i} className="italic text-black">{part.slice(1, -1)}</em>;
     if (part.startsWith("`") && part.endsWith("`"))
@@ -12279,7 +12279,7 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
           : "text-[0.95rem] font-bold text-black md:text-slate-900 mt-4 mb-1.5 leading-snug"
         : h1m
           ? "text-[1.1rem] font-bold text-black md:text-slate-900 mt-6 mb-2.5 leading-snug"
-          : "text-[0.9375rem] font-bold md:font-semibold text-black md:text-slate-800 mt-6 mb-2.5 leading-snug";
+          : "text-[0.9375rem] font-semibold text-black md:text-slate-800 mt-6 mb-2.5 leading-snug";
       const isLast = i === lastNonEmptyLineIdx;
       if (isStreaming && isLast) cursorRendered = true;
       elements.push(
@@ -12380,7 +12380,7 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
                             className={`py-2.5 sm:py-3.5 px-2 sm:px-3 text-black leading-snug sm:leading-relaxed align-top break-words ${cellAlign} border-r border-neutral-200/70 last:border-r-0 ${
                               ci === 0
                                 ? "font-semibold sm:font-medium text-black md:text-slate-900"
-                                : "font-medium md:font-normal text-black md:text-slate-800"
+                                : "text-black md:text-slate-800"
                             } ${!isFitScreen ? "min-w-[120px] px-4" : ""} ${isBleedTable ? "last:pr-6 md:last:pr-4" : ""}`}
                           >
                             {renderInlineMd(cleanMdText(cell))}
@@ -12409,8 +12409,8 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
         if (isStreaming && isLastItem) cursorRendered = true;
         items.push(
           <li key={itemLineIdx} className="flex gap-2 items-start">
-            <span className="shrink-0 font-medium md:font-normal text-black md:text-slate-800 text-[0.9375rem] leading-7 select-none">{n}.</span>
-            <span className="flex-1 font-medium md:font-normal text-[0.9375rem] text-black md:text-slate-700 leading-7">
+            <span className="shrink-0 font-normal text-black md:text-slate-800 text-[0.9375rem] leading-7 select-none">{n}.</span>
+            <span className="flex-1 text-[0.9375rem] text-black md:text-slate-700 leading-7">
               {renderInlineMd(c)}
               {isStreaming && isLastItem && <StreamingCursor />}
             </span>
@@ -12434,7 +12434,7 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
         items.push(
           <li key={itemLineIdx} className="flex gap-2.5 items-start">
             <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-slate-700 md:bg-slate-400 mt-[0.6rem]" />
-            <span className="flex-1 font-medium md:font-normal text-[0.9375rem] text-black md:text-slate-700 leading-7">
+            <span className="flex-1 text-[0.9375rem] text-black md:text-slate-700 leading-7">
               {renderInlineMd(c)}
               {isStreaming && isLastItem && <StreamingCursor />}
             </span>
@@ -12451,7 +12451,7 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
     const isLast = i === lastNonEmptyLineIdx;
     if (isStreaming && isLast) cursorRendered = true;
     elements.push(
-      <p key={i} className={`font-medium md:font-normal text-[0.9375rem] text-black md:text-slate-700 leading-7 ${compact ? "mb-2.5" : "mb-4.5 sm:mb-5"} last:mb-0`}>
+      <p key={i} className={`text-[0.9375rem] text-black md:text-slate-700 leading-7 ${compact ? "mb-2.5" : "mb-4.5 sm:mb-5"} last:mb-0`}>
         {renderInlineMd(cleanLine)}
         {isStreaming && isLast && <StreamingCursor />}
       </p>
