@@ -3273,7 +3273,7 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
     plus: { "7d": "Rp35.000", "30d": "Rp79.000" },
     pro: { "7d": "Rp47.000", "30d": "Rp107.000" },
   };
-  const durationSuffix = selectedDuration === "7d" ? "/7 hari" : "/1 bulan";
+  const durationSuffix = selectedDuration === "7d" ? "/7 hari" : "/bulan";
 
   const plans: { key: PlanKey; title: string; subtitle: string }[] = [
     { key: "gratis", title: "Gratis", subtitle: "Mulai perjalanan riset lebih dalam" },
@@ -3384,12 +3384,12 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
                     {plan.subtitle}
                   </p>
                 </div>
-                <div className={`mt-2 pt-1.5 border-t text-[11px] sm:text-xs font-bold leading-tight ${
+                <div className={`mt-2 pt-1.5 border-t flex items-baseline whitespace-nowrap tracking-tight text-[9.5px] min-[380px]:text-[10.5px] sm:text-xs font-bold leading-tight ${
                   isSelected ? "border-white/15 text-white" : "border-slate-100 text-slate-900"
                 }`}>
                   <span>{priceText}</span>
                   {plan.key !== "gratis" && (
-                    <span className={`font-normal text-[9.5px] sm:text-[10.5px] ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
+                    <span className={`font-normal text-[8.5px] min-[380px]:text-[9.5px] sm:text-[10.5px] ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
                       {durationSuffix}
                     </span>
                   )}
