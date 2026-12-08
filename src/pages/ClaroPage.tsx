@@ -59,6 +59,7 @@ type FeatureKey =
   | "plagiasi"
   | "judul";
 type FeatureRec = { label: string; desc: string; tab?: NavTab; featureKey?: FeatureKey; icon: string; color: string; iconSrc?: string };
+type ModeKey = "luma" | "vera" | "alta";
 type ChatMsg = {
   role: "user" | "claro";
   text: string;
@@ -74,7 +75,18 @@ type ChatMsg = {
   suggestions?: string[];
   sources?: ChatSource[];
   featureRec?: FeatureRec;
+  mode?: ModeKey;
 };
+function getLastUsedMode(msgs?: ChatMsg[], lastMode?: ModeKey): ModeKey {
+  if (lastMode === "luma" || lastMode === "vera" || lastMode === "alta") return lastMode;
+  if (msgs) {
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const m = msgs[i]?.mode;
+      if (m === "luma" || m === "vera" || m === "alta") return m;
+    }
+  }
+  return "luma";
+}
 type SearchFilter = "semua" | "chat" | "dokumen" | "proyek";
 type SharedFolderChatEntry = {
   id: string;
@@ -1145,6 +1157,7 @@ type RiwayatItem = {
   time: string;
   msgs: ChatMsg[];
   pinned?: boolean;
+  lastMode?: ModeKey;
 };
 
 const ChatBubbleIcon = () => (
@@ -5939,7 +5952,7 @@ function AddTargetModal({ onClose, onToast }: { onClose: () => void; onToast: (m
 
 const ShellDrawerContext = createContext<() => void>(() => {});
 
-function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActiveChat = false }: { children: React.ReactNode; activeTab: NavTab; onTab: (t: NavTab) => void; onOpenHistory: (msgs: ChatMsg[]) => void; onNewChat: () => void; hasActiveChat?: boolean }) {
+function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActiveChat = false }: { children: React.ReactNode; activeTab: NavTab; onTab: (t: NavTab) => void; onOpenHistory: (msgs: ChatMsg[], lastMode?: ModeKey) => void; onNewChat: () => void; hasActiveChat?: boolean }) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -6078,6 +6091,11 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
     return sortPinnedRiwayat(DEFAULT_RIWAYAT_ITEMS);
   });
   const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null);
+  const activeHistoryIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    activeHistoryIdRef.current = activeHistoryId;
+  }, [activeHistoryId]);
 
   useEffect(() => {
     if (!hasActiveChat && activeHistoryId !== null) {
@@ -6274,16 +6292,17 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
 
   useEffect(() => {
     const handleAddHistory = (e: Event) => {
-      const detail = (e as CustomEvent<{ title: string; query: string; msgs?: ChatMsg[] }>).detail;
+      const detail = (e as CustomEvent<{ title: string; query: string; msgs?: ChatMsg[]; lastMode?: ModeKey }>).detail;
       if (!detail?.title) return;
       const customMsgs = detail.msgs && detail.msgs.length > 0 ? detail.msgs : undefined;
       setHistoryList((prev) => {
         const existingIdx = prev.findIndex((item) => item.title.toLowerCase() === detail.title.toLowerCase());
         if (existingIdx >= 0) {
           const item = prev[existingIdx];
+          const nextMode = detail.lastMode ?? item.lastMode;
           const nextItem: RiwayatItem = customMsgs
-            ? { ...item, time: "Baru saja", msgs: customMsgs }
-            : item;
+            ? { ...item, time: "Baru saja", msgs: customMsgs, ...(nextMode ? { lastMode: nextMode } : {}) }
+            : { ...item, ...(nextMode ? { lastMode: nextMode } : {}) };
           const remaining = prev.filter((_, i) => i !== existingIdx);
           const next = nextItem.pinned
             ? [nextItem, ...remaining.filter((x) => x.pinned), ...remaining.filter((x) => !x.pinned)]
@@ -6297,9 +6316,10 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
           id: `rw-${Date.now()}`,
           title: detail.title,
           time: "Baru saja",
+          ...(detail.lastMode ? { lastMode: detail.lastMode } : {}),
           msgs: customMsgs ?? [
             { role: "user", text: detail.query, time: now() },
-            { role: "claro", text: getAIResponse(detail.query), time: now() },
+            { role: "claro", text: getAIResponse(detail.query), time: now(), ...(detail.lastMode ? { mode: detail.lastMode } : {}) },
           ],
         };
         const next = [
@@ -6313,8 +6333,28 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
         return next;
       });
     };
+    const handleUpdateHistoryMode = (e: Event) => {
+      const detail = (e as CustomEvent<{ mode?: ModeKey }>).detail;
+      const targetMode = detail?.mode;
+      const currentActiveId = activeHistoryIdRef.current;
+      if (!targetMode || !currentActiveId) return;
+      setHistoryList((prev) => {
+        let changed = false;
+        const next = prev.map((item) => {
+          if (item.id !== currentActiveId || item.lastMode === targetMode) return item;
+          changed = true;
+          return { ...item, lastMode: targetMode };
+        });
+        if (changed) saveRiwayatToStorage(next);
+        return changed ? next : prev;
+      });
+    };
     window.addEventListener("alerin-add-history", handleAddHistory);
-    return () => window.removeEventListener("alerin-add-history", handleAddHistory);
+    window.addEventListener("alerin-update-history-mode", handleUpdateHistoryMode);
+    return () => {
+      window.removeEventListener("alerin-add-history", handleAddHistory);
+      window.removeEventListener("alerin-update-history-mode", handleUpdateHistoryMode);
+    };
   }, [showToast]);
 
   useEffect(() => {
@@ -6487,7 +6527,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                 try { localStorage.setItem("alerin_active_history_id", item.id); } catch {}
                 onTab("percakapan");
                 setMobileDrawerOpen(false);
-                onOpenHistory(item.msgs);
+                onOpenHistory(item.msgs, getLastUsedMode(item.msgs, item.lastMode));
               }}
               className={`flex-1 text-left truncate transition-colors pr-2 flex items-center font-normal ${
                 isMobile
@@ -6799,7 +6839,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
               try { localStorage.setItem("alerin_active_history_id", found.id); } catch {}
               onTab("percakapan");
               setMobileDrawerOpen(false);
-              onOpenHistory(found.msgs);
+              onOpenHistory(found.msgs, getLastUsedMode(found.msgs, found.lastMode));
             } else {
               const newMsgs: ChatMsg[] = [
                 { role: "user", text: title, time: now() },
@@ -7871,7 +7911,6 @@ const CATEGORIES: { id: CategoryKey; label: string; placeholder: string; icon: R
 ];
 
 // ─── Shared chat input block ──────────────────────────────────────────────────
-type ModeKey = "luma" | "vera" | "alta";
 
 const MODES: {
   id: ModeKey;
@@ -7980,6 +8019,8 @@ function ChatInputBox({
   suggestionsAlign = "left",
   centerLanding = false,
   isDark: isDarkProp,
+  activeMode: activeModeProp,
+  onModeChange,
 }: {
   input: string;
   setInput: (v: string) => void;
@@ -7997,6 +8038,8 @@ function ChatInputBox({
   suggestionsAlign?: "left" | "center";
   centerLanding?: boolean;
   isDark?: boolean;
+  activeMode?: ModeKey;
+  onModeChange?: (mode: ModeKey) => void;
 }) {
   const isDark = typeof isDarkProp === "boolean"
     ? isDarkProp
@@ -8010,7 +8053,12 @@ function ChatInputBox({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const currentSuggestions = (activeCategory && CATEGORY_SUGGESTIONS[activeCategory as CategoryKey]) ? CATEGORY_SUGGESTIONS[activeCategory as CategoryKey] : PROMPT_SUGGESTIONS;
-  const [activeMode, setActiveMode] = useState<ModeKey>("luma");
+  const [internalActiveMode, setInternalActiveMode] = useState<ModeKey>("luma");
+  const activeMode = activeModeProp ?? internalActiveMode;
+  const setActiveMode = (nextMode: ModeKey) => {
+    if (onModeChange) onModeChange(nextMode);
+    else setInternalActiveMode(nextMode);
+  };
   const [reasoningLevel, setReasoningLevel] = useState("Otomatis");
   const [modeOpen, setModeOpen] = useState(false);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
@@ -8896,6 +8944,17 @@ function ChatInputBox({
                     className="fixed inset-0 z-[195] cursor-pointer"
                     onClick={(e) => {
                       e.stopPropagation();
+                      const btnRect = modeBtnRef.current?.getBoundingClientRect();
+                      if (
+                        btnRect &&
+                        e.clientX >= btnRect.left &&
+                        e.clientX <= btnRect.right &&
+                        e.clientY >= btnRect.top &&
+                        e.clientY <= btnRect.bottom
+                      ) {
+                        handleLumaButtonPress();
+                        return;
+                      }
                       setModeOpen(false);
                       setModeDropdownPos(null);
                     }}
@@ -12955,6 +13014,7 @@ function PercakapanTab({
   onTab,
   onFeatureRec,
   initialMsgs,
+  initialMode,
   pendingPrompt,
   pendingDraft,
   onPendingPromptConsumed,
@@ -12966,6 +13026,7 @@ function PercakapanTab({
   onTab: (t: NavTab) => void;
   onFeatureRec?: (rec: FeatureRec) => void;
   initialMsgs?: ChatMsg[];
+  initialMode?: ModeKey;
   pendingPrompt?: string;
   pendingDraft?: string;
   onPendingPromptConsumed?: () => void;
@@ -12977,6 +13038,30 @@ function PercakapanTab({
   const [input, setInput] = useState(pendingDraft ?? "");
   const [typing, setTyping] = useState(false);
   const [chatMode, setChatMode] = useState((initialMsgs ?? []).length > 0 || Boolean(pendingDraft));
+  const [activeMode, setActiveMode] = useState<ModeKey>(initialMode ?? "luma");
+  const activeModeRef = useRef<ModeKey>(activeMode);
+
+  useEffect(() => {
+    activeModeRef.current = activeMode;
+  }, [activeMode]);
+
+  useEffect(() => {
+    const resolved = initialMode ?? "luma";
+    setActiveMode(resolved);
+    activeModeRef.current = resolved;
+  }, [initialMode]);
+
+  const handleActiveModeChange = useCallback((nextMode: ModeKey) => {
+    setActiveMode(nextMode);
+    activeModeRef.current = nextMode;
+    if (chatMode || msgs.length > 0) {
+      window.dispatchEvent(
+        new CustomEvent("alerin-update-history-mode", {
+          detail: { mode: nextMode },
+        })
+      );
+    }
+  }, [chatMode, msgs.length]);
 
   const [isDarkTheme, setIsDarkTheme] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -13379,6 +13464,7 @@ function PercakapanTab({
 
     const msgTime = now();
     const isDoneInitially = tokenIdx >= totalTokens;
+    const responseMode = extras.mode ?? activeModeRef.current;
 
     setMsgs((prev) => [
       ...prev,
@@ -13387,6 +13473,7 @@ function PercakapanTab({
         text: initialText,
         time: msgTime,
         generating: !isDoneInitially,
+        mode: responseMode,
         ...(isDoneInitially ? extras : {}),
       },
     ]);
@@ -13478,7 +13565,7 @@ function PercakapanTab({
     const title = photoFiles.length > 1
       ? `${photoFiles.length} Foto`
       : isSinglePhoto ? `Foto ${file.name}` : `Analisis ${file.name}`;
-    window.dispatchEvent(new CustomEvent("alerin-add-history", { detail: { title, query: text.trim() || title } }));
+    window.dispatchEvent(new CustomEvent("alerin-add-history", { detail: { title, query: text.trim() || title, lastMode: activeModeRef.current } }));
 
     setTyping(true);
     responseTimeoutRef.current = setTimeout(() => {
@@ -13512,7 +13599,7 @@ function PercakapanTab({
     setTimeout(scrollToBottom, 40);
 
     const title = text.trim().length > 36 ? text.trim().slice(0, 36).trim() + "..." : text.trim();
-    window.dispatchEvent(new CustomEvent("alerin-add-history", { detail: { title, query: text.trim() } }));
+    window.dispatchEvent(new CustomEvent("alerin-add-history", { detail: { title, query: text.trim(), lastMode: activeModeRef.current } }));
 
     if (isImageRequest(text)) {
       const prompt = extractImagePrompt(text);
@@ -13526,6 +13613,7 @@ function PercakapanTab({
           text: "",
           time: now(),
           generating: true,
+          mode: activeModeRef.current,
           imagePrompt: prompt,
           imageOrientation: orientation,
         },
@@ -13700,6 +13788,8 @@ function PercakapanTab({
                 suggestionsAlign="center"
                 centerLanding
                 isDark={isDarkTheme}
+                activeMode={activeMode}
+                onModeChange={handleActiveModeChange}
               />
             </div>
           </div>
@@ -13743,6 +13833,8 @@ function PercakapanTab({
             loading={isGenerating}
             onStop={handleStop}
             isDark={isDarkTheme}
+            activeMode={activeMode}
+            onModeChange={handleActiveModeChange}
           />
         </div>
       </div>
@@ -14150,7 +14242,7 @@ function PercakapanTab({
         <div className="max-w-5xl mx-auto">
           <ChatInputBox
             input={input} setInput={setInput} onSend={send}
-            onNewChat={() => { setMsgs([]); setChatMode(false); }}
+            onNewChat={() => { setMsgs([]); setChatMode(false); setActiveMode("luma"); }}
             activeCategory={activeCategory} setActiveCategory={setActiveCategory}
             onSendWithFile={sendWithFile}
             hideTopSuggestions
@@ -14158,6 +14250,8 @@ function PercakapanTab({
             loading={isGenerating}
             onStop={handleStop}
             isDark={isDarkTheme}
+            activeMode={activeMode}
+            onModeChange={handleActiveModeChange}
           />
         </div>
       </div>
@@ -17213,7 +17307,7 @@ function ProyekTab({
   onOpenSharedChat,
 }: {
   onTab: (t: NavTab) => void;
-  onOpenHistory: (msgs: ChatMsg[]) => void;
+  onOpenHistory: (msgs: ChatMsg[], lastMode?: ModeKey) => void;
   onOpenSharedChat?: (preview: SharedChatPreviewData) => void;
 }) {
   const openDrawer = useContext(ShellDrawerContext);
@@ -27413,6 +27507,7 @@ export default function AlerinPage() {
     }
   }, [searchParams]);
   const [historyMsgs, setHistoryMsgs] = useState<ChatMsg[] | undefined>(undefined);
+  const [historyMode, setHistoryMode] = useState<ModeKey | undefined>(undefined);
   const [historyKey, setHistoryKey] = useState(0);
   const [hasActiveChat, setHasActiveChat] = useState(false);
   const [pendingPrompt, setPendingPrompt] = useState<string | undefined>(undefined);
@@ -27421,8 +27516,9 @@ export default function AlerinPage() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [sharedPreview, setSharedPreview] = useState<SharedChatPreviewData | null>(null);
 
-  const openHistory = (msgs: ChatMsg[]) => {
+  const openHistory = (msgs: ChatMsg[], lastMode?: ModeKey) => {
     setHistoryMsgs(msgs);
+    setHistoryMode(getLastUsedMode(msgs, lastMode));
     setHistoryKey(k => k + 1);
     setHasActiveChat(msgs.length > 0);
     setTab("percakapan");
@@ -27452,6 +27548,7 @@ export default function AlerinPage() {
     setPendingPrompt(prompt);
     setPendingDraft(draft);
     setHistoryMsgs(undefined);
+    setHistoryMode(undefined);
     setHistoryKey(k => k + 1);
     setHasActiveChat(Boolean(prompt));
     setTab("percakapan");
@@ -27475,6 +27572,7 @@ export default function AlerinPage() {
         setTab(t);
         if (t === "percakapan") {
           setHistoryMsgs(undefined);
+          setHistoryMode(undefined);
           setHistoryKey(k => k + 1);
           setHasActiveChat(false);
         }
@@ -27483,6 +27581,7 @@ export default function AlerinPage() {
       onOpenHistory={openHistory}
       onNewChat={() => {
         setHistoryMsgs(undefined);
+        setHistoryMode(undefined);
         setHistoryKey(k => k + 1);
         setHasActiveChat(false);
         setTab("percakapan");
@@ -27495,6 +27594,7 @@ export default function AlerinPage() {
           onTab={setTab}
           onFeatureRec={goToFeature}
           initialMsgs={historyMsgs}
+          initialMode={historyMode}
           pendingPrompt={pendingPrompt}
           pendingDraft={pendingDraft}
           onPendingPromptConsumed={() => setPendingPrompt(undefined)}
