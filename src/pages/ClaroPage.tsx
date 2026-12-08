@@ -183,7 +183,7 @@ const ENGLISH_INTERFACE_COPY: Record<string, string> = {
   "27 bahasa": "27 languages",
   "Gulir di dalam daftar untuk melihat semua bahasa": "Scroll inside the list to see all languages",
   "Tema Gelap dan Terang": "Dark and Light Theme",
-  "Pilih tampilan yang paling nyaman untuk belajar.": "Choose the most comfortable appearance for studying.",
+  "Pilih tampilan yang paling nyaman untuk digunakan.": "Choose the most comfortable appearance to use.",
   "Terang": "Light",
   "Gelap": "Dark",
   "Privasi & Data": "Privacy & Data",
@@ -27192,7 +27192,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   <div className="bg-white rounded-2xl p-5" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="mb-4">
                       <p className="text-base font-bold text-slate-900 md:text-[15px]">Tema Gelap dan Terang</p>
-                      <p className="mt-1 text-[13px] leading-relaxed text-slate-500 md:text-xs">Pilih tampilan yang paling nyaman untuk belajar.</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-slate-500 md:text-xs">Pilih tampilan yang paling nyaman untuk digunakan.</p>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       {[
