@@ -13677,15 +13677,15 @@ function PercakapanTab({
             <h1 className={`text-[28px] lg:text-[32px] font-bold leading-tight tracking-tight text-center font-['Plus_Jakarta_Sans',sans-serif] ${
               isDarkTheme ? "text-slate-100" : "text-slate-900"
             }`}>
-              Tanya apa saja tentang kuliah.
-              <span className={`block ${isDarkTheme ? "text-blue-400" : "text-[#1A73E8]"}`}>Alerin bantu sampai jelas.</span>
+              Apa yang ingin kamu bahas?
+              <span className={`block ${isDarkTheme ? "text-blue-400" : "text-[#1A73E8]"}`}>Alerin siap bantu kamu.</span>
             </h1>
 
             {/* Subtitle */}
             <p className={`mt-3.5 text-sm lg:text-[15px] font-normal leading-relaxed text-center max-w-[540px] mx-auto ${
               isDarkTheme ? "text-slate-400" : "text-slate-500"
             }`}>
-              Mulai dari materi, tugas, jurnal, hingga skripsi semua dalam satu ruang yang memahami perjalanan kuliahmu.
+              Pahami materi kuliah, diskusikan tugas, cari referensi, hingga kembangkan ide baru. Semua bisa dimulai dari sini.
             </p>
 
             {/* Input Card terpusat langsung di bawah subtitle + pil saran prompt di bawahnya */}
@@ -13719,11 +13719,11 @@ function PercakapanTab({
           }`}>
             <img src="/assets/alerin-logo-only.png" alt="Alerin" className="h-16 w-auto mb-4 object-contain" />
             <h2 className={`text-lg font-normal leading-snug ${isDarkTheme ? "text-slate-100" : "text-slate-900"}`}>
-              Tanya apa saja tentang kuliah.{" "}
-              <span className={`font-bold ${isDarkTheme ? "text-blue-400" : "text-blue-500"}`}>Alerin bantu sampai jelas.</span>
+              Apa yang ingin kamu bahas?
+              <span className={`block font-bold ${isDarkTheme ? "text-blue-400" : "text-blue-500"}`}>Alerin siap bantu kamu.</span>
             </h2>
             <p className={`mt-3 text-xs font-normal leading-relaxed ${isDarkTheme ? "text-slate-400" : "text-slate-500"}`}>
-              Mulai dari materi, tugas, jurnal, hingga skripsi semua dalam satu ruang yang memahami perjalanan kuliahmu.
+              Pahami materi kuliah, diskusikan tugas, cari referensi, hingga kembangkan ide baru. Semua bisa dimulai dari sini.
             </p>
           </div>
         </div>
