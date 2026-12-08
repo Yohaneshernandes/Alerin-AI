@@ -92,7 +92,7 @@ export default function FiturLandingFigma({
                 key={feature.title}
                 type="button"
                 onClick={feature.action}
-                className="group flex min-h-[99px] items-center gap-3 overflow-hidden rounded-2xl border-[1.2px] border-[#e2e8f0] bg-white p-5 text-left shadow-[0_0_25px_2px_rgba(37,99,235,0.1)] transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_10px_26px_rgba(37,99,235,0.14)] md:min-h-[124px] md:border md:shadow-[0_0_20px_2px_rgba(37,99,235,0.1)]"
+                className="group flex min-h-[88px] items-center gap-3 overflow-hidden rounded-2xl border-[1.2px] border-[#e2e8f0] bg-white p-4 text-left md:p-5 shadow-[0_0_25px_2px_rgba(37,99,235,0.1)] transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_10px_26px_rgba(37,99,235,0.14)] md:min-h-[124px] md:border md:shadow-[0_0_20px_2px_rgba(37,99,235,0.1)]"
               >
                 <span className={`flex h-[43.987px] w-[43.987px] shrink-0 items-center justify-center rounded-2xl bg-[#eff6ff] md:h-[44.283px] md:w-[44.283px] ${feature.framedIcon ? "" : "md:bg-transparent"}`}>
                   <img
