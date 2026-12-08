@@ -5606,35 +5606,9 @@ export default function UpgradePage() {
                     </span>
                     <div>
                       <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">{detail.name}</h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
-                          <button
-                            type="button"
-                            onClick={() => handleSetFeatureTier(activeModalFeatureKey, "plus")}
-                            className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
-                              modalFeatureTier === "plus"
-                                ? "bg-white text-[#1A73E8] shadow-xs"
-                                : "text-slate-500 hover:text-slate-800"
-                            }`}
-                          >
-                            Plus
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSetFeatureTier(activeModalFeatureKey, "pro")}
-                            className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
-                              modalFeatureTier === "pro"
-                                ? "bg-slate-900 text-white shadow-xs"
-                                : "text-slate-500 hover:text-slate-800"
-                            }`}
-                          >
-                            Pro
-                          </button>
-                        </div>
-                        <p className="text-xs font-bold text-[#1A73E8]">
-                          {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier))}{durationLabel}
-                        </p>
-                      </div>
+                      <p className="mt-0.5 text-xs font-bold text-[#1A73E8]">
+                        {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier))}{durationLabel}
+                      </p>
                     </div>
                   </div>
                   <button
