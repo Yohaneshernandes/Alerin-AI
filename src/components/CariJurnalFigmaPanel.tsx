@@ -1574,7 +1574,7 @@ function JurnalLimitModal({
               <button
                 type="button"
                 onClick={() => handleOpenUsage("plus")}
-                className={`cursor-pointer whitespace-nowrap rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition-colors sm:text-[13px] ${
+                className={`order-3 cursor-pointer whitespace-nowrap rounded-xl px-3 py-2.5 text-[12px] font-semibold transition-colors sm:order-1 sm:text-[13px] ${
                   isDarkMode
                     ? "text-slate-200 hover:bg-slate-800"
                     : "text-slate-700 hover:bg-slate-100"
@@ -1588,7 +1588,7 @@ function JurnalLimitModal({
                   onClose();
                   navigate("/upgrade?feature=jurnal&tier=pro&checkout=true");
                 }}
-                className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99] sm:text-[13px]"
+                className="order-2 cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99] sm:px-4 sm:text-[13px]"
               >
                 Upgrade ke Pro
               </button>
@@ -1598,7 +1598,7 @@ function JurnalLimitModal({
                   onClose();
                   navigate("/upgrade?feature=jurnal&tier=plus&checkout=true");
                 }}
-                className={`cursor-pointer whitespace-nowrap rounded-xl border px-4 py-2.5 text-[12.5px] font-semibold transition-colors sm:text-[13px] ${
+                className={`order-1 cursor-pointer whitespace-nowrap rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition-colors sm:order-3 sm:px-4 sm:text-[13px] ${
                   isDarkMode
                     ? "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
                     : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
