@@ -2849,7 +2849,7 @@ export default function UpgradePage() {
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleApplyVoucher();
                     }}
-                    placeholder="Masukkan kode (contoh: ALLERIHEMAT)"
+                    placeholder="Masukan kode"
                     className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold uppercase tracking-wider text-slate-800 placeholder:normal-case placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition-all"
                   />
                   <svg
@@ -3641,7 +3641,7 @@ export default function UpgradePage() {
                               onKeyDown={(e) => {
                                 if (e.key === "Enter") handleApplyVoucher();
                               }}
-                              placeholder="Masukkan kode (ALLERIHEMAT)"
+                              placeholder="Masukan kode"
                               className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold uppercase tracking-wider text-slate-800 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8] transition-all"
                             />
                             <svg
