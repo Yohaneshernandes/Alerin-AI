@@ -1477,8 +1477,8 @@ function JurnalLimitModal({
                 <span
                   className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                     isDarkMode
-                      ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
-                      : "border-rose-200 bg-rose-50 text-rose-600"
+                      ? "border-blue-500/40 bg-blue-500/15 text-blue-300"
+                      : "border-blue-200 bg-blue-50 text-blue-600"
                   }`}
                 >
                   Sisa kuota 0%
