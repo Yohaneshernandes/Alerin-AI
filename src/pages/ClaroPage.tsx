@@ -26791,9 +26791,9 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   <div className="w-full rounded-2xl bg-white p-5 md:col-span-2" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="flex flex-col gap-4 py-1 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
-                        <img src="/assets/badge-pro-plus.png" alt="Alerin Pro+" className="h-16 w-16 shrink-0 object-contain p-1" />
+                        <img src="/assets/badge-pro-plus.png" alt="Paket Alerin Pro+" className="h-16 w-16 shrink-0 object-contain p-1" />
                         <div>
-                          <p className="font-display text-xl font-bold text-slate-900">Alerin Pro+</p>
+                          <p className="font-display text-xl font-bold text-slate-900">Paket Alerin Pro+</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
