@@ -26322,7 +26322,9 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
 
                   {profileView === "manage-data" && (
                     <div className="mx-auto max-w-2xl">
-                      <p className="mb-4 text-sm leading-relaxed text-slate-600">Tambahkan informasi yang boleh digunakan Alerin untuk menyesuaikan jawaban dan rekomendasi.</p>
+                      <p className="mb-4 text-sm leading-relaxed text-slate-600">
+                        Tambahkan informasi yang boleh digunakan Alerin untuk menyesuaikan jawaban dan rekomendasi. Informasi yang tersimpan akan diperbarui berdasarkan informasi terbaru yang tersedia.
+                      </p>
 
                       <form
                         className="flex flex-col gap-2 xs:flex-row"
