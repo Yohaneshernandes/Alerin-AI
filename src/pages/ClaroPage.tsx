@@ -27047,8 +27047,8 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="text-base font-bold text-[#1D293D] md:text-[15px]">Ringkasan memori</p>
-                    <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-[#343941] md:text-xs">
-                        Lihat ikhtisar tentang hal penting yang telah dipelajari Alerin tentangmu. Kamu tetap dapat mengelola setiap memori yang tersimpan.
+                      <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-[#343941] md:text-xs">
+                        Lihat informasi penting yang telah dipelajari Alerin tentangmu. Kamu tetap dapat mengelola setiap memori yang tersimpan.
                       </p>
                     </div>
                     <button
