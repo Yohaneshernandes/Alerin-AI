@@ -323,6 +323,11 @@ function getDurationReadable(dur: "7d" | "30d" | "1y", tier?: "plus" | "pro" | "
   return `${durLabel} (${tier === "pro" ? "Pro" : "Plus"})`;
 }
 
+function formatDurationTierBadge(dur: "7d" | "30d" | "1y", tier: "plus" | "pro"): string {
+  const durShort = dur === "7d" ? "7 hari" : dur === "30d" ? "1 bulan" : "1 tahun";
+  return `(${durShort}) ${tier === "pro" ? "Pro" : "Plus"}`;
+}
+
 interface NotifItemData {
   id: string;
   icon: React.ReactNode;
@@ -2941,20 +2946,20 @@ export default function UpgradePage() {
                             >
                               <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span className="truncate max-w-[170px] sm:max-w-[200px] text-xs">
+                            <span className="truncate text-xs">
                               {item.name}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
                               title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
-                              className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
+                              className={`shrink-0 whitespace-nowrap text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
                                 tier === "pro"
                                   ? "bg-slate-900 text-white"
                                   : "bg-blue-100 text-[#1A73E8]"
                               }`}
                             >
-                              {tier === "pro" ? "Pro" : "Plus"}
+                              {formatDurationTierBadge(currentDuration, tier)}
                             </button>
                           </div>
                           <span className="font-semibold text-slate-900 text-xs shrink-0">
@@ -3576,13 +3581,13 @@ export default function UpgradePage() {
                                 type="button"
                                 onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
                                 title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
-                                className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
+                                className={`shrink-0 whitespace-nowrap text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
                                   tier === "pro"
                                     ? "bg-slate-900 text-white"
                                     : "bg-blue-100 text-[#1A73E8]"
                                 }`}
                               >
-                                {tier === "pro" ? "Pro" : "Plus"}
+                                {formatDurationTierBadge(currentDuration, tier)}
                               </button>
                             </div>
                             <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
