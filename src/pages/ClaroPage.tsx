@@ -25889,26 +25889,26 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
 
             {/* Body Modal */}
             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-              <ul className="space-y-3 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">
+              <ol className="space-y-3 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">
                 <li className="flex items-start gap-2.5">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A73E8]" />
+                  <span className="w-4 shrink-0 font-bold text-[#1A73E8] tabular-nums">1.</span>
                   <span>
                     Akun Alerin kamu akan <strong className="font-semibold text-slate-900">dinonaktifkan selama 30 hari</strong>, lalu seluruh data (percakapan, proyek, jurnal, parafrase, skripsi, kalender, dan file) akan <strong className="font-semibold text-slate-900">dihapus permanen.</strong>
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A73E8]" />
+                  <span className="w-4 shrink-0 font-bold text-[#1A73E8] tabular-nums">2.</span>
                   <span>
                     <strong className="font-semibold text-slate-900">Akun Class Program kamu tidak akan terhapus</strong> dan tetap bisa digunakan seperti biasa.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A73E8]" />
+                  <span className="w-4 shrink-0 font-bold text-[#1A73E8] tabular-nums">3.</span>
                   <span>
                     Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi <strong className="font-semibold text-slate-900">email support@alerin.id</strong> jika ingin membatalkan sebelum 30 hari berakhir).
                   </span>
                 </li>
-              </ul>
+              </ol>
 
               {/* Banner Status Paket Aktif (Tema Biru Putih) */}
               <div className="rounded-2xl border border-blue-200/90 bg-[#eff6ff] p-4">
