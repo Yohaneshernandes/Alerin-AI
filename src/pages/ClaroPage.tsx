@@ -13112,6 +13112,7 @@ function PercakapanTab({
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const scrollAnimRef = useRef<number | null>(null);
   const scrollTimeoutRef = useRef<number | null>(null);
+  const scrollBottomHideTimerRef = useRef<number | null>(null);
   const responseTimeoutRef = useRef<any>(null);
   const streamIntervalRef = useRef<any>(null);
   const touchStartYRef = useRef<number>(0);
@@ -13265,6 +13266,8 @@ function PercakapanTab({
     return () => {
       if (responseTimeoutRef.current) clearTimeout(responseTimeoutRef.current);
       if (streamIntervalRef.current) clearInterval(streamIntervalRef.current);
+      if (scrollBottomHideTimerRef.current) clearTimeout(scrollBottomHideTimerRef.current);
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
     };
   }, []);
 
@@ -13344,11 +13347,21 @@ function PercakapanTab({
     const el = chatScrollRef.current;
     if (!el) return;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    // Tampilkan tombol scroll ke bawah jika pengguna scroll ke atas lebih dari 60px dari bawah
+    // Tampilkan tombol scroll ke bawah jika pengguna scroll ke atas lebih dari 60px dari bawah,
+    // lalu sembunyikan otomatis setelah 3 detik diam dan tampilkan lagi saat pengguna scroll.
     if (distanceFromBottom > 60) {
       userScrolledUpRef.current = true;
       setShowScrollBottom(true);
+      if (scrollBottomHideTimerRef.current) clearTimeout(scrollBottomHideTimerRef.current);
+      scrollBottomHideTimerRef.current = window.setTimeout(() => {
+        setShowScrollBottom(false);
+        scrollBottomHideTimerRef.current = null;
+      }, 3000);
     } else if (distanceFromBottom <= 20) {
+      if (scrollBottomHideTimerRef.current) {
+        clearTimeout(scrollBottomHideTimerRef.current);
+        scrollBottomHideTimerRef.current = null;
+      }
       userScrolledUpRef.current = false;
       setShowScrollBottom(false);
     }
@@ -13364,6 +13377,10 @@ function PercakapanTab({
   }, [updateScrollMetrics]);
 
   const scrollToBottom = useCallback(() => {
+    if (scrollBottomHideTimerRef.current) {
+      clearTimeout(scrollBottomHideTimerRef.current);
+      scrollBottomHideTimerRef.current = null;
+    }
     userScrolledUpRef.current = false;
     setShowScrollBottom(false);
     const el = chatScrollRef.current;
