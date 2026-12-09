@@ -25891,19 +25891,19 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
               <ol className="space-y-3 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-4 shrink-0 font-bold text-[#1A73E8] tabular-nums">1.</span>
+                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">1.</span>
                   <span>
                     Akun Alerin kamu akan <strong className="font-semibold text-slate-900">dinonaktifkan selama 30 hari</strong>, lalu seluruh data (percakapan, proyek, jurnal, parafrase, skripsi, kalender, dan file) akan <strong className="font-semibold text-slate-900">dihapus permanen.</strong>
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-4 shrink-0 font-bold text-[#1A73E8] tabular-nums">2.</span>
+                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">2.</span>
                   <span>
                     <strong className="font-semibold text-slate-900">Akun Class Program kamu tidak akan terhapus</strong> dan tetap bisa digunakan seperti biasa.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-4 shrink-0 font-bold text-[#1A73E8] tabular-nums">3.</span>
+                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">3.</span>
                   <span>
                     Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi <strong className="font-semibold text-slate-900">email support@alerin.id</strong> jika ingin membatalkan sebelum 30 hari berakhir).
                   </span>
