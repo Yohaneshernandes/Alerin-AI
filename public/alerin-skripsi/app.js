@@ -11,6 +11,12 @@ async function runAction(command, button) {
   return handler(params.join(':'), button, key, command, params);
 }
 
+ACTIONS['open-skripsi-limit'] = () => {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'openSkripsiLimitModal' }, '*');
+  }
+};
+
 ACTIONS['close-toast'] = () => {
   clearTimeout(toastTimer);
   const t = $('#toast-root .toast');

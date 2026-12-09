@@ -27448,8 +27448,8 @@ export default function AlerinPage() {
 
   useEffect(() => {
     const handleOpenUsageModal = (event: Event) => {
-      const detail = (event as CustomEvent<{ featureKey?: "chat" | "jurnal"; tier?: "plus" | "pro" }>).detail;
-      const featureKey = detail?.featureKey === "jurnal" ? "jurnal" : "chat";
+      const detail = (event as CustomEvent<{ featureKey?: "chat" | "jurnal" | "skripsi"; tier?: "plus" | "pro" }>).detail;
+      const featureKey = detail?.featureKey === "jurnal" ? "jurnal" : detail?.featureKey === "skripsi" ? "skripsi" : "chat";
       const requestedTier = detail?.tier === "pro" ? "pro" : "plus";
       setUsageLimitFeedback(null);
       if (featureKey === "jurnal") {
@@ -27463,6 +27463,22 @@ export default function AlerinPage() {
                   tier: requestedTier,
                   duration: "7_hari",
                   price: requestedTier === "pro" ? 47000 : 35000,
+                  remainingPercent: 0,
+                }
+              : pkg
+          )
+        );
+      } else if (featureKey === "skripsi") {
+        setUsageLimitExpandedId("pkg-skripsi-limit");
+        setUsageLimitPackages(
+          DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
+            pkg.featureKey === "skripsi"
+              ? {
+                  ...pkg,
+                  id: "pkg-skripsi-limit",
+                  tier: requestedTier,
+                  duration: "1_bulan",
+                  price: requestedTier === "pro" ? 107000 : 79000,
                   remainingPercent: 0,
                 }
               : pkg

@@ -1,15 +1,38 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import FeatureLimitModal, { type FeatureLimitCopy } from "./FeatureLimitModal";
 
 interface AlerinSkripsiPanelProps {
   onBack: () => void;
   onOpenChat?: () => void;
 }
 
+const SKRIPSI_LIMIT_COPY: FeatureLimitCopy = {
+  gratis: {
+    tierLabel: "Gratis",
+    title: "Batas Paket Gratis Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Skripsi Gratis kamu sudah mencapai batas (0% tersisa). Untuk melanjutkan pendampingan skripsi dan membuka akses penuh fitur penulisan, silakan pilih Upgrade Paket Plus/Pro.",
+  },
+  plus: {
+    tierLabel: "Plus",
+    title: "Batas Paket Plus Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Skripsi Plus kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian, Upgrade ke Pro, atau Beli Ulang Paket Plus.",
+  },
+  pro: {
+    tierLabel: "Pro",
+    title: "Batas Paket Pro Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Skripsi Pro kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian melalui Batas Penggunaan atau klik Beli Ulang Paket.",
+  },
+};
+
 export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsiPanelProps) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261124p1`);
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261209p1`);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -18,6 +41,8 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
         else onBack();
       } else if (event.data === "backToAlerin" || event.data?.type === "backToAlerin") {
         onBack();
+      } else if (event.data === "openSkripsiLimitModal" || event.data?.type === "openSkripsiLimitModal") {
+        setLimitModalOpen(true);
       } else if (event.data === "openUpgrade" || event.data?.type === "openUpgrade" || event.data?.action === "upgrade") {
         const tier = event.data?.tier === "pro" ? "pro" : "plus";
         navigate(`/upgrade?feature=skripsi&tier=${tier}&checkout=true`);
@@ -45,6 +70,27 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
         onLoad={() => setLoading(false)}
         className="w-full h-full border-none flex-1"
         allow="clipboard-write; clipboard-read"
+      />
+      <FeatureLimitModal
+        open={limitModalOpen}
+        onClose={() => setLimitModalOpen(false)}
+        featureKey="skripsi"
+        featureTitle="Alerin Skripsi"
+        subtitle="Informasi status dan batas penggunaan paket Alerin Skripsi"
+        dialogAriaLabel="Informasi Batas Penggunaan Alerin Skripsi"
+        logoContent={
+          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/85 bg-[#EFF6FF] shadow-xs">
+            <img src="/assets/fitur-design/52023.svg" alt="Alerin Skripsi" className="h-5 w-5 object-contain" />
+          </span>
+        }
+        copyByMode={SKRIPSI_LIMIT_COPY}
+        onOpenPricing={(preferredTier) => {
+          if (preferredTier) {
+            navigate(`/upgrade?feature=skripsi&tier=${preferredTier}&checkout=true`);
+          } else {
+            navigate("/upgrade");
+          }
+        }}
       />
     </div>
   );

@@ -25,7 +25,7 @@ function berandaPage() {
   const p = homePriority();
   return (
     `<div class="mulai-page-head b18-home-head">
-      <h1>Halo, ${e(S.profile.name || 'Naya')}.</h1>
+      <h1>Halo, <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${e(S.profile.name || 'Naya')}</button>.</h1>
       <p>Selamat datang! Alerin siap menemani langkah skripsimu hari ini.</p>
     </div>` +
     homeStrip(p) +
