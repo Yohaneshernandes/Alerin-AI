@@ -317,8 +317,15 @@ function formatRupiah(num: number): string {
   return num < 0 ? `-Rp${absFormatted}` : `Rp${absFormatted}`;
 }
 
-function getDurationReadable(dur: "7d" | "30d" | "1y", tier?: "plus" | "pro" | "mixed"): string {
-  const durLabel = dur === "7d" ? "7 Hari" : dur === "30d" ? "1 Bulan" : "1 Tahun";
+function getDurationLabelText(dur: "7d" | "30d" | "1y"): string {
+  return dur === "7d" ? "7 Hari" : dur === "30d" ? "1 Bulan" : "1 Tahun";
+}
+
+function getDurationReadable(
+  dur: "7d" | "30d" | "1y" | "mixed",
+  tier?: "plus" | "pro" | "mixed"
+): string {
+  const durLabel = dur === "mixed" ? "Campur" : getDurationLabelText(dur);
   if (!tier) return durLabel;
   if (tier === "mixed") return `${durLabel} (Plus & Pro)`;
   return `${durLabel} (${tier === "pro" ? "Pro" : "Plus"})`;
@@ -680,6 +687,7 @@ export default function UpgradePage() {
     duration?: "7d" | "30d" | "1y";
     tier?: "plus" | "pro";
     featureTiers?: Record<string, "plus" | "pro">;
+    featureDurations?: Record<string, "7d" | "30d" | "1y">;
     selectedFeatures?: string[];
   } | null>(() => {
     if (typeof window === "undefined") return null;
@@ -713,6 +721,28 @@ export default function UpgradePage() {
     }
     return baseTiers;
   });
+  const [featureDurations, setFeatureDurations] = useState<Record<string, "7d" | "30d" | "1y">>(() => {
+    const fallbackDur: "7d" | "30d" = savedUpgradeDraft?.duration === "7d" ? "7d" : "30d";
+    const parseDur = (v?: string): "7d" | "30d" => (v === "7d" ? "7d" : v === "30d" ? "30d" : fallbackDur);
+    const baseDurations: Record<string, "7d" | "30d" | "1y"> = {
+      chat: parseDur(savedUpgradeDraft?.featureDurations?.chat),
+      jurnal: parseDur(savedUpgradeDraft?.featureDurations?.jurnal),
+      skripsi: parseDur(savedUpgradeDraft?.featureDurations?.skripsi),
+      parafrase: parseDur(savedUpgradeDraft?.featureDurations?.parafrase),
+    };
+    if (targetFeature && targetDuration) {
+      baseDurations[targetFeature] = targetDuration;
+    }
+    return baseDurations;
+  });
+  const [switchConfirmModal, setSwitchConfirmModal] = useState<{
+    key: string;
+    prevDuration: "7d" | "30d" | "1y";
+    prevTier: "plus" | "pro";
+    nextDuration: "7d" | "30d" | "1y";
+    nextTier: "plus" | "pro";
+    closeDetailOnConfirm?: boolean;
+  } | null>(null);
   const [openDropdown, setOpenDropdown] = useState<"7d" | "30d" | "1y" | null>(null);
   const [businessModalOpen, setBusinessModalOpen] = useState(false);
 
@@ -849,11 +879,15 @@ export default function UpgradePage() {
         setCurrentTier(targetTier);
         setFeatureTiers((prev) => ({ ...prev, [targetFeature]: targetTier }));
       }
+      if (targetDuration) {
+        setCurrentDuration(targetDuration);
+        setFeatureDurations((prev) => ({ ...prev, [targetFeature]: targetDuration }));
+      }
       if (shouldAutoCheckout) {
         setIsCheckoutModalOpen(true);
       }
     }
-  }, [targetFeature, targetTier, shouldAutoCheckout]);
+  }, [targetFeature, targetTier, targetDuration, shouldAutoCheckout]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -864,22 +898,59 @@ export default function UpgradePage() {
           duration: currentDuration,
           tier: currentTier,
           featureTiers,
+          featureDurations,
           selectedFeatures: Array.from(selectedFeatures),
         })
       );
     } catch {}
-  }, [currentDuration, currentTier, featureTiers, selectedFeatures]);
+  }, [currentDuration, currentTier, featureTiers, featureDurations, selectedFeatures]);
 
   const activeOverallTier = useMemo<"plus" | "pro" | "mixed">(() => {
     const selectedList = Array.from(selectedFeatures);
-    if (selectedList.length === 0) return "plus";
+    if (selectedList.length === 0) return currentTier;
     const tiers = selectedList.map((k) => featureTiers[k] || "plus");
     const hasPlus = tiers.includes("plus");
     const hasPro = tiers.includes("pro");
     if (hasPlus && hasPro) return "mixed";
     if (hasPro) return "pro";
     return "plus";
-  }, [selectedFeatures, featureTiers]);
+  }, [selectedFeatures, featureTiers, currentTier]);
+
+  const activeOverallDuration = useMemo<"7d" | "30d" | "1y" | "mixed">(() => {
+    const selectedList = Array.from(selectedFeatures);
+    if (selectedList.length === 0) return currentDuration;
+    const durs = selectedList.map((k) => featureDurations[k] || currentDuration);
+    const unique = new Set(durs);
+    if (unique.size > 1) return "mixed";
+    return durs[0] || currentDuration;
+  }, [selectedFeatures, featureDurations, currentDuration]);
+
+  const selectedCountByDuration = useMemo(() => {
+    let d7 = 0;
+    let d30 = 0;
+    selectedFeatures.forEach((k) => {
+      const d = featureDurations[k] || currentDuration;
+      if (d === "7d") d7 += 1;
+      else if (d === "30d") d30 += 1;
+    });
+    return { "7d": d7, "30d": d30 };
+  }, [selectedFeatures, featureDurations, currentDuration]);
+
+  const getTabTierDisplay = useCallback(
+    (dur: "7d" | "30d" | "1y"): "plus" | "pro" | "mixed" => {
+      const inDur = Array.from(selectedFeatures).filter(
+        (k) => (featureDurations[k] || currentDuration) === dur
+      );
+      if (inDur.length > 0) {
+        const tiers = inDur.map((k) => featureTiers[k] || "plus");
+        const hasPlus = tiers.includes("plus");
+        const hasPro = tiers.includes("pro");
+        if (hasPlus && hasPro) return "mixed";
+      }
+      return currentTier;
+    },
+    [selectedFeatures, featureDurations, featureTiers, currentDuration, currentTier]
+  );
 
   const handleSetFeatureTier = (key: string, tier: "plus" | "pro") => {
     setFeatureTiers((prev) => ({
@@ -889,6 +960,7 @@ export default function UpgradePage() {
     // Pastikan fitur otomatis tercentang jika belum dipilih
     setSelectedFeatures((prev) => {
       if (!prev.has(key)) {
+        setFeatureDurations((prevDur) => ({ ...prevDur, [key]: currentDuration }));
         const next = new Set(prev);
         next.add(key);
         return next;
@@ -900,17 +972,18 @@ export default function UpgradePage() {
   };
 
   const getPrice = useCallback(
-    (key: string, tierOverride?: "plus" | "pro") => {
+    (key: string, tierOverride?: "plus" | "pro", durationOverride?: "7d" | "30d" | "1y") => {
       const item = PRICING_DATABASE[key];
       if (!item) return 0;
-      const base = item.prices[currentDuration];
+      const dur = durationOverride ?? featureDurations[key] ?? currentDuration;
+      const base = item.prices[dur];
       const tier = tierOverride ?? featureTiers[key] ?? currentTier ?? "plus";
       if (tier === "pro") {
         return Math.round((base * 1.35) / 1000) * 1000;
       }
       return base;
     },
-    [currentDuration, featureTiers, currentTier]
+    [currentDuration, featureDurations, featureTiers, currentTier]
   );
 
   const getOriginalYearly = useCallback(
@@ -1142,30 +1215,63 @@ export default function UpgradePage() {
     }, 700);
   };
 
-  // Toggle Features per active tier view ("plus" vs "pro")
-  const toggleFeature = (key: string, tierOverride?: "plus" | "pro") => {
-    const targetTierForFeature = tierOverride ?? currentTier;
-    const isSelectedInTargetTier =
-      selectedFeatures.has(key) && (featureTiers[key] || "plus") === targetTierForFeature;
-
-    if (isSelectedInTargetTier) {
+  const applyFeatureSelection = useCallback(
+    (key: string, targetTier: "plus" | "pro", targetDuration: "7d" | "30d" | "1y") => {
+      setFeatureTiers((prev) => ({
+        ...prev,
+        [key]: targetTier,
+      }));
+      setFeatureDurations((prev) => ({
+        ...prev,
+        [key]: targetDuration,
+      }));
       setSelectedFeatures((prev) => {
         const next = new Set(prev);
-        next.delete(key);
+        next.add(key);
         return next;
       });
-      return;
+    },
+    []
+  );
+
+  // Toggle Features per active view (duration + tier), prompt confirmation if already picked in a different package
+  const toggleFeature = (
+    key: string,
+    tierOverride?: "plus" | "pro",
+    durationOverride?: "7d" | "30d" | "1y",
+    options?: { closeDetailOnConfirm?: boolean }
+  ): "selected" | "deselected" | "confirming" => {
+    const targetTierForFeature = tierOverride ?? currentTier;
+    const targetDurationForFeature = durationOverride ?? currentDuration;
+
+    if (selectedFeatures.has(key)) {
+      const prevTier = featureTiers[key] || "plus";
+      const prevDuration = featureDurations[key] || currentDuration;
+      const isSamePackage =
+        prevTier === targetTierForFeature && prevDuration === targetDurationForFeature;
+
+      if (isSamePackage) {
+        setSelectedFeatures((prev) => {
+          const next = new Set(prev);
+          next.delete(key);
+          return next;
+        });
+        return "deselected";
+      }
+
+      setSwitchConfirmModal({
+        key,
+        prevDuration,
+        prevTier,
+        nextDuration: targetDurationForFeature,
+        nextTier: targetTierForFeature,
+        closeDetailOnConfirm: options?.closeDetailOnConfirm,
+      });
+      return "confirming";
     }
 
-    setFeatureTiers((prev) => ({
-      ...prev,
-      [key]: targetTierForFeature,
-    }));
-    setSelectedFeatures((prev) => {
-      const next = new Set(prev);
-      next.add(key);
-      return next;
-    });
+    applyFeatureSelection(key, targetTierForFeature, targetDurationForFeature);
+    return "selected";
   };
 
   // Calculations
@@ -1185,10 +1291,11 @@ export default function UpgradePage() {
 
     FEATURE_KEYS.forEach((key) => {
       const tier = featureTiers[key] || "plus";
-      const price = getPrice(key, tier);
+      const dur = featureDurations[key] || currentDuration;
+      const price = getPrice(key, tier, dur);
       if (selectedFeatures.has(key)) {
         sub += price;
-        orig += currentDuration === "1y" ? getOriginalYearly(key, tier) : price;
+        orig += dur === "1y" ? getOriginalYearly(key, tier) : price;
       }
     });
 
@@ -1268,7 +1375,7 @@ export default function UpgradePage() {
         desc: infoDesc,
       },
     };
-  }, [currentDuration, selectedFeatures, featureTiers, appliedVoucher, getPrice, getOriginalYearly]);
+  }, [currentDuration, selectedFeatures, featureTiers, featureDurations, appliedVoucher, getPrice, getOriginalYearly]);
 
   // Voucher apply handler
   const handleApplyVoucher = () => {
@@ -2243,23 +2350,30 @@ export default function UpgradePage() {
                   }`}
                 >
                   <span>7 Hari</span>
-                  {currentDuration === "7d" && (
-                    <span
-                      className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        activeOverallTier === "mixed"
-                          ? "bg-blue-100 text-[#1A73E8] border border-blue-200"
-                          : currentTier === "pro"
-                          ? "bg-slate-100 text-slate-900 border border-slate-300"
-                          : "bg-blue-100 text-[#1A73E8]"
-                      }`}
-                    >
-                      {activeOverallTier === "mixed"
-                        ? "Plus & Pro"
-                        : currentTier === "pro"
-                        ? "Pro"
-                        : "Plus"}
+                  {currentDuration === "7d" ? (() => {
+                    const tabTier = getTabTierDisplay("7d");
+                    return (
+                      <span
+                        className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
+                          tabTier === "mixed"
+                            ? "bg-blue-100 text-[#1A73E8] border border-blue-200"
+                            : tabTier === "pro"
+                            ? "bg-slate-100 text-slate-900 border border-slate-300"
+                            : "bg-blue-100 text-[#1A73E8]"
+                        }`}
+                      >
+                        {tabTier === "mixed"
+                          ? "Plus & Pro"
+                          : tabTier === "pro"
+                          ? "Pro"
+                          : "Plus"}
+                      </span>
+                    );
+                  })() : selectedCountByDuration["7d"] > 0 ? (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-[#1A73E8]">
+                      {selectedCountByDuration["7d"]}
                     </span>
-                  )}
+                  ) : null}
                   <svg
                     className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
                       openDropdown === "7d" ? "rotate-180" : ""
@@ -2386,23 +2500,30 @@ export default function UpgradePage() {
                   }`}
                 >
                   <span>1 Bulan</span>
-                  {currentDuration === "30d" && (
-                    <span
-                      className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
-                        activeOverallTier === "mixed"
-                          ? "bg-blue-100 text-[#1A73E8] border border-blue-200"
-                          : currentTier === "pro"
-                          ? "bg-slate-100 text-slate-900 border border-slate-300"
-                          : "bg-blue-100 text-[#1A73E8]"
-                      }`}
-                    >
-                      {activeOverallTier === "mixed"
-                        ? "Plus & Pro"
-                        : currentTier === "pro"
-                        ? "Pro"
-                        : "Plus"}
+                  {currentDuration === "30d" ? (() => {
+                    const tabTier = getTabTierDisplay("30d");
+                    return (
+                      <span
+                        className={`text-[9.5px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
+                          tabTier === "mixed"
+                            ? "bg-blue-100 text-[#1A73E8] border border-blue-200"
+                            : tabTier === "pro"
+                            ? "bg-slate-100 text-slate-900 border border-slate-300"
+                            : "bg-blue-100 text-[#1A73E8]"
+                        }`}
+                      >
+                        {tabTier === "mixed"
+                          ? "Plus & Pro"
+                          : tabTier === "pro"
+                          ? "Pro"
+                          : "Plus"}
+                      </span>
+                    );
+                  })() : selectedCountByDuration["30d"] > 0 ? (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-[#1A73E8]">
+                      {selectedCountByDuration["30d"]}
                     </span>
-                  )}
+                  ) : null}
                   <svg
                     className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
                       openDropdown === "30d" ? "rotate-180" : ""
@@ -2735,9 +2856,15 @@ export default function UpgradePage() {
               {FEATURE_KEYS.map((key) => {
                 const item = PRICING_DATABASE[key];
                 if (!item) return null;
-                const isSelected = selectedFeatures.has(key) && (featureTiers[key] || "plus") === currentTier;
+                const savedTier = featureTiers[key] || "plus";
+                const savedDuration = featureDurations[key] || currentDuration;
+                const isSelected =
+                  selectedFeatures.has(key) &&
+                  savedTier === currentTier &&
+                  savedDuration === currentDuration;
+                const isSelectedElsewhere = selectedFeatures.has(key) && !isSelected;
                 const featureTier = currentTier;
-                const price = getPrice(key, featureTier);
+                const price = getPrice(key, featureTier, currentDuration);
                 const tierCopy = item.tierCopy?.[featureTier];
                 const cardDescription = tierCopy ? tierCopy.description : item.description;
                 const cardBadges = tierCopy ? tierCopy.badges : item.badges;
@@ -2749,6 +2876,8 @@ export default function UpgradePage() {
                     className={`feature-card cursor-pointer group relative bg-white rounded-2xl p-4 sm:p-5 transition-all flex flex-col justify-between ${
                       isSelected
                         ? "border-2 border-[#1A73E8] ring-2 ring-[#1A73E8]/10 shadow-card bg-blue-50/10"
+                        : isSelectedElsewhere
+                        ? "border-2 border-blue-200 bg-blue-50/5 shadow-subtle hover:border-[#1A73E8]/70 hover:shadow-md"
                         : "border-2 border-slate-300 shadow-subtle hover:border-slate-400 hover:shadow-md"
                     }`}
                   >
@@ -2782,6 +2911,17 @@ export default function UpgradePage() {
                             <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#1A73E8] transition-colors tracking-tight truncate">
                               {item.name}
                             </h3>
+                            {isSelectedElsewhere && (
+                              <span
+                                className={`mt-1 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                                  savedTier === "pro"
+                                    ? "bg-slate-900 text-white"
+                                    : "bg-blue-100 text-[#1A73E8]"
+                                }`}
+                              >
+                                Dipilih: {formatDurationTierBadge(savedDuration, savedTier)}
+                              </span>
+                            )}
                           </div>
                         </div>
 
@@ -2823,9 +2963,6 @@ export default function UpgradePage() {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (!selectedFeatures.has(key)) {
-                            setFeatureTiers((prev) => ({ ...prev, [key]: currentTier }));
-                          }
                           setActiveModalFeatureKey(key);
                         }}
                         className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-[#1A73E8] hover:bg-[#1557b0] px-3 py-1.5 rounded-lg shadow-sm shadow-[#1A73E8]/20 transition-all shrink-0 active:scale-95 cursor-pointer"
@@ -2921,7 +3058,7 @@ export default function UpgradePage() {
                   <p className="text-xs text-slate-500">Pastikan sudah sesuai.</p>
                 </div>
                 <span className="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">
-                  {getDurationReadable(currentDuration, activeOverallTier)}
+                  {getDurationReadable(activeOverallDuration, activeOverallTier)}
                 </span>
               </div>
 
@@ -2940,6 +3077,7 @@ export default function UpgradePage() {
                       const item = PRICING_DATABASE[key];
                       if (!item) return null;
                       const tier = featureTiers[key] || "plus";
+                      const itemDuration = featureDurations[key] || currentDuration;
                       return (
                         <div
                           key={key}
@@ -2968,11 +3106,11 @@ export default function UpgradePage() {
                                   : "bg-blue-100 text-[#1A73E8]"
                               }`}
                             >
-                              {formatDurationTierBadge(currentDuration, tier)}
+                              {formatDurationTierBadge(itemDuration, tier)}
                             </button>
                           </div>
                           <span className="font-semibold text-slate-900 text-xs shrink-0">
-                            {formatRupiah(getPrice(key, tier))}
+                            {formatRupiah(getPrice(key, tier, itemDuration))}
                           </span>
                         </div>
                       );
@@ -3106,7 +3244,7 @@ export default function UpgradePage() {
             <div className="min-w-0 flex-1 overflow-hidden">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-[11px] font-semibold text-slate-700 truncate">
-                  {getDurationReadable(currentDuration, activeOverallTier)}
+                  {getDurationReadable(activeOverallDuration, activeOverallTier)}
                 </span>
                 <span className="text-[10px] font-bold text-[#1A73E8] bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-200 shrink-0">
                   {selectedFeatures.size} Fitur
@@ -3567,7 +3705,7 @@ export default function UpgradePage() {
                         Ringkasan Pesanan
                       </h4>
                       <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
-                        {getDurationReadable(currentDuration, activeOverallTier)}
+                        {getDurationReadable(activeOverallDuration, activeOverallTier)}
                       </span>
                     </div>
 
@@ -3577,6 +3715,7 @@ export default function UpgradePage() {
                         const item = PRICING_DATABASE[key];
                         if (!item) return null;
                         const tier = featureTiers[key] || "plus";
+                        const itemDuration = featureDurations[key] || currentDuration;
                         return (
                           <div
                             key={key}
@@ -3596,11 +3735,11 @@ export default function UpgradePage() {
                                     : "bg-blue-100 text-[#1A73E8]"
                                 }`}
                               >
-                                {formatDurationTierBadge(currentDuration, tier)}
+                                {formatDurationTierBadge(itemDuration, tier)}
                               </button>
                             </div>
                             <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
-                              {formatRupiah(getPrice(key, tier))}
+                              {formatRupiah(getPrice(key, tier, itemDuration))}
                             </span>
                           </div>
                         );
@@ -5579,8 +5718,13 @@ export default function UpgradePage() {
           {(() => {
             const detail = FEATURE_DETAILS[activeModalFeatureKey];
             const pricing = PRICING_DATABASE[activeModalFeatureKey];
+            const savedTier = featureTiers[activeModalFeatureKey] || "plus";
+            const savedDuration = featureDurations[activeModalFeatureKey] || currentDuration;
             const isSelected = selectedFeatures.has(activeModalFeatureKey);
-            const modalFeatureTier = featureTiers[activeModalFeatureKey] || "plus";
+            const isSelectedExact =
+              isSelected && savedTier === currentTier && savedDuration === currentDuration;
+            const isSelectedElsewhere = isSelected && !isSelectedExact;
+            const modalFeatureTier = currentTier;
             if (!detail || !pricing) return null;
             const modalDetail = detail.tierDetails?.[modalFeatureTier] ?? detail;
 
@@ -5621,7 +5765,7 @@ export default function UpgradePage() {
                     <div>
                       <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">{detail.name}</h3>
                       <p className="mt-0.5 text-xs font-bold text-[#1A73E8]">
-                        {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier))}{durationLabel}
+                        {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier, currentDuration))}{durationLabel}
                       </p>
                     </div>
                   </div>
@@ -5664,35 +5808,74 @@ export default function UpgradePage() {
                 </div>
 
                 {/* Modal Footer (Tanpa garis pembatas & tanpa background shape) */}
-                <div className="px-6 pb-6 pt-2 flex items-center justify-center gap-2.5 shrink-0">
-                  {isSelected ? (
-                    <>
+                <div className="px-6 pb-6 pt-2 flex flex-col gap-2.5 shrink-0">
+                  {isSelectedElsewhere && (
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-center text-xs font-medium text-slate-700">
+                      Sudah dipilih di{" "}
+                      <span className="font-bold text-[#1A73E8]">
+                        {savedTier === "pro" ? "Pro" : "Plus"} {getDurationLabelText(savedDuration)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-center gap-2.5 w-full">
+                    {isSelectedExact ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            toggleFeature(activeModalFeatureKey, modalFeatureTier, currentDuration);
+                            setActiveModalFeatureKey(null);
+                          }}
+                          className="px-4 py-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] bg-slate-100 text-slate-700 border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 shrink-0"
+                        >
+                          <svg
+                            className="w-4 h-4 text-slate-500"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                          </svg>
+                          <span>Batal Pilih</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveModalFeatureKey(null)}
+                          className="flex-1 py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
+                        >
+                          <svg
+                            className="w-4 h-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                          <span>Simpan &amp; Tutup</span>
+                        </button>
+                      </>
+                    ) : (
                       <button
                         type="button"
                         onClick={() => {
-                          toggleFeature(activeModalFeatureKey, modalFeatureTier);
-                          setActiveModalFeatureKey(null);
+                          const outcome = toggleFeature(
+                            activeModalFeatureKey,
+                            modalFeatureTier,
+                            currentDuration,
+                            { closeDetailOnConfirm: true }
+                          );
+                          if (outcome !== "confirming") {
+                            setActiveModalFeatureKey(null);
+                          }
                         }}
-                        className="px-4 py-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] bg-slate-100 text-slate-700 border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 shrink-0"
-                      >
-                        <svg
-                          className="w-4 h-4 text-slate-500"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <line x1="18" y1="6" x2="6" y2="18" />
-                          <line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
-                        <span>Batal Pilih</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveModalFeatureKey(null)}
-                        className="flex-1 py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
+                        className="w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
                       >
                         <svg
                           className="w-4 h-4"
@@ -5705,32 +5888,133 @@ export default function UpgradePage() {
                         >
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        <span>Simpan &amp; Tutup</span>
+                        <span>
+                          {isSelectedElsewhere
+                            ? `Ubah ke ${modalFeatureTier === "pro" ? "Pro" : "Plus"} ${getDurationLabelText(currentDuration)}`
+                            : "Pilih Fitur Ini"}
+                        </span>
                       </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        toggleFeature(activeModalFeatureKey, modalFeatureTier);
-                        setActiveModalFeatureKey(null);
-                      }}
-                      className="w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polyline points="20 6 9 17 4 12" />
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* MODAL: KONFIRMASI UBAH PAKET FITUR YANG SUDAH DIPILIH */}
+      {switchConfirmModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="switch-package-dialog-title"
+          className="fixed inset-0 z-[70] overflow-hidden overscroll-none bg-slate-900/55 backdrop-blur-xs p-4 flex items-center justify-center animate-[gemini-fade-in_0.15s_ease-out]"
+          onClick={() => setSwitchConfirmModal(null)}
+        >
+          {(() => {
+            const item = PRICING_DATABASE[switchConfirmModal.key];
+            if (!item) return null;
+            const prevDurLabel = getDurationLabelText(switchConfirmModal.prevDuration);
+            const prevTierLabel = switchConfirmModal.prevTier === "pro" ? "Pro" : "Plus";
+            const nextDurLabel = getDurationLabelText(switchConfirmModal.nextDuration);
+            const nextTierLabel = switchConfirmModal.nextTier === "pro" ? "Pro" : "Plus";
+            const prevPrice = getPrice(
+              switchConfirmModal.key,
+              switchConfirmModal.prevTier,
+              switchConfirmModal.prevDuration
+            );
+            const nextPrice = getPrice(
+              switchConfirmModal.key,
+              switchConfirmModal.nextTier,
+              switchConfirmModal.nextDuration
+            );
+
+            return (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-[420px] rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl animate-[gemini-zoom-in_0.15s_ease-out]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eff6ff] text-[#1A73E8]">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
                       </svg>
-                      <span>Pilih Fitur Ini</span>
-                    </button>
-                  )}
+                    </div>
+                    <h3 id="switch-package-dialog-title" className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                      Ubah Paket {item.name}?
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Tutup konfirmasi ubah paket"
+                    onClick={() => setSwitchConfirmModal(null)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="M4 4l8 8M12 4l-8 8" />
+                    </svg>
+                  </button>
+                </div>
+
+                <p className="mt-4 text-[13.5px] leading-relaxed text-slate-600">
+                  Kamu sudah memilih paket ini sebelumnya di{" "}
+                  <strong className="font-semibold text-slate-900">
+                    {prevTierLabel} {prevDurLabel}
+                  </strong>
+                  . Setiap fitur hanya bisa dipilih satu kali. Mau ubah paket{" "}
+                  <strong className="font-semibold text-slate-900">{item.name}</strong> ke{" "}
+                  <strong className="font-semibold text-[#1A73E8]">
+                    {nextTierLabel} {nextDurLabel}
+                  </strong>
+                  ?
+                </p>
+
+                <div className="mt-4 rounded-2xl border border-blue-100 bg-[#eff6ff]/70 p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Sebelumnya</span>
+                    <span className="font-semibold text-slate-700">
+                      {prevTierLabel} {prevDurLabel} · {formatRupiah(prevPrice)}
+                    </span>
+                  </div>
+                  <div className="h-px bg-blue-100" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Diubah ke</span>
+                    <span className="font-bold text-[#1A73E8]">
+                      {nextTierLabel} {nextDurLabel} · {formatRupiah(nextPrice)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSwitchConfirmModal(null)}
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = switchConfirmModal;
+                      applyFeatureSelection(target.key, target.nextTier, target.nextDuration);
+                      setSwitchConfirmModal(null);
+                      if (target.closeDetailOnConfirm) {
+                        setActiveModalFeatureKey(null);
+                      }
+                      showToast(
+                        `Paket ${item.name} diubah ke ${nextTierLabel} ${nextDurLabel}`,
+                        "success"
+                      );
+                    }}
+                    className="cursor-pointer rounded-xl bg-[#1A73E8] px-4 py-3 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1557b0] active:scale-[0.98]"
+                  >
+                    Ya, Ubah Paket
+                  </button>
                 </div>
               </div>
             );
