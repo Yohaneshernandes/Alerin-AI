@@ -1523,6 +1523,12 @@ export default function UpgradePage() {
   const durationLabel =
     currentDuration === "7d" ? "/7 hari" : currentDuration === "30d" ? "/1 bulan" : "/tahun";
 
+  useEffect(() => {
+    if (isCheckoutModalOpen && typeof window !== "undefined" && window.innerWidth >= 768) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [isCheckoutModalOpen, isQrisModalOpen]);
+
   const countdownTimerSkeleton = (
     <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
       <div className="flex items-center gap-3">
@@ -1592,6 +1598,1402 @@ export default function UpgradePage() {
       </div>
     </div>
   );
+
+  const desktopCountdownTimerSkeleton = (
+    <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex items-center gap-3.5 flex-1">
+        <div className="size-12 rounded-full bg-slate-200/85 shimmer-sweep shrink-0" />
+        <div className="flex-1 space-y-2">
+          <div className="h-5 w-40 rounded-md bg-slate-200/85 shimmer-sweep" />
+          <div className="h-3 w-3/4 rounded-md bg-slate-200/75 shimmer-sweep" />
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2.5 shrink-0">
+        <div className="h-14 w-16 rounded-xl bg-slate-200/80 shimmer-sweep" />
+        <div className="h-14 w-16 rounded-xl bg-slate-200/80 shimmer-sweep" />
+        <div className="h-14 w-16 rounded-xl bg-slate-200/80 shimmer-sweep" />
+      </div>
+    </div>
+  );
+
+  const desktopCountdownTimerBanner = (
+    <div className="bg-gradient-to-r from-[#2D76D8] to-[#3B7CE2] rounded-3xl p-5 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex items-center gap-4 min-w-0">
+        <div className="size-12 rounded-full bg-white text-[#2D76D8] flex items-center justify-center shrink-0 shadow-xs">
+          <svg
+            className="w-7 h-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+        </div>
+        <div className="min-w-0">
+          <span className="inline-block rounded-lg bg-[#FEF3C7] px-2.5 py-0.5 text-[11.5px] font-bold text-[#92400E]">
+            Batas Waktu Pembayaran
+          </span>
+          <p className="text-[12.5px] text-white/95 mt-1.5 leading-snug max-w-sm">
+            Segera lakukan pembayaran sebelum batas waktu berakhir untuk mengaktifkan paket Alerin Anda.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2.5 shrink-0">
+        <div className="bg-white rounded-xl py-2 px-3 min-w-[66px] flex flex-col items-center justify-center shadow-2xs">
+          <span className="text-lg font-extrabold text-slate-900 leading-none tabular-nums">
+            {qrisHours}
+          </span>
+          <span className="mt-1 text-[10px] font-bold uppercase tracking-wide text-[#C26B27]">
+            JAM
+          </span>
+        </div>
+        <div className="bg-white rounded-xl py-2 px-3 min-w-[66px] flex flex-col items-center justify-center shadow-2xs">
+          <span className="text-lg font-extrabold text-slate-900 leading-none tabular-nums">
+            {String(qrisMinutes).padStart(2, "0")}
+          </span>
+          <span className="mt-1 text-[10px] font-bold uppercase tracking-wide text-[#C26B27]">
+            MENIT
+          </span>
+        </div>
+        <div className="bg-white rounded-xl py-2 px-3 min-w-[66px] flex flex-col items-center justify-center shadow-2xs">
+          <span className="text-lg font-extrabold text-slate-900 leading-none tabular-nums">
+            {String(qrisSeconds).padStart(2, "0")}
+          </span>
+          <span className="mt-1 text-[10px] font-bold uppercase tracking-wide text-[#C26B27]">
+            DETIK
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+
+  const handleSimulatePaymentSuccess = () => {
+    setIsQrisModalOpen(false);
+    setIsCheckoutModalOpen(false);
+    setCurrentAccountPlan(
+      activeOverallTier === "pro"
+        ? "Paket: Pro"
+        : activeOverallTier === "mixed"
+        ? "Paket: Plus & Pro"
+        : "Paket: Plus"
+    );
+    setIsSuccessModalOpen(true);
+  };
+
+  const renderOrderSummaryCard = (variant: "mobile" | "desktop") => {
+    const isDesktopPage = variant === "desktop";
+    return (
+      <div
+        className={`${
+          isDesktopPage
+            ? "flex rounded-3xl border border-slate-200/80 shadow-xs"
+            : `${
+                isQrisModalOpen && isQrisLoading ? "hidden md:flex" : "flex"
+              } ${
+                isQrisModalOpen ? "md:h-auto" : "h-full"
+              } rounded-2xl md:rounded-3xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)]`
+        } flex-col justify-between bg-white overflow-hidden ${
+          isQrisModalOpen ? "animate-[gemini-fade-in_0.25s_ease-out]" : ""
+        }`}
+      >
+        <div className="flex flex-col flex-1 min-h-0">
+          {/* Header Card */}
+          <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
+              {isDesktopPage ? "Detail Pesanan" : "Ringkasan Pesanan"}
+            </h4>
+            <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
+              {getDurationReadable(activeOverallDuration, activeOverallTier)}
+            </span>
+          </div>
+
+          {/* Daftar Fitur */}
+          <div className="px-4 py-3.5 space-y-2.5 max-h-44 md:max-h-none overflow-y-auto flex-1">
+            {Array.from(selectedFeatures).map((key) => {
+              const item = PRICING_DATABASE[key];
+              if (!item) return null;
+              const tier = featureTiers[key] || "plus";
+              const itemDuration = featureDurations[key] || currentDuration;
+              return (
+                <div key={key} className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[13px] font-medium text-slate-700 truncate">
+                      {item.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
+                      title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
+                      className={`shrink-0 whitespace-nowrap text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
+                        tier === "pro"
+                          ? "bg-slate-900 text-white"
+                          : "bg-blue-100 text-[#1A73E8]"
+                      }`}
+                    >
+                      {formatDurationTierBadge(itemDuration, tier)}
+                    </button>
+                  </div>
+                  <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
+                    {formatRupiah(getPrice(key, tier, itemDuration))}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {isDesktopPage && isQrisModalOpen && (
+            <div className="px-4 py-3 border-t border-slate-100 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500">No. Transaksi</span>
+                <span className="font-bold text-slate-800 tabular-nums">ALR2026120901</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500">Status</span>
+                <span className="rounded-lg bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E]">
+                  Menunggu Pembayaran
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Rincian Subtotal, Diskon & Total Biaya */}
+        <div className="shrink-0 mt-auto">
+          {/* Rincian Subtotal & Diskon */}
+          <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-100 space-y-2">
+            {isDesktopPage && (
+              <span className="block text-[11px] font-bold text-slate-800">Detail Harga</span>
+            )}
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-500">
+                {isDesktopPage ? "Harga Normal" : "Subtotal"}
+              </span>
+              <span className="font-medium text-slate-700 tabular-nums">
+                {formatRupiah(subtotal)}
+              </span>
+            </div>
+            {bundlingDiscount > 0 && (
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Diskon Bundling</span>
+                <span className="font-semibold text-emerald-600 tabular-nums">
+                  -{formatRupiah(bundlingDiscount)}
+                </span>
+              </div>
+            )}
+            {appliedVoucher && voucherDiscount > 0 && (
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Voucher ({appliedVoucher.code})</span>
+                <span className="font-semibold text-emerald-600 tabular-nums">
+                  -{formatRupiah(voucherDiscount)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Kolom Terapkan Voucher (Khusus saat masuk langsung dari fitur) */}
+          {isFeatureDirectCheckout && !isQrisModalOpen && (
+            <div className="px-4 py-3 border-t border-slate-100 bg-white space-y-2">
+              <label
+                htmlFor={
+                  isDesktopPage
+                    ? "desktop-feature-checkout-voucher-input"
+                    : "feature-checkout-voucher-input"
+                }
+                className="block text-[11px] font-bold text-slate-600"
+              >
+                Punya Kode Voucher?
+              </label>
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <input
+                    id={
+                      isDesktopPage
+                        ? "desktop-feature-checkout-voucher-input"
+                        : "feature-checkout-voucher-input"
+                    }
+                    type="text"
+                    value={voucherInput}
+                    onChange={(e) => setVoucherInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleApplyVoucher();
+                    }}
+                    placeholder="Masukan kode"
+                    className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold uppercase tracking-wider text-slate-800 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8] transition-all"
+                  />
+                  <svg
+                    className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M2.586 16.726A2 2 0 0 1 2 15.312V9c0-.55.45-1 1-1h1.5a1.5 1.5 0 0 0 0-3H3c-.55 0-1-.45-1-1V3a1 1 0 0 1 1-1h6.312a2 2 0 0 1 1.414.586l10.688 10.688a2 2 0 0 1 0 2.828l-6.312 6.312a2 2 0 0 1-2.828 0L2.586 16.726Z" />
+                  </svg>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleApplyVoucher}
+                  className="px-3.5 py-2 bg-[#1A73E8] hover:bg-[#1557b0] text-white font-semibold text-xs rounded-xl transition-all shadow-xs active:scale-95 shrink-0 cursor-pointer"
+                >
+                  Terapkan
+                </button>
+              </div>
+
+              {appliedVoucher && (
+                <div className="flex items-center justify-between gap-2 text-[11px] pt-0.5">
+                  <span className="text-emerald-600 font-semibold flex items-center gap-1 min-w-0 truncate">
+                    <svg
+                      className="w-3.5 h-3.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span className="truncate">
+                      Voucher {appliedVoucher.code} aktif (-{formatRupiah(voucherDiscount)})
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRemoveVoucher}
+                    className="text-red-500 hover:underline font-semibold shrink-0 cursor-pointer"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Total Biaya */}
+          <div className="px-4 py-3.5 border-t border-slate-200/70 bg-white flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[13px] font-bold text-slate-900 block">
+                {isDesktopPage ? "Total Pembayaran" : "Total Biaya"}
+              </span>
+              {bundlingDiscount + voucherDiscount > 0 && (
+                <span className="text-[11px] font-medium text-emerald-600 block mt-0.5">
+                  Hemat {formatRupiah(bundlingDiscount + voucherDiscount)}
+                </span>
+              )}
+            </div>
+            <span className="text-[19px] font-extrabold text-slate-950 tracking-tight tabular-nums">
+              {formatRupiah(grandTotal)}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderPaymentMethodList = () => (
+    <div className="space-y-2.5">
+      {/* 1. Virtual Account */}
+      {vaDropdownOpen ? (
+        <div className="w-full rounded-xl border border-[#3B7CE2] bg-white overflow-hidden shadow-[0_3px_12px_rgba(59,124,226,0.12)] transition-all">
+          <button
+            type="button"
+            onClick={() => setVaDropdownOpen(false)}
+            className="w-full flex items-center justify-between px-4 py-3.5 bg-[#3B7CE2] text-white cursor-pointer"
+          >
+            <span className="text-[13px] font-bold tracking-tight">Virtual Account</span>
+            <svg
+              className="w-4 h-4 text-white shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <div className="p-3.5 grid grid-cols-2 gap-2.5 bg-white">
+            {/* BNI */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPaymentMethod("va");
+                setSelectedVaBank("bni");
+                setMobilePaymentType("va_bca");
+              }}
+              className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
+                selectedPaymentMethod === "va" && selectedVaBank === "bni"
+                  ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
+                  : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
+              }`}
+            >
+              <img src="/assets/payment-logos/bni.png" alt="BNI" className="h-4.5 w-auto max-w-[84px] object-contain" />
+            </button>
+
+            {/* BANK BRI */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPaymentMethod("va");
+                setSelectedVaBank("bri");
+                setMobilePaymentType("va_bca");
+              }}
+              className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
+                selectedPaymentMethod === "va" && selectedVaBank === "bri"
+                  ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
+                  : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
+              }`}
+            >
+              <img src="/assets/payment-logos/bri.png" alt="BANK BRI" className="h-4.5 w-auto max-w-[100px] object-contain" />
+            </button>
+
+            {/* Mandiri */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPaymentMethod("va");
+                setSelectedVaBank("mandiri");
+                setMobilePaymentType("va_bca");
+              }}
+              className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
+                selectedPaymentMethod === "va" && selectedVaBank === "mandiri"
+                  ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
+                  : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
+              }`}
+            >
+              <img src="/assets/payment-logos/mandiri.png" alt="Mandiri" className="h-6 w-auto max-w-[100px] object-contain" />
+            </button>
+
+            {/* Permata Bank */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPaymentMethod("va");
+                setSelectedVaBank("permata");
+                setMobilePaymentType("va_bca");
+              }}
+              className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
+                selectedPaymentMethod === "va" && selectedVaBank === "permata"
+                  ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
+                  : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
+              }`}
+            >
+              <img src="/assets/payment-logos/permata.png" alt="Permata Bank" className="h-5.5 w-auto max-w-[112px] object-contain" />
+            </button>
+
+            {/* CIMB NIAGA */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPaymentMethod("va");
+                setSelectedVaBank("cimb");
+                setMobilePaymentType("va_bca");
+              }}
+              className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
+                selectedPaymentMethod === "va" && selectedVaBank === "cimb"
+                  ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
+                  : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect width="24" height="24" rx="3" fill="#790008" />
+                  <path d="M7 7l6 5-6 5h5l6-5-6-5H7z" fill="#FFFFFF" />
+                </svg>
+                <span className="text-[11px] tracking-tight leading-none whitespace-nowrap">
+                  <span className="font-black text-[#790008]">CIMB</span>{" "}
+                  <span className="font-medium text-[#790008]">NIAGA</span>
+                </span>
+              </span>
+            </button>
+
+            {/* BSI */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPaymentMethod("va");
+                setSelectedVaBank("bsi");
+                setMobilePaymentType("va_bca");
+              }}
+              className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
+                selectedPaymentMethod === "va" && selectedVaBank === "bsi"
+                  ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
+                  : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
+              }`}
+            >
+              <span className="inline-flex items-center gap-1">
+                <span className="relative text-[15px] font-black tracking-tight leading-none text-[#00A39D] pr-1">
+                  BSI
+                  <span className="absolute -top-1 right-0 text-[8px] text-[#F9AD19] leading-none">✦</span>
+                </span>
+                <span className="flex flex-col leading-none text-left text-[6px] font-bold text-[#00A39D] uppercase">
+                  <span>BANK SYARIAH</span>
+                  <span>INDONESIA</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedPaymentMethod("va");
+            setVaDropdownOpen(true);
+          }}
+          className={`w-full flex items-center justify-between gap-1.5 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
+            selectedPaymentMethod === "va"
+              ? "bg-blue-50/25 border-2 border-[#0095FF] shadow-[0_2px_10px_rgba(0,149,255,0.12)]"
+              : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
+          }`}
+        >
+          <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">
+            Virtual Account
+          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <img src="/assets/payment-logos/bni.png" alt="BNI" className="h-3 w-auto object-contain" />
+            <img src="/assets/payment-logos/bri.png" alt="BANK BRI" className="h-3.5 w-auto object-contain" />
+            <span className="text-[11.5px] font-bold text-black">+4</span>
+            <svg className="w-4 h-4 text-black shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </button>
+      )}
+
+      {/* 2. QRIS */}
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedPaymentMethod("qris");
+          setMobilePaymentType("qris");
+          setVaDropdownOpen(false);
+        }}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
+          selectedPaymentMethod === "qris"
+            ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
+            : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
+        }`}
+      >
+        <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">QRIS</span>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <img src="/assets/payment-logos/qris.png" alt="QRIS" className="h-[19px] w-auto object-contain" />
+          <span
+            className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ${
+              selectedPaymentMethod === "qris"
+                ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
+                : "bg-white border-[1.5px] border-slate-300"
+            }`}
+          >
+            {selectedPaymentMethod === "qris" && (
+              <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            )}
+          </span>
+        </div>
+      </button>
+
+      {/* 3. Gopay */}
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedPaymentMethod("gopay");
+          setMobilePaymentType("gopay");
+          setVaDropdownOpen(false);
+        }}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
+          selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet"
+            ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
+            : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
+        }`}
+      >
+        <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">Gopay</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <img src="/assets/payment-logos/gopay.png" alt="GoPay" className="h-4 w-auto object-contain" />
+          <img src="/assets/payment-logos/gopaylater.png" alt="GoPayLater" className="h-4.5 w-auto object-contain" />
+          <span
+            className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ml-0.5 ${
+              selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet"
+                ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
+                : "bg-white border-[1.5px] border-slate-300"
+            }`}
+          >
+            {(selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet") && (
+              <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            )}
+          </span>
+        </div>
+      </button>
+
+      {/* 4. Akulaku Paylater */}
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedPaymentMethod("akulaku");
+          setMobilePaymentType("akulaku");
+          setVaDropdownOpen(false);
+        }}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
+          selectedPaymentMethod === "akulaku"
+            ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
+            : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
+        }`}
+      >
+        <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">Akulaku Paylater</span>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <img src="/assets/payment-logos/akulaku.png" alt="Akulaku PayLater" className="h-6.5 w-auto object-contain" />
+          <span
+            className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ${
+              selectedPaymentMethod === "akulaku"
+                ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
+                : "bg-white border-[1.5px] border-slate-300"
+            }`}
+          >
+            {selectedPaymentMethod === "akulaku" && (
+              <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            )}
+          </span>
+        </div>
+      </button>
+    </div>
+  );
+
+  const renderDesktopPaymentStepper = () => {
+    const stepTwoDone = isQrisModalOpen;
+    return (
+      <div className="rounded-2xl bg-gradient-to-r from-[#2D76D8] to-[#3D82DC] px-6 py-4 text-white shadow-sm mb-6">
+        <div className="grid grid-cols-4 items-center gap-2">
+          {/* Step 1: Pilih Paket (Selesai) */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsQrisModalOpen(false);
+              setIsCheckoutModalOpen(false);
+            }}
+            className="flex flex-col items-center gap-1.5 text-center cursor-pointer group"
+          >
+            <span className="size-8 rounded-full bg-white text-[#2D76D8] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span className="text-[11px] font-semibold text-white/95">Pilih Paket</span>
+          </button>
+
+          {/* Step 2: Pilih Metode */}
+          <button
+            type="button"
+            disabled={!stepTwoDone}
+            onClick={() => setIsQrisModalOpen(false)}
+            className={`flex flex-col items-center gap-1.5 text-center ${
+              stepTwoDone ? "cursor-pointer group" : "cursor-default"
+            }`}
+          >
+            <span
+              className={`size-8 rounded-full flex items-center justify-center text-xs font-extrabold transition-all ${
+                stepTwoDone
+                  ? "bg-white text-[#2D76D8] shadow-xs group-hover:scale-105"
+                  : "bg-white text-[#2D76D8] ring-4 ring-white/25 shadow-xs"
+              }`}
+            >
+              {stepTwoDone ? (
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                "2"
+              )}
+            </span>
+            <span className="text-[11px] font-semibold text-white">Pilih Metode</span>
+          </button>
+
+          {/* Step 3: Pembayaran */}
+          <div className="flex flex-col items-center gap-1.5 text-center">
+            <span
+              className={`size-8 rounded-full flex items-center justify-center text-xs font-extrabold transition-all ${
+                isQrisModalOpen
+                  ? "bg-white text-[#2D76D8] ring-4 ring-white/25 shadow-xs"
+                  : "bg-[#1E5BB8] text-white/90"
+              }`}
+            >
+              3
+            </span>
+            <span className={`text-[11px] font-semibold ${isQrisModalOpen ? "text-white" : "text-white/80"}`}>
+              Pembayaran
+            </span>
+          </div>
+
+          {/* Step 4: Selesai */}
+          <div className="flex flex-col items-center gap-1.5 text-center">
+            <span className="size-8 rounded-full bg-[#1E5BB8] text-white/85 flex items-center justify-center text-xs font-extrabold">
+              4
+            </span>
+            <span className="text-[11px] font-semibold text-white/80">Selesai</span>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderPaymentInstructionCard = (variant: "mobile" | "desktop") => {
+    const isDesktopPage = variant === "desktop";
+    const cardWrapperClass = isDesktopPage
+      ? "space-y-4"
+      : "bg-white rounded-3xl p-5 border border-slate-200/75 shadow-2xs";
+
+    const desktopHeaderBadge = isDesktopPage ? (
+      <div className="flex items-center gap-2.5 shrink-0">
+        <span className="rounded-lg bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold text-[#92400E]">
+          Metode Pembayaran
+        </span>
+        <button
+          type="button"
+          onClick={() => setIsQrisModalOpen(false)}
+          className="text-xs font-semibold text-[#1A73E8] hover:underline cursor-pointer"
+        >
+          Ubah
+        </button>
+      </div>
+    ) : null;
+
+    if (mobilePaymentType === "va_bca") {
+      return (
+        <div className={cardWrapperClass}>
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleSimulatePaymentSuccess}
+              title="Simulasi Pembayaran Berhasil"
+              className="cursor-pointer active:scale-95 transition-transform"
+            >
+              {selectedVaBank === "bri" ? (
+                <img src="/assets/payment-logos/bri.png" alt="BRI" className="h-7 w-auto object-contain shrink-0" />
+              ) : selectedVaBank === "mandiri" ? (
+                <img src="/assets/payment-logos/mandiri.png" alt="Mandiri" className="h-8 w-auto object-contain shrink-0" />
+              ) : selectedVaBank === "permata" ? (
+                <img src="/assets/payment-logos/permata.png" alt="Permata" className="h-8 w-auto object-contain shrink-0" />
+              ) : selectedVaBank === "cimb" ? (
+                <span className="inline-flex items-center gap-1.5 py-1">
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="3" fill="#790008" />
+                    <path d="M7 7l6 5-6 5h5l6-5-6-5H7z" fill="#FFFFFF" />
+                  </svg>
+                  <span className="text-[13px] tracking-tight leading-none whitespace-nowrap">
+                    <span className="font-black text-[#790008]">CIMB</span>{" "}
+                    <span className="font-medium text-[#790008]">NIAGA</span>
+                  </span>
+                </span>
+              ) : selectedVaBank === "bsi" ? (
+                <span className="inline-flex items-center gap-1 py-1">
+                  <span className="relative text-[18px] font-black tracking-tight leading-none text-[#00A39D] pr-1">
+                    BSI
+                    <span className="absolute -top-1 right-0 text-[9px] text-[#F9AD19] leading-none">✦</span>
+                  </span>
+                  <span className="flex flex-col leading-none text-left text-[7px] font-bold text-[#00A39D] uppercase">
+                    <span>BANK SYARIAH</span>
+                    <span>INDONESIA</span>
+                  </span>
+                </span>
+              ) : (
+                <img src="/assets/payment-logos/bni.png" alt="BNI" className="h-7 w-auto object-contain shrink-0" />
+              )}
+            </button>
+            {desktopHeaderBadge}
+          </div>
+
+          <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
+            {selectedVaBank === "bri"
+              ? "Gunakan nomor BRI Virtual Account di bawah untuk melakukan transaksi dan lakukan pembayaran sesuai nominal yang tertera."
+              : `Gunakan nomor ${
+                  selectedVaBank === "mandiri"
+                    ? "Mandiri"
+                    : selectedVaBank === "permata"
+                    ? "Permata Bank"
+                    : selectedVaBank === "cimb"
+                    ? "CIMB Niaga"
+                    : selectedVaBank === "bsi"
+                    ? "BSI"
+                    : "BNI"
+                } Virtual Account di bawah ini untuk melakukan pembayaran. Pastikan nominal transfer sesuai hingga digit terakhir agar transaksi terverifikasi otomatis.`}
+          </p>
+
+          <div className="mt-5">
+            <h5 className="text-[15px] font-bold text-black leading-snug">
+              {selectedVaBank === "bri" ? "Nomor Virtual Account" : "Virtual Account"}
+            </h5>
+            <div className="mt-2.5 px-3.5 py-3 rounded-xl border-[1.5px] border-indigo-200 bg-white flex items-center justify-between gap-2">
+              <span className="text-[13.5px] sm:text-[14.5px] font-bold text-blue-800 tracking-wide tabular-nums truncate select-all">
+                {selectedVaBank === "bri" ? "1241291143858888908" : "077434423784279374928453"}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopyVaNumber(
+                    selectedVaBank === "bri" ? "1241291143858888908" : "077434423784279374928453"
+                  )
+                }
+                aria-label="Salin nomor Virtual Account"
+                className="p-1.5 rounded-lg text-blue-800 hover:bg-blue-50 active:scale-95 transition-all shrink-0 cursor-pointer"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {selectedVaBank === "bri" ? (
+            <div className="mt-5 space-y-0">
+              <div className="py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setBriGuideTab((prev) => (prev === "atm" ? null : "atm"))}
+                  className="w-full flex items-center justify-between text-left cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+                    <span className="text-[13.5px] font-bold text-neutral-900">ATM BRI</span>
+                  </div>
+                  <svg className="w-3.5 h-3.5 text-neutral-600 group-hover:text-neutral-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m7 15 5 5 5-5" />
+                    <path d="m7 9 5-5 5 5" />
+                  </svg>
+                </button>
+                {briGuideTab === "atm" && (
+                  <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                    <li>Masukkan kartu ATM BRI dan PIN Kamu.</li>
+                    <li>Pilih menu <strong className="font-bold">Transaksi Lainnya</strong>.</li>
+                    <li>Pilih <strong className="font-bold">Transfer &rarr; ke Rekening BRI Virtual Account</strong>.</li>
+                    <li>Masukkan nomor rekening virtual BRI.</li>
+                    <li>Masukkan jumlah yang harus dibayar, lalu konfirmasi.</li>
+                    <li>Pembayaran selesai.</li>
+                  </ol>
+                )}
+              </div>
+
+              <div className="border-t border-slate-100 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setBriGuideTab((prev) => (prev === "ib" ? null : "ib"))}
+                  className="w-full flex items-center justify-between text-left cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+                    <span className="text-[13.5px] font-bold text-neutral-900">Internet Banking BRI</span>
+                  </div>
+                  <svg className="w-3.5 h-3.5 text-neutral-600 group-hover:text-neutral-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m7 15 5 5 5-5" />
+                    <path d="m7 9 5-5 5 5" />
+                  </svg>
+                </button>
+                {briGuideTab === "ib" && (
+                  <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                    <li>Login pada Internet Banking BRI.</li>
+                    <li>Pilih menu <strong className="font-bold">Transfer &rarr; Transfer ke Virtual Account</strong>.</li>
+                    <li>Masukkan nomor Virtual Account yang tertera di atas.</li>
+                    <li>Masukkan jumlah pembayaran sesuai tagihan.</li>
+                    <li>Validasi transaksi menggunakan mToken Kamu.</li>
+                    <li>Pembayaran selesai.</li>
+                  </ol>
+                )}
+              </div>
+
+              <div className="border-t border-slate-100 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setBriGuideTab((prev) => (prev === "brimo" ? null : "brimo"))}
+                  className="w-full flex items-center justify-between text-left cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+                    <span className="text-[13.5px] font-bold text-neutral-900">BRImo</span>
+                  </div>
+                  <svg className="w-3.5 h-3.5 text-neutral-600 group-hover:text-neutral-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m7 15 5 5 5-5" />
+                    <path d="m7 9 5-5 5 5" />
+                  </svg>
+                </button>
+                {briGuideTab === "brimo" && (
+                  <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                    <li>Login pada aplikasi BRImo.</li>
+                    <li>Pilih menu <strong className="font-bold">Pembayaran &rarr; Virtual Account BRI</strong>.</li>
+                    <li>Masukkan nomor Virtual Account yang tertera di atas.</li>
+                    <li>Konfirmasi nominal pembayaran yang tampil pada layar.</li>
+                    <li>Masukkan PIN BRImo Kamu.</li>
+                    <li>Transaksi berhasil dilakukan.</li>
+                  </ol>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5">
+              <div className="flex items-center gap-2">
+                <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+                <span className="text-[13.5px] font-bold text-sky-900">Petunjuk Penggunaan</span>
+              </div>
+
+              <div className="mt-3.5">
+                <button
+                  type="button"
+                  onClick={() => setBcaGuideTab((prev) => (prev === "atm" ? null : "atm"))}
+                  className="w-full py-2 flex items-center justify-between text-left cursor-pointer"
+                >
+                  <span className="text-[14px] font-bold text-neutral-900">ATM BCA</span>
+                  <svg className={`w-4 h-4 text-black transition-transform ${bcaGuideTab === "atm" ? "rotate-90" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+                {bcaGuideTab === "atm" && (
+                  <ol className="mt-2 mb-3.5 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                    <li>Masukkan kartu ATM dan PIN BCA Kamu.</li>
+                    <li>Pilih menu Transaksi Lainnya lalu Transfer lalu Ke Rekening BCA Virtual Account.</li>
+                    <li>Masukkan nomor Virtual Account yang tertera di atas, lalu tekan Benar.</li>
+                    <li>Periksa rincian pembayaran pada layar, lalu pilih Ya untuk mengonfirmasi.</li>
+                    <li>Transaksi selesai, simpan struk sebagai bukti pembayaran.</li>
+                  </ol>
+                )}
+              </div>
+
+              <div className="border-t border-neutral-800/40">
+                <button
+                  type="button"
+                  onClick={() => setBcaGuideTab((prev) => (prev === "klikbca" ? null : "klikbca"))}
+                  className="w-full py-3.5 flex items-center justify-between text-left cursor-pointer"
+                >
+                  <span className="text-[14px] font-bold text-neutral-900">Klik BCA</span>
+                  <svg className={`w-4 h-4 text-black transition-transform ${bcaGuideTab === "klikbca" ? "rotate-90" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+                {bcaGuideTab === "klikbca" && (
+                  <ol className="mb-3.5 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                    <li>Login ke situs KlikBCA Individual dengan User ID dan PIN kamu.</li>
+                    <li>Pilih menu Transfer Dana lalu pilih Transfer ke BCA Virtual Account.</li>
+                    <li>Masukkan nomor Virtual Account di atas, lalu klik Lanjutkan.</li>
+                    <li>Periksa rincian pembayaran, masukkan respon KeyBCA, lalu klik Kirim.</li>
+                    <li>Transaksi selesai, simpan bukti pembayaran kamu.</li>
+                  </ol>
+                )}
+              </div>
+
+              <div className="border-t border-b border-neutral-800/40">
+                <button
+                  type="button"
+                  onClick={() => setBcaGuideTab((prev) => (prev === "mbca" ? null : "mbca"))}
+                  className="w-full py-3.5 flex items-center justify-between text-left cursor-pointer"
+                >
+                  <span className="text-[14px] font-bold text-neutral-900">m-BCA</span>
+                  <svg className={`w-4 h-4 text-black transition-transform ${bcaGuideTab === "mbca" ? "rotate-90" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+                {bcaGuideTab === "mbca" && (
+                  <ol className="mb-3.5 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                    <li>Buka aplikasi BCA mobile, pilih menu m-BCA, lalu masukkan Kode Akses.</li>
+                    <li>Pilih menu m-Transfer lalu pilih BCA Virtual Account.</li>
+                    <li>Masukkan nomor Virtual Account di atas, lalu tekan OK dan Send.</li>
+                    <li>Periksa rincian pembayaran yang muncul, tekan OK, lalu masukkan PIN m-BCA.</li>
+                    <li>Transaksi selesai, simpan bukti transaksi kamu.</li>
+                  </ol>
+                )}
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setCancelPaymentReason("Saya berubah pikiran");
+              setCancelPaymentModalOpen(true);
+            }}
+            className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
+          >
+            Batalkan
+          </button>
+        </div>
+      );
+    }
+
+    if (mobilePaymentType === "gopay") {
+      return (
+        <div className={cardWrapperClass}>
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleSimulatePaymentSuccess}
+              title="Simulasi Pembayaran Berhasil"
+              className="flex items-center gap-3 cursor-pointer active:scale-95 transition-transform"
+            >
+              <img src="/assets/payment-logos/gopay.png" alt="GoPay" className="h-6 w-auto object-contain shrink-0" />
+              <img src="/assets/payment-logos/gopaylater.png" alt="GoPayLater" className="h-6.5 w-auto object-contain shrink-0" />
+            </button>
+            {desktopHeaderBadge}
+          </div>
+
+          <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
+            Tekan tombol di bawah untuk membuka aplikasi GoPay dan selesaikan pembayaran menggunakan GoPay atau GoPayLater. Pastikan saldo GoPay atau limit GoPayLater kamu mencukupi sebelum melanjutkan pembayaran.
+          </p>
+
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={() => setGopayGuideOpen((prev) => !prev)}
+              className="flex items-center gap-2 text-left cursor-pointer group"
+            >
+              <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+              <span className="text-[13.5px] font-bold text-sky-900">Petunjuk Penggunaan</span>
+              <svg className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m7 15 5 5 5-5" />
+                <path d="m7 9 5-5 5 5" />
+              </svg>
+            </button>
+
+            {gopayGuideOpen && (
+              <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                <li>Tekan tombol Bayar dengan GoPay.</li>
+                <li>Kamu akan otomatis diarahkan ke aplikasi GoPay.</li>
+                <li>Pilih metode pembayaran GoPay atau GoPayLater.</li>
+                <li>Periksa rincian pembayaran, lalu pilih Konfirmasi &amp; Bayar.</li>
+                <li>Konfirmasi transaksi dengan memasukkan PIN GoPay atau mengikuti proses autentikasi GoPayLater.</li>
+                <li>Pembayaran berhasil.</li>
+              </ol>
+            )}
+          </div>
+
+          <div className={isDesktopPage ? "mt-6 grid grid-cols-2 gap-3.5" : "mt-5 space-y-3"}>
+            <button
+              type="button"
+              onClick={handleSimulatePaymentSuccess}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#3B7CE2] hover:bg-[#2563EB] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+            >
+              Bayar dengan GoPay
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCancelPaymentReason("Saya berubah pikiran");
+                setCancelPaymentModalOpen(true);
+              }}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
+            >
+              Batalkan
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (mobilePaymentType === "akulaku") {
+      return (
+        <div className={cardWrapperClass}>
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleSimulatePaymentSuccess}
+              title="Simulasi Pembayaran Berhasil"
+              className="cursor-pointer active:scale-95 transition-transform"
+            >
+              <img src="/assets/payment-logos/akulaku.png" alt="Akulaku PayLater" className="h-8 w-auto object-contain shrink-0" />
+            </button>
+            {desktopHeaderBadge}
+          </div>
+
+          <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
+            Tekan tombol di bawah untuk melanjutkan pembayaran menggunakan Akulaku PayLater. Kamu akan diarahkan ke aplikasi Akulaku untuk memilih tenor cicilan dan mengonfirmasi pembayaran.
+          </p>
+
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={() => setAkulakuGuideOpen((prev) => !prev)}
+              className="flex items-center gap-2 text-left cursor-pointer group"
+            >
+              <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+              <span className="text-[13.5px] font-bold text-sky-900">Petunjuk Penggunaan</span>
+              <svg className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m7 15 5 5 5-5" />
+                <path d="m7 9 5-5 5 5" />
+              </svg>
+            </button>
+
+            {akulakuGuideOpen && (
+              <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                <li>Tekan tombol Bayar dengan Akulaku PayLater.</li>
+                <li>Kamu akan otomatis diarahkan ke aplikasi Akulaku.</li>
+                <li>Pilih tenor cicilan yang diinginkan.</li>
+                <li>Periksa rincian pembayaran, lalu konfirmasi transaksi.</li>
+                <li>Masukkan PIN Akulaku atau kode verifikasi (OTP) Kamu.</li>
+                <li>
+                  Selesaikan verifikasi dengan memasukkan PIN atau kode OTP jika diminta.
+                  <br />
+                  Pembayaran berhasil.
+                </li>
+              </ol>
+            )}
+          </div>
+
+          <div className={isDesktopPage ? "mt-6 grid grid-cols-2 gap-3.5" : "mt-5 space-y-3"}>
+            <button
+              type="button"
+              onClick={handleSimulatePaymentSuccess}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#3B7CE2] hover:bg-[#2563EB] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+            >
+              Bayar dengan Akulaku PayLater
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCancelPaymentReason("Saya berubah pikiran");
+                setCancelPaymentModalOpen(true);
+              }}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
+            >
+              Batalkan
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (mobilePaymentType === "shopeepay") {
+      return (
+        <div className={cardWrapperClass}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5">
+              <img src="/assets/payment-logos/shopeepay.png" alt="ShopeePay" className="h-7 w-auto object-contain shrink-0" />
+              <img src="/assets/payment-logos/spaylater.png" alt="SPayLater" className="h-7 w-auto object-contain shrink-0" />
+            </div>
+            {desktopHeaderBadge}
+          </div>
+
+          <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
+            Tekan tombol di bawah ini untuk membuka aplikasi Shopee dan menyelesaikan pembayaran menggunakan ShopeePay atau SPayLater. Pastikan saldo atau limit Anda mencukupi.
+          </p>
+
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={() => setShopeeGuideOpen((prev) => !prev)}
+              className="flex items-center gap-2 text-left cursor-pointer group"
+            >
+              <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+              <span className="text-[13.5px] font-bold text-sky-900">Petunjuk Penggunaan</span>
+              <svg className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m7 15 5 5 5-5" />
+                <path d="m7 9 5-5 5 5" />
+              </svg>
+            </button>
+
+            {shopeeGuideOpen && (
+              <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                <li>Tekan tombol &quot;Bayar dengan ShopeePay/SPayLater&quot;.</li>
+                <li>Anda akan otomatis diarahkan ke aplikasi Shopee.</li>
+                <li>Pilih metode pembayaran yang ingin digunakan (ShopeePay atau SPayLater).</li>
+                <li>Periksa kembali total tagihan, lalu tekan Bayar Sekarang.</li>
+                <li>Masukkan PIN ShopeePay Anda untuk mengonfirmasi transaksi.</li>
+                <li>Pembayaran berhasil! Anda akan otomatis dialihkan kembali ke halaman transaksi.</li>
+              </ol>
+            )}
+          </div>
+
+          <div className={isDesktopPage ? "mt-6 grid grid-cols-2 gap-3.5" : "mt-5 space-y-3"}>
+            <button
+              type="button"
+              onClick={handleSimulatePaymentSuccess}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+            >
+              Bayar dengan ShopeePay
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCancelPaymentReason("Saya berubah pikiran");
+                setCancelPaymentModalOpen(true);
+              }}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
+            >
+              Batalkan
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (mobilePaymentType === "card") {
+      return (
+        <div className={cardWrapperClass}>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {!isDesktopPage && (
+                <button
+                  type="button"
+                  onClick={() => setIsQrisModalOpen(false)}
+                  aria-label="Kembali ke metode pembayaran"
+                  className="size-8 -ml-1.5 rounded-full flex items-center justify-center text-black hover:bg-slate-100 active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+              )}
+              <h3 className="text-[19px] font-bold text-black tracking-tight">Card Payment</h3>
+            </div>
+            {desktopHeaderBadge}
+          </div>
+
+          <div className="mt-4 flex items-center gap-3 flex-wrap">
+            <img src="/assets/payment-logos/visa.png" alt="VISA" className="h-5 w-auto object-contain shrink-0" />
+            <svg className="w-9 h-6 shrink-0" viewBox="0 0 32 20" fill="none" aria-label="Mastercard">
+              <circle cx="11" cy="10" r="8" fill="#EB001B" />
+              <circle cx="21" cy="10" r="8" fill="#F79E1B" />
+              <path d="M16 3.7a8 8 0 0 1 0 12.6 8 8 0 0 1 0-12.6z" fill="#FF5F00" />
+            </svg>
+            <span className="inline-flex items-center gap-[2px] bg-white p-[1.5px] rounded-[4px] border border-slate-200/80 shrink-0">
+              <span className="w-[10px] h-[20px] rounded-[2px] bg-gradient-to-b from-[#1D4ED8] to-[#0284C7] text-[8.5px] font-black text-white flex items-center justify-center leading-none">J</span>
+              <span className="w-[10px] h-[20px] rounded-[2px] bg-gradient-to-b from-[#991B1B] to-[#E11D48] text-[8.5px] font-black text-white flex items-center justify-center leading-none">C</span>
+              <span className="w-[10px] h-[20px] rounded-[2px] bg-gradient-to-b from-[#15803D] to-[#65A30D] text-[8.5px] font-black text-white flex items-center justify-center leading-none">B</span>
+            </span>
+            <span className="inline-flex flex-col items-center justify-center w-[26px] h-[24px] rounded-[3px] bg-[#2E77BC] text-white font-extrabold leading-none tracking-tighter shrink-0">
+              <span className="text-[4.5px]">AMERICAN</span>
+              <span className="text-[5px] mt-[1px]">EXPRESS</span>
+            </span>
+            <span className="inline-flex items-center justify-center h-[24px] px-1.5 rounded-[4px] bg-gradient-to-r from-[#E21836] via-[#00447C] to-[#007B84] text-white font-bold text-[7px] italic tracking-tight leading-none shrink-0">
+              UnionPay
+            </span>
+          </div>
+
+          <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
+            Masukkan detail kartu kredit atau debit Anda di bawah ini. Pastikan informasi yang dimasukkan sudah benar untuk memproses transaksi.
+          </p>
+
+          <div className="mt-4 space-y-3.5">
+            <div>
+              <label className="block text-[14px] font-bold text-black mb-1.5">Card Number</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="cc-number"
+                value={cardNumber}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+                  const formatted = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+                  setCardNumber(formatted);
+                }}
+                placeholder="1234 1234 1234 1234"
+                className="w-full px-4 py-3 rounded-xl border border-neutral-400/90 text-[14px] font-medium text-neutral-800 placeholder:text-neutral-500/90 focus:outline-none focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/15 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[14px] font-semibold text-neutral-950 mb-1.5">Expiration Date</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="cc-exp"
+                value={cardExpiry}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                  const formatted = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+                  setCardExpiry(formatted);
+                }}
+                placeholder="MM/YY"
+                className="w-full px-4 py-3 rounded-xl border border-neutral-400/90 text-[14px] font-medium text-neutral-800 placeholder:text-neutral-500/90 focus:outline-none focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/15 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[14px] font-semibold text-neutral-950 mb-1.5">CVV</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="cc-csc"
+                maxLength={4}
+                value={cardCvv}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                  setCardCvv(digits);
+                }}
+                placeholder="1234"
+                className="w-full px-4 py-3 rounded-xl border border-neutral-400/90 text-[14px] font-medium text-neutral-800 placeholder:text-neutral-500/90 focus:outline-none focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/15 transition-all"
+              />
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={() => setCardGuideOpen((prev) => !prev)}
+              className="flex items-center gap-2 text-left cursor-pointer group"
+            >
+              <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+              <span className="text-[13.5px] font-bold text-sky-900">Petunjuk Penggunaan</span>
+              <svg className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m7 15 5 5 5-5" />
+                <path d="m7 9 5-5 5 5" />
+              </svg>
+            </button>
+
+            {cardGuideOpen && (
+              <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
+                <li>Masukkan 16 digit nomor kartu kredit atau debit Anda.</li>
+                <li>Isi masa berlaku kartu (Bulan/Tahun) serta 3 digit kode CVV/CVC yang tertera di belakang kartu Anda.</li>
+                <li>Klik tombol bayar untuk melanjutkan transaksi.</li>
+                <li>Masukkan kode OTP yang dikirimkan melalui SMS oleh bank penerbit kartu Anda (jika diminta).</li>
+                <li>Transaksi selesai! Halaman akan otomatis dialihkan setelah pembayaran terverifikasi.</li>
+              </ol>
+            )}
+          </div>
+
+          <div className={isDesktopPage ? "mt-6 grid grid-cols-2 gap-3.5" : "mt-5"}>
+            <button
+              type="button"
+              onClick={handleSimulatePaymentSuccess}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+            >
+              Bayar Sekarang
+            </button>
+            {isDesktopPage && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCancelPaymentReason("Saya berubah pikiran");
+                  setCancelPaymentModalOpen(true);
+                }}
+                className="w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
+              >
+                Batalkan
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // Default: QRIS
+    return (
+      <div className={isDesktopPage ? "space-y-4" : "bg-white rounded-3xl p-5 md:p-4 border border-slate-200/75 shadow-2xs"}>
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={handleSimulatePaymentSuccess}
+            title="Simulasi Pembayaran Berhasil"
+            className="cursor-pointer active:scale-95 transition-transform"
+          >
+            <img src="/assets/payment-logos/qris.png" alt="QRIS" className="h-7 w-auto object-contain shrink-0" />
+          </button>
+          {desktopHeaderBadge}
+        </div>
+
+        <p className={`${isDesktopPage ? "text-[13.5px] leading-relaxed mt-3" : "text-[13px] md:text-[12px] leading-[1.6] md:leading-snug mt-4 md:mt-2"} text-neutral-700`}>
+          Scan kode QR menggunakan e-wallet atau m-banking pilihan kamu, kemudian lakukan pembayaran sesuai nominal yang tertera.
+        </p>
+
+        <div className={`${isDesktopPage ? "my-6" : "my-6 md:my-2"} flex justify-center`}>
+          <button
+            type="button"
+            onClick={handleSimulatePaymentSuccess}
+            title="Simulasi Pembayaran Berhasil"
+            className="p-2 bg-white rounded-xl cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            <svg
+              className={`${isDesktopPage ? "w-[210px] h-[210px]" : "w-[220px] h-[220px] md:w-[140px] md:h-[140px]"} block`}
+              viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`}
+              shapeRendering="crispEdges"
+              aria-label="Kode QR Pembayaran QRIS"
+            >
+              <rect width={QR_SIZE} height={QR_SIZE} fill="#FFFFFF" />
+              {QR_MATRIX.map((row, r) =>
+                row.map((filled, c) =>
+                  filled ? <rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#000000" /> : null
+                )
+              )}
+            </svg>
+          </button>
+        </div>
+
+        {!isDesktopPage && (
+          <button
+            type="button"
+            onClick={handleDownloadQris}
+            className="w-full py-3.5 md:py-2.5 px-6 rounded-2xl bg-[#475D85] hover:bg-[#3a4d70] active:scale-[0.98] text-white font-bold text-sm md:text-[13px] shadow-sm transition-all cursor-pointer"
+          >
+            Download QR
+          </button>
+        )}
+
+        <div className={isDesktopPage ? "pt-1" : "mt-5 md:mt-2.5"}>
+          <button
+            type="button"
+            onClick={() => setQrisGuideOpen((prev) => !prev)}
+            className="flex items-center gap-2 text-left cursor-pointer group"
+          >
+            <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">?</span>
+            <span className={`${isDesktopPage ? "text-[13.5px]" : "text-[13.5px] md:text-[12.5px]"} font-bold text-sky-900`}>
+              Petunjuk Penggunaan
+            </span>
+            <svg className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m7 15 5 5 5-5" />
+              <path d="m7 9 5-5 5 5" />
+            </svg>
+          </button>
+
+          {qrisGuideOpen && (
+            <ol className={`${isDesktopPage ? "mt-3 py-4 pr-4 pl-8 text-[12.5px] leading-relaxed space-y-2" : "mt-3 md:mt-1.5 py-4 md:py-2 pr-4 pl-8 md:pl-7 text-[12.5px] md:text-[11px] leading-relaxed md:leading-snug space-y-2 md:space-y-0.5"} rounded-xl bg-blue-500/15 text-black font-medium list-decimal list-outside`}>
+              <li>Buka aplikasi m-banking atau e-wallet pilihan kamu.</li>
+              <li>Pilih menu Scan atau QRIS.</li>
+              <li>Arahkan kamera ke kode QR di atas (atau unggah dari galeri jika kode QR sudah disimpan).</li>
+              <li>Pindai kode QR yang tersedia (atau unggah dari galeri jika kode QR telah disimpan).</li>
+              <li>Pembayaran berhasil.</li>
+            </ol>
+          )}
+        </div>
+
+        {isDesktopPage ? (
+          <div className="pt-2 grid grid-cols-2 gap-3.5">
+            <button
+              type="button"
+              onClick={handleDownloadQris}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#475D85] hover:bg-[#3a4d70] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+            >
+              Download QR
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCancelPaymentReason("Saya berubah pikiran");
+                setCancelPaymentModalOpen(true);
+              }}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
+            >
+              Batalkan
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setCancelPaymentReason("Saya berubah pikiran");
+              setCancelPaymentModalOpen(true);
+            }}
+            className="mt-5 md:mt-2.5 w-full py-3.5 md:py-2.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm md:text-[13px] transition-all cursor-pointer shadow-sm"
+          >
+            Batalkan
+          </button>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div
@@ -2266,7 +3668,7 @@ export default function UpgradePage() {
       {/* DURATION SELECTOR SECTION */}
       <section className={`relative pt-6 sm:pt-8 bg-gradient-to-b from-white via-white to-[#F8FAFC] ${
         planType === "individual" ? "pb-4 sm:pb-6" : "pb-2 sm:pb-3"
-      }`}>
+      } ${isCheckoutModalOpen ? "md:hidden" : ""}`}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           <div className="mb-4">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -2793,7 +4195,7 @@ export default function UpgradePage() {
 
       {/* MAIN CONTENT: 2-COLUMN LAYOUT (INDIVIDU) */}
       {planType === "individual" && (
-        <main id="configurator" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 lg:pb-16 flex-1 w-full animate-[gemini-fade-in_0.2s_ease-out]">
+        <main id="configurator" className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 lg:pb-16 flex-1 w-full animate-[gemini-fade-in_0.2s_ease-out] ${isCheckoutModalOpen ? "md:hidden" : ""}`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT COLUMN: FEATURE SELECTION & PROMO */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-6">
@@ -3284,7 +4686,7 @@ export default function UpgradePage() {
 
       {/* BUSINESS / INSTITUTION VIEW (Mengisi Form Pengajuan Institusi) */}
       {planType === "business" && (
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 sm:pt-2 pb-24 flex-1 w-full animate-[gemini-fade-in_0.2s_ease-out]">
+        <main className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 sm:pt-2 pb-24 flex-1 w-full animate-[gemini-fade-in_0.2s_ease-out] ${isCheckoutModalOpen ? "md:hidden" : ""}`}>
           <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
             <div className="p-6 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-slate-50/80 via-white to-blue-50/30">
               <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -3576,10 +4978,168 @@ export default function UpgradePage() {
         </main>
       )}
 
-      {/* STEP 2: CHECKOUT & PAYMENT (Full Page di Mobile, Pop-up Modal di Desktop) */}
+      {/* DESKTOP STEP 2: FULL-PAGE PEMBAYARAN (md+, berpindah halaman tanpa pop up modal) */}
+      {isCheckoutModalOpen && (
+        <main
+          aria-label="Halaman Pembayaran Desktop"
+          className="hidden md:block max-w-6xl mx-auto px-6 lg:px-8 pt-6 pb-16 flex-1 w-full animate-[gemini-fade-in_0.2s_ease-out]"
+        >
+          {/* Breadcrumb & Kendala Row */}
+          <div className="flex items-center justify-between gap-4 mb-5">
+            <nav aria-label="Breadcrumb pembayaran" className="flex items-center gap-2 text-sm font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsQrisModalOpen(false);
+                  setIsCheckoutModalOpen(false);
+                }}
+                className="text-[#1A73E8] hover:underline cursor-pointer"
+              >
+                Pilih Paket
+              </button>
+              <span className="text-slate-400" aria-hidden="true">›</span>
+              {isQrisModalOpen ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIsQrisModalOpen(false)}
+                    className="text-[#1A73E8] hover:underline cursor-pointer"
+                  >
+                    Metode Pembayaran
+                  </button>
+                  <span className="text-slate-400" aria-hidden="true">›</span>
+                  <span className="text-slate-600">Pembayaran</span>
+                </>
+              ) : (
+                <span className="text-slate-600">Pembayaran</span>
+              )}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => setFeedbackOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#3B7CE2] hover:bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all cursor-pointer active:scale-95"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span>Mengalami Kendala?</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-12 gap-6 items-start">
+            {/* LEFT COLUMN (7/8 cols): Countdown (jika bayar) + Stepper + Metode/Instruksi Pembayaran */}
+            <div className="col-span-7 xl:col-span-8 space-y-5">
+              {isQrisModalOpen && (
+                isQrisLoading ? (
+                  desktopCountdownTimerSkeleton
+                ) : (
+                  <div className="animate-[gemini-fade-in_0.2s_ease-out]">
+                    {desktopCountdownTimerBanner}
+                  </div>
+                )
+              )}
+
+              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6">
+                {renderDesktopPaymentStepper()}
+
+                {isQrisModalOpen ? (
+                  isQrisLoading ? (
+                    <div className="space-y-4 py-2">
+                      <div className="flex items-center justify-between">
+                        <div className="h-7 w-24 rounded-lg bg-slate-200/85 shimmer-sweep" />
+                        <div className="h-6 w-32 rounded-lg bg-slate-200/75 shimmer-sweep" />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="h-3.5 w-full rounded bg-slate-200/75 shimmer-sweep" />
+                        <div className="h-3.5 w-3/4 rounded bg-slate-200/70 shimmer-sweep" />
+                      </div>
+                      <div className="my-6 flex justify-center">
+                        <div className="w-[210px] h-[210px] rounded-2xl bg-slate-200/80 shimmer-sweep" />
+                      </div>
+                      <div className="h-28 w-full rounded-xl bg-slate-100/90 shimmer-sweep" />
+                      <div className="grid grid-cols-2 gap-3.5 pt-2">
+                        <div className="h-12 rounded-2xl bg-slate-200/85 shimmer-sweep" />
+                        <div className="h-12 rounded-2xl bg-slate-200/85 shimmer-sweep" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="animate-[gemini-fade-in_0.2s_ease-out]">
+                      {renderPaymentInstructionCard("desktop")}
+                    </div>
+                  )
+                ) : (
+                  <div>
+                    <div className="mb-5">
+                      <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                        Pilih Metode Pembayaran
+                      </h2>
+                      <p className="text-xs text-slate-600 mt-1">
+                        Pilih metode pembayaran yang kamu inginkan
+                      </p>
+                    </div>
+
+                    {renderPaymentMethodList()}
+
+                    <button
+                      type="button"
+                      disabled={isPaymentProcessing}
+                      onClick={() => handleExecutePayment(false)}
+                      className="mt-6 w-full py-3.5 px-6 bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm rounded-2xl shadow-lg shadow-[#1A73E8]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
+                    >
+                      {isPaymentProcessing ? (
+                        <>
+                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                          </svg>
+                          <span>Memverifikasi Pembayaran...</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                          <span>Bayar Sekarang ({formatRupiah(grandTotal)})</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN (5/4 cols): Sticky Detail Pesanan */}
+            <div className="col-span-5 xl:col-span-4 sticky top-24 space-y-5">
+              {renderOrderSummaryCard("desktop")}
+
+              <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-[#EFF6FF] via-white to-white p-5 shadow-2xs space-y-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1A73E8] text-white shadow-2xs">
+                    <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-extrabold text-slate-900">Aktivasi Otomatis &amp; Aman</h4>
+                    <p className="text-[11px] text-slate-500">Paket langsung aktif setelah pembayaran</p>
+                  </div>
+                </div>
+                <p className="text-[11.5px] leading-relaxed text-slate-600">
+                  Invoice resmi dapat langsung diunduh setelah transaksi selesai. Butuh bantuan? Hubungi{" "}
+                  <span className="font-semibold text-[#1A73E8]">support@alerin.id</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* MOBILE STEP 2: CHECKOUT & PAYMENT (Full Page di Mobile - TIDAK DISENTUH) */}
       {isCheckoutModalOpen && (
         <div
-          className="fixed inset-0 z-50 overflow-hidden overscroll-none bg-[#F8FAFC] md:bg-slate-900/60 md:backdrop-blur-sm p-0 md:p-6 lg:p-8 flex flex-col md:items-center md:justify-center animate-[gemini-fade-in_0.18s_ease-out]"
+          className="md:hidden fixed inset-0 z-50 overflow-hidden overscroll-none bg-[#F8FAFC] p-0 flex flex-col animate-[gemini-fade-in_0.18s_ease-out]"
           onClick={() => {
             setIsQrisModalOpen(false);
             setIsCheckoutModalOpen(false);
@@ -3587,12 +5147,10 @@ export default function UpgradePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full h-full md:h-auto md:max-h-[90vh] ${
-              isQrisModalOpen ? "md:max-w-4xl" : "md:max-w-3xl"
-            } bg-[#F8FAFC] md:bg-white rounded-none md:rounded-3xl flex flex-col shadow-none md:shadow-2xl border-0 md:border md:border-slate-200 overflow-hidden transform transition-all md:animate-[gemini-zoom-in_0.15s_ease-out]`}
+            className="w-full h-full bg-[#F8FAFC] rounded-none flex flex-col shadow-none border-0 overflow-hidden transform transition-all"
           >
-            {/* Header (Sticky Top Bar di Mobile, Modal Header di Desktop) */}
-            <div className="px-4 md:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] md:pt-4 pb-3.5 md:pb-4 border-b border-slate-200/80 md:border-slate-100 flex items-center justify-between bg-white md:bg-slate-50/80 shrink-0">
+            {/* Header (Sticky Top Bar di Mobile) */}
+            <div className="px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 border-b border-slate-200/80 flex items-center justify-between bg-white shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
@@ -3603,58 +5161,36 @@ export default function UpgradePage() {
                     }
                     setIsCheckoutModalOpen(false);
                   }}
-                  className="w-9 h-9 md:w-8 md:h-8 rounded-full md:rounded-xl bg-slate-100/80 md:bg-transparent border border-slate-200/70 md:border-transparent hover:bg-slate-200/70 text-slate-700 md:text-slate-600 flex items-center justify-center transition-colors shrink-0 cursor-pointer active:scale-95"
+                  className="w-9 h-9 rounded-full bg-slate-100/80 border border-slate-200/70 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center transition-colors shrink-0 cursor-pointer active:scale-95"
                   aria-label="Kembali"
                 >
-                  <svg
-                    className="w-5 h-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m15 18-6-6 6-6" />
                   </svg>
                 </button>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base md:text-lg font-extrabold text-slate-900 tracking-tight">
-                      Pembayaran
-                    </h3>
+                    <h3 className="text-base font-extrabold text-slate-900 tracking-tight">Pembayaran</h3>
                     <span className="text-[10px] font-bold bg-blue-50 text-[#1A73E8] px-2 py-0.5 rounded-full border border-blue-200 shrink-0">
                       2 dari 2
                     </span>
                   </div>
-                  <p className="text-[11px] md:text-xs text-slate-500 truncate md:whitespace-normal">
+                  <p className="text-[11px] text-slate-500 truncate">
                     Konfirmasi detail pesanan dan pilih opsi pembayaran Anda
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsQrisModalOpen(false);
-                  setIsCheckoutModalOpen(false);
-                }}
-                className="hidden md:flex w-8 h-8 rounded-full bg-slate-200/70 text-slate-500 hover:text-slate-800 hover:bg-slate-200 items-center justify-center transition-colors shrink-0 ml-2 cursor-pointer"
-                aria-label="Tutup"
-              >
-                ✕
-              </button>
             </div>
 
-            {/* Body (Halaman Scrollable di Mobile, 2-Kolom Modal di Desktop) */}
+            {/* Body (Halaman Scrollable di Mobile) */}
             <div
               ref={checkoutScrollRef}
-              className={`px-4 pt-4 ${isQrisModalOpen ? "pb-10 md:p-5" : "pb-28 md:p-6"} overflow-y-auto overscroll-contain flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-5 content-start`}
+              className={`px-4 pt-4 ${isQrisModalOpen ? "pb-10" : "pb-28"} overflow-y-auto overscroll-contain flex-1 grid grid-cols-1 gap-5 content-start`}
             >
-              {/* Left Sub-column: Ringkasan Pesanan */}
-              <div className={`md:col-span-6 flex flex-col ${isQrisModalOpen ? "md:gap-4" : ""}`}>
+              {/* Ringkasan Pesanan Mobile */}
+              <div className="flex flex-col">
                 {isQrisModalOpen && isQrisLoading ? (
-                  /* Skeleton Shimmer: Ringkasan Pesanan (Mobile) */
-                  <div className="md:hidden bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+                  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
                     <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
                       <div className="h-4 w-36 rounded-md bg-slate-200/80 shimmer-sweep" />
                       <div className="h-6 w-24 rounded-full bg-slate-200/70 shimmer-sweep" />
@@ -3689,1773 +5225,53 @@ export default function UpgradePage() {
                   </div>
                 ) : null}
 
-                <div
-                  className={`${
-                    isQrisModalOpen && isQrisLoading ? "hidden md:flex" : "flex"
-                  } flex-col justify-between ${
-                    isQrisModalOpen ? "md:h-auto" : "h-full"
-                  } bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden ${
-                    isQrisModalOpen ? "animate-[gemini-fade-in_0.25s_ease-out]" : ""
-                  }`}
-                >
-                  <div className="flex flex-col flex-1 min-h-0">
-                    {/* Header Card */}
-                    <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
-                      <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-                        Ringkasan Pesanan
-                      </h4>
-                      <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
-                        {getDurationReadable(activeOverallDuration, activeOverallTier)}
-                      </span>
-                    </div>
-
-                    {/* Daftar Fitur */}
-                    <div className="px-4 py-3.5 space-y-2.5 max-h-44 md:max-h-none overflow-y-auto flex-1">
-                      {Array.from(selectedFeatures).map((key) => {
-                        const item = PRICING_DATABASE[key];
-                        if (!item) return null;
-                        const tier = featureTiers[key] || "plus";
-                        const itemDuration = featureDurations[key] || currentDuration;
-                        return (
-                          <div
-                            key={key}
-                            className="flex items-center justify-between gap-3"
-                          >
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="text-[13px] font-medium text-slate-700 truncate">
-                                {item.name}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
-                                title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
-                                className={`shrink-0 whitespace-nowrap text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
-                                  tier === "pro"
-                                    ? "bg-slate-900 text-white"
-                                    : "bg-blue-100 text-[#1A73E8]"
-                                }`}
-                              >
-                                {formatDurationTierBadge(itemDuration, tier)}
-                              </button>
-                            </div>
-                            <span className="text-[13px] font-semibold text-slate-900 tabular-nums shrink-0">
-                              {formatRupiah(getPrice(key, tier, itemDuration))}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Rincian Subtotal, Diskon & Total Biaya */}
-                  <div className="shrink-0 mt-auto">
-                    {/* Rincian Subtotal & Diskon */}
-                    <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-100 space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-500">Subtotal</span>
-                        <span className="font-medium text-slate-700 tabular-nums">
-                          {formatRupiah(subtotal)}
-                        </span>
-                      </div>
-                      {bundlingDiscount > 0 && (
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500">Diskon Bundling</span>
-                          <span className="font-semibold text-emerald-600 tabular-nums">
-                            -{formatRupiah(bundlingDiscount)}
-                          </span>
-                        </div>
-                      )}
-                      {appliedVoucher && voucherDiscount > 0 && (
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500">Voucher ({appliedVoucher.code})</span>
-                          <span className="font-semibold text-emerald-600 tabular-nums">
-                            -{formatRupiah(voucherDiscount)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Kolom Terapkan Voucher (Khusus saat masuk langsung dari fitur) */}
-                    {isFeatureDirectCheckout && !isQrisModalOpen && (
-                      <div className="px-4 py-3 border-t border-slate-100 bg-white space-y-2">
-                        <label
-                          htmlFor="feature-checkout-voucher-input"
-                          className="block text-[11px] font-bold text-slate-600"
-                        >
-                          Punya Kode Voucher?
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <div className="relative flex-1 min-w-0">
-                            <input
-                              id="feature-checkout-voucher-input"
-                              type="text"
-                              value={voucherInput}
-                              onChange={(e) => setVoucherInput(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") handleApplyVoucher();
-                              }}
-                              placeholder="Masukan kode"
-                              className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold uppercase tracking-wider text-slate-800 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8] transition-all"
-                            />
-                            <svg
-                              className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path d="M2.586 16.726A2 2 0 0 1 2 15.312V9c0-.55.45-1 1-1h1.5a1.5 1.5 0 0 0 0-3H3c-.55 0-1-.45-1-1V3a1 1 0 0 1 1-1h6.312a2 2 0 0 1 1.414.586l10.688 10.688a2 2 0 0 1 0 2.828l-6.312 6.312a2 2 0 0 1-2.828 0L2.586 16.726Z" />
-                            </svg>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleApplyVoucher}
-                            className="px-3.5 py-2 bg-[#1A73E8] hover:bg-[#1557b0] text-white font-semibold text-xs rounded-xl transition-all shadow-xs active:scale-95 shrink-0 cursor-pointer"
-                          >
-                            Terapkan
-                          </button>
-                        </div>
-
-                        {appliedVoucher && (
-                          <div className="flex items-center justify-between gap-2 text-[11px] pt-0.5">
-                            <span className="text-emerald-600 font-semibold flex items-center gap-1 min-w-0 truncate">
-                              <svg
-                                className="w-3.5 h-3.5 shrink-0"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                              >
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                              <span className="truncate">
-                                Voucher {appliedVoucher.code} aktif (-{formatRupiah(voucherDiscount)})
-                              </span>
-                            </span>
-                            <button
-                              type="button"
-                              onClick={handleRemoveVoucher}
-                              className="text-red-500 hover:underline font-semibold shrink-0 cursor-pointer"
-                            >
-                              Hapus
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Total Biaya */}
-                    <div className="px-4 py-3.5 border-t border-slate-200/70 bg-white flex items-center justify-between gap-3">
-                      <div>
-                        <span className="text-[13px] font-bold text-slate-900 block">
-                          Total Biaya
-                        </span>
-                        {bundlingDiscount + voucherDiscount > 0 && (
-                          <span className="text-[11px] font-medium text-emerald-600 block mt-0.5">
-                            Hemat {formatRupiah(bundlingDiscount + voucherDiscount)}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[19px] font-extrabold text-slate-950 tracking-tight tabular-nums">
-                        {formatRupiah(grandTotal)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Desktop Landscape: Kartu Timer Pembayaran tepat di bawah Ringkasan Pesanan */}
-                {isQrisModalOpen && (
-                  <div className="hidden md:block">
-                    {isQrisLoading ? (
-                      countdownTimerSkeleton
-                    ) : (
-                      <div className="animate-[gemini-fade-in_0.25s_ease-out]">
-                        {countdownTimerCard}
-                      </div>
-                    )}
-                  </div>
-                )}
+                {renderOrderSummaryCard("mobile")}
               </div>
 
-              {/* Right Sub-column: Metode Pembayaran & Detail Instruksi Pembayaran */}
-              <div className="md:col-span-6 flex flex-col">
-                {/* Payment Detail View (Skeleton -> Timer + QRIS / VA / E-Wallet Card) */}
+              {/* Metode Pembayaran / Instruksi Pembayaran Mobile */}
+              <div className="flex flex-col">
                 {isQrisModalOpen ? (
                   isQrisLoading ? (
                     <div className="space-y-3.5">
-                      {/* Skeleton Shimmer: Countdown Timer Card (Mobile only; desktop shows it under Ringkasan) */}
-                      <div className="md:hidden">{countdownTimerSkeleton}</div>
-
-                      {/* Skeleton Shimmer: Payment Detail Card (BCA VA atau QRIS) */}
-                      {mobilePaymentType === "va_bca" ? (
-                        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                          {/* Logo BCA shape */}
-                          <div className="h-8 w-28 rounded-lg bg-slate-200/85 shimmer-sweep" />
-                          {/* Description lines */}
-                          <div className="mt-4 space-y-2">
-                            <div className="h-3 w-full rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-11/12 rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-4/5 rounded-md bg-slate-200/70 shimmer-sweep" />
-                          </div>
-                          {/* Virtual Account title & number box */}
-                          <div className="mt-5 space-y-2.5">
-                            <div className="h-4 w-32 rounded-md bg-slate-200/85 shimmer-sweep" />
-                            <div className="h-12 w-full rounded-xl bg-slate-200/75 shimmer-sweep" />
-                          </div>
-                          {/* Petunjuk Penggunaan + Accordion shapes */}
-                          <div className="mt-5 space-y-3">
-                            <div className="flex items-center gap-2">
-                              <div className="size-5 rounded-full bg-slate-200/85 shimmer-sweep shrink-0" />
-                              <div className="h-4 w-40 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                            <div className="h-5 w-24 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            <div className="p-4 rounded-xl bg-slate-100/90 space-y-2.5">
-                              <div className="h-3 w-11/12 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-full rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-5/6 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-4/5 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-2/3 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                            <div className="h-10 w-full rounded-lg bg-slate-200/65 shimmer-sweep" />
-                            <div className="h-10 w-full rounded-lg bg-slate-200/65 shimmer-sweep" />
-                          </div>
-                          {/* Batalkan Button shape */}
-                          <div className="mt-5 h-12 w-full rounded-2xl bg-slate-200/85 shimmer-sweep" />
+                      <div>{countdownTimerSkeleton}</div>
+                      <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
+                        <div className="h-7 w-24 rounded-lg bg-slate-200/85 shimmer-sweep" />
+                        <div className="mt-4 space-y-2">
+                          <div className="h-3 w-full rounded-md bg-slate-200/75 shimmer-sweep" />
+                          <div className="h-3 w-11/12 rounded-md bg-slate-200/75 shimmer-sweep" />
                         </div>
-                      ) : mobilePaymentType === "gopay" || mobilePaymentType === "akulaku" || mobilePaymentType === "shopeepay" ? (
-                        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                          {/* Logos shape */}
-                          <div className="flex items-center gap-3">
-                            <div className="h-7 w-20 rounded-lg bg-slate-200/85 shimmer-sweep" />
-                            <div className="h-7 w-28 rounded-lg bg-slate-200/85 shimmer-sweep" />
-                          </div>
-                          {/* Description lines */}
-                          <div className="mt-4 space-y-2">
-                            <div className="h-3 w-full rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-11/12 rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-4/5 rounded-md bg-slate-200/70 shimmer-sweep" />
-                          </div>
-                          {/* Petunjuk Penggunaan shape */}
-                          <div className="mt-5 space-y-3">
-                            <div className="flex items-center gap-2">
-                              <div className="size-5 rounded-full bg-slate-200/85 shimmer-sweep shrink-0" />
-                              <div className="h-4 w-40 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                            <div className="p-4 rounded-xl bg-slate-100/90 space-y-2.5">
-                              <div className="h-3 w-11/12 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-4/5 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-full rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-5/6 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-3/4 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-11/12 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                          </div>
-                          {/* Action buttons shape */}
-                          <div className="mt-5 h-12 w-full rounded-2xl bg-slate-200/85 shimmer-sweep" />
-                          <div className="mt-3 h-12 w-full rounded-2xl bg-slate-200/80 shimmer-sweep" />
+                        <div className="my-6 flex justify-center">
+                          <div className="w-[220px] h-[220px] rounded-2xl bg-slate-200/80 shimmer-sweep" />
                         </div>
-                      ) : mobilePaymentType === "card" ? (
-                        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                          {/* Back + Title */}
-                          <div className="flex items-center gap-2.5">
-                            <div className="size-6 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            <div className="h-5 w-36 rounded-md bg-slate-200/85 shimmer-sweep" />
-                          </div>
-                          {/* 5 Card Logos */}
-                          <div className="mt-4 flex items-center gap-2.5">
-                            <div className="h-5 w-12 rounded bg-slate-200/85 shimmer-sweep" />
-                            <div className="h-5 w-8 rounded bg-slate-200/85 shimmer-sweep" />
-                            <div className="h-5 w-8 rounded bg-slate-200/80 shimmer-sweep" />
-                            <div className="h-5 w-7 rounded bg-slate-200/80 shimmer-sweep" />
-                            <div className="h-5 w-9 rounded bg-slate-200/80 shimmer-sweep" />
-                          </div>
-                          {/* Description lines */}
-                          <div className="mt-4 space-y-2">
-                            <div className="h-3 w-full rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-11/12 rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-2/3 rounded-md bg-slate-200/70 shimmer-sweep" />
-                          </div>
-                          {/* 3 Input fields */}
-                          <div className="mt-5 space-y-4">
-                            <div className="space-y-2">
-                              <div className="h-3.5 w-24 rounded bg-slate-200/85 shimmer-sweep" />
-                              <div className="h-12 w-full rounded-xl bg-slate-200/75 shimmer-sweep" />
-                            </div>
-                            <div className="space-y-2">
-                              <div className="h-3.5 w-28 rounded bg-slate-200/85 shimmer-sweep" />
-                              <div className="h-12 w-full rounded-xl bg-slate-200/75 shimmer-sweep" />
-                            </div>
-                            <div className="space-y-2">
-                              <div className="h-3.5 w-12 rounded bg-slate-200/85 shimmer-sweep" />
-                              <div className="h-12 w-full rounded-xl bg-slate-200/75 shimmer-sweep" />
-                            </div>
-                          </div>
-                          {/* Petunjuk Penggunaan */}
-                          <div className="mt-5 space-y-3">
-                            <div className="flex items-center gap-2">
-                              <div className="size-5 rounded-full bg-slate-200/85 shimmer-sweep shrink-0" />
-                              <div className="h-4 w-40 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                            <div className="p-4 rounded-xl bg-slate-100/90 space-y-2.5">
-                              <div className="h-3 w-11/12 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-full rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-4/5 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-5/6 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                          </div>
-                          {/* Bayar Sekarang button */}
-                          <div className="mt-5 h-12 w-full rounded-2xl bg-slate-200/85 shimmer-sweep" />
-                        </div>
-                      ) : (
-                        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                          {/* Logo shape */}
-                          <div className="h-7 w-24 rounded-lg bg-slate-200/85 shimmer-sweep" />
-
-                          {/* Description lines */}
-                          <div className="mt-4 space-y-2">
-                            <div className="h-3 w-full rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-11/12 rounded-md bg-slate-200/75 shimmer-sweep" />
-                            <div className="h-3 w-4/5 rounded-md bg-slate-200/70 shimmer-sweep" />
-                          </div>
-
-                          {/* QR Code Square shape */}
-                          <div className="my-6 md:my-2 flex justify-center">
-                            <div className="w-[220px] h-[220px] md:w-[140px] md:h-[140px] rounded-2xl bg-slate-200/80 shimmer-sweep" />
-                          </div>
-
-                          {/* Download QR Button shape */}
-                          <div className="h-12 w-full rounded-2xl bg-slate-200/85 shimmer-sweep" />
-
-                          {/* Petunjuk Penggunaan shape */}
-                          <div className="mt-5 space-y-3">
-                            <div className="flex items-center gap-2">
-                              <div className="size-5 rounded-full bg-slate-200/85 shimmer-sweep shrink-0" />
-                              <div className="h-4 w-40 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                            <div className="p-4 rounded-xl bg-slate-100/90 space-y-2.5">
-                              <div className="h-3 w-11/12 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-4/5 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-full rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-5/6 rounded-md bg-slate-200/80 shimmer-sweep" />
-                              <div className="h-3 w-2/3 rounded-md bg-slate-200/80 shimmer-sweep" />
-                            </div>
-                          </div>
-
-                          {/* Batalkan Button shape */}
-                          <div className="mt-5 h-12 w-full rounded-2xl bg-slate-200/85 shimmer-sweep" />
-                        </div>
-                      )}
+                        <div className="h-12 w-full rounded-2xl bg-slate-200/85 shimmer-sweep" />
+                        <div className="mt-5 h-12 w-full rounded-2xl bg-slate-200/85 shimmer-sweep" />
+                      </div>
                     </div>
                   ) : (
-                  <div className="space-y-3.5 animate-[gemini-fade-in_0.25s_ease-out]">
-                    {/* Blue Countdown Timer Card (Mobile only; desktop displays it under Ringkasan) */}
-                    <div className="md:hidden">{countdownTimerCard}</div>
-
-                    {/* White Payment Card: BCA Virtual Account ATAU QRIS */}
-                    {mobilePaymentType === "va_bca" ? (
-                      <div className="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-2xs">
-                        {/* Logo Bank VA (klik untuk simulasi pembayaran berhasil) */}
-                        <div className="flex items-center">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsQrisModalOpen(false);
-                              setIsCheckoutModalOpen(false);
-                              setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                              setIsSuccessModalOpen(true);
-                            }}
-                            title="Simulasi Pembayaran Berhasil"
-                            className="cursor-pointer active:scale-95 transition-transform"
-                          >
-                            {selectedVaBank === "bri" ? (
-                              <img src="/assets/payment-logos/bri.png" alt="BRI" className="h-7 w-auto object-contain shrink-0" />
-                            ) : selectedVaBank === "mandiri" ? (
-                              <img src="/assets/payment-logos/mandiri.png" alt="Mandiri" className="h-8 w-auto object-contain shrink-0" />
-                            ) : selectedVaBank === "permata" ? (
-                              <img src="/assets/payment-logos/permata.png" alt="Permata" className="h-8 w-auto object-contain shrink-0" />
-                            ) : selectedVaBank === "cimb" ? (
-                              <span className="inline-flex items-center gap-1.5 py-1">
-                                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                  <rect width="24" height="24" rx="3" fill="#790008" />
-                                  <path d="M7 7l6 5-6 5h5l6-5-6-5H7z" fill="#FFFFFF" />
-                                </svg>
-                                <span className="text-[13px] tracking-tight leading-none whitespace-nowrap">
-                                  <span className="font-black text-[#790008]">CIMB</span>{" "}
-                                  <span className="font-medium text-[#790008]">NIAGA</span>
-                                </span>
-                              </span>
-                            ) : selectedVaBank === "bsi" ? (
-                              <span className="inline-flex items-center gap-1 py-1">
-                                <span className="relative text-[18px] font-black tracking-tight leading-none text-[#00A39D] pr-1">
-                                  BSI
-                                  <span className="absolute -top-1 right-0 text-[9px] text-[#F9AD19] leading-none">✦</span>
-                                </span>
-                                <span className="flex flex-col leading-none text-left text-[7px] font-bold text-[#00A39D] uppercase">
-                                  <span>BANK SYARIAH</span>
-                                  <span>INDONESIA</span>
-                                </span>
-                              </span>
-                            ) : (
-                              <img src="/assets/payment-logos/bni.png" alt="BNI" className="h-7 w-auto object-contain shrink-0" />
-                            )}
-                          </button>
-                        </div>
-
-                        {/* Deskripsi */}
-                        <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
-                          {selectedVaBank === "bri"
-                            ? "Gunakan nomor BRI Virtual Account di bawah untuk melakukan transaksi dan lakukan pembayaran sesuai nominal yang tertera."
-                            : `Gunakan nomor ${selectedVaBank === "mandiri" ? "Mandiri" : selectedVaBank === "permata" ? "Permata Bank" : selectedVaBank === "cimb" ? "CIMB Niaga" : selectedVaBank === "bsi" ? "BSI" : "BNI"} Virtual Account di bawah ini untuk melakukan pembayaran. Pastikan nominal transfer sesuai hingga digit terakhir agar transaksi terverifikasi otomatis.`}
-                        </p>
-
-                        {/* Virtual Account Section */}
-                        <div className="mt-5">
-                          <h5 className="text-[15px] font-bold text-black leading-snug">
-                            {selectedVaBank === "bri" ? "Nomor Virtual Account" : "Virtual Account"}
-                          </h5>
-                          <div className="mt-2.5 px-3.5 py-3 rounded-xl border-[1.5px] border-indigo-200 bg-white flex items-center justify-between gap-2">
-                            <span className="text-[13.5px] sm:text-[14.5px] font-bold text-blue-800 tracking-wide tabular-nums truncate select-all">
-                              {selectedVaBank === "bri" ? "1241291143858888908" : "077434423784279374928453"}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleCopyVaNumber(
-                                  selectedVaBank === "bri"
-                                    ? "1241291143858888908"
-                                    : "077434423784279374928453"
-                                )
-                              }
-                              aria-label="Salin nomor Virtual Account"
-                              className="p-1.5 rounded-lg text-blue-800 hover:bg-blue-50 active:scale-95 transition-all shrink-0 cursor-pointer"
-                            >
-                              <svg
-                                className="w-5 h-5"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                              </svg>
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Petunjuk Penggunaan / Bank Guide */}
-                        {selectedVaBank === "bri" ? (
-                          <div className="mt-5 space-y-0">
-                            {/* 1. ATM BRI */}
-                            <div className="py-2.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setBriGuideTab((prev) => (prev === "atm" ? null : "atm"))
-                                }
-                                className="w-full flex items-center justify-between text-left cursor-pointer group"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                    ?
-                                  </span>
-                                  <span className="text-[13.5px] font-bold text-neutral-900">
-                                    ATM BRI
-                                  </span>
-                                </div>
-                                <svg
-                                  className="w-3.5 h-3.5 text-neutral-600 group-hover:text-neutral-900 transition-colors"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <path d="m7 15 5 5 5-5" />
-                                  <path d="m7 9 5-5 5 5" />
-                                </svg>
-                              </button>
-                              {briGuideTab === "atm" && (
-                                <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                                  <li>Masukkan kartu ATM BRI dan PIN Kamu.</li>
-                                  <li>
-                                    Pilih menu <strong className="font-bold">Transaksi Lainnya</strong>.
-                                  </li>
-                                  <li>
-                                    Pilih{" "}
-                                    <strong className="font-bold">
-                                      Transfer &rarr; ke Rekening BRI Virtual Account
-                                    </strong>
-                                    .
-                                  </li>
-                                  <li>Masukkan nomor rekening virtual BRI.</li>
-                                  <li>Masukkan jumlah yang harus dibayar, lalu konfirmasi.</li>
-                                  <li>Pembayaran selesai.</li>
-                                </ol>
-                              )}
-                            </div>
-
-                            {/* 2. Internet Banking BRI */}
-                            <div className="border-t border-slate-100 py-2.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setBriGuideTab((prev) => (prev === "ib" ? null : "ib"))
-                                }
-                                className="w-full flex items-center justify-between text-left cursor-pointer group"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                    ?
-                                  </span>
-                                  <span className="text-[13.5px] font-bold text-neutral-900">
-                                    Internet Banking BRI
-                                  </span>
-                                </div>
-                                <svg
-                                  className="w-3.5 h-3.5 text-neutral-600 group-hover:text-neutral-900 transition-colors"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <path d="m7 15 5 5 5-5" />
-                                  <path d="m7 9 5-5 5 5" />
-                                </svg>
-                              </button>
-                              {briGuideTab === "ib" && (
-                                <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                                  <li>Login pada Internet Banking BRI.</li>
-                                  <li>
-                                    Pilih menu{" "}
-                                    <strong className="font-bold">
-                                      Transfer &rarr; Transfer ke Virtual Account
-                                    </strong>
-                                    .
-                                  </li>
-                                  <li>Masukkan nomor Virtual Account yang tertera di atas.</li>
-                                  <li>Masukkan jumlah pembayaran sesuai tagihan.</li>
-                                  <li>Validasi transaksi menggunakan mToken Kamu.</li>
-                                  <li>Pembayaran selesai.</li>
-                                </ol>
-                              )}
-                            </div>
-
-                            {/* 3. BRImo */}
-                            <div className="border-t border-slate-100 py-2.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setBriGuideTab((prev) => (prev === "brimo" ? null : "brimo"))
-                                }
-                                className="w-full flex items-center justify-between text-left cursor-pointer group"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                    ?
-                                  </span>
-                                  <span className="text-[13.5px] font-bold text-neutral-900">
-                                    BRImo
-                                  </span>
-                                </div>
-                                <svg
-                                  className="w-3.5 h-3.5 text-neutral-600 group-hover:text-neutral-900 transition-colors"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <path d="m7 15 5 5 5-5" />
-                                  <path d="m7 9 5-5 5 5" />
-                                </svg>
-                              </button>
-                              {briGuideTab === "brimo" && (
-                                <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                                  <li>Login pada aplikasi BRImo.</li>
-                                  <li>
-                                    Pilih menu{" "}
-                                    <strong className="font-bold">
-                                      Pembayaran &rarr; Virtual Account BRI
-                                    </strong>
-                                    .
-                                  </li>
-                                  <li>Masukkan nomor Virtual Account yang tertera di atas.</li>
-                                  <li>Konfirmasi nominal pembayaran yang tampil pada layar.</li>
-                                  <li>Masukkan PIN BRImo Kamu.</li>
-                                  <li>Transaksi berhasil dilakukan.</li>
-                                </ol>
-                              )}
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="mt-5">
-                            <div className="flex items-center gap-2">
-                              <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                ?
-                              </span>
-                              <span className="text-[13.5px] font-bold text-sky-900">
-                                Petunjuk Penggunaan
-                              </span>
-                              <svg
-                                className="w-3.5 h-3.5 text-sky-900/70"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <path d="m7 15 5 5 5-5" />
-                                <path d="m7 9 5-5 5 5" />
-                              </svg>
-                            </div>
-
-                            {/* 1. ATM BCA */}
-                            <div className="mt-3.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setBcaGuideTab((prev) => (prev === "atm" ? null : "atm"))
-                                }
-                                className="w-full py-2 flex items-center justify-between text-left cursor-pointer"
-                              >
-                                <span className="text-[14px] font-bold text-neutral-900">
-                                  ATM BCA
-                                </span>
-                                <svg
-                                  className={`w-4 h-4 text-black transition-transform ${
-                                    bcaGuideTab === "atm" ? "rotate-90" : ""
-                                  }`}
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <path d="m9 18 6-6-6-6" />
-                                </svg>
-                              </button>
-                              {bcaGuideTab === "atm" && (
-                                <ol className="mt-2 mb-3.5 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                                  <li>Masukkan kartu ATM dan PIN BCA Kamu.</li>
-                                  <li>
-                                    Pilih menu Transaksi Lainnya lalu Transfer lalu Ke Rekening BCA Virtual Account.
-                                  </li>
-                                  <li>
-                                    Masukkan nomor Virtual Account yang tertera di atas, lalu tekan Benar.
-                                  </li>
-                                  <li>
-                                    Periksa rincian pembayaran pada layar, lalu pilih Ya untuk mengonfirmasi.
-                                  </li>
-                                  <li>
-                                    Transaksi selesai, simpan struk sebagai bukti pembayaran.
-                                  </li>
-                                </ol>
-                              )}
-                            </div>
-
-                            {/* 2. Klik BCA */}
-                            <div className="border-t border-neutral-800/40">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setBcaGuideTab((prev) => (prev === "klikbca" ? null : "klikbca"))
-                                }
-                                className="w-full py-3.5 flex items-center justify-between text-left cursor-pointer"
-                              >
-                                <span className="text-[14px] font-bold text-neutral-900">
-                                  Klik BCA
-                                </span>
-                                <svg
-                                  className={`w-4 h-4 text-black transition-transform ${
-                                    bcaGuideTab === "klikbca" ? "rotate-90" : ""
-                                  }`}
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <path d="m9 18 6-6-6-6" />
-                                </svg>
-                              </button>
-                              {bcaGuideTab === "klikbca" && (
-                                <ol className="mb-3.5 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                                  <li>Login ke situs KlikBCA Individual dengan User ID dan PIN kamu.</li>
-                                  <li>Pilih menu Transfer Dana lalu pilih Transfer ke BCA Virtual Account.</li>
-                                  <li>Masukkan nomor Virtual Account di atas, lalu klik Lanjutkan.</li>
-                                  <li>Periksa rincian pembayaran, masukkan respon KeyBCA, lalu klik Kirim.</li>
-                                  <li>Transaksi selesai, simpan bukti pembayaran kamu.</li>
-                                </ol>
-                              )}
-                            </div>
-
-                            {/* 3. m-BCA */}
-                            <div className="border-t border-b border-neutral-800/40">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setBcaGuideTab((prev) => (prev === "mbca" ? null : "mbca"))
-                                }
-                                className="w-full py-3.5 flex items-center justify-between text-left cursor-pointer"
-                              >
-                                <span className="text-[14px] font-bold text-neutral-900">
-                                  m-BCA
-                                </span>
-                                <svg
-                                  className={`w-4 h-4 text-black transition-transform ${
-                                    bcaGuideTab === "mbca" ? "rotate-90" : ""
-                                  }`}
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <path d="m9 18 6-6-6-6" />
-                                </svg>
-                              </button>
-                              {bcaGuideTab === "mbca" && (
-                                <ol className="mb-3.5 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                                  <li>Buka aplikasi BCA mobile, pilih menu m-BCA, lalu masukkan Kode Akses.</li>
-                                  <li>Pilih menu m-Transfer lalu pilih BCA Virtual Account.</li>
-                                  <li>Masukkan nomor Virtual Account di atas, lalu tekan OK dan Send.</li>
-                                  <li>Periksa rincian pembayaran yang muncul, tekan OK, lalu masukkan PIN m-BCA.</li>
-                                  <li>Transaksi selesai, simpan bukti transaksi kamu.</li>
-                                </ol>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Tombol Batalkan */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCancelPaymentReason("Saya berubah pikiran");
-                            setCancelPaymentModalOpen(true);
-                          }}
-                          className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
-                        >
-                          Batalkan
-                        </button>
-                      </div>
-                    ) : mobilePaymentType === "gopay" ? (
-                      <div className="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-2xs">
-                        {/* Logos GoPay & GoPayLater */}
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setIsQrisModalOpen(false);
-                              setIsCheckoutModalOpen(false);
-                              setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                              setIsSuccessModalOpen(true);
-                            }}
-                            title="Simulasi Pembayaran Berhasil"
-                            className="flex items-center gap-3 cursor-pointer active:scale-95 transition-transform"
-                          >
-                            <img
-                              src="/assets/payment-logos/gopay.png"
-                              alt="GoPay"
-                              className="h-6 w-auto object-contain shrink-0"
-                            />
-                            <img
-                              src="/assets/payment-logos/gopaylater.png"
-                              alt="GoPayLater"
-                              className="h-6.5 w-auto object-contain shrink-0"
-                            />
-                          </button>
-                        </div>
-
-                        {/* Deskripsi */}
-                        <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
-                          Tekan tombol di bawah untuk membuka aplikasi GoPay dan selesaikan pembayaran menggunakan GoPay atau GoPayLater. Pastikan saldo GoPay atau limit GoPayLater kamu mencukupi sebelum melanjutkan pembayaran.
-                        </p>
-
-                        {/* Petunjuk Penggunaan */}
-                        <div className="mt-5">
-                          <button
-                            type="button"
-                            onClick={() => setGopayGuideOpen((prev) => !prev)}
-                            className="flex items-center gap-2 text-left cursor-pointer group"
-                          >
-                            <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                              ?
-                            </span>
-                            <span className="text-[13.5px] font-bold text-sky-900">
-                              Petunjuk Penggunaan
-                            </span>
-                            <svg
-                              className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.3"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="m7 15 5 5 5-5" />
-                              <path d="m7 9 5-5 5 5" />
-                            </svg>
-                          </button>
-
-                          {gopayGuideOpen && (
-                            <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                              <li>Tekan tombol Bayar dengan GoPay.</li>
-                              <li>Kamu akan otomatis diarahkan ke aplikasi GoPay.</li>
-                              <li>Pilih metode pembayaran GoPay atau GoPayLater.</li>
-                              <li>Periksa rincian pembayaran, lalu pilih Konfirmasi &amp; Bayar.</li>
-                              <li>Konfirmasi transaksi dengan memasukkan PIN GoPay atau mengikuti proses autentikasi GoPayLater.</li>
-                              <li>Pembayaran berhasil.</li>
-                            </ol>
-                          )}
-                        </div>
-
-                        {/* Tombol Biru Bayar dengan GoPay */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsQrisModalOpen(false);
-                            setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                            setIsSuccessModalOpen(true);
-                          }}
-                          className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#3B7CE2] hover:bg-[#2563EB] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
-                        >
-                          Bayar dengan GoPay
-                        </button>
-
-                        {/* Tombol Merah Batalkan */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCancelPaymentReason("Saya berubah pikiran");
-                            setCancelPaymentModalOpen(true);
-                          }}
-                          className="mt-3 w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
-                        >
-                          Batalkan
-                        </button>
-                      </div>
-                    ) : mobilePaymentType === "akulaku" ? (
-                      <div className="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-2xs">
-                        {/* Logo Akulaku PayLater */}
-                        <div className="flex items-center">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setIsQrisModalOpen(false);
-                              setIsCheckoutModalOpen(false);
-                              setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                              setIsSuccessModalOpen(true);
-                            }}
-                            title="Simulasi Pembayaran Berhasil"
-                            className="cursor-pointer active:scale-95 transition-transform"
-                          >
-                            <img
-                              src="/assets/payment-logos/akulaku.png"
-                              alt="Akulaku PayLater"
-                              className="h-8 w-auto object-contain shrink-0"
-                            />
-                          </button>
-                        </div>
-
-                        {/* Deskripsi */}
-                        <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
-                          Tekan tombol di bawah untuk melanjutkan pembayaran menggunakan Akulaku PayLater. Kamu akan diarahkan ke aplikasi Akulaku untuk memilih tenor cicilan dan mengonfirmasi pembayaran.
-                        </p>
-
-                        {/* Petunjuk Penggunaan */}
-                        <div className="mt-5">
-                          <button
-                            type="button"
-                            onClick={() => setAkulakuGuideOpen((prev) => !prev)}
-                            className="flex items-center gap-2 text-left cursor-pointer group"
-                          >
-                            <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                              ?
-                            </span>
-                            <span className="text-[13.5px] font-bold text-sky-900">
-                              Petunjuk Penggunaan
-                            </span>
-                            <svg
-                              className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.3"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="m7 15 5 5 5-5" />
-                              <path d="m7 9 5-5 5 5" />
-                            </svg>
-                          </button>
-
-                          {akulakuGuideOpen && (
-                            <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                              <li>Tekan tombol Bayar dengan Akulaku PayLater.</li>
-                              <li>Kamu akan otomatis diarahkan ke aplikasi Akulaku.</li>
-                              <li>Pilih tenor cicilan yang diinginkan.</li>
-                              <li>Periksa rincian pembayaran, lalu konfirmasi transaksi.</li>
-                              <li>Masukkan PIN Akulaku atau kode verifikasi (OTP) Kamu.</li>
-                              <li>
-                                Selesaikan verifikasi dengan memasukkan PIN atau kode OTP jika diminta.
-                                <br />
-                                Pembayaran berhasil.
-                              </li>
-                            </ol>
-                          )}
-                        </div>
-
-                        {/* Tombol Biru Bayar dengan Akulaku PayLater */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsQrisModalOpen(false);
-                            setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                            setIsSuccessModalOpen(true);
-                          }}
-                          className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#3B7CE2] hover:bg-[#2563EB] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
-                        >
-                          Bayar dengan Akulaku PayLater
-                        </button>
-
-                        {/* Tombol Merah Batalkan */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCancelPaymentReason("Saya berubah pikiran");
-                            setCancelPaymentModalOpen(true);
-                          }}
-                          className="mt-3 w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
-                        >
-                          Batalkan
-                        </button>
-                      </div>
-                    ) : mobilePaymentType === "shopeepay" ? (
-                      <div className="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-2xs">
-                        {/* Logos ShopeePay & SPayLater */}
-                        <div className="flex items-center gap-3.5">
-                          <img
-                            src="/assets/payment-logos/shopeepay.png"
-                            alt="ShopeePay"
-                            className="h-7 w-auto object-contain shrink-0"
-                          />
-                          <img
-                            src="/assets/payment-logos/spaylater.png"
-                            alt="SPayLater"
-                            className="h-7 w-auto object-contain shrink-0"
-                          />
-                        </div>
-
-                        {/* Deskripsi */}
-                        <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
-                          Tekan tombol di bawah ini untuk membuka aplikasi Shopee dan menyelesaikan pembayaran menggunakan ShopeePay atau SPayLater. Pastikan saldo atau limit Anda mencukupi.
-                        </p>
-
-                        {/* Petunjuk Penggunaan */}
-                        <div className="mt-5">
-                          <button
-                            type="button"
-                            onClick={() => setShopeeGuideOpen((prev) => !prev)}
-                            className="flex items-center gap-2 text-left cursor-pointer group"
-                          >
-                            <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                              ?
-                            </span>
-                            <span className="text-[13.5px] font-bold text-sky-900">
-                              Petunjuk Penggunaan
-                            </span>
-                            <svg
-                              className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.3"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="m7 15 5 5 5-5" />
-                              <path d="m7 9 5-5 5 5" />
-                            </svg>
-                          </button>
-
-                          {shopeeGuideOpen && (
-                            <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                              <li>Tekan tombol &quot;Bayar dengan ShopeePay/SPayLater&quot;.</li>
-                              <li>Anda akan otomatis diarahkan ke aplikasi Shopee.</li>
-                              <li>
-                                Pilih metode pembayaran yang ingin digunakan (ShopeePay atau SPayLater).
-                              </li>
-                              <li>Periksa kembali total tagihan, lalu tekan Bayar Sekarang.</li>
-                              <li>Masukkan PIN ShopeePay Anda untuk mengonfirmasi transaksi.</li>
-                              <li>
-                                Pembayaran berhasil! Anda akan otomatis dialihkan kembali ke halaman transaksi.
-                              </li>
-                            </ol>
-                          )}
-                        </div>
-
-                        {/* Tombol Biru Bayar dengan ShopeePay */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsQrisModalOpen(false);
-                            setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                            setIsSuccessModalOpen(true);
-                          }}
-                          className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
-                        >
-                          Bayar dengan ShopeePay
-                        </button>
-
-                        {/* Tombol Merah Batalkan */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCancelPaymentReason("Saya berubah pikiran");
-                            setCancelPaymentModalOpen(true);
-                          }}
-                          className="mt-3 w-full py-3.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm transition-all cursor-pointer shadow-sm"
-                        >
-                          Batalkan
-                        </button>
-                      </div>
-                    ) : mobilePaymentType === "card" ? (
-                      <div className="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-2xs">
-                        {/* Header: Back arrow + Card Payment */}
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setIsQrisModalOpen(false)}
-                            aria-label="Kembali ke metode pembayaran"
-                            className="size-8 -ml-1.5 rounded-full flex items-center justify-center text-black hover:bg-slate-100 active:scale-95 transition-all cursor-pointer shrink-0"
-                          >
-                            <svg
-                              className="w-5 h-5"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.4"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="m15 18-6-6 6-6" />
-                            </svg>
-                          </button>
-                          <h3 className="text-[19px] font-bold text-black tracking-tight">
-                            Card Payment
-                          </h3>
-                        </div>
-
-                        {/* 5 Card Network Logos: VISA, Mastercard, JCB, AMEX, UnionPay */}
-                        <div className="mt-4 flex items-center gap-3 flex-wrap">
-                          <img
-                            src="/assets/payment-logos/visa.png"
-                            alt="VISA"
-                            className="h-5 w-auto object-contain shrink-0"
-                          />
-                          {/* Mastercard */}
-                          <svg
-                            className="w-9 h-6 shrink-0"
-                            viewBox="0 0 32 20"
-                            fill="none"
-                            aria-label="Mastercard"
-                          >
-                            <circle cx="11" cy="10" r="8" fill="#EB001B" />
-                            <circle cx="21" cy="10" r="8" fill="#F79E1B" />
-                            <path
-                              d="M16 3.7a8 8 0 0 1 0 12.6 8 8 0 0 1 0-12.6z"
-                              fill="#FF5F00"
-                            />
-                          </svg>
-                          {/* JCB */}
-                          <span className="inline-flex items-center gap-[2px] bg-white p-[1.5px] rounded-[4px] border border-slate-200/80 shrink-0">
-                            <span className="w-[10px] h-[20px] rounded-[2px] bg-gradient-to-b from-[#1D4ED8] to-[#0284C7] text-[8.5px] font-black text-white flex items-center justify-center leading-none">
-                              J
-                            </span>
-                            <span className="w-[10px] h-[20px] rounded-[2px] bg-gradient-to-b from-[#991B1B] to-[#E11D48] text-[8.5px] font-black text-white flex items-center justify-center leading-none">
-                              C
-                            </span>
-                            <span className="w-[10px] h-[20px] rounded-[2px] bg-gradient-to-b from-[#15803D] to-[#65A30D] text-[8.5px] font-black text-white flex items-center justify-center leading-none">
-                              B
-                            </span>
-                          </span>
-                          {/* American Express */}
-                          <span className="inline-flex flex-col items-center justify-center w-[26px] h-[24px] rounded-[3px] bg-[#2E77BC] text-white font-extrabold leading-none tracking-tighter shrink-0">
-                            <span className="text-[4.5px]">AMERICAN</span>
-                            <span className="text-[5px] mt-[1px]">EXPRESS</span>
-                          </span>
-                          {/* UnionPay */}
-                          <span className="inline-flex items-center justify-center h-[24px] px-1.5 rounded-[4px] bg-gradient-to-r from-[#E21836] via-[#00447C] to-[#007B84] text-white font-bold text-[7px] italic tracking-tight leading-none shrink-0">
-                            UnionPay
-                          </span>
-                        </div>
-
-                        {/* Deskripsi */}
-                        <p className="text-[13px] leading-[1.6] text-neutral-700 mt-4">
-                          Masukkan detail kartu kredit atau debit Anda di bawah ini. Pastikan informasi yang dimasukkan sudah benar untuk memproses transaksi.
-                        </p>
-
-                        {/* Form Kartu */}
-                        <div className="mt-4 space-y-3.5">
-                          {/* Card Number */}
-                          <div>
-                            <label className="block text-[14px] font-bold text-black mb-1.5">
-                              Card Number
-                            </label>
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              autoComplete="cc-number"
-                              value={cardNumber}
-                              onChange={(e) => {
-                                const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
-                                const formatted = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-                                setCardNumber(formatted);
-                              }}
-                              placeholder="1234 1234 1234 1234"
-                              className="w-full px-4 py-3 rounded-xl border border-neutral-400/90 text-[14px] font-medium text-neutral-800 placeholder:text-neutral-500/90 focus:outline-none focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/15 transition-all"
-                            />
-                          </div>
-
-                          {/* Expiration Date */}
-                          <div>
-                            <label className="block text-[14px] font-semibold text-neutral-950 mb-1.5">
-                              Expiration Date
-                            </label>
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              autoComplete="cc-exp"
-                              value={cardExpiry}
-                              onChange={(e) => {
-                                const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
-                                const formatted =
-                                  digits.length > 2
-                                    ? `${digits.slice(0, 2)}/${digits.slice(2)}`
-                                    : digits;
-                                setCardExpiry(formatted);
-                              }}
-                              placeholder="MM/YY"
-                              className="w-full px-4 py-3 rounded-xl border border-neutral-400/90 text-[14px] font-medium text-neutral-800 placeholder:text-neutral-500/90 focus:outline-none focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/15 transition-all"
-                            />
-                          </div>
-
-                          {/* CVV */}
-                          <div>
-                            <label className="block text-[14px] font-semibold text-neutral-950 mb-1.5">
-                              CVV
-                            </label>
-                            <input
-                              type="password"
-                              inputMode="numeric"
-                              autoComplete="cc-csc"
-                              maxLength={4}
-                              value={cardCvv}
-                              onChange={(e) => {
-                                const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
-                                setCardCvv(digits);
-                              }}
-                              placeholder="1234"
-                              className="w-full px-4 py-3 rounded-xl border border-neutral-400/90 text-[14px] font-medium text-neutral-800 placeholder:text-neutral-500/90 focus:outline-none focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/15 transition-all"
-                            />
-                          </div>
-                        </div>
-
-                        {/* Petunjuk Penggunaan */}
-                        <div className="mt-5">
-                          <button
-                            type="button"
-                            onClick={() => setCardGuideOpen((prev) => !prev)}
-                            className="flex items-center gap-2 text-left cursor-pointer group"
-                          >
-                            <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                              ?
-                            </span>
-                            <span className="text-[13.5px] font-bold text-sky-900">
-                              Petunjuk Penggunaan
-                            </span>
-                            <svg
-                              className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.3"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="m7 15 5 5 5-5" />
-                              <path d="m7 9 5-5 5 5" />
-                            </svg>
-                          </button>
-
-                          {cardGuideOpen && (
-                            <ol className="mt-3 py-4 pr-4 pl-8 rounded-xl bg-blue-500/15 text-[12.5px] text-black font-medium leading-relaxed space-y-2 list-decimal list-outside">
-                              <li>Masukkan 16 digit nomor kartu kredit atau debit Anda.</li>
-                              <li>
-                                Isi masa berlaku kartu (Bulan/Tahun) serta 3 digit kode CVV/CVC yang tertera di belakang kartu Anda.
-                              </li>
-                              <li>Klik tombol bayar untuk melanjutkan transaksi.</li>
-                              <li>
-                                Masukkan kode OTP yang dikirimkan melalui SMS oleh bank penerbit kartu Anda (jika diminta).
-                              </li>
-                              <li>
-                                Transaksi selesai! Halaman akan otomatis dialihkan setelah pembayaran terverifikasi.
-                              </li>
-                            </ol>
-                          )}
-                        </div>
-
-                        {/* Tombol Biru Bayar Sekarang */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsQrisModalOpen(false);
-                            setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                            setIsSuccessModalOpen(true);
-                          }}
-                          className="mt-5 w-full py-3.5 px-6 rounded-2xl bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
-                        >
-                          Bayar Sekarang
-                        </button>
-                      </div>
-                    ) : (
-                    <div className="bg-white rounded-3xl p-5 md:p-4 border border-slate-200/75 shadow-2xs">
-                      {/* Logo QRIS (klik untuk simulasi pembayaran berhasil) */}
-                      <div className="flex items-center justify-between">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsQrisModalOpen(false);
-                            setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                            setIsSuccessModalOpen(true);
-                          }}
-                          title="Simulasi Pembayaran Berhasil"
-                          className="cursor-pointer active:scale-95 transition-transform"
-                        >
-                          <img
-                            src="/assets/payment-logos/qris.png"
-                            alt="QRIS"
-                            className="h-7 md:h-6 w-auto object-contain shrink-0"
-                          />
-                        </button>
-                      </div>
-
-                      {/* Deskripsi */}
-                      <p className="text-[13px] md:text-[12px] leading-[1.6] md:leading-snug text-neutral-700 mt-4 md:mt-2">
-                        Scan kode QR menggunakan e-wallet atau m-banking pilihan kamu, kemudian lakukan pembayaran sesuai nominal yang tertera.
-                      </p>
-
-                      {/* Kode QR (klik juga bisa untuk simulasi pembayaran berhasil) */}
-                      <div className="my-6 md:my-2 flex justify-center">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsQrisModalOpen(false);
-                            setIsCheckoutModalOpen(false);
-                            setCurrentAccountPlan(activeOverallTier === "pro" ? "Paket: Pro" : activeOverallTier === "mixed" ? "Paket: Plus & Pro" : "Paket: Plus");
-                            setIsSuccessModalOpen(true);
-                          }}
-                          title="Simulasi Pembayaran Berhasil"
-                          className="p-2 md:p-1 bg-white rounded-xl cursor-pointer active:scale-[0.98] transition-transform"
-                        >
-                          <svg
-                            className="w-[220px] h-[220px] md:w-[140px] md:h-[140px] block"
-                            viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`}
-                            shapeRendering="crispEdges"
-                            aria-label="Kode QR Pembayaran QRIS"
-                          >
-                            <rect width={QR_SIZE} height={QR_SIZE} fill="#FFFFFF" />
-                            {QR_MATRIX.map((row, r) =>
-                              row.map((filled, c) =>
-                                filled ? (
-                                  <rect
-                                    key={`${r}-${c}`}
-                                    x={c}
-                                    y={r}
-                                    width={1}
-                                    height={1}
-                                    fill="#000000"
-                                  />
-                                ) : null
-                              )
-                            )}
-                          </svg>
-                        </button>
-                      </div>
-
-                      {/* Tombol Download QR */}
-                      <button
-                        type="button"
-                        onClick={handleDownloadQris}
-                        className="w-full py-3.5 md:py-2.5 px-6 rounded-2xl bg-[#475D85] hover:bg-[#3a4d70] active:scale-[0.98] text-white font-bold text-sm md:text-[13px] shadow-sm transition-all cursor-pointer"
-                      >
-                        Download QR
-                      </button>
-
-                      {/* Petunjuk Penggunaan */}
-                      <div className="mt-5 md:mt-2.5">
-                        <button
-                          type="button"
-                          onClick={() => setQrisGuideOpen((prev) => !prev)}
-                          className="flex items-center gap-2 text-left cursor-pointer group"
-                        >
-                          <span className="size-5 rounded-full bg-sky-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                            ?
-                          </span>
-                          <span className="text-[13.5px] md:text-[12.5px] font-bold text-sky-900">
-                            Petunjuk Penggunaan
-                          </span>
-                          <svg
-                            className="w-3.5 h-3.5 text-sky-900/70 group-hover:text-sky-900 transition-colors"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="m7 15 5 5 5-5" />
-                            <path d="m7 9 5-5 5 5" />
-                          </svg>
-                        </button>
-
-                        {qrisGuideOpen && (
-                          <ol className="mt-3 md:mt-1.5 py-4 md:py-2 pr-4 pl-8 md:pl-7 rounded-xl bg-blue-500/15 text-[12.5px] md:text-[11px] text-black font-medium leading-relaxed md:leading-snug space-y-2 md:space-y-0.5 list-decimal list-outside">
-                            <li>Buka aplikasi m-banking atau e-wallet pilihan kamu.</li>
-                            <li>Pilih menu Scan atau QRIS.</li>
-                            <li>
-                              Arahkan kamera ke kode QR di atas (atau unggah dari galeri jika kode QR sudah disimpan).
-                            </li>
-                            <li>
-                              Pindai kode QR yang tersedia (atau unggah dari galeri jika kode QR telah disimpan).
-                            </li>
-                            <li>Pembayaran berhasil.</li>
-                          </ol>
-                        )}
-                      </div>
-
-                      {/* Tombol Batalkan */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCancelPaymentReason("Saya berubah pikiran");
-                          setCancelPaymentModalOpen(true);
-                        }}
-                        className="mt-5 md:mt-2.5 w-full py-3.5 md:py-2.5 px-6 rounded-2xl bg-[#F42B2B] hover:bg-[#dc2626] active:scale-[0.98] text-white font-bold text-sm md:text-[13px] transition-all cursor-pointer shadow-sm"
-                      >
-                        Batalkan
-                      </button>
+                    <div className="space-y-3.5 animate-[gemini-fade-in_0.25s_ease-out]">
+                      <div>{countdownTimerCard}</div>
+                      {renderPaymentInstructionCard("mobile")}
                     </div>
-                    )}
-                  </div>
                   )
                 ) : (
-                <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-5 border border-slate-200/75 shadow-2xs h-full flex flex-col justify-between">
-                  <div className="mb-4">
-                    <h4 className="text-[17px] font-bold text-black leading-snug tracking-tight">
-                      Metode Pembayaran
-                    </h4>
-                    <p className="text-xs text-slate-700 leading-relaxed mt-1">
-                      Pilih metode pembayaran yang kamu inginkan
-                    </p>
+                  <div className="bg-white rounded-2xl p-4 border border-slate-200/75 shadow-2xs h-full flex flex-col justify-between">
+                    <div className="mb-4">
+                      <h4 className="text-[17px] font-bold text-black leading-snug tracking-tight">
+                        Metode Pembayaran
+                      </h4>
+                      <p className="text-xs text-slate-700 leading-relaxed mt-1">
+                        Pilih metode pembayaran yang kamu inginkan
+                      </p>
+                    </div>
+                    {renderPaymentMethodList()}
                   </div>
-
-                  <div className="space-y-2.5">
-                    {/* 1. Virtual Account (Expandable Dropdown sesuai referensi) */}
-                    {vaDropdownOpen ? (
-                      <div className="w-full rounded-xl border border-[#3B7CE2] bg-white overflow-hidden shadow-[0_3px_12px_rgba(59,124,226,0.12)] transition-all">
-                        {/* Blue Accordion Header */}
-                        <button
-                          type="button"
-                          onClick={() => setVaDropdownOpen(false)}
-                          className="w-full flex items-center justify-between px-4 py-3.5 bg-[#3B7CE2] text-white cursor-pointer"
-                        >
-                          <span className="text-[13px] font-bold tracking-tight">
-                            Virtual Account
-                          </span>
-                          <svg
-                            className="w-4 h-4 text-white shrink-0"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="m6 9 6 6 6-6" />
-                          </svg>
-                        </button>
-
-                        {/* Grid of 6 Banks (BNI, BRI, Mandiri, Permata Bank, CIMB Niaga, BSI) */}
-                        <div className="p-3.5 grid grid-cols-2 gap-2.5 bg-white">
-                          {/* 1. BNI */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPaymentMethod("va");
-                              setSelectedVaBank("bni");
-                              setMobilePaymentType("va_bca");
-                            }}
-                            className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
-                              selectedPaymentMethod === "va" && selectedVaBank === "bni"
-                                ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
-                                : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
-                            }`}
-                          >
-                            <img
-                              src="/assets/payment-logos/bni.png"
-                              alt="BNI"
-                              className="h-4.5 w-auto max-w-[84px] object-contain"
-                            />
-                          </button>
-
-                          {/* 2. BANK BRI */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPaymentMethod("va");
-                              setSelectedVaBank("bri");
-                              setMobilePaymentType("va_bca");
-                            }}
-                            className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
-                              selectedPaymentMethod === "va" && selectedVaBank === "bri"
-                                ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
-                                : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
-                            }`}
-                          >
-                            <img
-                              src="/assets/payment-logos/bri.png"
-                              alt="BANK BRI"
-                              className="h-4.5 w-auto max-w-[100px] object-contain"
-                            />
-                          </button>
-
-                          {/* 3. Mandiri */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPaymentMethod("va");
-                              setSelectedVaBank("mandiri");
-                              setMobilePaymentType("va_bca");
-                            }}
-                            className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
-                              selectedPaymentMethod === "va" && selectedVaBank === "mandiri"
-                                ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
-                                : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
-                            }`}
-                          >
-                            <img
-                              src="/assets/payment-logos/mandiri.png"
-                              alt="Mandiri"
-                              className="h-6 w-auto max-w-[100px] object-contain"
-                            />
-                          </button>
-
-                          {/* 4. Permata Bank */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPaymentMethod("va");
-                              setSelectedVaBank("permata");
-                              setMobilePaymentType("va_bca");
-                            }}
-                            className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
-                              selectedPaymentMethod === "va" && selectedVaBank === "permata"
-                                ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
-                                : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
-                            }`}
-                          >
-                            <img
-                              src="/assets/payment-logos/permata.png"
-                              alt="Permata Bank"
-                              className="h-5.5 w-auto max-w-[112px] object-contain"
-                            />
-                          </button>
-
-                          {/* 5. CIMB NIAGA */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPaymentMethod("va");
-                              setSelectedVaBank("cimb");
-                              setMobilePaymentType("va_bca");
-                            }}
-                            className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
-                              selectedPaymentMethod === "va" && selectedVaBank === "cimb"
-                                ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
-                                : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
-                            }`}
-                          >
-                            <span className="inline-flex items-center gap-1.5">
-                              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <rect width="24" height="24" rx="3" fill="#790008" />
-                                <path d="M7 7l6 5-6 5h5l6-5-6-5H7z" fill="#FFFFFF" />
-                              </svg>
-                              <span className="text-[11px] tracking-tight leading-none whitespace-nowrap">
-                                <span className="font-black text-[#790008]">CIMB</span>{" "}
-                                <span className="font-medium text-[#790008]">NIAGA</span>
-                              </span>
-                            </span>
-                          </button>
-
-                          {/* 6. BSI */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPaymentMethod("va");
-                              setSelectedVaBank("bsi");
-                              setMobilePaymentType("va_bca");
-                            }}
-                            className={`h-11 px-2.5 rounded-lg flex items-center justify-center transition-all cursor-pointer active:scale-[0.98] ${
-                              selectedPaymentMethod === "va" && selectedVaBank === "bsi"
-                                ? "bg-blue-50/40 border-2 border-[#1A73E8] shadow-2xs"
-                                : "bg-white border border-slate-300/90 hover:border-[#3B7CE2]"
-                            }`}
-                          >
-                            <span className="inline-flex items-center gap-1">
-                              <span className="relative text-[15px] font-black tracking-tight leading-none text-[#00A39D] pr-1">
-                                BSI
-                                <span className="absolute -top-1 right-0 text-[8px] text-[#F9AD19] leading-none">✦</span>
-                              </span>
-                              <span className="flex flex-col leading-none text-left text-[6px] font-bold text-[#00A39D] uppercase">
-                                <span>BANK SYARIAH</span>
-                                <span>INDONESIA</span>
-                              </span>
-                            </span>
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedPaymentMethod("va");
-                          setVaDropdownOpen(true);
-                        }}
-                        className={`w-full flex items-center justify-between gap-1.5 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
-                          selectedPaymentMethod === "va"
-                            ? "bg-blue-50/25 border-2 border-[#0095FF] shadow-[0_2px_10px_rgba(0,149,255,0.12)]"
-                            : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
-                        }`}
-                      >
-                        <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">
-                          Virtual Account
-                        </span>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <img src="/assets/payment-logos/bni.png" alt="BNI" className="h-3 w-auto object-contain" />
-                          <img src="/assets/payment-logos/bri.png" alt="BANK BRI" className="h-3.5 w-auto object-contain" />
-                          <span className="text-[11.5px] font-bold text-black">+4</span>
-                          <svg className="w-4 h-4 text-black shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="m9 18 6-6-6-6" />
-                          </svg>
-                        </div>
-                      </button>
-                    )}
-
-                    {/* 2. QRIS */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPaymentMethod("qris");
-                        setMobilePaymentType("qris");
-                        setVaDropdownOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
-                        selectedPaymentMethod === "qris"
-                          ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
-                          : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
-                      }`}
-                    >
-                      <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">
-                        QRIS
-                      </span>
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <img src="/assets/payment-logos/qris.png" alt="QRIS" className="h-[19px] w-auto object-contain" />
-                        <span
-                          className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ${
-                            selectedPaymentMethod === "qris"
-                              ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
-                              : "bg-white border-[1.5px] border-slate-300"
-                          }`}
-                        >
-                          {selectedPaymentMethod === "qris" && (
-                            <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                        </span>
-                      </div>
-                    </button>
-
-                    {/* 3. Gopay (gopay + gopaylater) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPaymentMethod("gopay");
-                        setMobilePaymentType("gopay");
-                        setVaDropdownOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
-                        selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet"
-                          ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
-                          : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
-                      }`}
-                    >
-                      <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">
-                        Gopay
-                      </span>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <img
-                          src="/assets/payment-logos/gopay.png"
-                          alt="GoPay"
-                          className="h-4 w-auto object-contain"
-                        />
-                        <img
-                          src="/assets/payment-logos/gopaylater.png"
-                          alt="GoPayLater"
-                          className="h-4.5 w-auto object-contain"
-                        />
-                        <span
-                          className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ml-0.5 ${
-                            selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet"
-                              ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
-                              : "bg-white border-[1.5px] border-slate-300"
-                          }`}
-                        >
-                          {(selectedPaymentMethod === "gopay" || selectedPaymentMethod === "ewallet") && (
-                            <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                        </span>
-                      </div>
-                    </button>
-
-                    {/* 4. Akulaku Paylater */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPaymentMethod("akulaku");
-                        setMobilePaymentType("akulaku");
-                        setVaDropdownOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
-                        selectedPaymentMethod === "akulaku"
-                          ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
-                          : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
-                      }`}
-                    >
-                      <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">
-                        Akulaku Paylater
-                      </span>
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <img
-                          src="/assets/payment-logos/akulaku.png"
-                          alt="Akulaku PayLater"
-                          className="h-6.5 w-auto object-contain"
-                        />
-                        <span
-                          className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ${
-                            selectedPaymentMethod === "akulaku"
-                              ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
-                              : "bg-white border-[1.5px] border-slate-300"
-                          }`}
-                        >
-                          {selectedPaymentMethod === "akulaku" && (
-                            <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                        </span>
-                      </div>
-                    </button>
-                  </div>
-                </div>
                 )}
               </div>
-
-              {/* Desktop Pay Button Row (placed directly under Metode Pembayaran on desktop) */}
-              {!isQrisModalOpen && (
-                <div className="hidden md:block md:col-span-6 md:col-start-7 pt-1">
-                  <button
-                    type="button"
-                    disabled={isPaymentProcessing}
-                    onClick={() => handleExecutePayment(false)}
-                    className="w-full py-3.5 px-6 bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm rounded-2xl shadow-lg shadow-[#1A73E8]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
-                  >
-                    {isPaymentProcessing ? (
-                      <>
-                        <svg
-                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          />
-                        </svg>
-                        <span>Memverifikasi Pembayaran...</span>
-                      </>
-                    ) : (
-                      <>
-                        <svg
-                          className="w-4 h-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>Bayar Sekarang ({formatRupiah(grandTotal)})</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
             </div>
 
-            {/* Floating Bottom Bar (Mobile Full Page - melayang dengan harga di kiri & tombol Lanjutkan di kanan) */}
+            {/* Floating Bottom Bar (Mobile Full Page) */}
             {!isQrisModalOpen && (
-              <div className="md:hidden fixed bottom-3.5 inset-x-3.5 sm:bottom-5 sm:inset-x-4 max-w-md mx-auto z-[60] bg-white/95 backdrop-blur-md border border-slate-300 rounded-2xl px-4.5 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_4px_12px_rgba(15,23,42,0.06)]">
+              <div className="fixed bottom-3.5 inset-x-3.5 sm:bottom-5 sm:inset-x-4 max-w-md mx-auto z-[60] bg-white/95 backdrop-blur-md border border-slate-300 rounded-2xl px-4.5 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_4px_12px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-between gap-2.5 sm:gap-3">
                   <div className="min-w-0 flex-1 overflow-hidden">
                     <span className="text-[11px] font-semibold text-slate-500 block truncate">
@@ -5480,37 +5296,16 @@ export default function UpgradePage() {
                   >
                     {isPaymentProcessing ? (
                       <>
-                        <svg
-                          className="animate-spin h-3.5 w-3.5 text-white"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          />
+                        <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                         </svg>
                         <span>Memproses...</span>
                       </>
                     ) : (
                       <>
                         <span>Lanjutkan</span>
-                        <svg
-                          className="w-3.5 h-3.5"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                        >
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <path d="M5 12h14m-7-7 7 7-7 7" />
                         </svg>
                       </>
