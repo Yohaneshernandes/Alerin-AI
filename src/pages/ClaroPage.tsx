@@ -25514,8 +25514,9 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
     setDeletePassword("");
     setShowDeletePassword(false);
   };
+  const isDeleteTextConfirmed = deleteConfirmText.trim() === "HAPUS";
   const canConfirmDeleteAccount =
-    deleteConfirmText.trim() === "HAPUS" && deletePassword.trim().length > 0;
+    isDeleteTextConfirmed && deletePassword.trim().length > 0;
   const [packageModalOpen, setPackageModalOpen] = useState(false);
   const [managedPackages, setManagedPackages] = useState<ManagedPackageItem[]>(DEFAULT_ACTIVE_PACKAGES);
   const [packageModalFeedback, setPackageModalFeedback] = useState<string | null>(null);
@@ -25929,48 +25930,57 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   type="text"
                   autoComplete="off"
                   value={deleteConfirmText}
-                  onChange={e => setDeleteConfirmText(e.target.value)}
+                  onChange={(e) => {
+                    const nextValue = e.target.value;
+                    setDeleteConfirmText(nextValue);
+                    if (nextValue.trim() !== "HAPUS") {
+                      setDeletePassword("");
+                      setShowDeletePassword(false);
+                    }
+                  }}
                   placeholder="HAPUS"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
                 />
               </div>
 
-              {/* Input Kata Sandi */}
-              <div className="space-y-2">
-                <label htmlFor="delete-account-password-input" className="block text-[13px] font-medium text-slate-700">
-                  Masukkan kata sandi untuk verifikasi:
-                </label>
-                <div className="relative">
-                  <input
-                    id="delete-account-password-input"
-                    type={showDeletePassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    value={deletePassword}
-                    onChange={e => setDeletePassword(e.target.value)}
-                    placeholder="Masukkan kata sandi"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
-                  />
-                  <button
-                    type="button"
-                    aria-label={showDeletePassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                    onClick={() => setShowDeletePassword(prev => !prev)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600 cursor-pointer"
-                  >
-                    {showDeletePassword ? (
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                        <line x1="1" y1="1" x2="23" y2="23" />
-                      </svg>
-                    ) : (
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    )}
-                  </button>
+              {/* Input Kata Sandi (muncul setelah mengetik HAPUS) */}
+              {isDeleteTextConfirmed && (
+                <div className="space-y-2 animate-in fade-in duration-150">
+                  <label htmlFor="delete-account-password-input" className="block text-[13px] font-medium text-slate-700">
+                    Masukkan kata sandi untuk verifikasi:
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="delete-account-password-input"
+                      type={showDeletePassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      value={deletePassword}
+                      onChange={e => setDeletePassword(e.target.value)}
+                      placeholder="Masukkan kata sandi"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showDeletePassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                      onClick={() => setShowDeletePassword(prev => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600 cursor-pointer"
+                    >
+                      {showDeletePassword ? (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                          <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                      ) : (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Footer Aksi */}
