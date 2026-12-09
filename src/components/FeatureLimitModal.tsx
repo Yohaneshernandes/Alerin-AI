@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 
 export type FeatureLimitMode = "gratis" | "plus" | "pro";
@@ -45,6 +45,13 @@ export default function FeatureLimitModal({
 }: FeatureLimitModalProps) {
   const navigate = useNavigate();
   const [limitMode, setLimitMode] = useState<FeatureLimitMode>(initialMode);
+  const [proRenewOpen, setProRenewOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open || limitMode !== "pro") {
+      setProRenewOpen(false);
+    }
+  }, [open, limitMode]);
 
   if (!open) return null;
 
@@ -178,34 +185,89 @@ export default function FeatureLimitModal({
               <button
                 type="button"
                 onClick={() => handleOpenUsage("pro")}
-                className={`cursor-pointer whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                className={`cursor-pointer whitespace-nowrap rounded-xl border px-4 py-2.5 text-sm font-semibold shadow-2xs transition-colors ${
                   isDarkMode
-                    ? "text-slate-200 hover:bg-slate-800"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                    : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
                 }`}
               >
                 Batas Penggunaan
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenPricing("pro");
-                }}
-                className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99]"
-              >
-                Beli Ulang Paket
-              </button>
+              <div className="relative">
+                {proRenewOpen && (
+                  <div
+                    role="menu"
+                    aria-label={`Pilih durasi beli ulang paket Pro ${featureTitle}`}
+                    className={`absolute bottom-full right-0 mb-2 z-20 rounded-2xl border p-1.5 shadow-[0_14px_34px_rgba(15,23,42,0.18)] animate-in fade-in zoom-in-95 duration-150 ${
+                      isDarkMode
+                        ? "border-slate-700 bg-slate-900 text-slate-100"
+                        : "border-slate-200/90 bg-white text-slate-800"
+                    }`}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className={`absolute -bottom-[5px] right-10 h-2.5 w-2.5 rotate-45 border-r border-b ${
+                        isDarkMode
+                          ? "border-slate-700 bg-slate-900"
+                          : "border-slate-200/90 bg-white"
+                      }`}
+                    />
+                    <div className="relative z-10 grid grid-cols-2 gap-1.5 min-w-[164px]">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProRenewOpen(false);
+                          onClose();
+                          navigate(`/upgrade?feature=${featureKey}&tier=pro&dur=7d&checkout=true`);
+                        }}
+                        className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-xs font-bold transition-colors whitespace-nowrap ${
+                          isDarkMode
+                            ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
+                            : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
+                        }`}
+                      >
+                        7 Hari
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProRenewOpen(false);
+                          onClose();
+                          navigate(`/upgrade?feature=${featureKey}&tier=pro&dur=30d&checkout=true`);
+                        }}
+                        className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-xs font-bold transition-colors whitespace-nowrap ${
+                          isDarkMode
+                            ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
+                            : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
+                        }`}
+                      >
+                        1 Bulan
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={proRenewOpen}
+                  onClick={() => setProRenewOpen((prev) => !prev)}
+                  className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99]"
+                >
+                  Beli Ulang Paket
+                </button>
+              </div>
             </>
           ) : (
             <>
               <button
                 type="button"
                 onClick={() => handleOpenUsage("plus")}
-                className={`order-3 cursor-pointer whitespace-nowrap rounded-xl px-3 py-2.5 text-[12px] font-semibold transition-colors sm:order-1 sm:text-[13px] ${
+                className={`order-3 cursor-pointer whitespace-nowrap rounded-xl border px-3 py-2.5 text-[12px] font-semibold shadow-2xs transition-colors sm:order-1 sm:text-[13px] ${
                   isDarkMode
-                    ? "text-slate-200 hover:bg-slate-800"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                    : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
                 }`}
               >
                 Batas Penggunaan
