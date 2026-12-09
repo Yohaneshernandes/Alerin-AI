@@ -12,6 +12,7 @@ import AlerinBusinessModal from "@/components/AlerinBusinessModal";
 import SaranLaporanModal from "@/components/SaranLaporanModal";
 import PasangPintasanModal from "@/components/PasangPintasanModal";
 import AlerinToast from "@/components/AlerinToast";
+import alerinWordmarkImg from "@/imports/AlerinWordmark.png";
 
 // Deterministic QR Code matrix (33x33) untuk tampilan pembayaran QRIS
 const QR_SIZE = 33;
@@ -1580,9 +1581,12 @@ export default function UpgradePage() {
                 alt="Alerin"
                 className="size-9 rounded-full border border-white object-cover shadow-sm group-hover:scale-105 transition-transform"
               />
-              <span className="font-extrabold text-xl tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
-                ALERIN
-              </span>
+              <img
+                src={alerinWordmarkImg}
+                alt="ALERIN"
+                draggable={false}
+                className="h-[20px] w-auto shrink-0 object-contain select-none"
+              />
             </Link>
 
             <button
@@ -1903,7 +1907,12 @@ export default function UpgradePage() {
                   alt="Alerin"
                   className="size-9 rounded-full object-cover shadow-xs border border-white"
                 />
-                <span className="font-bold leading-none font-sans text-lg text-slate-900">ALERIN</span>
+                <img
+                  src={alerinWordmarkImg}
+                  alt="ALERIN"
+                  draggable={false}
+                  className="h-[19px] w-auto shrink-0 object-contain select-none"
+                />
               </div>
               <div className="flex items-center gap-1">
                 <button

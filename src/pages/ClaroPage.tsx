@@ -8,6 +8,7 @@ import claroIconImg from "@/imports/image-2.png";
 import penguinHeadImg from "@/imports/image-2.png";
 import penguinGradImg from "@/imports/image-2.png";
 import aleriniWelcomeImg from "@/imports/WebsiteForClassProgram/eeec25fee4848e457348b9a4e108c0ec19fb79ad.png";
+import alerinWordmarkImg from "@/imports/AlerinWordmark.png";
 import ParafraseFigmaPanel from "@/components/ParafraseFigmaPanel";
 import CariJurnalFigmaPanel from "@/components/CariJurnalFigmaPanel";
 import AlerinSkripsiPanel from "@/components/AlerinSkripsiPanel";
@@ -6609,7 +6610,12 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                 alt="Alerin"
                 className={`${isMobileDrawer ? "size-9" : "size-8"} rounded-full object-cover shadow-xs border ${isDarkTheme ? "border-slate-700" : "border-white"}`}
               />
-              <span className={`font-bold leading-none font-sans ${isMobileDrawer ? "text-lg" : "text-[16px]"} ${isDarkTheme ? "text-white" : "text-slate-900"}`}>ALERIN</span>
+              <img
+                src={alerinWordmarkImg}
+                alt="ALERIN"
+                draggable={false}
+                className={`${isMobileDrawer ? "h-[19px]" : "h-[17px]"} w-auto shrink-0 object-contain select-none ${isDarkTheme ? "brightness-0 invert" : ""}`}
+              />
             </div>
             <div className="flex items-center gap-1">
               <button
@@ -6995,9 +7001,12 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
             </button>
             <div className="flex items-center gap-2">
               <img src="/assets/73c1a.png" alt="Alerin" className="size-8 rounded-full border border-white object-cover shadow-sm" />
-              <div>
-                <p className="font-bold text-[14px] text-slate-900 leading-none">ALERIN</p>
-              </div>
+              <img
+                src={alerinWordmarkImg}
+                alt="ALERIN"
+                draggable={false}
+                className="h-[15px] w-auto shrink-0 object-contain select-none"
+              />
             </div>
           </div>
           <div className="flex items-center gap-1.5">
