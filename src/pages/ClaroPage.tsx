@@ -8088,13 +8088,16 @@ function ChatInputBox({
   const [canExpand, setCanExpand] = useState(false);
   const [isFullscreenInput, setIsFullscreenInput] = useState(false);
   const [limitBannerMode, setLimitBannerMode] = useState<ChatLimitBannerMode>(null);
-  const [proRenewMenuOpen, setProRenewMenuOpen] = useState(false);
-  const [proRenewMenuPos, setProRenewMenuPos] = useState<{ bottom: number; left: number; arrowLeft: number } | null>(null);
-  const proRenewBtnRef = useRef<HTMLButtonElement>(null);
-  const proRenewMenuRef = useRef<HTMLDivElement>(null);
+  const [limitDurationMenu, setLimitDurationMenu] = useState<{
+    key: "pro-renew" | "plus-upgrade" | "plus-renew";
+    tier: "plus" | "pro";
+  } | null>(null);
+  const [limitDurationMenuPos, setLimitDurationMenuPos] = useState<{ bottom: number; left: number; arrowLeft: number } | null>(null);
+  const limitDurationBtnRef = useRef<HTMLButtonElement | null>(null);
+  const limitDurationMenuRef = useRef<HTMLDivElement>(null);
 
-  const updateProRenewMenuPos = useCallback(() => {
-    const btn = proRenewBtnRef.current;
+  const updateLimitDurationMenuPos = useCallback(() => {
+    const btn = limitDurationBtnRef.current;
     if (!btn || typeof window === "undefined") return;
     const rect = btn.getBoundingClientRect();
     const menuWidth = 176;
@@ -8102,35 +8105,47 @@ function ChatInputBox({
     const center = rect.left + rect.width / 2;
     const left = Math.max(12, Math.min(center - menuWidth / 2, vw - menuWidth - 12));
     const arrowLeft = Math.max(20, Math.min(center - left, menuWidth - 20));
-    setProRenewMenuPos({
+    setLimitDurationMenuPos({
       bottom: Math.max(12, window.innerHeight - rect.top + 8),
       left,
       arrowLeft,
     });
   }, []);
 
-  useEffect(() => {
-    if (limitBannerMode !== "pro") {
-      setProRenewMenuOpen(false);
+  const toggleLimitDurationMenu = (
+    key: "pro-renew" | "plus-upgrade" | "plus-renew",
+    tier: "plus" | "pro",
+    btn: HTMLButtonElement
+  ) => {
+    if (limitDurationMenu?.key === key) {
+      setLimitDurationMenu(null);
+      return;
     }
+    limitDurationBtnRef.current = btn;
+    updateLimitDurationMenuPos();
+    setLimitDurationMenu({ key, tier });
+  };
+
+  useEffect(() => {
+    setLimitDurationMenu(null);
   }, [limitBannerMode]);
 
   useEffect(() => {
-    if (!proRenewMenuOpen) return;
+    if (!limitDurationMenu) return;
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node | null;
       if (
-        proRenewBtnRef.current?.contains(target) ||
-        proRenewMenuRef.current?.contains(target)
+        limitDurationBtnRef.current?.contains(target) ||
+        limitDurationMenuRef.current?.contains(target)
       ) {
         return;
       }
-      setProRenewMenuOpen(false);
+      setLimitDurationMenu(null);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setProRenewMenuOpen(false);
+      if (event.key === "Escape") setLimitDurationMenu(null);
     };
-    const handleResize = () => updateProRenewMenuPos();
+    const handleResize = () => updateLimitDurationMenuPos();
     window.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("resize", handleResize);
@@ -8139,7 +8154,7 @@ function ChatInputBox({
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleResize);
     };
-  }, [proRenewMenuOpen, updateProRenewMenuPos]);
+  }, [limitDurationMenu, updateLimitDurationMenuPos]);
 
   useEffect(() => {
     const handleLimitReached = (e: Event) => {
@@ -8628,7 +8643,11 @@ function ChatInputBox({
             </div>
 
             <div
-              className="flex flex-nowrap items-center gap-1 overflow-x-auto sm:gap-2 lg:overflow-visible lg:shrink-0"
+              className={`flex ${
+                limitBannerMode === "plus"
+                  ? "flex-col items-start gap-1.5 lg:flex-row lg:items-center lg:gap-2"
+                  : "flex-nowrap items-center gap-1.5 overflow-x-auto sm:gap-2 lg:overflow-visible"
+              } lg:shrink-0`}
               style={{ scrollbarWidth: "none" }}
             >
               {limitBannerMode === "gratis" ? (
@@ -8644,7 +8663,7 @@ function ChatInputBox({
                   <button
                     type="button"
                     onClick={() => {
-                      setProRenewMenuOpen(false);
+                      setLimitDurationMenu(null);
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "pro" } }));
                     }}
                     className={`shrink-0 cursor-pointer rounded-full border px-3 py-2 text-[11.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap ${
@@ -8656,94 +8675,24 @@ function ChatInputBox({
                     Batas Penggunaan
                   </button>
                   <button
-                    ref={proRenewBtnRef}
                     type="button"
                     aria-haspopup="menu"
-                    aria-expanded={proRenewMenuOpen}
-                    onClick={() => {
-                      setProRenewMenuOpen((prev) => {
-                        const next = !prev;
-                        if (next) updateProRenewMenuPos();
-                        return next;
-                      });
-                    }}
+                    aria-expanded={limitDurationMenu?.key === "pro-renew"}
+                    onClick={(e) => toggleLimitDurationMenu("pro-renew", "pro", e.currentTarget)}
                     className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-4 py-2 text-[11.5px] sm:text-[12px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
                   >
                     Beli Ulang Paket
                   </button>
-                  {proRenewMenuOpen &&
-                    proRenewMenuPos &&
-                    typeof document !== "undefined" &&
-                    createPortal(
-                      <div
-                        ref={proRenewMenuRef}
-                        role="menu"
-                        aria-label="Pilih durasi beli ulang paket Pro"
-                        style={{
-                          position: "fixed",
-                          bottom: `${proRenewMenuPos.bottom}px`,
-                          left: `${proRenewMenuPos.left}px`,
-                          width: "176px",
-                        }}
-                        className={`z-[1200] rounded-2xl border p-1.5 shadow-[0_14px_34px_rgba(15,23,42,0.18)] animate-[gemini-fade-in_0.14s_ease-out] ${
-                          isDark
-                            ? "border-slate-700 bg-slate-900 text-slate-100"
-                            : "border-slate-200/90 bg-white text-slate-800"
-                        }`}
-                      >
-                        <div
-                          aria-hidden="true"
-                          style={{ left: `${proRenewMenuPos.arrowLeft - 5}px` }}
-                          className={`absolute -bottom-[5px] h-2.5 w-2.5 rotate-45 border-r border-b ${
-                            isDark
-                              ? "border-slate-700 bg-slate-900"
-                              : "border-slate-200/90 bg-white"
-                          }`}
-                        />
-                        <div className="relative z-10 grid grid-cols-2 gap-1.5">
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setProRenewMenuOpen(false);
-                              navigate("/upgrade?feature=chat&tier=pro&dur=7d&checkout=true");
-                            }}
-                            className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-[12px] font-bold transition-colors whitespace-nowrap ${
-                              isDark
-                                ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
-                                : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
-                            }`}
-                          >
-                            7 Hari
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setProRenewMenuOpen(false);
-                              navigate("/upgrade?feature=chat&tier=pro&dur=30d&checkout=true");
-                            }}
-                            className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-[12px] font-bold transition-colors whitespace-nowrap ${
-                              isDark
-                                ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
-                                : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
-                            }`}
-                          >
-                            1 Bulan
-                          </button>
-                        </div>
-                      </div>,
-                      document.body
-                    )}
                 </>
               ) : (
                 <>
                   <button
                     type="button"
                     onClick={() => {
+                      setLimitDurationMenu(null);
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "plus" } }));
                     }}
-                    className={`shrink-0 cursor-pointer rounded-full border px-2 sm:px-3 py-1.5 sm:py-2 text-[10.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 sm:py-2 text-[11.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap ${
                       isDark
                         ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
                         : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
@@ -8751,26 +8700,98 @@ function ChatInputBox({
                   >
                     Batas Penggunaan
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/upgrade?feature=chat&tier=pro&checkout=true")}
-                    className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-2 sm:px-3 py-1.5 sm:py-2 text-[10.5px] sm:text-[12px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
-                  >
-                    Upgrade ke Pro
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/upgrade?feature=chat&tier=plus&checkout=true")}
-                    className={`shrink-0 cursor-pointer rounded-full border px-2 sm:px-3 py-1.5 sm:py-2 text-[10.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap ${
-                      isDark
-                        ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
-                        : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
-                    }`}
-                  >
-                    Beli Ulang Paket Plus
-                  </button>
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={limitDurationMenu?.key === "plus-upgrade"}
+                      onClick={(e) => toggleLimitDurationMenu("plus-upgrade", "pro", e.currentTarget)}
+                      className="shrink-0 cursor-pointer rounded-full bg-[#1A73E8] px-3 py-1.5 sm:py-2 text-[11.5px] sm:text-[12px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#1557b0] whitespace-nowrap"
+                    >
+                      Upgrade ke Pro
+                    </button>
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={limitDurationMenu?.key === "plus-renew"}
+                      onClick={(e) => toggleLimitDurationMenu("plus-renew", "plus", e.currentTarget)}
+                      className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 sm:py-2 text-[11.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap ${
+                        isDark
+                          ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
+                          : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
+                      }`}
+                    >
+                      Beli Ulang Paket Plus
+                    </button>
+                  </div>
                 </>
               )}
+              {limitDurationMenu &&
+                limitDurationMenuPos &&
+                typeof document !== "undefined" &&
+                createPortal(
+                  <div
+                    ref={limitDurationMenuRef}
+                    role="menu"
+                    aria-label="Pilih durasi paket"
+                    style={{
+                      position: "fixed",
+                      bottom: `${limitDurationMenuPos.bottom}px`,
+                      left: `${limitDurationMenuPos.left}px`,
+                      width: "176px",
+                    }}
+                    className={`z-[1200] rounded-2xl border p-1.5 shadow-[0_14px_34px_rgba(15,23,42,0.18)] animate-[gemini-fade-in_0.14s_ease-out] ${
+                      isDark
+                        ? "border-slate-700 bg-slate-900 text-slate-100"
+                        : "border-slate-200/90 bg-white text-slate-800"
+                    }`}
+                  >
+                    <div
+                      aria-hidden="true"
+                      style={{ left: `${limitDurationMenuPos.arrowLeft - 5}px` }}
+                      className={`absolute -bottom-[5px] h-2.5 w-2.5 rotate-45 border-r border-b ${
+                        isDark
+                          ? "border-slate-700 bg-slate-900"
+                          : "border-slate-200/90 bg-white"
+                      }`}
+                    />
+                    <div className="relative z-10 grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          const targetTier = limitDurationMenu.tier;
+                          setLimitDurationMenu(null);
+                          navigate(`/upgrade?feature=chat&tier=${targetTier}&dur=7d&checkout=true`);
+                        }}
+                        className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-[12px] font-bold transition-colors whitespace-nowrap ${
+                          isDark
+                            ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
+                            : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
+                        }`}
+                      >
+                        7 Hari
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          const targetTier = limitDurationMenu.tier;
+                          setLimitDurationMenu(null);
+                          navigate(`/upgrade?feature=chat&tier=${targetTier}&dur=30d&checkout=true`);
+                        }}
+                        className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-[12px] font-bold transition-colors whitespace-nowrap ${
+                          isDark
+                            ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
+                            : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
+                        }`}
+                      >
+                        1 Bulan
+                      </button>
+                    </div>
+                  </div>,
+                  document.body
+                )}
               <button
                 type="button"
                 onClick={() => setLimitBannerMode(null)}

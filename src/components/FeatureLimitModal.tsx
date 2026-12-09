@@ -45,15 +45,84 @@ export default function FeatureLimitModal({
 }: FeatureLimitModalProps) {
   const navigate = useNavigate();
   const [limitMode, setLimitMode] = useState<FeatureLimitMode>(initialMode);
-  const [proRenewOpen, setProRenewOpen] = useState(false);
+  const [durationMenuKey, setDurationMenuKey] = useState<"pro-renew" | "plus-upgrade" | "plus-renew" | null>(null);
 
   useEffect(() => {
-    if (!open || limitMode !== "pro") {
-      setProRenewOpen(false);
-    }
+    setDurationMenuKey(null);
   }, [open, limitMode]);
 
   if (!open) return null;
+
+  const renderDurationPopover = (
+    key: "pro-renew" | "plus-upgrade" | "plus-renew",
+    tier: "plus" | "pro",
+    align: "right" | "center" = "right"
+  ) => {
+    if (durationMenuKey !== key) return null;
+    const alignClass =
+      align === "center"
+        ? "left-1/2 -translate-x-1/2"
+        : "right-0";
+    const arrowAlignClass =
+      align === "center"
+        ? "left-1/2 -translate-x-1/2"
+        : "right-10";
+
+    return (
+      <div
+        role="menu"
+        aria-label={`Pilih durasi ${featureTitle}`}
+        className={`absolute bottom-full ${alignClass} mb-2 z-20 rounded-2xl border p-1.5 shadow-[0_14px_34px_rgba(15,23,42,0.18)] animate-in fade-in zoom-in-95 duration-150 ${
+          isDarkMode
+            ? "border-slate-700 bg-slate-900 text-slate-100"
+            : "border-slate-200/90 bg-white text-slate-800"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className={`absolute -bottom-[5px] ${arrowAlignClass} h-2.5 w-2.5 rotate-45 border-r border-b ${
+            isDarkMode
+              ? "border-slate-700 bg-slate-900"
+              : "border-slate-200/90 bg-white"
+          }`}
+        />
+        <div className="relative z-10 grid grid-cols-2 gap-1.5 min-w-[164px]">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setDurationMenuKey(null);
+              onClose();
+              navigate(`/upgrade?feature=${featureKey}&tier=${tier}&dur=7d&checkout=true`);
+            }}
+            className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-xs font-bold transition-colors whitespace-nowrap ${
+              isDarkMode
+                ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
+                : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
+            }`}
+          >
+            7 Hari
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setDurationMenuKey(null);
+              onClose();
+              navigate(`/upgrade?feature=${featureKey}&tier=${tier}&dur=30d&checkout=true`);
+            }}
+            className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-xs font-bold transition-colors whitespace-nowrap ${
+              isDarkMode
+                ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
+                : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
+            }`}
+          >
+            1 Bulan
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   const content = copyByMode[limitMode];
   const cycleLimitMode = () => {
@@ -194,65 +263,12 @@ export default function FeatureLimitModal({
                 Batas Penggunaan
               </button>
               <div className="relative">
-                {proRenewOpen && (
-                  <div
-                    role="menu"
-                    aria-label={`Pilih durasi beli ulang paket Pro ${featureTitle}`}
-                    className={`absolute bottom-full right-0 mb-2 z-20 rounded-2xl border p-1.5 shadow-[0_14px_34px_rgba(15,23,42,0.18)] animate-in fade-in zoom-in-95 duration-150 ${
-                      isDarkMode
-                        ? "border-slate-700 bg-slate-900 text-slate-100"
-                        : "border-slate-200/90 bg-white text-slate-800"
-                    }`}
-                  >
-                    <div
-                      aria-hidden="true"
-                      className={`absolute -bottom-[5px] right-10 h-2.5 w-2.5 rotate-45 border-r border-b ${
-                        isDarkMode
-                          ? "border-slate-700 bg-slate-900"
-                          : "border-slate-200/90 bg-white"
-                      }`}
-                    />
-                    <div className="relative z-10 grid grid-cols-2 gap-1.5 min-w-[164px]">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setProRenewOpen(false);
-                          onClose();
-                          navigate(`/upgrade?feature=${featureKey}&tier=pro&dur=7d&checkout=true`);
-                        }}
-                        className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-xs font-bold transition-colors whitespace-nowrap ${
-                          isDarkMode
-                            ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
-                            : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
-                        }`}
-                      >
-                        7 Hari
-                      </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setProRenewOpen(false);
-                          onClose();
-                          navigate(`/upgrade?feature=${featureKey}&tier=pro&dur=30d&checkout=true`);
-                        }}
-                        className={`cursor-pointer rounded-xl px-2.5 py-2 text-center text-xs font-bold transition-colors whitespace-nowrap ${
-                          isDarkMode
-                            ? "bg-slate-800 text-slate-100 hover:bg-[#1A73E8] hover:text-white"
-                            : "bg-slate-50 text-slate-800 hover:bg-[#eff6ff] hover:text-[#1A73E8]"
-                        }`}
-                      >
-                        1 Bulan
-                      </button>
-                    </div>
-                  </div>
-                )}
+                {renderDurationPopover("pro-renew", "pro", "right")}
                 <button
                   type="button"
                   aria-haspopup="menu"
-                  aria-expanded={proRenewOpen}
-                  onClick={() => setProRenewOpen((prev) => !prev)}
+                  aria-expanded={durationMenuKey === "pro-renew"}
+                  onClick={() => setDurationMenuKey((prev) => (prev === "pro-renew" ? null : "pro-renew"))}
                   className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99]"
                 >
                   Beli Ulang Paket
@@ -263,7 +279,10 @@ export default function FeatureLimitModal({
             <>
               <button
                 type="button"
-                onClick={() => handleOpenUsage("plus")}
+                onClick={() => {
+                  setDurationMenuKey(null);
+                  handleOpenUsage("plus");
+                }}
                 className={`order-3 cursor-pointer whitespace-nowrap rounded-xl border px-3 py-2.5 text-[12px] font-semibold shadow-2xs transition-colors sm:order-1 sm:text-[13px] ${
                   isDarkMode
                     ? "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
@@ -272,30 +291,38 @@ export default function FeatureLimitModal({
               >
                 Batas Penggunaan
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  navigate(`/upgrade?feature=${featureKey}&tier=pro&checkout=true`);
-                }}
-                className="order-2 cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99] sm:px-4 sm:text-[13px]"
-              >
-                Upgrade ke Pro
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  navigate(`/upgrade?feature=${featureKey}&tier=plus&checkout=true`);
-                }}
-                className={`order-1 cursor-pointer whitespace-nowrap rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition-colors sm:order-3 sm:px-4 sm:text-[13px] ${
-                  isDarkMode
-                    ? "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
-                    : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
-                }`}
-              >
-                Beli Ulang Paket Plus
-              </button>
+              <div className="relative order-2">
+                {renderDurationPopover("plus-upgrade", "pro", "center")}
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={durationMenuKey === "plus-upgrade"}
+                  onClick={() =>
+                    setDurationMenuKey((prev) => (prev === "plus-upgrade" ? null : "plus-upgrade"))
+                  }
+                  className="cursor-pointer whitespace-nowrap rounded-xl bg-[#1A73E8] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-[#1557b0] active:scale-[0.99] sm:px-4 sm:text-[13px]"
+                >
+                  Upgrade ke Pro
+                </button>
+              </div>
+              <div className="relative order-1 sm:order-3">
+                {renderDurationPopover("plus-renew", "plus", "right")}
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={durationMenuKey === "plus-renew"}
+                  onClick={() =>
+                    setDurationMenuKey((prev) => (prev === "plus-renew" ? null : "plus-renew"))
+                  }
+                  className={`cursor-pointer whitespace-nowrap rounded-xl border px-3 py-2.5 text-[12px] font-semibold shadow-2xs transition-colors sm:px-4 sm:text-[13px] ${
+                    isDarkMode
+                      ? "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                      : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                  }`}
+                >
+                  Beli Ulang Paket Plus
+                </button>
+              </div>
             </>
           )}
         </div>
