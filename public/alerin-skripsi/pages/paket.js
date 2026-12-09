@@ -1,13 +1,33 @@
 'use strict';
 /* Halaman & Modal paket Alerin Skripsi. */
 
+const SKRIPSI_PLAN_PRICES = {
+  '7d': {
+    plus: { amount: 'Rp35.000', suffix: '/7 hari' },
+    pro: { amount: 'Rp47.000', suffix: '/7 hari' },
+  },
+  '30d': {
+    plus: { amount: 'Rp79.000', suffix: '/bulan' },
+    pro: { amount: 'Rp107.000', suffix: '/bulan' },
+  },
+};
+
+function renderPlanPriceMarkup(planKey, dur) {
+  if (planKey === 'gratis') {
+    return '<span class="b18-plan-price-amount">Gratis</span>';
+  }
+  const priceObj = (SKRIPSI_PLAN_PRICES[dur] || SKRIPSI_PLAN_PRICES['30d'])[planKey];
+  return `<span class="b18-plan-price-amount">${priceObj.amount}</span><span class="b18-plan-price-suffix">${priceObj.suffix}</span>`;
+}
+
 function planModal() {
   lastFocus = document.activeElement;
   modalDirty = false;
   const initialTab = 'gratis';
+  const initialDuration = '30d';
   $('#overlay-root').innerHTML = `
     <div class="overlay b18-plan-overlay" data-overlay="true">
-      <div class="b18-plan-dialog" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" data-active-tab="${initialTab}">
+      <div class="b18-plan-dialog" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" data-active-tab="${initialTab}" data-duration="${initialDuration}">
         <button type="button" class="b18-plan-close-btn" data-action="close-modal" aria-label="Tutup jendela">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -25,6 +45,15 @@ function planModal() {
           </header>
 
           <div class="b18-plan-body">
+            <div class="b18-plan-duration-tabs" role="tablist" aria-label="Pilih durasi paket">
+              <button type="button" class="b18-plan-duration-btn ${initialDuration === '7d' ? 'active' : ''}" data-action="select-plan-duration:7d" data-duration-tab="7d" role="tab" aria-selected="${initialDuration === '7d'}">
+                7 Hari
+              </button>
+              <button type="button" class="b18-plan-duration-btn ${initialDuration === '30d' ? 'active' : ''}" data-action="select-plan-duration:30d" data-duration-tab="30d" role="tab" aria-selected="${initialDuration === '30d'}">
+                1 Bulan
+              </button>
+            </div>
+
             <!-- Mobile-only Tabs (tersembunyi di desktop) -->
             <div class="b18-plan-tabs" role="tablist" aria-label="Pilih Paket">
               <button type="button" class="b18-plan-tab-btn ${initialTab === 'gratis' ? 'active' : ''}" data-action="select-plan-tab:gratis" data-tab="gratis" role="tab" aria-selected="${initialTab === 'gratis'}">
@@ -48,6 +77,7 @@ function planModal() {
                   <span class="b18-plan-card-eyebrow">LANGKAH PERTAMA</span>
                   <h3 class="b18-plan-card-name">Gratis</h3>
                   <p class="b18-plan-card-desc">Kenali arah dan cara kerja Alerin.</p>
+                  <div class="b18-plan-price-row" data-plan-price="gratis">${renderPlanPriceMarkup('gratis', initialDuration)}</div>
                 </div>
 
                 <div class="b18-plan-divider"></div>
@@ -110,6 +140,7 @@ function planModal() {
                   <span class="b18-plan-card-eyebrow">PROGRES RUTIN</span>
                   <h3 class="b18-plan-card-name">Plus</h3>
                   <p class="b18-plan-card-desc">Lebih leluasa untuk pemeriksaan berkala.</p>
+                  <div class="b18-plan-price-row" data-plan-price="plus">${renderPlanPriceMarkup('plus', initialDuration)}</div>
                 </div>
 
                 <div class="b18-plan-divider"></div>
@@ -172,6 +203,7 @@ function planModal() {
                   <span class="b18-plan-card-eyebrow b18-plan-card-eyebrow-pro">RISET LEBIH INTENSIF</span>
                   <h3 class="b18-plan-card-name">Pro</h3>
                   <p class="b18-plan-card-desc">Cakupan lebih dalam untuk revisi dan<br>hubungan antarbab.</p>
+                  <div class="b18-plan-price-row" data-plan-price="pro">${renderPlanPriceMarkup('pro', initialDuration)}</div>
                 </div>
 
                 <div class="b18-plan-divider b18-plan-divider-pro"></div>
@@ -256,12 +288,29 @@ Object.assign(ACTIONS, {
       b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
     });
   },
+  'select-plan-duration': arg => {
+    const dialog = $('#overlay-root .b18-plan-dialog');
+    if (!dialog) return;
+    const dur = arg === '7d' ? '7d' : '30d';
+    dialog.setAttribute('data-duration', dur);
+    dialog.querySelectorAll('.b18-plan-duration-btn').forEach(b => {
+      const isMatch = b.getAttribute('data-duration-tab') === dur;
+      b.classList.toggle('active', isMatch);
+      b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+    ['plus', 'pro'].forEach(planKey => {
+      const el = dialog.querySelector(`[data-plan-price="${planKey}"]`);
+      if (el) el.innerHTML = renderPlanPriceMarkup(planKey, dur);
+    });
+  },
   'open-plan-modal': () => planModal(),
   'plan-modal': () => planModal(),
   'upgrade-plan': arg => {
     const tier = String(arg).toLowerCase() === 'pro' ? 'pro' : 'plus';
+    const dialog = $('#overlay-root .b18-plan-dialog');
+    const duration = dialog?.getAttribute('data-duration') === '7d' ? '7d' : '30d';
     if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'openUpgrade', feature: 'skripsi', tier, checkout: true }, '*');
+      window.parent.postMessage({ type: 'openUpgrade', feature: 'skripsi', tier, duration, checkout: true }, '*');
       closeModal(true);
       return;
     }

@@ -32,7 +32,7 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
-  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261209p1`);
+  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261209p2`);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -45,7 +45,8 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
         setLimitModalOpen(true);
       } else if (event.data === "openUpgrade" || event.data?.type === "openUpgrade" || event.data?.action === "upgrade") {
         const tier = event.data?.tier === "pro" ? "pro" : "plus";
-        navigate(`/upgrade?feature=skripsi&tier=${tier}&checkout=true`);
+        const duration = event.data?.duration === "7d" ? "7d" : "30d";
+        navigate(`/upgrade?feature=skripsi&tier=${tier}&duration=${duration}&checkout=true`);
       }
     };
     window.addEventListener("message", handleMessage);

@@ -7077,6 +7077,84 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .dark .b18-plan-divider-pro {
   background: #1e3a5f !important;
 }
+
+/* Duration Switcher (7 Hari / 1 Bulan) & Price Row */
+.b18-plan-duration-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100% !important;
+  max-width: 340px !important;
+  padding: 4px !important;
+  background: #F1F5F9 !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  box-sizing: border-box !important;
+}
+.b18-plan-duration-btn {
+  padding: 7px 12px !important;
+  border-radius: 8px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #64748B !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 16px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+.b18-plan-duration-btn:hover {
+  color: #0F172A !important;
+}
+.b18-plan-duration-btn.active {
+  background: #ffffff !important;
+  color: #0F172A !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+}
+.b18-plan-price-row {
+  margin-top: 8px !important;
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+}
+.b18-plan-price-amount {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 22px !important;
+  color: #0F172A !important;
+}
+.b18-plan-price-suffix {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: #64748B !important;
+  margin-left: 1px !important;
+}
+.dark .b18-plan-duration-tabs {
+  background: #152238 !important;
+  border-color: #24364e !important;
+}
+.dark .b18-plan-duration-btn {
+  color: #94a3b8 !important;
+}
+.dark .b18-plan-duration-btn:hover {
+  color: #e2e8f0 !important;
+}
+.dark .b18-plan-duration-btn.active {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+}
+.dark .b18-plan-price-amount {
+  color: #f8fafc !important;
+}
+.dark .b18-plan-price-suffix {
+  color: #94a3b8 !important;
+}
 .dark .b18-plan-btn-current {
   background: rgba(24, 109, 216, 0.20) !important;
   outline-color: #186DD8 !important;
@@ -7177,9 +7255,20 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     display: flex !important;
     flex-direction: column !important;
     padding: 15px 15px 20px 15px !important;
-    gap: 16px !important;
+    gap: 12px !important;
     width: 100% !important;
     box-sizing: border-box !important;
+  }
+  .b18-plan-duration-tabs {
+    max-width: 100% !important;
+  }
+  .b18-plan-duration-btn {
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+  }
+  .b18-plan-price-amount {
+    font-size: 17px !important;
+    line-height: 21px !important;
   }
   .b18-plan-tabs {
     display: inline-flex !important;
@@ -7236,16 +7325,18 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   }
   .b18-plan-card {
     display: none !important;
+    flex: none !important;
     width: 100% !important;
-    min-height: 395px !important;
-    padding: 20px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 16px !important;
     background: #ffffff !important;
     border-radius: 16px !important;
     outline: 1px #DCE4EF solid !important;
     outline-offset: -1px !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
-    gap: 10px !important;
+    gap: 8px !important;
     box-sizing: border-box !important;
   }
   .b18-plan-dialog[data-active-tab="gratis"] .b18-plan-card-gratis,
@@ -7271,16 +7362,16 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     font-size: 12px !important;
     line-height: 16px !important;
     min-height: 16px !important;
-    padding-bottom: 4px !important;
+    padding-bottom: 2px !important;
   }
   .b18-plan-divider {
-    margin: 12px 0 !important;
+    margin: 8px 0 !important;
   }
   .b18-plan-features {
-    gap: 10px !important;
+    gap: 8px !important;
   }
   .b18-plan-card-action {
-    padding-top: 15px !important;
+    padding-top: 12px !important;
     margin-top: auto !important;
   }
   .b18-plan-btn-current {
