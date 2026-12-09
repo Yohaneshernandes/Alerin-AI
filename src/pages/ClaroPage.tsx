@@ -25505,6 +25505,17 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [deleteAccountModalOpen, setDeleteAccountModalOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
+
+  const closeDeleteAccountModal = () => {
+    setDeleteAccountModalOpen(false);
+    setDeleteConfirmText("");
+    setDeletePassword("");
+    setShowDeletePassword(false);
+  };
+  const canConfirmDeleteAccount =
+    deleteConfirmText.trim() === "HAPUS" && deletePassword.trim().length > 0;
   const [packageModalOpen, setPackageModalOpen] = useState(false);
   const [managedPackages, setManagedPackages] = useState<ManagedPackageItem[]>(DEFAULT_ACTIVE_PACKAGES);
   const [packageModalFeedback, setPackageModalFeedback] = useState<string | null>(null);
@@ -25845,10 +25856,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
           aria-modal="true"
           aria-labelledby="delete-account-dialog-title"
           onMouseDown={event => {
-            if (event.target === event.currentTarget) {
-              setDeleteAccountModalOpen(false);
-              setDeleteConfirmText("");
-            }
+            if (event.target === event.currentTarget) closeDeleteAccountModal();
           }}
         >
           <div className="relative flex max-h-[90dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl animate-in zoom-in-95 duration-150">
@@ -25869,10 +25877,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
               <button
                 type="button"
                 aria-label="Tutup pop up hapus akun"
-                onClick={() => {
-                  setDeleteAccountModalOpen(false);
-                  setDeleteConfirmText("");
-                }}
+                onClick={closeDeleteAccountModal}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
               >
                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
@@ -25899,7 +25904,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                 <li className="flex items-start gap-2.5">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1A73E8]" />
                   <span>
-                    Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi <strong className="font-semibold text-slate-900">CS Minma di WhatsApp 0812-3436-1959</strong> jika ingin membatalkan sebelum 30 hari berakhir).
+                    Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi <strong className="font-semibold text-slate-900">email support@alerin.id</strong> jika ingin membatalkan sebelum 30 hari berakhir).
                   </span>
                 </li>
               </ul>
@@ -25914,7 +25919,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                 </p>
               </div>
 
-              {/* Input Konfirmasi */}
+              {/* Input Konfirmasi HAPUS */}
               <div className="space-y-2 pt-0.5">
                 <label htmlFor="delete-account-confirm-input" className="block text-[13px] font-medium text-slate-700">
                   Ketik <span className="font-bold text-[#1A73E8]">HAPUS</span> untuk mengonfirmasi:
@@ -25929,31 +25934,64 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
                 />
               </div>
+
+              {/* Input Kata Sandi */}
+              <div className="space-y-2">
+                <label htmlFor="delete-account-password-input" className="block text-[13px] font-medium text-slate-700">
+                  Masukkan kata sandi untuk verifikasi:
+                </label>
+                <div className="relative">
+                  <input
+                    id="delete-account-password-input"
+                    type={showDeletePassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={deletePassword}
+                    onChange={e => setDeletePassword(e.target.value)}
+                    placeholder="Masukkan kata sandi"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showDeletePassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                    onClick={() => setShowDeletePassword(prev => !prev)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showDeletePassword ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Footer Aksi */}
             <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-slate-100 bg-white px-6 pb-5 pt-3.5">
               <button
                 type="button"
-                onClick={() => {
-                  setDeleteAccountModalOpen(false);
-                  setDeleteConfirmText("");
-                }}
+                onClick={closeDeleteAccountModal}
                 className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
                 Batal
               </button>
               <button
                 type="button"
-                disabled={deleteConfirmText.trim() !== "HAPUS"}
+                disabled={!canConfirmDeleteAccount}
                 onClick={() => {
-                  setDeleteAccountModalOpen(false);
-                  setDeleteConfirmText("");
+                  closeDeleteAccountModal();
                   setNotice("Simulasi penghapusan akun berhasil. Akun dinonaktifkan selama 30 hari.");
                   window.setTimeout(() => setNotice(""), 2600);
                 }}
                 className={`rounded-xl px-4 py-3 text-sm font-bold text-white transition-all ${
-                  deleteConfirmText.trim() === "HAPUS"
+                  canConfirmDeleteAccount
                     ? "cursor-pointer bg-[#1A73E8] shadow-xs hover:bg-[#1557b0] active:scale-[0.99]"
                     : "cursor-not-allowed bg-[#93c5fd]"
                 }`}
@@ -27522,6 +27560,8 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                     type="button"
                     onClick={() => {
                       setDeleteConfirmText("");
+                      setDeletePassword("");
+                      setShowDeletePassword(false);
                       setDeleteAccountModalOpen(true);
                     }}
                     className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-sm font-bold text-[#1A73E8] border border-blue-100 bg-white hover:bg-blue-50 transition-colors cursor-pointer"
