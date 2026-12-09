@@ -1376,7 +1376,7 @@ const JURNAL_LIMIT_COPY: FeatureLimitCopy = {
     tierLabel: "Gratis",
     title: "Batas Paket Gratis Tercapai",
     description:
-      "Yah, kuota penggunaan paket Alerin Jurnal Gratis kamu sudah mencapai batas (0% tersisa). Untuk melanjutkan pencarian referensi dan membuka akses penuh fitur riset, silakan pilih Upgrade Paket Plus/Pro.",
+      "Yah, kuota penggunaan paket Alerin Jurnal Gratis kamu sudah mencapai batas (0% tersisa). Untuk melanjutkan pencarian referensi dan membuka akses penuh jurnal, silakan pilih Upgrade Paket Plus/Pro.",
   },
   plus: {
     tierLabel: "Plus",
