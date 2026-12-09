@@ -6614,7 +6614,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                 src={alerinWordmarkImg}
                 alt="ALERIN"
                 draggable={false}
-                className={`${isMobileDrawer ? "h-[19px]" : "h-[17px]"} w-auto shrink-0 object-contain select-none ${isDarkTheme ? "brightness-0 invert" : ""}`}
+                className={`${isMobileDrawer ? "h-[16px]" : "h-[14px]"} w-auto shrink-0 object-contain select-none ${isDarkTheme ? "brightness-0 invert" : ""}`}
               />
             </div>
             <div className="flex items-center gap-1">
@@ -7005,7 +7005,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                 src={alerinWordmarkImg}
                 alt="ALERIN"
                 draggable={false}
-                className="h-[15px] w-auto shrink-0 object-contain select-none"
+                className="h-[13px] w-auto shrink-0 object-contain select-none"
               />
             </div>
           </div>

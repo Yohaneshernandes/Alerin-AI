@@ -1585,7 +1585,7 @@ export default function UpgradePage() {
                 src={alerinWordmarkImg}
                 alt="ALERIN"
                 draggable={false}
-                className="h-[20px] w-auto shrink-0 object-contain select-none"
+                className="h-[17px] w-auto shrink-0 object-contain select-none"
               />
             </Link>
 
@@ -1911,7 +1911,7 @@ export default function UpgradePage() {
                   src={alerinWordmarkImg}
                   alt="ALERIN"
                   draggable={false}
-                  className="h-[19px] w-auto shrink-0 object-contain select-none"
+                  className="h-[16px] w-auto shrink-0 object-contain select-none"
                 />
               </div>
               <div className="flex items-center gap-1">
