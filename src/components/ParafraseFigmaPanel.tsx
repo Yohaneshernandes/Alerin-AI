@@ -38,6 +38,343 @@ function wordCount(value: string) {
 
 const gayaParafrase = ["Semua Gaya", "Akademik", "Ringkas", "Profesional", "Kreatif", "Terstruktur"];
 
+type ParafraseModeId = "academic" | "concise" | "professional" | "creative" | "structured";
+type ParafraseIntensity = 25 | 55 | 85;
+type ParafrasePackageTier = "plus" | "pro";
+type ParafrasePackageDuration = "7d" | "30d";
+
+const PARAFRASE_MODE_META: Record<
+  ParafraseModeId,
+  { label: string; desc: string }
+> = {
+  academic: {
+    label: "Akademik",
+    desc: "Terstruktur, mudah dipahami, dan sesuai untuk tulisan ilmiah.",
+  },
+  concise: {
+    label: "Ringkas",
+    desc: "Lebih singkat, padat, dan langsung ke inti tanpa mengubah makna.",
+  },
+  professional: {
+    label: "Profesional",
+    desc: "Nada formal, tegas, dan rapi untuk dokumen atau komunikasi profesional.",
+  },
+  creative: {
+    label: "Kreatif",
+    desc: "Pilihan diksi lebih variatif dan ekspresif tanpa mengubah pesan utama.",
+  },
+  structured: {
+    label: "Terstruktur",
+    desc: "Menata ulang alur kalimat agar lebih runtut dan sistematis.",
+  },
+};
+
+const PARAFRASE_INTENSITY_META: Record<
+  ParafraseIntensity,
+  { label: string; desc: string }
+> = {
+  25: {
+    label: "Ringan",
+    desc: "Mengubah beberapa kata, struktur kalimat tetap.",
+  },
+  55: {
+    label: "Sedang",
+    desc: "Menyesuaikan susunan kalimat dengan makna tetap terjaga.",
+  },
+  85: {
+    label: "Mendalam",
+    desc: "Menulis ulang paragraf secara menyeluruh tanpa mengubah inti.",
+  },
+};
+
+const PARAFRASE_PRICING: Record<
+  ParafrasePackageTier,
+  Record<ParafrasePackageDuration, number>
+> = {
+  plus: { "7d": 29000, "30d": 69000 },
+  pro: { "7d": 39000, "30d": 93000 },
+};
+
+function formatRupiahShort(amount: number): string {
+  return `Rp${new Intl.NumberFormat("id-ID").format(amount)}`;
+}
+
+interface ParafrasePackageSheetProps {
+  open: boolean;
+  onClose: () => void;
+  activeTier: ParafrasePackageTier;
+  activeDuration: ParafrasePackageDuration;
+  onSelectUpgrade: (tier: ParafrasePackageTier, duration: ParafrasePackageDuration) => void;
+}
+
+function ParafrasePackageSheet({
+  open,
+  onClose,
+  activeTier,
+  activeDuration,
+  onSelectUpgrade,
+}: ParafrasePackageSheetProps) {
+  const [selectedTier, setSelectedTier] = useState<ParafrasePackageTier>(activeTier);
+  const [selectedDuration, setSelectedDuration] = useState<ParafrasePackageDuration>(activeDuration);
+
+  if (!open) return null;
+
+  const isCurrentActive =
+    selectedTier === activeTier && selectedDuration === activeDuration;
+
+  const specRows: Array<{
+    label: string;
+    hasInfo?: boolean;
+    value: Record<ParafrasePackageTier, string>;
+    icon: React.ReactNode;
+  }> = [
+    {
+      label: "Jumlah penggunaan",
+      value: { plus: "Kuota lebih besar", pro: "Penggunaan maksimum" },
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      ),
+    },
+    {
+      label: "Mode parafrase",
+      value: { plus: "Semua", pro: "Semua" },
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15 3h6v6" />
+          <path d="M10 14 21 3" />
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        </svg>
+      ),
+    },
+    {
+      label: "Tingkat perubahan",
+      value: { plus: "Semua", pro: "Semua" },
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="2" y1="14" x2="6" y2="14" />
+          <line x1="10" y1="8" x2="14" y2="8" />
+          <line x1="18" y1="16" x2="22" y2="16" />
+        </svg>
+      ),
+    },
+    {
+      label: "Kata/karakter",
+      hasInfo: true,
+      value: {
+        plus: "2.500 kata · 20.000 karakter",
+        pro: "5.000 kata · 40.000 karakter",
+      },
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+      ),
+    },
+    {
+      label: "Unggah file",
+      value: {
+        plus: "Sesuai kuota tersedia",
+        pro: "Bebas selama kuota tersedia",
+      },
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+      ),
+    },
+    {
+      label: "Ukuran file",
+      value: { plus: "20 MB", pro: "30 MB" },
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 13v8" />
+          <path d="m16 17-4-4-4 4" />
+          <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+        </svg>
+      ),
+    },
+    {
+      label: "Penyimpanan",
+      value: { plus: "50 riwayat", pro: "100 riwayat" },
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <div
+      className="md:hidden fixed inset-0 z-[360] flex items-end justify-center bg-black/45 backdrop-blur-[2px]"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pilih Paket"
+        onClick={event => event.stopPropagation()}
+        className="relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[26px] bg-white px-5 pb-6 pt-2.5 shadow-2xl animate-[gemini-fade-in_0.18s_ease-out]"
+      >
+        {/* Drag Handle */}
+        <div className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-slate-500/75" />
+
+        {/* Header */}
+        <div className="flex items-center justify-between pb-1">
+          <h2 className="font-['Inter:Bold'] text-[20px] font-bold tracking-tight text-slate-900">
+            Pilih Paket
+          </h2>
+          <button
+            type="button"
+            aria-label="Tutup"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 cursor-pointer"
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Pilihan Tab Durasi: 7 Hari / 1 Bulan */}
+        <div
+          role="tablist"
+          aria-label="Pilih durasi paket"
+          className="mt-2.5 grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100 p-1"
+        >
+          {[
+            { key: "7d" as const, label: "7 Hari" },
+            { key: "30d" as const, label: "1 Bulan" },
+          ].map(dur => {
+            const isDurSelected = selectedDuration === dur.key;
+            return (
+              <button
+                key={dur.key}
+                type="button"
+                role="tab"
+                aria-selected={isDurSelected}
+                onClick={() => setSelectedDuration(dur.key)}
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  isDurSelected
+                    ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/70 font-bold"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                {dur.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 2 Pilihan Tier: Plus & Pro (persis gambar 2) */}
+        <div className="mx-auto mt-3.5 grid w-full max-w-[272px] shrink-0 grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-1.5">
+          {(["plus", "pro"] as const).map(tier => {
+            const isSelected = selectedTier === tier;
+            const isBadgeActive = tier === activeTier && selectedDuration === activeDuration;
+            const price = PARAFRASE_PRICING[tier][selectedDuration];
+            const durUnit = selectedDuration === "7d" ? "/7 hari" : "/bulan";
+            return (
+              <button
+                key={tier}
+                type="button"
+                onClick={() => setSelectedTier(tier)}
+                className={`flex flex-col justify-between rounded-xl px-3 py-2.5 text-left transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-[#0B1221] text-white shadow-sm"
+                    : "bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/70 hover:bg-slate-50"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="text-[13.5px] font-bold">
+                    {tier === "plus" ? "Plus" : "Pro"}
+                  </span>
+                  {isBadgeActive && (
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                        isSelected
+                          ? "bg-white/15 text-slate-100"
+                          : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                      Aktif
+                    </span>
+                  )}
+                </div>
+                <p className={`mt-1 text-[10.5px] font-medium tabular-nums ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
+                  {formatRupiahShort(price)}
+                  <span className="font-normal opacity-80">{durUnit}</span>
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 7 Baris Spesifikasi (persis gambar 2) */}
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto divide-y divide-slate-100 pr-0.5">
+          {specRows.map(row => (
+            <div key={row.label} className="flex items-center justify-between gap-2 py-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-700">
+                  {row.icon}
+                </span>
+                <span className="flex items-center gap-1 truncate text-[12.5px] font-medium text-slate-800">
+                  <span>{row.label}</span>
+                  {row.hasInfo && (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="shrink-0 text-slate-400">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="16" x2="12" y2="12" />
+                      <line x1="12" y1="8" x2="12.01" y2="8" />
+                    </svg>
+                  )}
+                </span>
+              </div>
+              <span className="shrink-0 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800">
+                {row.value[selectedTier]}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Tombol Footer */}
+        <div className="mt-4 pt-1">
+          {isCurrentActive ? (
+            <button
+              type="button"
+              disabled
+              className="w-full rounded-2xl border border-slate-200 bg-white py-3 text-[13px] font-semibold text-slate-400 cursor-default"
+            >
+              Paket Anda saat ini
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onSelectUpgrade(selectedTier, selectedDuration)}
+              className="w-full rounded-2xl bg-[#0B1221] py-3 text-[13px] font-bold text-white shadow-sm transition-colors hover:bg-slate-800 active:scale-[0.99] cursor-pointer"
+            >
+              Pilih Paket ({formatRupiahShort(PARAFRASE_PRICING[selectedTier][selectedDuration])})
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RiwayatParafraseModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<"riwayat" | "tersimpan">("riwayat");
   const [query, setQuery] = useState("");
@@ -202,6 +539,15 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
   const [output, setOutput] = useState("");
   const [style, setStyle] = useState<"academic" | "concise">("academic");
   const [level, setLevel] = useState<25 | 55>(25);
+  const [mobileMode, setMobileMode] = useState<ParafraseModeId>("academic");
+  const [mobileIntensity, setMobileIntensity] = useState<ParafraseIntensity>(25);
+  const [mobileLanguage, setMobileLanguage] = useState("Deteksi Otomatis");
+  const [mobileLanguageOpen, setMobileLanguageOpen] = useState(false);
+  const [mobileLanguageSearch, setMobileLanguageSearch] = useState("");
+  const [packageSheetOpen, setPackageSheetOpen] = useState(false);
+  const [activePackageTier] = useState<ParafrasePackageTier>("pro");
+  const [activePackageDuration] = useState<ParafrasePackageDuration>("30d");
+  const [copiedOutput, setCopiedOutput] = useState(false);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [fileNotice, setFileNotice] = useState("");
@@ -209,6 +555,26 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
   const [riwayatOpen, setRiwayatOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const words = wordCount(input);
+  const mobileWordLimit = activePackageTier === "pro" ? 5000 : 2500;
+  const mobileCharLimit = activePackageTier === "pro" ? 40000 : 20000;
+  const mobileFileMbLimit = activePackageTier === "pro" ? 30 : 20;
+
+  const mobileLanguageGroups = [
+    { label: "Deteksi cerdas", items: ["Deteksi Otomatis"] },
+    { label: "Bahasa populer", items: ["Bahasa Indonesia", "Bahasa Inggris"] },
+    {
+      label: "Semua bahasa",
+      items: [
+        "Bahasa Arab",
+        "Bahasa Belanda",
+        "Bahasa Jepang",
+        "Bahasa Jerman",
+        "Bahasa Mandarin",
+        "Bahasa Prancis",
+        "Bahasa Spanyol",
+      ],
+    },
+  ];
 
   const loadFile = (file: File) => {
     setFileNotice("");
@@ -249,24 +615,366 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
     details?.removeAttribute("open");
   };
 
-  const runParaphrase = () => {
+  const runParaphrase = (customIntensity?: number) => {
     if (!input.trim() || loading) return;
     setLoading(true);
     setOutput("");
+    setCopiedOutput(false);
     setProgress(12);
+    const activeLevel = customIntensity ?? level;
     const timer = window.setInterval(() => {
       setProgress(value => Math.min(value + 16, 92));
     }, 120);
     window.setTimeout(() => {
       window.clearInterval(timer);
       setProgress(100);
-      setOutput(paraphraseText(input, level));
+      setOutput(paraphraseText(input, activeLevel));
       setLoading(false);
     }, 900);
   };
 
   return (
-    <div className="fixed inset-0 z-[300] h-dvh w-full overflow-y-auto bg-[#f6f6f6] font-['Inter:Regular'] text-[#18181b]">
+    <div className="fixed inset-0 z-[300] h-dvh w-full overflow-y-auto bg-[#F4F6F9] md:bg-[#f6f6f6] font-['Inter:Regular'] text-[#18181b]">
+      {/* TAMPILAN MOBILE (khusus < md, persis referensi desain) */}
+      <div className="md:hidden min-h-full bg-[#F4F6F9]">
+        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 px-3.5 py-2.5 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={onBack}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 cursor-pointer"
+                aria-label="Kembali"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m12 19-7-7 7-7" />
+                  <path d="M19 12H5" />
+                </svg>
+              </button>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/90 bg-slate-100">
+                <img src={`${assets}/ba77d.svg`} alt="" className="h-4 w-4 object-contain" />
+              </div>
+              <p className="truncate font-['Inter:Bold'] text-[15px] font-bold tracking-tight text-slate-900">
+                Alerin Parafrase
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setRiwayatOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 cursor-pointer"
+              >
+                <img src={`${assets}/cae7a.svg`} alt="" className="h-3.5 w-3.5" />
+                <span>Riwayat</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPackageSheetOpen(true)}
+                className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-800 shadow-2xs transition-colors hover:bg-slate-50 cursor-pointer"
+              >
+                <span>{activePackageTier === "pro" ? "Pro" : "Plus"}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="px-3 pt-3 pb-8 space-y-3">
+          {/* Card 1: Bahasa Hasil, Mode Parafrase, Tingkat Perubahan */}
+          <section className="rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-[0_1px_4px_rgba(15,23,42,0.03)]">
+            {/* Bahasa Hasil */}
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-600">
+                BAHASA HASIL
+              </p>
+              <div className="relative mt-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileLanguageOpen(prev => !prev)}
+                  aria-expanded={mobileLanguageOpen}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[13px] font-medium text-slate-800 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <img src={`${assets}/00f9f.svg`} alt="" className="h-4 w-4" />
+                    <span>{mobileLanguage}</span>
+                  </span>
+                  <img
+                    src={`${assets}/edf2d.svg`}
+                    alt=""
+                    className={`transition-transform ${mobileLanguageOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {mobileLanguageOpen && (
+                  <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                    <div className="border-b border-slate-100 bg-slate-50/70 p-2.5">
+                      <label className="relative block">
+                        <img src={`${assets}/fee18.svg`} alt="" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
+                        <input
+                          type="search"
+                          value={mobileLanguageSearch}
+                          onChange={e => setMobileLanguageSearch(e.target.value)}
+                          placeholder="Cari bahasa..."
+                          className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] outline-none placeholder:text-slate-400 focus:border-blue-300"
+                        />
+                      </label>
+                    </div>
+                    <div className="max-h-56 overflow-y-auto py-1">
+                      {mobileLanguageGroups.map(group => {
+                        const filtered = group.items.filter(item =>
+                          item.toLowerCase().includes(mobileLanguageSearch.toLowerCase()),
+                        );
+                        if (filtered.length === 0) return null;
+                        return (
+                          <div key={group.label}>
+                            <p className="px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+                              {group.label}
+                            </p>
+                            {filtered.map(lang => {
+                              const active = mobileLanguage === lang;
+                              return (
+                                <button
+                                  key={lang}
+                                  type="button"
+                                  onClick={() => {
+                                    setMobileLanguage(lang);
+                                    setMobileLanguageOpen(false);
+                                    setMobileLanguageSearch("");
+                                  }}
+                                  className={`flex w-full items-center justify-between px-3.5 py-2 text-left text-[13px] ${
+                                    active ? "bg-slate-100 font-semibold text-slate-900" : "text-slate-700 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  <span>{lang}</span>
+                                  {active && <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Mode Parafrase */}
+            <div className="mt-4">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-600">
+                  MODE PARAFRASE
+                  <img src={`${assets}/2b021.svg`} alt="" className="h-3.5 w-3.5 opacity-80" />
+                </span>
+                <span className="text-[11px] text-slate-500">Pilih satu</span>
+              </div>
+
+              <div className="mt-2.5 flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {(Object.keys(PARAFRASE_MODE_META) as ParafraseModeId[]).map(modeKey => {
+                  const active = mobileMode === modeKey;
+                  return (
+                    <button
+                      key={modeKey}
+                      type="button"
+                      onClick={() => setMobileMode(modeKey)}
+                      className={`shrink-0 rounded-xl border px-4 py-2 text-[13px] transition-colors cursor-pointer ${
+                        active
+                          ? "border-[#0B1221] bg-[#0B1221] font-semibold text-white"
+                          : "border-slate-200/90 bg-white font-medium text-slate-800 hover:border-slate-300"
+                      }`}
+                    >
+                      {PARAFRASE_MODE_META[modeKey].label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="mt-2.5 flex items-start gap-2 text-[11.5px] leading-[1.45] text-slate-500">
+                <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+                <span>{PARAFRASE_MODE_META[mobileMode].desc}</span>
+              </p>
+            </div>
+
+            <div className="my-3.5 border-t border-slate-100" />
+
+            {/* Tingkat Perubahan */}
+            <div>
+              <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-600">
+                TINGKAT PERUBAHAN
+                <img src={`${assets}/2b021.svg`} alt="" className="h-3.5 w-3.5 opacity-80" />
+              </span>
+
+              <div className="mt-2.5 grid grid-cols-3 rounded-xl border border-slate-200/90 bg-white p-1">
+                {([25, 55, 85] as ParafraseIntensity[]).map(intensity => {
+                  const active = mobileIntensity === intensity;
+                  return (
+                    <button
+                      key={intensity}
+                      type="button"
+                      onClick={() => setMobileIntensity(intensity)}
+                      className={`rounded-lg py-2 text-[12.5px] transition-all cursor-pointer ${
+                        active
+                          ? "bg-[#0B1221] font-semibold text-white shadow-2xs"
+                          : "font-medium text-slate-800 hover:text-slate-950"
+                      }`}
+                    >
+                      {PARAFRASE_INTENSITY_META[intensity].label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="mt-2 text-[11.5px] text-slate-500">
+                {PARAFRASE_INTENSITY_META[mobileIntensity].desc}
+              </p>
+            </div>
+          </section>
+
+          {/* Card 2: Editor Teks & Hasil Parafrase */}
+          <section className="rounded-[20px] border border-slate-200/80 bg-white p-3.5 shadow-[0_1px_4px_rgba(15,23,42,0.03)] space-y-3">
+            {/* Sub-card Input Teks */}
+            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
+              <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
+                <span className="flex items-center gap-2 text-[13.5px] font-bold text-slate-900">
+                  <img src={`${assets}/d9eea.svg`} alt="" className="h-4 w-4" />
+                  <span>Teks</span>
+                </span>
+                <div className="flex rounded-lg border border-slate-200/80 bg-slate-100 p-0.5 text-[11.5px]">
+                  <button
+                    type="button"
+                    onClick={() => setInputMode("text")}
+                    className={`rounded-md px-3 py-1 transition-colors cursor-pointer ${
+                      inputMode === "text" ? "bg-white font-semibold text-slate-900 shadow-2xs" : "font-medium text-slate-600"
+                    }`}
+                  >
+                    Teks
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInputMode("file")}
+                    className={`rounded-md px-3 py-1 transition-colors cursor-pointer ${
+                      inputMode === "file" ? "bg-white font-semibold text-slate-900 shadow-2xs" : "font-medium text-slate-600"
+                    }`}
+                  >
+                    File
+                  </button>
+                </div>
+              </div>
+
+              {fileNotice && (
+                <p className="border-b border-blue-100 bg-blue-50 px-3.5 py-2 text-[11.5px] text-blue-700">
+                  {fileNotice}
+                </p>
+              )}
+
+              {inputMode === "file" ? (
+                <div className="flex min-h-[195px] items-center justify-center bg-white px-4 py-6">
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    className="flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 px-4 py-7 text-center transition-colors hover:border-blue-300 hover:bg-blue-50/30 cursor-pointer"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-full bg-blue-50">
+                      <svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 17.5V6.5" />
+                        <path d="M9.8 10.7L14 6.5l4.2 4.2" />
+                        <path d="M6.5 17.5V20a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-2.5" />
+                      </svg>
+                    </span>
+                    <span className="mt-2.5 text-[13px] font-semibold text-slate-700">Unggah file di sini</span>
+                    <span className="mt-0.5 text-[11.5px] text-slate-500">TXT, DOCX, atau PDF · Maks. {mobileFileMbLimit} MB</span>
+                  </button>
+                </div>
+              ) : (
+                <textarea
+                  value={input}
+                  maxLength={mobileCharLimit}
+                  onChange={event => {
+                    setInput(event.target.value);
+                    setOutput("");
+                    setCopiedOutput(false);
+                  }}
+                  placeholder="Masukkan teks kamu di sini..."
+                  className="min-h-[195px] w-full resize-none bg-white px-3.5 py-3 text-[13.5px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-400"
+                />
+              )}
+
+              <div className="border-t border-slate-100 px-3.5 py-2.5">
+                <p className="font-mono text-[11px] font-medium text-slate-500">
+                  {words.toLocaleString("id-ID")}/{mobileWordLimit.toLocaleString("id-ID")} kata · {input.length.toLocaleString("id-ID")}/{mobileCharLimit.toLocaleString("id-ID")} karakter
+                </p>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-[#3b82f6] transition-all"
+                    style={{ width: `${Math.min(100, (words / mobileWordLimit) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Sub-card Hasil Parafrase */}
+            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
+              <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
+                <span className="flex items-center gap-2 text-[13.5px] font-bold text-slate-900">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-700">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                  <span>Hasil Parafrase</span>
+                </span>
+                {output && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(output).catch(() => {});
+                      setCopiedOutput(true);
+                      window.setTimeout(() => setCopiedOutput(false), 1800);
+                    }}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                  >
+                    {copiedOutput ? "Tersalin" : "Salin"}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex min-h-[140px] items-center justify-center p-4">
+                {loading ? (
+                  <div className="text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#eff6ff]">
+                      <span className="text-xs font-bold text-[#3b82f6]">{progress}%</span>
+                    </div>
+                    <p className="mt-2.5 text-[12.5px] font-semibold text-slate-700">Memproses tulisan...</p>
+                  </div>
+                ) : output ? (
+                  <div className="w-full self-start whitespace-pre-wrap text-[13px] leading-relaxed text-slate-800">
+                    {output}
+                  </div>
+                ) : (
+                  <div className="text-center py-2">
+                    <p className="text-[12.5px] font-medium text-slate-500">Hasil parafrasemu akan muncul di sini.</p>
+                    <p className="mt-0.5 text-[11px] text-slate-400">Masukkan teksmu, lalu klik “Parafrase”.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={!input.trim() || loading}
+              onClick={() => runParaphrase(mobileIntensity)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] py-3 text-[13.5px] font-bold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300 cursor-pointer"
+            >
+              <img src={`${assets}/bf9a5.svg`} alt="" />
+              <span>Parafrase</span>
+            </button>
+          </section>
+        </main>
+      </div>
+
+      {/* TAMPILAN DESKTOP (tetap seperti semula) */}
+      <div className="hidden md:block">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-[#fcfcfc]/95 px-4 py-4 backdrop-blur-md md:px-[35px]">
         <div className="mx-auto flex max-w-[1461px] items-center gap-[15px]">
           <button
@@ -612,12 +1320,12 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
                 Jatah hanya berkurang setelah hasil parafrase berhasil dibuat. Mengedit, memeriksa ulang, menyimpan, dan mengunduh hasil tidak mengurangi jatah.
               </p>
             </div>
-            <button
-              type="button"
-              disabled={!input.trim() || loading}
-              onClick={runParaphrase}
-              className="flex min-w-36 items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-6 py-3 font-['Inter:Semi_Bold'] text-sm font-semibold text-white shadow-[0_7px_16px_rgba(59,130,246,0.22)] transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-blue-300"
-            >
+              <button
+                type="button"
+                disabled={!input.trim() || loading}
+                onClick={() => runParaphrase()}
+                className="flex min-w-36 items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-6 py-3 font-['Inter:Semi_Bold'] text-sm font-semibold text-white shadow-[0_7px_16px_rgba(59,130,246,0.22)] transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-blue-300"
+              >
               <img src={`${assets}/bf9a5.svg`} alt="" />
               Parafrase
             </button>
@@ -657,7 +1365,18 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
           </div>
         </aside>
       </main>
+      </div>
 
+      <ParafrasePackageSheet
+        open={packageSheetOpen}
+        onClose={() => setPackageSheetOpen(false)}
+        activeTier={activePackageTier}
+        activeDuration={activePackageDuration}
+        onSelectUpgrade={(tier, duration) => {
+          setPackageSheetOpen(false);
+          navigate(`/upgrade?feature=parafrase&tier=${tier}&duration=${duration}&checkout=true`);
+        }}
+      />
       <RiwayatParafraseModal open={riwayatOpen} onClose={() => setRiwayatOpen(false)} />
     </div>
   );
