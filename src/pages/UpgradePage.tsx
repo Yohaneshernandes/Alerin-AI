@@ -1089,10 +1089,23 @@ export default function UpgradePage() {
     features?: string;
   }>({});
 
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 768 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const handleChange = () => setIsDesktopViewport(mediaQuery.matches);
+    handleChange();
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
   const isAnyModalOpen = Boolean(
     activeModalFeatureKey ||
-      isCheckoutModalOpen ||
-      isQrisModalOpen ||
+      (!isDesktopViewport && (isCheckoutModalOpen || isQrisModalOpen)) ||
+      cancelPaymentModalOpen ||
       isSuccessModalOpen ||
       bizConfirmModalOpen ||
       businessModalOpen ||
@@ -2167,83 +2180,6 @@ export default function UpgradePage() {
       </button>
     </div>
   );
-
-  const renderDesktopPaymentStepper = () => {
-    const stepTwoDone = isQrisModalOpen;
-    return (
-      <div className="rounded-2xl bg-gradient-to-r from-[#2D76D8] to-[#3D82DC] px-6 py-4 text-white shadow-sm mb-6">
-        <div className="grid grid-cols-4 items-center gap-2">
-          {/* Step 1: Pilih Paket (Selesai) */}
-          <button
-            type="button"
-            onClick={() => {
-              setIsQrisModalOpen(false);
-              setIsCheckoutModalOpen(false);
-            }}
-            className="flex flex-col items-center gap-1.5 text-center cursor-pointer group"
-          >
-            <span className="size-8 rounded-full bg-white text-[#2D76D8] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </span>
-            <span className="text-[11px] font-semibold text-white/95">Pilih Paket</span>
-          </button>
-
-          {/* Step 2: Pilih Metode */}
-          <button
-            type="button"
-            disabled={!stepTwoDone}
-            onClick={() => setIsQrisModalOpen(false)}
-            className={`flex flex-col items-center gap-1.5 text-center ${
-              stepTwoDone ? "cursor-pointer group" : "cursor-default"
-            }`}
-          >
-            <span
-              className={`size-8 rounded-full flex items-center justify-center text-xs font-extrabold transition-all ${
-                stepTwoDone
-                  ? "bg-white text-[#2D76D8] shadow-xs group-hover:scale-105"
-                  : "bg-white text-[#2D76D8] ring-4 ring-white/25 shadow-xs"
-              }`}
-            >
-              {stepTwoDone ? (
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              ) : (
-                "2"
-              )}
-            </span>
-            <span className="text-[11px] font-semibold text-white">Pilih Metode</span>
-          </button>
-
-          {/* Step 3: Pembayaran */}
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <span
-              className={`size-8 rounded-full flex items-center justify-center text-xs font-extrabold transition-all ${
-                isQrisModalOpen
-                  ? "bg-white text-[#2D76D8] ring-4 ring-white/25 shadow-xs"
-                  : "bg-[#1E5BB8] text-white/90"
-              }`}
-            >
-              3
-            </span>
-            <span className={`text-[11px] font-semibold ${isQrisModalOpen ? "text-white" : "text-white/80"}`}>
-              Pembayaran
-            </span>
-          </div>
-
-          {/* Step 4: Selesai */}
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <span className="size-8 rounded-full bg-[#1E5BB8] text-white/85 flex items-center justify-center text-xs font-extrabold">
-              4
-            </span>
-            <span className="text-[11px] font-semibold text-white/80">Selesai</span>
-          </div>
-        </div>
-      </div>
-    );
-  };
 
   const renderPaymentInstructionCard = (variant: "mobile" | "desktop") => {
     const isDesktopPage = variant === "desktop";
@@ -5028,7 +4964,7 @@ export default function UpgradePage() {
           </div>
 
           <div className="grid grid-cols-12 gap-6 items-start">
-            {/* LEFT COLUMN (7/8 cols): Countdown (jika bayar) + Stepper + Metode/Instruksi Pembayaran */}
+            {/* LEFT COLUMN (7/8 cols): Countdown (jika bayar) + Metode/Instruksi Pembayaran */}
             <div className="col-span-7 xl:col-span-8 space-y-5">
               {isQrisModalOpen && (
                 isQrisLoading ? (
@@ -5041,8 +4977,6 @@ export default function UpgradePage() {
               )}
 
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6">
-                {renderDesktopPaymentStepper()}
-
                 {isQrisModalOpen ? (
                   isQrisLoading ? (
                     <div className="space-y-4 py-2">
@@ -5326,14 +5260,14 @@ export default function UpgradePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[360px] bg-white rounded-[24px] p-6 shadow-2xl animate-[gemini-zoom-in_0.16s_ease-out]"
+            className="relative w-full max-w-[360px] md:max-w-[510px] bg-white rounded-[24px] md:rounded-[22px] p-6 md:p-7 shadow-2xl animate-[gemini-zoom-in_0.16s_ease-out]"
           >
             {/* Close Button X di dalam pojok kanan atas kartu */}
             <button
               type="button"
               onClick={() => setCancelPaymentModalOpen(false)}
               aria-label="Tutup"
-              className="absolute top-4 right-4 size-7 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 active:scale-95 flex items-center justify-center transition-all cursor-pointer"
+              className="absolute top-4 right-4 md:top-5 md:right-5 size-7 md:size-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 active:scale-95 flex items-center justify-center transition-all cursor-pointer"
             >
               <svg
                 className="w-3.5 h-3.5"
@@ -5349,15 +5283,15 @@ export default function UpgradePage() {
               </svg>
             </button>
 
-            <h3 className="text-[21px] font-bold text-black leading-[1.22] tracking-tight pr-8">
+            <h3 className="text-[21px] font-bold text-black leading-[1.22] tracking-tight pr-8 md:pr-10">
               Yakin ingin membatalkan pembayaran?
             </h3>
-              <p className="text-[13px] text-neutral-700 leading-[1.55] mt-3">
+              <p className="text-[13px] md:text-[13.5px] text-neutral-700 leading-[1.55] mt-3 md:mt-2.5">
                 Mohon beri tahu kami alasan kamu membatalkan pembayaran ini. Masukan kamu sangat berharga untuk membantu kami meningkatkan kualitas layanan di masa mendatang.
               </p>
 
               {/* 4 Pill Alasan Pembatalan */}
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-5 space-y-2.5 md:space-y-3">
                 {[
                   "Saya berubah pikiran",
                   "Gunakan metode pembayaran lain",
@@ -5370,7 +5304,7 @@ export default function UpgradePage() {
                       key={reason}
                       type="button"
                       onClick={() => setCancelPaymentReason(reason)}
-                      className={`w-full py-3 px-4 rounded-full text-center text-[13px] transition-all cursor-pointer active:scale-[0.99] ${
+                      className={`w-full py-3 px-4 rounded-full text-center text-[13px] md:text-[13.5px] transition-all cursor-pointer active:scale-[0.99] ${
                         isActive
                           ? "bg-[#3E82D6] border-[1.5px] border-[#3E82D6] text-white font-semibold shadow-xs"
                           : "bg-white border-[1.5px] border-stone-400/60 text-neutral-800 font-medium hover:border-slate-500"

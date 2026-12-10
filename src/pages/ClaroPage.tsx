@@ -25674,6 +25674,8 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
   const canConfirmDeleteAccount =
     isDeleteTextConfirmed && deletePassword.trim().length > 0;
   const [packageModalOpen, setPackageModalOpen] = useState(false);
+  const [isFreePackageCard, setIsFreePackageCard] = useState(false);
+  const [noActivePackageModalOpen, setNoActivePackageModalOpen] = useState(false);
   const [managedPackages, setManagedPackages] = useState<ManagedPackageItem[]>(DEFAULT_ACTIVE_PACKAGES);
   const [packageModalFeedback, setPackageModalFeedback] = useState<string | null>(null);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
@@ -26206,6 +26208,66 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
           navigate("/upgrade");
         }}
       />
+
+      {noActivePackageModalOpen && (
+        <div
+          className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[3px] animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="no-active-package-dialog-title"
+          onMouseDown={event => {
+            if (event.target === event.currentTarget) setNoActivePackageModalOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-[380px] overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-2xl animate-in zoom-in-95 duration-150">
+            <button
+              type="button"
+              aria-label="Tutup pop up"
+              onClick={() => setNoActivePackageModalOpen(false)}
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-100 bg-[#eff6ff] text-[#347CEA]">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
+              </svg>
+            </div>
+
+            <h2 id="no-active-package-dialog-title" className="font-['Plus_Jakarta_Sans:Bold',sans-serif] text-lg font-bold leading-snug text-slate-900">
+              Kamu belum memiliki paket aktif
+            </h2>
+            <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
+              Saat ini akun kamu menggunakan paket Gratis. Upgrade ke Plus atau Pro untuk membuka akses penuh fitur Alerin.
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setNoActivePackageModalOpen(false)}
+                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNoActivePackageModalOpen(false);
+                  navigate("/upgrade");
+                }}
+                className="cursor-pointer rounded-xl bg-[#347CEA] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700"
+              >
+                Upgrade Paket
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {upgradeModalOpen && (
         <div
@@ -27235,20 +27297,56 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                     </div>
                   </div>
 
-                  {/* Paket Alerin Plus */}
+                  {/* Paket Alerin Plus / Gratis Toggle */}
                   <div className="w-full rounded-2xl bg-white p-5 md:col-span-2" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="flex flex-col gap-4 py-1 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
-                        <img src="/assets/badge-pro-plus.png" alt="Paket Alerin Pro+" className="h-16 w-16 shrink-0 object-contain p-1" />
+                        <button
+                          type="button"
+                          onClick={() => setIsFreePackageCard(prev => !prev)}
+                          title={isFreePackageCard ? "Klik untuk kembali ke Paket Alerin Pro+" : "Klik untuk melihat opsi Gratis"}
+                          aria-label={isFreePackageCard ? "Logo Alerin (klik untuk kembali ke Paket Alerin Pro+)" : "Ikon Paket Alerin Pro+ (klik untuk beralih ke opsi Gratis)"}
+                          className="shrink-0 cursor-pointer rounded-full transition-transform active:scale-95 hover:opacity-95 focus:outline-none"
+                        >
+                          {isFreePackageCard ? (
+                            <img
+                              src="/assets/73c1a.png"
+                              alt="Logo Alerin"
+                              className="h-[74px] w-[74px] shrink-0 rounded-full border border-slate-100 object-cover shadow-xs"
+                            />
+                          ) : (
+                            <img
+                              src="/assets/badge-pro-plus.png"
+                              alt="Paket Alerin Pro+"
+                              className="h-[74px] w-[74px] shrink-0 object-contain"
+                            />
+                          )}
+                        </button>
                         <div>
-                          <p className="font-display text-xl font-bold text-slate-900">Paket Alerin Pro+</p>
+                          <p className="font-display text-xl font-bold text-slate-900">
+                            {isFreePackageCard ? "Upgrade ke Plus/Pro" : "Paket Alerin Pro+"}
+                          </p>
                         </div>
                       </div>
                       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-                        <button type="button" onClick={() => setPackageModalOpen(true)} className="flex items-center justify-center rounded-lg border border-[#347CEA] bg-white px-5 py-3 text-xs font-bold uppercase text-[#347CEA] transition-colors hover:bg-blue-50">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isFreePackageCard) {
+                              setNoActivePackageModalOpen(true);
+                            } else {
+                              setPackageModalOpen(true);
+                            }
+                          }}
+                          className="flex items-center justify-center rounded-lg border border-[#347CEA] bg-white px-5 py-3 text-xs font-bold uppercase text-[#347CEA] transition-colors hover:bg-blue-50 cursor-pointer"
+                        >
                           Kelola Paket
                         </button>
-                        <button type="button" onClick={() => navigate("/upgrade")} className="flex items-center justify-center rounded-lg bg-[#347CEA] px-5 py-3 text-xs font-bold uppercase text-white transition-colors hover:bg-blue-700">
+                        <button
+                          type="button"
+                          onClick={() => navigate("/upgrade")}
+                          className="flex items-center justify-center rounded-lg bg-[#347CEA] px-5 py-3 text-xs font-bold uppercase text-white transition-colors hover:bg-blue-700 cursor-pointer"
+                        >
                           Upgrade Paket
                         </button>
                       </div>
