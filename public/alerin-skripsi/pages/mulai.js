@@ -51,37 +51,65 @@ function chapterNav(view) {
   return `<section class="card v4-map-picker"><span class="eyebrow">PETA SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${B('Penyusunan Judul Penelitian', 'guide-view:idea', view === 'idea' ? 'primary' : 'soft')}${CHAPTERS.map((c, ci) => B('Bab ' + c[0], 'guide-bab:' + (ci + 1), view === 'guide' && p?.chapter === ci + 1 ? 'primary' : 'soft', '', `title="${e(c[1])}"`)).join('')}</div>${select}</section>`;
 }
 /* Susunan bab kampus di Konteks Skripsi: aturan dan pratinjau babnya. */
+let openSusunanKey = '';
 const SUSUNAN_NOTE = {
   umum: 'Bawaan. Hasil dan Pembahasan dalam satu bab.',
   hasil6: 'Hasil Penelitian dan Pembahasan menjadi dua bab.',
   konsep6: 'Kerangka Berpikir dan Hipotesis menjadi bab sendiri.',
 };
 const SUSUNAN_LABELS = {
-  umum: '5 bab · Umum',
-  hasil6: '6 bab · Hasil dan Pembahasan terpisah',
-  konsep6: '6 bab · Kerangka Konseptual terpisah',
+  umum: { badge: '5 Bab', title: 'Umum' },
+  hasil6: { badge: '6 Bab', title: 'Hasil dan Pembahasan terpisah' },
+  konsep6: { badge: '6 Bab', title: 'Kerangka Konseptual terpisah' },
 };
-function susunanPreview() {
-  return CHAPTERS.map(
-    c => `
-    <div class="mulai-chapter-pill">
-      <strong class="mulai-pill-bab">Bab ${c[0]}</strong>
-      <span class="mulai-pill-name">${e(c[1])}</span>
-    </div>
-  `,
-  ).join('');
+function susunanChapters(k) {
+  const sus = SUSUNAN[k] || SUSUNAN.umum;
+  const noHyp = typeof S !== 'undefined' && methodKind() === 'kualitatif';
+  return sus.bab.map(([name], i) => [
+    ROMAWI[i],
+    name === 'Kerangka Konseptual dan Hipotesis' && noHyp ? 'Kerangka Konseptual' : name,
+  ]);
+}
+function susunanListHtml(k) {
+  return `
+    <ul class="mulai-pedoman-list">
+      ${susunanChapters(k)
+        .map(
+          ([rom, name]) => `
+            <li class="mulai-pedoman-list-item">
+              <span class="mulai-pedoman-list-dot" aria-hidden="true"></span>
+              <span class="mulai-pedoman-list-text"><strong>Bab ${rom}</strong> · ${e(name)}</span>
+            </li>
+          `,
+        )
+        .join('')}
+    </ul>
+  `;
 }
 function chapterOptions(val) {
   return `<option value="">Masih mencari ide</option>${CHAPTERS.map((ch, i) => `<option value="${i + 1}" ${String(val) === String(i + 1) ? 'selected' : ''}>Bab ${ch[0]} · ${e(ch[1])}</option>`).join('')}`;
 }
 function refreshSusunanField() {
-  const box = $('#susunan-preview'),
-    sel = $('#ctx-chapter');
-  if (box) box.innerHTML = susunanPreview();
+  const cur = susunanId();
+  const sel = $('#ctx-chapter');
   if (sel) sel.innerHTML = chapterOptions(ensureKonteks().chapter);
-  $$('.mulai-pedoman-card').forEach(l => {
-    const radio = l.querySelector('input');
-    l.classList.toggle('selected', !!radio?.checked);
+  $$('.mulai-pedoman-item').forEach(item => {
+    const k = item.dataset.susunanItem || '';
+    const isSel = k === cur;
+    const isOpen = k === openSusunanKey;
+    item.classList.toggle('selected', isSel);
+    item.classList.toggle('expanded', isOpen);
+    const btn = item.querySelector('.mulai-pedoman-card');
+    if (btn) {
+      btn.classList.toggle('selected', isSel);
+      btn.setAttribute('aria-pressed', String(isSel));
+      btn.setAttribute('aria-expanded', String(isOpen));
+    }
+    const dd = item.querySelector('.mulai-pedoman-dropdown');
+    if (dd) {
+      dd.hidden = !isOpen;
+      if (isOpen) dd.innerHTML = susunanListHtml(k);
+    }
   });
   const subDesk = $('.mulai-page-head .mulai-sub-desktop') || $('#main .page-head p');
   if (subDesk) subDesk.textContent = 'Panduan pengerjaan dari Bab I hingga selesai.';
@@ -131,24 +159,32 @@ function konteksView() {
           ${Object.entries(SUSUNAN)
             .map(([k, v]) => {
               const isSel = susunanId() === k;
-              const label = SUSUNAN_LABELS[k] || v.label;
+              const isOpen = openSusunanKey === k;
+              const info = SUSUNAN_LABELS[k] || { badge: `${(v.chapters || []).length} Bab`, title: v.label };
               return `
-                <label class="mulai-pedoman-card ${isSel ? 'selected' : ''}">
-                  <input type="radio" name="ctx-susunan" value="${k}" data-bind="konteks.susunan" ${isSel ? 'checked' : ''} class="native-input">
-                  <div class="mulai-radio-indicator">
-                    <div class="mulai-radio-dot"></div>
+                <div class="mulai-pedoman-item ${isSel ? 'selected' : ''} ${isOpen ? 'expanded' : ''}" data-susunan-item="${k}">
+                  <button type="button" class="mulai-pedoman-card ${isSel ? 'selected' : ''}" data-action="pick-susunan:${k}" aria-pressed="${isSel}" aria-expanded="${isOpen}">
+                    <div class="mulai-radio-indicator">
+                      <div class="mulai-radio-dot"></div>
+                    </div>
+                    <div class="mulai-pedoman-content">
+                      <div class="mulai-pedoman-head">
+                        <div class="mulai-pedoman-name">${e(info.title)}</div>
+                        <div class="mulai-pedoman-meta">
+                          <span class="mulai-pedoman-badge">${e(info.badge)}</span>
+                          <span class="mulai-pedoman-chevron" aria-hidden="true">${I('down')}</span>
+                        </div>
+                      </div>
+                      <div class="mulai-pedoman-desc">${e(SUSUNAN_NOTE[k])}</div>
+                    </div>
+                  </button>
+                  <div class="mulai-pedoman-dropdown"${isOpen ? '' : ' hidden'}>
+                    ${isOpen ? susunanListHtml(k) : ''}
                   </div>
-                  <div class="mulai-pedoman-content">
-                    <div class="mulai-pedoman-name">${e(label)}</div>
-                    <div class="mulai-pedoman-desc">${e(SUSUNAN_NOTE[k])}</div>
-                  </div>
-                </label>
+                </div>
               `;
             })
             .join('')}
-        </div>
-        <div class="mulai-chapter-pills" id="susunan-preview" aria-live="polite">
-          ${susunanPreview()}
         </div>
       </div>
 
@@ -685,6 +721,22 @@ Object.assign(ACTIONS, {
     render();
     window.scrollTo({ top: 0 });
     toast('Konteks tersimpan. Lanjutkan dengan Penyusunan Judul Penelitian.');
+  },
+  'pick-susunan': arg => {
+    const k = SUSUNAN[arg] ? arg : 'umum';
+    const c = ensureKonteks();
+    const prev = susunanId();
+    if (prev !== k) {
+      const first = CHAPTERS[+c.chapter - 1]?.[2][0]?.[0];
+      c.susunan = k;
+      applySusunan();
+      if (first) c.chapter = String(PARTS[first].chapter);
+      persist();
+      openSusunanKey = k;
+    } else {
+      openSusunanKey = openSusunanKey === k ? '' : k;
+    }
+    refreshSusunanField();
   },
   'guide-bab': arg => {
     ensureGuide();

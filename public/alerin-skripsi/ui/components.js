@@ -37,6 +37,7 @@ function modal(title, body, footer = '', wide = false, drawer = false) {
   });
 }
 function closeModal(force = false) {
+  if (typeof closeCustomSelectModal === 'function') closeCustomSelectModal();
   if (modalDirty && !force) {
     suspendedOverlay = $('#overlay-root').firstElementChild;
     suspendedOverlay?.remove();
@@ -53,15 +54,78 @@ function closeModal(force = false) {
   modalBusy = false;
   lastFocus?.focus?.();
 }
-async function processing(title, action) {
+async function processing(titleOrStages, action, subtitle = 'Mohon tunggu sebentar, Alerin sedang menyiapkan hasilnya untukmu.') {
   if (modalBusy) return;
   modalBusy = true;
-  modal(
-    'Menyiapkan pratinjau',
-    `<div class="process-state"><img src="assets/alerin.svg" alt=""><h3>${e(title)}</h3><p>Menata informasi yang tersedia di perangkatmu.</p><div class="process-progress"><i></i></div><p class="process-note">Pratinjau lokal. Tidak menjalankan analisis AI.</p></div>`,
+
+  const rawStages = Array.isArray(titleOrStages) && titleOrStages.length
+    ? titleOrStages
+    : [{ title: titleOrStages, subtitle }];
+  const stages = rawStages.map(item =>
+    typeof item === 'string'
+      ? { title: item, subtitle }
+      : { title: item.title || '', subtitle: item.subtitle || subtitle },
   );
-  await new Promise(r => setTimeout(r, 100));
+
+  modal(
+    '',
+    `<div class="process-state">
+      <div class="process-logo-ring">
+        <span class="process-logo-glow" aria-hidden="true"></span>
+        <img src="assets/alerin.svg" alt="Alerin">
+      </div>
+      <h3 id="process-stage-title">${e(stages[0].title)}</h3>
+      <p id="process-stage-subtitle">${e(stages[0].subtitle)}</p>
+      <div class="process-progress">
+        <div class="process-progress-fill" id="process-progress-fill" style="width: 8%"></div>
+      </div>
+    </div>`,
+  );
+
+  const modalEl = document.querySelector('#overlay-root .modal');
+  if (modalEl) modalEl.classList.add('process-modal');
+
+  const stateEl = document.querySelector('#overlay-root .process-state');
+  const titleEl = document.getElementById('process-stage-title');
+  const subtitleEl = document.getElementById('process-stage-subtitle');
+  const fillEl = document.getElementById('process-progress-fill');
+
+  const progressSteps = [16, 26, 38, 50, 62, 74, 85, 94, 100];
+  const tickDelay = 470;
+
   try {
+    let lastStageIdx = 0;
+    for (let i = 0; i < progressSteps.length; i++) {
+      await new Promise(r => setTimeout(r, tickDelay));
+      if (!stateEl || !document.body.contains(stateEl)) {
+        return;
+      }
+      if (fillEl) {
+        fillEl.style.width = `${progressSteps[i]}%`;
+      }
+      const nextStageIdx = Math.min(
+        stages.length - 1,
+        Math.floor(((i + 1) / progressSteps.length) * stages.length),
+      );
+      if (nextStageIdx !== lastStageIdx && stages[nextStageIdx]) {
+        lastStageIdx = nextStageIdx;
+        if (titleEl && subtitleEl) {
+          titleEl.classList.add('is-swapping');
+          subtitleEl.classList.add('is-swapping');
+          setTimeout(() => {
+            if (!document.body.contains(titleEl)) return;
+            titleEl.textContent = stages[nextStageIdx].title;
+            subtitleEl.textContent = stages[nextStageIdx].subtitle;
+            titleEl.classList.remove('is-swapping');
+            subtitleEl.classList.remove('is-swapping');
+          }, 140);
+        }
+      }
+    }
+    await new Promise(r => setTimeout(r, 260));
+    if (!stateEl || !document.body.contains(stateEl)) {
+      return;
+    }
     await action();
   } catch (error) {
     closeModal(true);
@@ -286,3 +350,244 @@ function fileList(context) {
   const list = S.files.filter(f => f.context === context);
   return `<div class="file-list" data-file-list="${e(context)}">${list.map(f => `<div class="file-row">${I('file')}<div class="file-copy"><strong>${e(f.name)}</strong><small>${fileSize(f.size)} · ${e(localTime(f.time))} · Tersimpan, belum dianalisis</small></div>${B('Buka', 'open-file:' + f.id, 'small')}<button class="icon-btn" data-action="file-del:${f.id}" aria-label="Hapus ${e(f.name)}">${I('close')}</button></div>`).join('')}</div>`;
 }
+
+/* ========================================================
+   Custom Select Pop-up Picker (Pengganti Dropdown Bawaan OS/HP)
+   ======================================================== */
+let activeCustomSelectEl = null;
+let tempCustomSelectValue = '';
+
+function getSelectTitleText(selectEl) {
+  let labelEl = null;
+  if (selectEl.id) {
+    try {
+      labelEl = document.querySelector(`label[for="${CSS.escape(selectEl.id)}"]`);
+    } catch {}
+  }
+  if (!labelEl) {
+    labelEl = selectEl.closest('.field, .pz-semester-section, .settings-row')?.querySelector('label, strong, h3');
+  }
+  if (labelEl) {
+    const clone = labelEl.cloneNode(true);
+    clone.querySelectorAll('.required-label, .pk-optional-sub-v2, span').forEach(node => {
+      const t = (node.textContent || '').trim();
+      if (/^(wajib|opsional|ditebak|bisa diganti|·)/i.test(t) || t === '*') node.remove();
+    });
+    const text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text) return text;
+  }
+  return selectEl.getAttribute('aria-label') || 'Pilih Opsi';
+}
+
+function closeCustomSelectModal() {
+  const root = $('#custom-select-root');
+  if (root) root.innerHTML = '';
+  if (activeCustomSelectEl) {
+    const el = activeCustomSelectEl;
+    activeCustomSelectEl = null;
+    if (!$('#overlay-root')?.children.length) {
+      document.body.style.overflow = '';
+    }
+    el.focus?.({ preventScroll: true });
+  }
+}
+
+function updateCustomSelectSelection(val) {
+  tempCustomSelectValue = String(val);
+  const root = $('#custom-select-root');
+  if (!root) return;
+  root.querySelectorAll('.cs-option').forEach(btn => {
+    const isSel = btn.getAttribute('data-cs-value') === tempCustomSelectValue;
+    btn.classList.toggle('is-selected', isSel);
+    btn.setAttribute('aria-checked', isSel ? 'true' : 'false');
+    const radio = btn.querySelector('.cs-radio');
+    if (radio) {
+      radio.innerHTML = isSel
+        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+        : '';
+    }
+  });
+}
+
+function openCustomSelectModal(selectEl) {
+  const root = $('#custom-select-root');
+  if (!root || !selectEl || selectEl.disabled) return;
+  activeCustomSelectEl = selectEl;
+  tempCustomSelectValue = String(selectEl.value ?? '');
+
+  const title = getSelectTitleText(selectEl);
+  const renderOption = opt => {
+    const val = String(opt.value ?? '');
+    const isSel = val === tempCustomSelectValue;
+    const isDisabled = !!opt.disabled;
+    return `
+      <button
+        type="button"
+        role="radio"
+        aria-checked="${isSel ? 'true' : 'false'}"
+        data-cs-value="${e(val)}"
+        ${isDisabled ? 'disabled' : ''}
+        class="cs-option${isSel ? ' is-selected' : ''}${isDisabled ? ' is-disabled' : ''}"
+      >
+        <span class="cs-option-label">${e(opt.textContent?.trim() || '')}</span>
+        <span class="cs-radio" aria-hidden="true">${
+          isSel
+            ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+            : ''
+        }</span>
+      </button>
+    `;
+  };
+
+  const hasGroups = Array.from(selectEl.children).some(c => c.tagName === 'OPTGROUP');
+  const rowsHtml = hasGroups
+    ? Array.from(selectEl.children)
+        .map(child => {
+          if (child.tagName === 'OPTGROUP') {
+            const groupOpts = Array.from(child.children)
+              .filter(c => c.tagName === 'OPTION')
+              .map(renderOption)
+              .join('');
+            return `
+              <div class="cs-group">
+                ${child.label ? `<div class="cs-group-label">${e(child.label)}</div>` : ''}
+                <div class="cs-group-list">${groupOpts}</div>
+              </div>
+            `;
+          }
+          if (child.tagName === 'OPTION') return `<div class="cs-group-list">${renderOption(child)}</div>`;
+          return '';
+        })
+        .join('')
+    : `<div class="cs-group-list">${Array.from(selectEl.children)
+        .filter(c => c.tagName === 'OPTION')
+        .map(renderOption)
+        .join('')}</div>`;
+
+  root.innerHTML = `
+    <div class="cs-overlay" data-cs-overlay="1">
+      <div class="cs-dialog" role="dialog" aria-modal="true" aria-labelledby="cs-dialog-title">
+        <div class="cs-head">
+          <div class="cs-head-text">
+            <h2 id="cs-dialog-title" class="cs-title">${e(title)}</h2>
+            <p class="cs-subtitle">Sesuaikan pilihan yang ingin kamu gunakan.</p>
+          </div>
+          <button type="button" class="cs-close-btn" data-cs-close="1" aria-label="Tutup pilihan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="cs-body" role="radiogroup" aria-label="${e(title)}">
+          ${rowsHtml}
+        </div>
+        <div class="cs-footer">
+          <button type="button" class="cs-save-btn" data-cs-save="1">Simpan</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.style.overflow = 'hidden';
+
+  const bodyEl = root.querySelector('.cs-body');
+  const selectedBtn = root.querySelector('.cs-option.is-selected');
+  if (selectedBtn && bodyEl) {
+    requestAnimationFrame(() => selectedBtn.scrollIntoView({ block: 'nearest' }));
+  }
+}
+
+function shouldInterceptSelect(target) {
+  return (
+    target instanceof HTMLSelectElement &&
+    !target.disabled &&
+    !target.closest('.uji-panel') &&
+    target.dataset.nativeSelect !== '1'
+  );
+}
+
+document.addEventListener(
+  'mousedown',
+  ev => {
+    if (!shouldInterceptSelect(ev.target)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (activeCustomSelectEl !== ev.target) openCustomSelectModal(ev.target);
+  },
+  true,
+);
+
+document.addEventListener(
+  'click',
+  ev => {
+    const csRoot = $('#custom-select-root');
+    if (csRoot && csRoot.contains(ev.target)) {
+      ev.stopPropagation();
+      if (ev.target.matches('[data-cs-overlay]') || ev.target.closest('[data-cs-close]')) {
+        closeCustomSelectModal();
+        return;
+      }
+      const optBtn = ev.target.closest('.cs-option');
+      if (optBtn && !optBtn.disabled) {
+        updateCustomSelectSelection(optBtn.getAttribute('data-cs-value') ?? '');
+        return;
+      }
+      if (ev.target.closest('[data-cs-save]')) {
+        const targetSelect = activeCustomSelectEl;
+        const chosenVal = tempCustomSelectValue;
+        closeCustomSelectModal();
+        if (targetSelect) {
+          targetSelect.value = chosenVal;
+          targetSelect.dispatchEvent(new Event('input', { bubbles: true }));
+          targetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        return;
+      }
+      return;
+    }
+
+    if (shouldInterceptSelect(ev.target)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (activeCustomSelectEl !== ev.target) openCustomSelectModal(ev.target);
+      return;
+    }
+
+    const lbl = ev.target.closest('label[for]');
+    if (lbl) {
+      try {
+        const targetSel = document.getElementById(lbl.getAttribute('for'));
+        if (shouldInterceptSelect(targetSel)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (activeCustomSelectEl !== targetSel) openCustomSelectModal(targetSel);
+        }
+      } catch {}
+    }
+  },
+  true,
+);
+
+document.addEventListener(
+  'keydown',
+  ev => {
+    if (activeCustomSelectEl) {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeCustomSelectModal();
+      }
+      return;
+    }
+    if (
+      shouldInterceptSelect(ev.target) &&
+      (ev.key === ' ' || ev.key === 'Enter' || ev.key === 'ArrowDown' || ev.key === 'ArrowUp')
+    ) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openCustomSelectModal(ev.target);
+    }
+  },
+  true,
+);

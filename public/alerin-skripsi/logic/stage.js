@@ -198,7 +198,14 @@ function urgency(date) {
   return { cls: '', label: `${d} hari lagi` };
 }
 const pendingRevisions = () => (S.revisions || []).filter(r => r.status !== 'done');
-const latestReview = () => (S.reviews || [])[0] || null;
+const latestReview = () => {
+  const list = S.reviews || [];
+  if (S.activeReviewId) {
+    const selected = list.find(x => x.id === S.activeReviewId);
+    if (selected) return selected;
+  }
+  return list[0] || null;
+};
 const openFindings = () => {
   const r = latestReview();
   return r ? r.findings.filter(f => !f.taskId) : [];

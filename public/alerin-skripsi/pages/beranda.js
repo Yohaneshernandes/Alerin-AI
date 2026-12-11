@@ -76,7 +76,7 @@ function clip(v, n) {
   return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,.;:]+$/, '') + '…';
 }
 const activeTitle = () =>
-  S.title ? `<div class="home-title"><span class="small muted">Judul aktif</span><p>${e(S.title)}</p></div>` : '';
+  S.title ? `<div class="home-title"><strong class="home-title-label">Judul penelitian aktif:</strong><p>${e(S.title)}</p></div>` : '';
 function priorityCard(p) {
   const head = (extra = '') =>
     `<div class="b18-priority-top">
@@ -188,11 +188,16 @@ function priorityCard(p) {
     st = taskState(t),
     revs = taskPendingRevs(t),
     rv = revs[0],
-    crit = Array.isArray(t.criteria) ? t.criteria.join(' ') : t.criteria || '';
+    critList = Array.isArray(t.criteria)
+      ? t.criteria.filter(Boolean)
+      : t.criteria
+        ? [String(t.criteria)]
+        : [],
+    bannerCopy = t.doing || t.reason || '';
   const arahan = rv
     ? `<div class="b18-direction"><span class="small muted">Arahan dosen · Bimbingan ${dateLong(rv.date)}${revs.length > 1 ? ` · ${revs.length - 1} arahan lain` : ''}</span><p>“${e(clip(rv.text, 200))}”</p><span class="small"><strong>Status:</strong> ${e(REV_PHASE[revPhase(rv)][0])}</span></div>`
     : '';
-  const meta = [(slotName(t) || 'Prioritas Utama') + ' di Progres Aktif', t.part && PARTS[t.part] ? partLabel(t.part) : '', 'Sumber: ' + taskSource(t)].filter(Boolean);
+  const listIco = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>`;
   return `
     <section class="card next-step-card b18-priority" aria-labelledby="home-priority-title">
       ${head(badge(st[1], st[0] === 'warn' ? 'amber' : 'blue'))}
@@ -202,20 +207,22 @@ function priorityCard(p) {
         </div>
         <div class="b18-priority-banner b18-banner-v2">
           <div class="b18-banner-inner">
-            <div class="b18-priority-banner-text">${e(t.doing || t.reason || '')}</div>
+            ${bannerCopy ? `<div class="b18-quote-wrap"><div class="b18-priority-banner-text">${e(bannerCopy)}</div></div>` : ''}
           </div>
           <button type="button" class="btn primary b18-btn-mulai" data-action="home-work:${t.id}">
-            <span>Kerjakan</span>
+            <span>Kerjakan Sekarang</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </button>
         </div>
-        ${crit ? `<p class="small b18-done-when"><strong>Selesai bila:</strong> ${e(crit)}</p>` : ''}
+        ${critList.length ? `<div class="b18-criteria-block"><strong class="b18-criteria-title">Indikator Pekerjaan Selesai:</strong><ul class="b18-criteria-list">${critList.map(c => `<li><span>${e(c)}</span></li>`).join('')}</ul></div>` : ''}
         ${arahan}
-        <p class="small muted next-step-meta">${e(meta.join(' · '))}</p>
-        <div class="b18-priority-note">${p.act.length}/3 slot Progres Aktif terisi${p.queue ? ` · ${p.queue} pekerjaan di antrean` : ''}.</div>
+        <div class="b18-slot-pills">
+          <span class="b18-slot-pill">${listIco}<span>${p.act.length}/3 Slot Progres Aktif Terisi</span></span>
+          ${p.queue ? `<span class="b18-slot-pill">${listIco}<span>${p.queue} Pekerjaan di Antrean</span></span>` : ''}
+        </div>
         ${activeTitle()}
       </div>
     </section>
@@ -228,8 +235,8 @@ function homeStrip(p) {
     r = latestReview(),
     sit = situasiOf(S.situation?.id);
 
-  let checkedTitle = 'Belum ada bahan diperiksa';
-  let checkedDesc = 'Hasil Periksa Skripsi otomatis tampil di sini.';
+  let checkedTitle = 'Belum Ada Bahan Diperiksa';
+  let checkedDesc = 'Hasil periksa skripsi otomatis tampil di sini setelah draft diunggah.';
   let checkedAction = '';
   let checkedBtnText = '';
   let checkedIsPlaceholder = true;
@@ -244,7 +251,7 @@ function homeStrip(p) {
     checkedIsPlaceholder = false;
   }
 
-  let kondTitle = 'Belum diperbarui';
+  let kondTitle = 'Belum Diperbarui';
   let kondDesc = 'Ceritakan kendala dengan dosen pembimbing atau Mentor.';
   let kondIsPlaceholder = true;
 
@@ -258,11 +265,18 @@ function homeStrip(p) {
     kondIsPlaceholder = false;
   }
 
+  const stripArrow = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+  const checkIco = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>`;
+  const kondisiIco = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`;
+
   return `
     <section class="b18-strip-v2" aria-label="Ringkasan penelitian">
       <div class="b18-strip-card">
         <div class="b18-strip-card-content">
-          <span class="b18-strip-eyebrow">TERAKHIR DIPERIKSA</span>
+          <div class="b18-strip-top-row">
+            <span class="b18-strip-eyebrow">TERAKHIR DIPERIKSA</span>
+            <span class="b18-strip-ico" aria-hidden="true">${checkIco}</span>
+          </div>
           <strong class="b18-strip-title ${checkedIsPlaceholder ? 'b18-placeholder' : ''}">${e(checkedTitle)}</strong>
           <span class="b18-strip-desc">${e(checkedDesc)}</span>
         </div>
@@ -270,7 +284,7 @@ function homeStrip(p) {
           checkedBtnText
             ? `<div class="b18-strip-card-action">
           <button type="button" class="btn text b18-btn-strip-link" data-action="${checkedAction}">
-            <span>${e(checkedBtnText)}</span>
+            <span>${e(checkedBtnText)}</span>${stripArrow}
           </button>
         </div>`
             : ''
@@ -279,13 +293,16 @@ function homeStrip(p) {
 
       <div class="b18-strip-card">
         <div class="b18-strip-card-content">
-          <span class="b18-strip-eyebrow">KONDISI BIMBINGAN</span>
+          <div class="b18-strip-top-row">
+            <span class="b18-strip-eyebrow">KONDISI BIMBINGAN</span>
+            <span class="b18-strip-ico" aria-hidden="true">${kondisiIco}</span>
+          </div>
           <strong class="b18-strip-title ${kondIsPlaceholder ? 'b18-placeholder' : ''}">${e(kondTitle)}</strong>
           <span class="b18-strip-desc">${e(kondDesc)}</span>
         </div>
         <div class="b18-strip-card-action">
           <button type="button" class="btn text b18-btn-strip-link" data-action="situasi-pick">
-            <span>Perbarui Kondisi</span>
+            <span>Perbarui Kondisi</span>${stripArrow}
           </button>
         </div>
       </div>
@@ -306,7 +323,9 @@ function directionNotice(p) {
         ? `tertaut ke “${t.title}”`
         : `tertaut ke “${t.title}” di antrean`;
   const head = list.length > 1 ? `${list.length} arahan dosen belum ditindaklanjuti` : 'Ada arahan dosen yang menunggu';
-  return `<section class="b18-notice" aria-label="Pemberitahuan arahan dosen">${I('bell')}<div><strong>${head}</strong><p class="small">${e(r.topic || 'Arahan dosen')} · Bimbingan ${dateLong(r.date)} · ${e(REV_PHASE[revPhase(r)][0])}, ${e(where)}. ${topId ? 'Belum menjadi Prioritas Utama.' : ''}</p></div>${B('Lihat Arahan', 'nav:revisi', 'text', 'arrow')}</section>`;
+  const infoIco = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
+  const arrowIco = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+  return `<section class="b18-notice" aria-label="Pemberitahuan arahan dosen"><span class="b18-notice-ico" aria-hidden="true">${infoIco}</span><div class="b18-notice-body"><strong>${head}</strong><p class="small">${e(r.topic || 'Arahan dosen')} · Bimbingan ${dateLong(r.date)} · ${e(REV_PHASE[revPhase(r)][0])}, ${e(where)}. ${topId ? 'Belum menjadi Prioritas Utama.' : ''}</p></div><button type="button" class="btn b18-notice-btn" data-action="nav:revisi"><span>Lihat Arahan</span>${arrowIco}</button></section>`;
 }
 
 /* ---------- Akses lain ---------- */
@@ -386,34 +405,49 @@ function targetCard() {
         ${list
           .map((tg, idx) => {
             const urg = urgency(tg.date);
+            const left = typeof daysLeft === 'function' ? daysLeft(tg.date) : 7;
+            const pct = left <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(left, 30) * 2.5)));
             const d = new Date(tg.date + 'T12:00:00');
             const ag = tg.source === 'agenda' ? (S.agendas || []).find(x => x.id === tg.id) : null;
             const phase = ag && ag.phase !== undefined && ag.phase !== null && ag.phase !== '' ? +ag.phase : null;
             const linked = tg.source === 'target' && S.target?.taskId ? S.tasks.find(x => x.id === S.target.taskId) : null;
             const editAct = tg.source === 'agenda' ? (route === 'beranda' ? 'home-agenda:' : 'cal-edit:') + tg.id : 'target';
+            const monthShort = d.toLocaleDateString('id-ID', { month: 'short', timeZone: 'Asia/Jakarta' }).toUpperCase();
+            const yr2 = String(d.getFullYear()).slice(-2);
 
             return `
-              <div class="calendar-date b18-target-row-item ${idx > 0 ? 'mt-divider' : ''}">
-                <div class="date-square">
-                  <span>${d.toLocaleDateString('id-ID', { month: 'short', timeZone: 'Asia/Jakarta' }).toUpperCase()}</span>
-                  <strong>${d.getDate()}</strong>
-                </div>
-                <div class="b18-target-info-col">
-                  <div class="b18-target-title-row">
-                    <strong class="b18-target-item-title">${e(tg.text)}</strong>
-                    <button type="button" class="btn-icon-subtle b18-target-edit-btn" data-action="${editAct}" title="Ubah ${e(tg.text)}" aria-label="Ubah ${e(tg.text)}">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                      </svg>
-                    </button>
+              <div class="b18-target-row-item ${idx > 0 ? 'mt-divider' : ''}">
+                <div class="calendar-date b18-target-main-row">
+                  <div class="date-square">
+                    <span>${monthShort} ${yr2}</span>
+                    <strong>${d.getDate()}</strong>
                   </div>
-                  <p class="small">
-                    ${tg.source === 'agenda' ? 'Agenda · ' : ''}${dateLong(tg.date)}${tg.time ? ' · ' + e(tg.time) + ' WIB' : ''}${urg.label ? ` · <span class="target-days">${urg.label}</span>` : ''}
-                  </p>
-                  ${phase !== null ? `<p class="small muted">Tahap ${e(stageName(phase))}</p>` : ''}
-                  ${linked ? `<p class="small b18-target-link">${I('link')}<span>Terkait: ${e(linked.title)}${linked.status === 'done' ? ' · sudah selesai' : ''}</span></p>` : ''}
+                  <div class="b18-target-info-col">
+                    <strong class="b18-target-item-title">${e(tg.text)}</strong>
+                    <p class="small">
+                      ${tg.source === 'agenda' ? 'Agenda · ' : ''}${dateLong(tg.date)}${tg.time ? ' · ' + e(tg.time) + ' WIB' : ''}
+                    </p>
+                    ${phase !== null ? `<p class="small muted">Tahap ${e(stageName(phase))}</p>` : ''}
+                    ${linked ? `<p class="small b18-target-link">${I('link')}<span>Terkait: ${e(linked.title)}${linked.status === 'done' ? ' · sudah selesai' : ''}</span></p>` : ''}
+                  </div>
+                  <button type="button" class="btn-icon-subtle b18-target-edit-btn" data-action="${editAct}" title="Ubah ${e(tg.text)}" aria-label="Ubah ${e(tg.text)}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
                 </div>
+                ${
+                  urg.label
+                    ? `<div class="b18-target-progress-block">
+                  <div class="b18-target-bar-track"><div class="b18-target-bar-fill" style="width:${pct}%"></div></div>
+                  <div class="b18-target-rem-row">
+                    <span class="b18-target-rem-label">Sisa waktu</span>
+                    <strong class="b18-target-rem-val ${urg.cls}">${e(urg.label)}</strong>
+                  </div>
+                </div>`
+                    : ''
+                }
               </div>
             `;
           })

@@ -7937,7 +7937,7 @@ const MODES: {
     id: "luma",
     label: "Luma",
     fullTitle: "Luma - Cepat",
-    desc: "Pertanyaan rutin, penjelasan singkat, penyuntingan ringan, dan ide awal",
+    desc: "Respons cepat untuk pertanyaan, ide, dan kebutuhan sehari-hari.",
     color: "#334155",
     bg: "#ffffff",
     border: "#e2e8f0",
@@ -7952,7 +7952,7 @@ const MODES: {
     id: "vera",
     label: "Vera",
     fullTitle: "Vera - Cermat",
-    desc: "Analisis terstruktur, perbandingan, penelaahan file, dan tugas multi-langkah menengah",
+    desc: "Keseimbangan antara kecepatan, ketelitian, dan kedalaman analisis.",
     badge: "Plus/Pro",
     isLocked: true,
     color: "#334155",
@@ -7973,7 +7973,7 @@ const MODES: {
     id: "alta",
     label: "Alta",
     fullTitle: "Alta - Mendalam",
-    desc: "Metodologi kompleks, sintesis, kritik argumen, dan keputusan akademik mendalam",
+    desc: "Penalaran mendalam untuk kebutuhan yang lebih kompleks.",
     badge: "Plus/Pro",
     isLocked: true,
     color: "#334155",
@@ -23391,7 +23391,7 @@ class RegisterErrorBoundary extends React.Component<{children: React.ReactNode},
   }
 }
 
-function RegisterModal({ onClose, onFinish }: { onClose: () => void; onFinish: (dest: FinishDest) => void }) {
+function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: () => void; onFinish: (dest: FinishDest) => void; initialLogin?: boolean }) {
   // 0=welcome, 1=akun, 2=jenjang, 3=fase, 4=target, 5=identitas, 6=fitur
   const [step, setStep] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -23414,7 +23414,7 @@ function RegisterModal({ onClose, onFinish }: { onClose: () => void; onFinish: (
   const [loadingStatus, setLoadingStatus] = useState(0);
   const [loadingPrompt, setLoadingPrompt] = useState("");
   const [showEmailVerify, setShowEmailVerify] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+  const [showLogin, setShowLogin] = useState(initialLogin);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [showRecoverySent, setShowRecoverySent] = useState(false);
   const [showResetPassword, setShowResetPassword] = useState(false);
@@ -25626,7 +25626,7 @@ function RegisterModal({ onClose, onFinish }: { onClose: () => void; onFinish: (
   );
 }
 
-function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegister: () => void }) {
+function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void; onRegister: () => void; onLogin: () => void }) {
   const navigate = useNavigate();
   type ProfileView = "main" | "profile-photo" | "memory-summary" | "edit-profile" | "manage-data" | "account-security" | "password" | "package" | "stage-detail" | "reset-plan" | "notifications" | "privacy-policy" | "terms" | "privacy" | "about";
   type ProfileSubTab = "profil" | "progres" | "personalisasi" | "umum";
@@ -25660,6 +25660,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [deleteAccountModalOpen, setDeleteAccountModalOpen] = useState(false);
+  const [deleteDeactivatedModalOpen, setDeleteDeactivatedModalOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
   const [showDeletePassword, setShowDeletePassword] = useState(false);
@@ -25674,8 +25675,58 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
   const canConfirmDeleteAccount =
     isDeleteTextConfirmed && deletePassword.trim().length > 0;
   const [packageModalOpen, setPackageModalOpen] = useState(false);
-  const [isFreePackageCard, setIsFreePackageCard] = useState(false);
+  type ProfilePackageCardTier = "pro+" | "pro" | "plus" | "gratis";
+  const [packageCardTier, setPackageCardTier] = useState<ProfilePackageCardTier>("pro+");
   const [noActivePackageModalOpen, setNoActivePackageModalOpen] = useState(false);
+
+  const PROFILE_PACKAGE_CARD_STATES: Record<ProfilePackageCardTier, {
+    label: string;
+    src: string;
+    alt: string;
+    imgClass: string;
+    next: ProfilePackageCardTier;
+    nextTitle: string;
+    ariaLabel: string;
+  }> = {
+    "pro+": {
+      label: "Paket Alerin Pro+",
+      src: "/assets/badge-pro-plus.png?v=1",
+      alt: "Paket Alerin Pro+",
+      imgClass: "h-[74px] w-[74px] object-contain",
+      next: "pro",
+      nextTitle: "Klik untuk melihat opsi Paket Alerin Pro",
+      ariaLabel: "Ikon Paket Alerin Pro+ (klik untuk beralih ke Paket Alerin Pro)",
+    },
+    pro: {
+      label: "Paket Alerin Pro",
+      src: "/assets/badge-pro-crown.png?v=2",
+      alt: "Paket Alerin Pro",
+      imgClass: "h-[56px] w-[56px] object-contain",
+      next: "plus",
+      nextTitle: "Klik untuk melihat opsi Paket Alerin Plus",
+      ariaLabel: "Ikon Paket Alerin Pro (klik untuk beralih ke Paket Alerin Plus)",
+    },
+    plus: {
+      label: "Paket Alerin Plus",
+      src: "/assets/badge-plus-star.png?v=2",
+      alt: "Paket Alerin Plus",
+      imgClass: "h-[58px] w-[58px] object-contain",
+      next: "gratis",
+      nextTitle: "Klik untuk melihat opsi Gratis",
+      ariaLabel: "Ikon Paket Alerin Plus (klik untuk beralih ke opsi Gratis)",
+    },
+    gratis: {
+      label: "Upgrade ke Plus/Pro",
+      src: "/assets/alerin-logo-only.png",
+      alt: "Logo Alerin",
+      imgClass: "h-[46px] w-[46px] object-contain",
+      next: "pro+",
+      nextTitle: "Klik untuk kembali ke Paket Alerin Pro+",
+      ariaLabel: "Logo Alerin (klik untuk kembali ke Paket Alerin Pro+)",
+    },
+  };
+  const isFreePackageCard = packageCardTier === "gratis";
+  const activePackageCard = PROFILE_PACKAGE_CARD_STATES[packageCardTier];
   const [managedPackages, setManagedPackages] = useState<ManagedPackageItem[]>(DEFAULT_ACTIVE_PACKAGES);
   const [packageModalFeedback, setPackageModalFeedback] = useState<string | null>(null);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
@@ -26063,7 +26114,13 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                 <li className="flex items-start gap-2.5">
                   <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">3.</span>
                   <span>
-                    Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi <strong className="font-semibold text-slate-900">email support@alerin.id</strong> jika ingin membatalkan sebelum 30 hari berakhir).
+                    Email akun saat ini tidak dapat digunakan kembali untuk membuat akun di Alerin.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">4.</span>
+                  <span>
+                    Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi email <strong className="font-semibold text-slate-900">support@alerin.id</strong> jika ingin membatalkan sebelum 30 hari berakhir).
                   </span>
                 </li>
               </ol>
@@ -26074,22 +26131,25 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                   Paket Pro kamu masih aktif hingga 25 Desember 2026.
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Sisa masa aktif langganan akan hangus dan tidak dapat di-refund setelah akun dihapus.
+                  Sisa masa aktif langganan akan hangus dan tidak dapat dikembalikan setelah akun dihapus.
                 </p>
               </div>
 
               {/* Input Konfirmasi HAPUS */}
               <div className="space-y-2 pt-0.5">
                 <label htmlFor="delete-account-confirm-input" className="block text-[13px] font-medium text-slate-700">
-                  Ketik <span className="font-bold text-[#1A73E8]">HAPUS</span> untuk mengonfirmasi:
+                  Ketik <span className="font-bold text-[#1A73E8]">HAPUS</span> untuk melanjutkan:
                 </label>
                 <input
                   id="delete-account-confirm-input"
                   type="text"
                   autoComplete="off"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={deleteConfirmText}
                   onChange={(e) => {
-                    const nextValue = e.target.value;
+                    const nextValue = e.target.value.toUpperCase();
                     setDeleteConfirmText(nextValue);
                     if (nextValue.trim() !== "HAPUS") {
                       setDeletePassword("");
@@ -26097,7 +26157,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                     }
                   }}
                   placeholder="HAPUS"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold uppercase text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
                 />
               </div>
 
@@ -26155,8 +26215,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                 disabled={!canConfirmDeleteAccount}
                 onClick={() => {
                   closeDeleteAccountModal();
-                  setNotice("Simulasi penghapusan akun berhasil. Akun dinonaktifkan selama 30 hari.");
-                  window.setTimeout(() => setNotice(""), 2600);
+                  setDeleteDeactivatedModalOpen(true);
                 }}
                 className={`rounded-xl px-4 py-3 text-sm font-bold text-white transition-all ${
                   canConfirmDeleteAccount
@@ -26165,6 +26224,44 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                 }`}
               >
                 Hapus Akun
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteDeactivatedModalOpen && (
+        <div
+          className="fixed inset-0 z-[410] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[3px] animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-deactivated-dialog-title"
+        >
+          <div className="w-full max-w-[400px] overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-2xl animate-in zoom-in-95 duration-150">
+            <h2 id="delete-deactivated-dialog-title" className="font-['Plus_Jakarta_Sans:Bold',sans-serif] text-lg font-bold leading-snug text-slate-900">
+              Akun Dinonaktifkan Sementara
+            </h2>
+
+            <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-600">
+              Akun Alerin kamu telah dinonaktifkan sementara selama <strong className="font-semibold text-slate-900">30 hari</strong>. Selama masa tersebut, kamu tidak dapat login kembali ke akun ini.
+            </p>
+
+            <div className="mt-4 rounded-2xl border border-blue-200/90 bg-[#eff6ff] p-3.5 text-[12.5px] leading-relaxed text-slate-600">
+              Jika ingin membatalkan penghapusan akun, hubungi{" "}
+              <strong className="font-semibold text-slate-900">support@alerin.id</strong>{" "}
+              dalam jangka waktu <strong className="font-semibold text-slate-900">30 hari</strong> sebelum penghapusan permanen berlaku.
+            </div>
+
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteDeactivatedModalOpen(false);
+                  onLogin();
+                }}
+                className="w-full cursor-pointer rounded-xl bg-[#1A73E8] px-4 py-3 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1557b0] active:scale-[0.99]"
+              >
+                Keluar
               </button>
             </div>
           </div>
@@ -26220,17 +26317,6 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
           }}
         >
           <div className="relative w-full max-w-[380px] overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-2xl animate-in zoom-in-95 duration-150">
-            <button
-              type="button"
-              aria-label="Tutup pop up"
-              onClick={() => setNoActivePackageModalOpen(false)}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 4l8 8M12 4l-8 8" />
-              </svg>
-            </button>
-
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-100 bg-[#eff6ff] text-[#347CEA]">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
@@ -27297,34 +27383,26 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                     </div>
                   </div>
 
-                  {/* Paket Alerin Plus / Gratis Toggle */}
+                  {/* Paket Alerin Pro+ / Pro / Plus / Gratis Toggle */}
                   <div className="w-full rounded-2xl bg-white p-5 md:col-span-2" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="flex flex-col gap-4 py-1 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
-                          onClick={() => setIsFreePackageCard(prev => !prev)}
-                          title={isFreePackageCard ? "Klik untuk kembali ke Paket Alerin Pro+" : "Klik untuk melihat opsi Gratis"}
-                          aria-label={isFreePackageCard ? "Logo Alerin (klik untuk kembali ke Paket Alerin Pro+)" : "Ikon Paket Alerin Pro+ (klik untuk beralih ke opsi Gratis)"}
-                          className="shrink-0 cursor-pointer rounded-full transition-transform active:scale-95 hover:opacity-95 focus:outline-none"
+                          onClick={() => setPackageCardTier(activePackageCard.next)}
+                          title={activePackageCard.nextTitle}
+                          aria-label={activePackageCard.ariaLabel}
+                          className="flex h-[74px] w-[74px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform active:scale-95 hover:opacity-95 focus:outline-none"
                         >
-                          {isFreePackageCard ? (
-                            <img
-                              src="/assets/73c1a.png"
-                              alt="Logo Alerin"
-                              className="h-[74px] w-[74px] shrink-0 rounded-full border border-slate-100 object-cover shadow-xs"
-                            />
-                          ) : (
-                            <img
-                              src="/assets/badge-pro-plus.png"
-                              alt="Paket Alerin Pro+"
-                              className="h-[74px] w-[74px] shrink-0 object-contain"
-                            />
-                          )}
+                          <img
+                            src={activePackageCard.src}
+                            alt={activePackageCard.alt}
+                            className={`shrink-0 ${activePackageCard.imgClass}`}
+                          />
                         </button>
                         <div>
                           <p className="font-display text-xl font-bold text-slate-900">
-                            {isFreePackageCard ? "Upgrade ke Plus/Pro" : "Paket Alerin Pro+"}
+                            {activePackageCard.label}
                           </p>
                         </div>
                       </div>
@@ -27828,7 +27906,7 @@ function ProfilTab({ onTab, onRegister }: { onTab: (t: NavTab) => void; onRegist
                       setShowDeletePassword(false);
                       setDeleteAccountModalOpen(true);
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-sm font-bold text-[#1A73E8] border border-blue-100 bg-white hover:bg-blue-50 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-sm font-bold text-black border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer"
                     style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -27999,6 +28077,7 @@ export default function AlerinPage() {
   const [pendingDraft, setPendingDraft] = useState<string | undefined>(undefined);
   const [pendingFeature, setPendingFeature] = useState<FeatureKey | undefined>(undefined);
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [registerInitialLogin, setRegisterInitialLogin] = useState(false);
   const [sharedPreview, setSharedPreview] = useState<SharedChatPreviewData | null>(null);
 
   const openHistory = (msgs: ChatMsg[], lastMode?: ModeKey) => {
@@ -28092,7 +28171,19 @@ export default function AlerinPage() {
       {tab === "proyek" && <ProyekTab onTab={setTab} onOpenHistory={openHistory} onOpenSharedChat={setSharedPreview} />}
       {tab === "progress" && <ProgressTab />}
       {tab === "quizlab" && <QuizlabTab onTab={setTab} />}
-      {tab === "profil" && <ProfilTab onTab={setTab} onRegister={() => setRegisterOpen(true)} />}
+      {tab === "profil" && (
+        <ProfilTab
+          onTab={setTab}
+          onRegister={() => {
+            setRegisterInitialLogin(false);
+            setRegisterOpen(true);
+          }}
+          onLogin={() => {
+            setRegisterInitialLogin(true);
+            setRegisterOpen(true);
+          }}
+        />
+      )}
       {sharedPreview && (
         <SharedChatPreviewView
           preview={sharedPreview}
@@ -28103,9 +28194,14 @@ export default function AlerinPage() {
       {registerOpen && (
         <RegisterErrorBoundary>
         <RegisterModal
-          onClose={() => setRegisterOpen(false)}
+          initialLogin={registerInitialLogin}
+          onClose={() => {
+            setRegisterOpen(false);
+            setRegisterInitialLogin(false);
+          }}
           onFinish={(dest) => {
             setRegisterOpen(false);
+            setRegisterInitialLogin(false);
             if (dest.featureKey) {
               setPendingFeature(dest.featureKey as FeatureKey);
               setTab(dest.tab ?? "fitur");

@@ -139,6 +139,14 @@ function refreshFileLists(ctx) {
   $$(`[data-file-list="${ctx}"]`).forEach(el => {
     el.outerHTML = fileList(ctx);
   });
+  if (ctx === 'periksa') {
+    const hasFile = S.files.some(f => f.context === 'periksa');
+    const titleOnly = S?.periksa?.chapter === 'title';
+    const star = $('[data-periksa-req="star"]');
+    const sub = $('[data-periksa-req="sub"]');
+    if (star) star.hidden = hasFile || titleOnly;
+    if (sub) sub.textContent = hasFile || titleOnly ? '· Opsional' : '· Wajib jika tidak ada file';
+  }
 }
 /* Pesan unggah tampil di bawah kotak unggah yang dipakai, bukan hanya toast. */
 function uploadMessage(context, msg) {

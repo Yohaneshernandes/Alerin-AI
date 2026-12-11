@@ -261,6 +261,7 @@ function getSlashUnit(duration: PackageDuration): string {
 interface KelolaPaketContentProps {
   packages: ManagedPackageItem[];
   initialExpandedId?: string | null;
+  invoicePlacement?: "inside" | "outside";
   onUpgradePackage: (pkg: ManagedPackageItem) => void;
   onRenewPackage?: (pkg: ManagedPackageItem) => void;
   onCancelPackage: (pkg: ManagedPackageItem) => void;
@@ -273,6 +274,7 @@ interface KelolaPaketContentProps {
 export function KelolaPaketContent({
   packages,
   initialExpandedId = null,
+  invoicePlacement = "inside",
   onUpgradePackage,
   onRenewPackage,
   onCancelPackage,
@@ -280,6 +282,57 @@ export function KelolaPaketContent({
 }: KelolaPaketContentProps) {
   const [expandedId, setExpandedId] = useState<string | null>(initialExpandedId);
   const [pendingCancelPkg, setPendingCancelPkg] = useState<ManagedPackageItem | null>(null);
+  const [downloadedInvoiceId, setDownloadedInvoiceId] = useState<string | null>(null);
+
+  const triggerInvoiceDownload = (downloadKey: string, filename: string) => {
+    try {
+      const link = document.createElement("a");
+      link.href = "/invoice-alerin.pdf";
+      link.download = filename;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setDownloadedInvoiceId(downloadKey);
+      window.setTimeout(() => {
+        setDownloadedInvoiceId((curr) => (curr === downloadKey ? null : curr));
+      }, 2500);
+    } catch {}
+  };
+
+  const renderInvoiceBox = (downloadKey: string, description: string, filename: string, outerClassName = "") => (
+    <div className={`flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between ${outerClassName}`}>
+      <div>
+        <p className="text-sm font-semibold text-slate-800">Unduh Invoice</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          {description}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => triggerInvoiceDownload(downloadKey, filename)}
+        className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#1A73E8] bg-white px-4 py-2 text-xs font-semibold text-[#1A73E8] transition-colors hover:bg-blue-50"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>{downloadedInvoiceId === downloadKey ? "Invoice Diunduh" : "Unduh Invoice"}</span>
+      </button>
+    </div>
+  );
 
   useEffect(() => {
     if (initialExpandedId !== undefined) {
@@ -494,6 +547,13 @@ export function KelolaPaketContent({
                         </div>
                       )}
 
+                      {invoicePlacement === "inside" &&
+                        renderInvoiceBox(
+                          pkg.id,
+                          `Unduh bukti pembayaran untuk paket ${meta.name} - ${tierLabel}.`,
+                          `INV-ALERIN-${pkg.featureKey.toUpperCase()}-${pkg.tier.toUpperCase()}.pdf`,
+                        )}
+
                       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <p className="text-sm font-semibold text-slate-800">Batalkan Paket</p>
@@ -517,6 +577,15 @@ export function KelolaPaketContent({
           </div>
         );
       })}
+
+      {/* Opsi penempatan Unduh Invoice di luar daftar fitur (diaktifkan lewat pill Paket Aktif) */}
+      {invoicePlacement === "outside" &&
+        renderInvoiceBox(
+          "all-packages",
+          `Unduh bukti pembayaran untuk ${packages.length} paket aktif Anda.`,
+          "INV-ALERIN-PAKET-AKTIF.pdf",
+          "rounded-2xl p-4",
+        )}
 
       {/* Pop-up Konfirmasi Pembatalan Paket */}
       {pendingCancelPkg && (
@@ -599,6 +668,8 @@ export default function KelolaPaketModal({
   onCancelPackage,
   onExplorePackages,
 }: KelolaPaketModalProps) {
+  const [invoicePlacement, setInvoicePlacement] = useState<"inside" | "outside">("inside");
+
   if (!open) return null;
 
   return (
@@ -634,9 +705,24 @@ export default function KelolaPaketModal({
               </p>
             </div>
             {packages.length > 0 && (
-              <span className="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#1A73E8]">
+              <button
+                type="button"
+                onClick={() =>
+                  setInvoicePlacement((prev) => (prev === "inside" ? "outside" : "inside"))
+                }
+                title={
+                  invoicePlacement === "inside"
+                    ? "Klik untuk memindahkan Unduh Invoice ke bawah daftar fitur"
+                    : "Klik untuk mengembalikan Unduh Invoice ke dalam tiap fitur"
+                }
+                className={`shrink-0 cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
+                  invoicePlacement === "outside"
+                    ? "border-[#1A73E8] bg-[#1A73E8] text-white"
+                    : "border-blue-200 bg-blue-50 text-[#1A73E8] hover:bg-blue-100/80"
+                }`}
+              >
                 {packages.length} Paket Aktif
-              </span>
+              </button>
             )}
           </div>
         </div>
@@ -664,6 +750,7 @@ export default function KelolaPaketModal({
           <KelolaPaketContent
             packages={packages}
             initialExpandedId={initialExpandedId}
+            invoicePlacement={invoicePlacement}
             onUpgradePackage={onUpgradePackage}
             onRenewPackage={onRenewPackage}
             onCancelPackage={onCancelPackage}

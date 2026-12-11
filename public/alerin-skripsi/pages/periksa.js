@@ -45,12 +45,13 @@ function periksaPage() {
   const titleLength = String(p.title || '').length;
   const focusLength = String(p.focus || '').length;
   const textLength = String(p.text || '').length;
+  const hasPeriksaFile = S.files.some(f => f.context === 'periksa');
 
   return `
     <div class="pk-page-v2">
       <div class="pk-page-head-v2">
-        <h1 class="pk-page-title-v2">Apa yang ingin diperiksa?</h1>
-        <p class="pk-page-desc-v2">Tinjau judul, satu bab, atau kesiapan naskahmu sebelum seminar proposal dan sidang.</p>
+        <h1 class="pk-page-title-v2">Periksa Penyusunan Skripsimu</h1>
+        <p class="pk-page-desc-v2">Cek judul, bab tertentu, atau periksa keseluruhan naskah sebelum sempro atau sidang.</p>
       </div>
 
       <section class="card pk-card-v2">
@@ -105,14 +106,6 @@ function periksaPage() {
               </div>
             </div>
           </div>
-
-          <!-- Info row -->
-          <div class="pk-info-row-v2">
-            <div class="pk-info-icon-v2">${I('info')}</div>
-            <span class="pk-info-text-v2">
-              Susunan Bab I–${lastRoman()} mengikuti pilihan <strong class="pk-info-strong-v2">${e(SUSUNAN[susunanId()].label)}</strong> di Konteks Skripsi.
-            </span>
-          </div>
         </div>
 
         <div class="pk-divider-v2"></div>
@@ -126,10 +119,14 @@ function periksaPage() {
 
           <!-- Upload Zone -->
           <label class="upload-zone pk-upload-zone-v2" for="upload-periksa">
-            <div class="pk-upload-icon-circle-v2">${I('upload')}</div>
-            <strong class="pk-upload-title-v2">Pilih Berkas PDF / DOCX</strong>
-            <small class="pk-upload-desc-v2">PDF, DOCX, TXT · maksimal ${limit().mb} MB per berkas</small>
-            <small class="pk-upload-cta-v2">Klik untuk memilih atau letakkan berkas di sini.</small>
+            <div class="pk-upload-icon-circle-v2">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0070BA" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5.83333 13.3333C4.13372 13.3352 2.70485 12.0581 2.51676 10.3689C2.32867 8.67971 3.4416 7.11952 5.1 6.7475C4.61776 4.49845 6.0522 2.28099 8.30125 1.79875C10.5503 1.31651 12.7678 2.75095 13.25 5H13.3333C15.474 4.99785 17.268 6.61812 17.4831 8.74792C17.6982 10.8777 16.2645 12.824 14.1667 13.25M12.5 10.8333L10 8.33333M10 8.33333L7.5 10.8333M10 8.33333V18.3333"/>
+              </svg>
+            </div>
+            <strong class="pk-upload-title-v2">Unggah file di sini</strong>
+            <small class="pk-upload-desc-v2">PDF, DOCX, atau TXT</small>
+            <small class="pk-upload-cta-v2">Maks. ${limit().mb} MB</small>
             <input class="native-input" id="upload-periksa" type="file" data-file-context="periksa" accept=".pdf,.docx,.txt" multiple>
           </label>
           ${fileList('periksa')}
@@ -145,28 +142,28 @@ function periksaPage() {
               <textarea id="periksa-title" maxlength="220" data-periksa="title" class="pk-textarea-v2" placeholder="Tuliskan judul penelitianmu" rows="3">${e(p.title)}</textarea>
             </div>
 
-            <!-- Field 2: Ada bagian yang ingin diperhatikan? -->
+            <!-- Field 2: Tulis progres skripsimu di sini (wajib jika tidak ada file yang diupload) -->
             <div class="field pk-field-v2">
               <div class="pk-label-row-v2">
                 <div class="pk-label-left-v2">
-                  <label for="periksa-focus" class="pk-label-v2">Ada bagian yang ingin diperhatikan?</label>
+                  <label for="periksa-text" class="pk-label-v2">Tulis progres skripsimu di sini<span class="pk-required-star-v2" data-periksa-req="star" ${hasPeriksaFile || titleOnly ? 'hidden' : ''}>*</span></label>
+                  <span class="pk-optional-sub-v2" data-periksa-req="sub">${hasPeriksaFile || titleOnly ? '· Opsional' : '· Wajib jika tidak ada file'}</span>
+                </div>
+                <span class="pk-counter-v2" data-count="periksa-text">${textLength}/20000</span>
+              </div>
+              <textarea id="periksa-text" maxlength="20000" data-periksa="text" class="pk-textarea-v2" placeholder="Tulis progres skripsimu di sini, jika tidak ada file yang diupload." rows="4">${e(p.text)}</textarea>
+            </div>
+
+            <!-- Field 3: Bagian yang menjadi fokus utama -->
+            <div class="field pk-field-v2">
+              <div class="pk-label-row-v2">
+                <div class="pk-label-left-v2">
+                  <label for="periksa-focus" class="pk-label-v2">Bagian yang menjadi fokus utama</label>
                   <span class="pk-optional-sub-v2">· Opsional</span>
                 </div>
                 <span class="pk-counter-v2" data-count="periksa-focus">${focusLength}/400</span>
               </div>
               <textarea id="periksa-focus" maxlength="400" data-periksa="focus" class="pk-textarea-v2" placeholder="Misalnya: kesesuaian instrumen dan variabel penelitian." rows="3">${e(p.focus)}</textarea>
-            </div>
-
-            <!-- Field 3: Gunakan teks sebagai bahan pemeriksaan -->
-            <div class="field pk-field-v2">
-              <div class="pk-label-row-v2">
-                <div class="pk-label-left-v2">
-                  <label for="periksa-text" class="pk-label-v2">Gunakan teks sebagai bahan pemeriksaan</label>
-                  <span class="pk-optional-sub-v2">· Opsional</span>
-                </div>
-                <span class="pk-counter-v2" data-count="periksa-text">${textLength}/20000</span>
-              </div>
-              <textarea id="periksa-text" maxlength="20000" data-periksa="text" class="pk-textarea-v2" placeholder="Teks subbagian atau bab yang ingin diperiksa." rows="4">${e(p.text)}</textarea>
             </div>
           </div>
         </div>
@@ -183,7 +180,7 @@ function periksaPage() {
 
           <div class="pk-disclaimer-banner-v2">
             <div class="pk-disclaimer-icon-v2">${I('warning')}</div>
-            <div class="pk-disclaimer-text-v2">Alerin hanya menanda, perbaikannya tetap kamu tulis sendiri. Hasil saat ini contoh berbasis aturan, belum analisis AI.</div>
+            <div class="pk-disclaimer-text-v2">Alerin Skripsi hanya menganalisis dan menemukan kesalahan, perbaikannya tetap kamu tulis sendiri.</div>
           </div>
         </div>
       </section>
@@ -263,7 +260,7 @@ async function runPeriksa() {
     $('details.paste')?.setAttribute('open', '');
     fieldError(
       'periksa-text',
-      p.text ? 'Teksnya terlalu pendek untuk diperiksa. Tempel minimal satu paragraf.' : 'Unggah naskah atau tempel teks bab dulu.',
+      p.text ? 'Teksnya terlalu pendek untuk diperiksa. Tulis minimal satu paragraf.' : 'Unggah file atau tulis progres skripsimu di sini terlebih dahulu.',
     );
   } else if (!titleOnly && p.text && isAsal(p.text.slice(0, 200))) {
     $('details.paste')?.setAttribute('open', '');
@@ -271,7 +268,26 @@ async function runPeriksa() {
   }
   if (!ok) return focusFirstError();
   let kurang = null;
-  await processing('Membaca naskahmu', async () => {
+  await processing(
+    [
+      {
+        title: 'Memeriksa kelengkapan bahan',
+        subtitle: 'Mohon tunggu sebentar, Alerin sedang meninjau kesesuaian bahan penelitianmu.',
+      },
+      {
+        title: 'Menganalisis alur dan struktur bab',
+        subtitle: 'Mencocokkan keterkaitan antarbagian dan fokus pemeriksaan yang kamu pilih.',
+      },
+      {
+        title: 'Mengidentifikasi bagian yang perlu diperbaiki',
+        subtitle: 'Menandai ketidaksesuaian argumen, metode, dan kelengkapan penjelasan.',
+      },
+      {
+        title: 'Menyusun hasil pemeriksaan',
+        subtitle: 'Hampir selesai, menyiapkan ringkasan temuan untuk segera kamu tinjau.',
+      },
+    ],
+    async () => {
     const read = titleOnly ? { text: '', files: [] } : await readPeriksaFiles();
     const text = (read.text + '\n' + (titleOnly ? '' : p.text)).trim();
     /* Naskah utuh yang terlalu pendek tidak dinilai: hasilnya akan tampak "siap" padahal belum terbaca. */
@@ -334,6 +350,7 @@ async function runPeriksa() {
       textLen: text.length,
     };
     S.reviews = [r, ...(S.reviews || [])].slice(0, 12);
+    S.activeReviewId = r.id;
     S.reviewReady = true;
     /* Pemeriksaan baru menjawab catatan "judul aktif berubah". */
     S.needsReview = false;
@@ -357,7 +374,58 @@ async function runPeriksa() {
   }
 }
 
+function periksaHistoryModal() {
+  const list = S.reviews || [];
+  const activeId = latestReview()?.id || '';
+  const body = list.length
+    ? `<div class="pk-history-list">${list
+        .map(r => {
+          const isCurrent = r.id === activeId;
+          const findingsCount = (r.findings || []).length;
+          const strengthsCount = (r.strengths || []).filter(([j]) => j !== 'Subbagian sudah terbaca').length;
+          return `
+            <div class="pk-history-item${isCurrent ? ' is-current' : ''}">
+              <div class="pk-history-top">
+                <span class="pill blue">${e(r.scope || 'Periksa Skripsi')}</span>
+                ${isCurrent ? '<span class="pill green">Terakhir dibuka</span>' : ''}
+              </div>
+              <div class="pk-history-title">${e(r.title || 'Tanpa judul penelitian')}</div>
+              <div class="pk-history-meta">
+                <span>${e(localTime(r.date))} WIB</span>
+                <span>·</span>
+                <span>${findingsCount} temuan</span>
+                <span>·</span>
+                <span>${strengthsCount} poin kuat</span>
+              </div>
+              <div class="pk-history-actions">
+                <button type="button" class="btn primary small" data-action="open-review-item:${e(r.id)}">Buka Hasil</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('')}</div>`
+    : `<div class="pk-history-empty">
+        <div class="pk-history-empty-ico">${I('history')}</div>
+        <strong>Belum ada riwayat pemeriksaan</strong>
+        <p>Jalankan <strong>Periksa Sekarang</strong> untuk menyimpan dan melihat riwayat pemeriksaan skripsimu di sini.</p>
+      </div>`;
+
+  modal('Riwayat Periksa Skripsi', body, B('Tutup', 'close-modal', 'soft'), true);
+}
+
 Object.assign(ACTIONS, {
+  'open-periksa-history': () => {
+    periksaHistoryModal();
+  },
+  'open-review-item': arg => {
+    const match = (S.reviews || []).find(x => x.id === arg);
+    if (!match) return;
+    S.activeReviewId = match.id;
+    S.reviewReady = true;
+    persist();
+    closeModal(true);
+    go('hasil-periksa');
+  },
   /* Dari notifikasi "Judul aktif berubah": periksa judul aktif yang baru. */
   'periksa-judul': () => {
     const p = ensurePeriksa();

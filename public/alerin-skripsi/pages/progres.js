@@ -1110,14 +1110,30 @@ Object.assign(ACTIONS, {
     if (!t) return;
     persist();
     if (!taskReady(t) || !activeTasks().includes(t)) return previewTask(arg);
-    await processing('Meninjau hasil kerjamu', async () => {
-      t.review = await runReview(t);
-      const met = t.review.items.filter(i => i.status === 'met').length;
-      record('Tinjauan Alerin dijalankan', `${t.title} · ${met}/${t.review.items.length} kriteria terpenuhi`);
-      persist();
-      render();
-      reviewModal(arg);
-    });
+    await processing(
+      [
+        {
+          title: 'Meninjau hasil kerjamu',
+          subtitle: 'Mohon tunggu sebentar, Alerin sedang memeriksa laporan perubahan dan kelengkapan bukti.',
+        },
+        {
+          title: 'Memeriksa kesesuaian dengan panduan bab',
+          subtitle: 'Mencocokkan isi pekerjaan dengan kriteria pemeriksaan pada target ini.',
+        },
+        {
+          title: 'Menyusun evaluasi dan saran perbaikan',
+          subtitle: 'Hampir selesai, menyiapkan ringkasan umpan balik untukmu.',
+        },
+      ],
+      async () => {
+        t.review = await runReview(t);
+        const met = t.review.items.filter(i => i.status === 'met').length;
+        record('Tinjauan Alerin dijalankan', `${t.title} · ${met}/${t.review.items.length} kriteria terpenuhi`);
+        persist();
+        render();
+        reviewModal(arg);
+      },
+    );
   },
   'task-review': arg => {
     collectTask(arg);

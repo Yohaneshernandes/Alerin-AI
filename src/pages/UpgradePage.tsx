@@ -207,7 +207,7 @@ const PRICING_DATABASE: Record<
     original_yearly: number;
     description: string;
     badges: string[];
-    tierCopy?: Record<"plus" | "pro", { description: string; badges: string[] }>;
+    tierCopy?: Record<"plus" | "pro", { badges: string[] }>;
     icon: string;
     mobileIcon?: string;
     iconClass?: string;
@@ -223,7 +223,7 @@ const PRICING_DATABASE: Record<
       "1y": 566000,
     },
     original_yearly: 708000,
-    description: "Tanya jawab materi kuliah, tugas, dan riset.",
+    description: "Asisten AI untuk kebutuhan akademik, riset, dan analisis materi.",
     badges: ["Obrolan Riset Cerdas", "Brainstorming 24/7"],
     icon: "05de5.svg",
     mobileIcon: "17983.svg",
@@ -239,15 +239,13 @@ const PRICING_DATABASE: Record<
       "1y": 758000,
     },
     original_yearly: 948000,
-    description: "Temukan Jutaan Jurnal Berkualitas untuk Penelitianmu.",
+    description: "Eksplorasi jurnal terindeks, analisis literatur, dan peta penelitian.",
     badges: ["Literature Review hingga 500 Jurnal", "Peta Penelitian cakupan 500 Jurnal"],
     tierCopy: {
       plus: {
-        description: "Temukan Jutaan Jurnal Berkualitas untuk Penelitianmu.",
         badges: ["Literature Review hingga 500 Jurnal", "Peta Penelitian cakupan 500 Jurnal"],
       },
       pro: {
-        description: "Temukan Jurnal Berkualitas dan Tanpa Batas untuk Penelitianmu.",
         badges: ["Literature Review Lebih Maksimal", "Jaringan Peta Penelitian Tanpa Batas"],
       },
     },
@@ -265,15 +263,13 @@ const PRICING_DATABASE: Record<
       "1y": 758000,
     },
     original_yearly: 948000,
-    description: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
+    description: "Pendamping skripsi dari perencanaan, penyusunan, hingga revisi dosen.",
     badges: ["Skripsian dari Awal", "Cek Progres tiap Bab"],
     tierCopy: {
       plus: {
-        description: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
         badges: ["Skripsian dari Awal", "Cek Progres tiap Bab"],
       },
       pro: {
-        description: "Pendampingan skripsi lebih intens buat kamu yang kejar target sidang.",
         badges: ["Kuota Lebih Besar", "Selesaikan Lebih Cepat"],
       },
     },
@@ -291,15 +287,13 @@ const PRICING_DATABASE: Record<
       "1y": 662000,
     },
     original_yearly: 828000,
-    description: "Susun ulang paragraf akademik secara lebih mendalam dengan akses penuh ke seluruh mode bahasa dan batas kata yang lebih leluasa.",
+    description: "Tingkatkan kualitas tulisan sesuai gaya, bahasa, dan tingkat perubahan.",
     badges: ["Perubahan Mendalam", "Semua Mode Bahasa"],
     tierCopy: {
       plus: {
-        description: "Susun ulang paragraf akademik secara lebih mendalam dengan akses penuh ke seluruh mode bahasa dan batas kata yang lebih leluasa.",
         badges: ["Perubahan Mendalam", "Semua Mode Bahasa"],
       },
       pro: {
-        description: "Kapasitas lebih besar untuk menyunting naskah akademik panjang dan meninjau perubahan redaksi secara menyeluruh.",
         badges: ["Kuota Lebih Besar", "Kapasitas Tinggi"],
       },
     },
@@ -325,15 +319,19 @@ function getDurationReadable(
   dur: "7d" | "30d" | "1y" | "mixed",
   tier?: "plus" | "pro" | "mixed"
 ): string {
-  const durLabel = dur === "mixed" ? "Campur" : getDurationLabelText(dur);
+  if (tier === "mixed") return "Plus & Pro";
+  if (dur === "mixed") {
+    if (tier === "pro") return "Pro";
+    if (tier === "plus") return "Plus";
+    return "Plus & Pro";
+  }
+  const durLabel = getDurationLabelText(dur);
   if (!tier) return durLabel;
-  if (tier === "mixed") return `${durLabel} (Plus & Pro)`;
   return `${durLabel} (${tier === "pro" ? "Pro" : "Plus"})`;
 }
 
 function formatDurationTierBadge(dur: "7d" | "30d" | "1y", tier: "plus" | "pro"): string {
-  const durShort = dur === "7d" ? "7 hari" : dur === "30d" ? "1 bulan" : "1 tahun";
-  return `(${durShort}) ${tier === "pro" ? "Pro" : "Plus"}`;
+  return `${tier === "pro" ? "Pro" : "Plus"} (${getDurationLabelText(dur)})`;
 }
 
 interface NotifItemData {
@@ -743,6 +741,18 @@ export default function UpgradePage() {
     nextTier: "plus" | "pro";
     closeDetailOnConfirm?: boolean;
   } | null>(null);
+  const [isDemoPurchasedMode, setIsDemoPurchasedMode] = useState(false);
+  const [alreadyPurchasedModal, setAlreadyPurchasedModal] = useState<{
+    key: string;
+    tier: "plus" | "pro";
+    duration: "7d" | "30d" | "1y";
+  } | null>(null);
+  const DEMO_PURCHASED_PACKAGES: Record<
+    string,
+    { tier: "plus" | "pro"; duration: "7d" | "30d" | "1y" }
+  > = {
+    chat: { tier: "pro", duration: "30d" },
+  };
   const [openDropdown, setOpenDropdown] = useState<"7d" | "30d" | "1y" | null>(null);
   const [businessModalOpen, setBusinessModalOpen] = useState(false);
 
@@ -1247,13 +1257,43 @@ export default function UpgradePage() {
     []
   );
 
+  const toggleDemoPurchasedMode = () => {
+    setAlreadyPurchasedModal(null);
+    setSwitchConfirmModal(null);
+    setIsDemoPurchasedMode((prev) => {
+      const next = !prev;
+      if (next) {
+        setSelectedFeatures((curr) => {
+          if (!curr.has("chat")) return curr;
+          const updated = new Set(curr);
+          updated.delete("chat");
+          return updated;
+        });
+        showToast("Simulasi aktif: Alerin Chat Pro (1 Bulan) sudah dibeli", "info");
+      } else {
+        showToast("Kembali ke mode pembelian normal", "success");
+      }
+      return next;
+    });
+  };
+
   // Toggle Features per active view (duration + tier), prompt confirmation if already picked in a different package
   const toggleFeature = (
     key: string,
     tierOverride?: "plus" | "pro",
     durationOverride?: "7d" | "30d" | "1y",
     options?: { closeDetailOnConfirm?: boolean }
-  ): "selected" | "deselected" | "confirming" => {
+  ): "selected" | "deselected" | "confirming" | "owned" => {
+    const ownedPkg = isDemoPurchasedMode ? DEMO_PURCHASED_PACKAGES[key] : undefined;
+    if (ownedPkg) {
+      setAlreadyPurchasedModal({
+        key,
+        tier: ownedPkg.tier,
+        duration: ownedPkg.duration,
+      });
+      return "owned";
+    }
+
     const targetTierForFeature = tierOverride ?? currentTier;
     const targetDurationForFeature = durationOverride ?? currentDuration;
 
@@ -1742,10 +1782,10 @@ export default function UpgradePage() {
                       type="button"
                       onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
                       title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
-                      className={`shrink-0 whitespace-nowrap text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
+                      className={`shrink-0 whitespace-nowrap text-[10px] font-bold leading-none px-2 py-1 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
                         tier === "pro"
-                          ? "bg-slate-900 text-white"
-                          : "bg-blue-100 text-[#1A73E8]"
+                          ? "bg-white border border-slate-300 text-slate-900 shadow-2xs"
+                          : "bg-blue-100 border border-blue-200/70 text-[#1A73E8]"
                       }`}
                     >
                       {formatDurationTierBadge(itemDuration, tier)}
@@ -1835,7 +1875,7 @@ export default function UpgradePage() {
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleApplyVoucher();
                     }}
-                    placeholder="Masukan kode"
+                    placeholder="Masukkan kode"
                     className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold uppercase tracking-wider text-slate-800 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8] transition-all"
                   />
                   <svg
@@ -1908,7 +1948,43 @@ export default function UpgradePage() {
 
   const renderPaymentMethodList = () => (
     <div className="space-y-2.5">
-      {/* 1. Virtual Account */}
+      {/* 1. QRIS */}
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedPaymentMethod("qris");
+          setMobilePaymentType("qris");
+          setVaDropdownOpen(false);
+        }}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
+          selectedPaymentMethod === "qris"
+            ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
+            : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
+        }`}
+      >
+        <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">QRIS</span>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <img src="/assets/payment-logos/qris.png" alt="QRIS" className="h-[19px] w-auto object-contain" />
+          <span
+            className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ${
+              selectedPaymentMethod === "qris"
+                ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
+                : "bg-white border-[1.5px] border-slate-300"
+            }`}
+          >
+            {selectedPaymentMethod === "qris" && (
+              <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            )}
+          </span>
+        </div>
+      </button>
+
+      {/* Opsi Virtual Account, Gopay, dan Akulaku Paylater disembunyikan sementara (hanya QRIS) */}
+      {false && (
+        <>
+          {/* 1. Virtual Account */}
       {vaDropdownOpen ? (
         <div className="w-full rounded-xl border border-[#3B7CE2] bg-white overflow-hidden shadow-[0_3px_12px_rgba(59,124,226,0.12)] transition-all">
           <button
@@ -2079,39 +2155,6 @@ export default function UpgradePage() {
         </button>
       )}
 
-      {/* 2. QRIS */}
-      <button
-        type="button"
-        onClick={() => {
-          setSelectedPaymentMethod("qris");
-          setMobilePaymentType("qris");
-          setVaDropdownOpen(false);
-        }}
-        className={`w-full flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
-          selectedPaymentMethod === "qris"
-            ? "bg-blue-50/25 border-2 border-[#1A73E8] shadow-[0_2px_10px_rgba(26,115,232,0.12)]"
-            : "bg-white border-[1.5px] border-indigo-200 hover:border-indigo-300"
-        }`}
-      >
-        <span className="text-[12.5px] font-bold text-black/75 whitespace-nowrap">QRIS</span>
-        <div className="flex items-center gap-2.5 shrink-0">
-          <img src="/assets/payment-logos/qris.png" alt="QRIS" className="h-[19px] w-auto object-contain" />
-          <span
-            className={`w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 transition-all ${
-              selectedPaymentMethod === "qris"
-                ? "bg-[#1A73E8] border-[1.5px] border-[#1A73E8] text-white"
-                : "bg-white border-[1.5px] border-slate-300"
-            }`}
-          >
-            {selectedPaymentMethod === "qris" && (
-              <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            )}
-          </span>
-        </div>
-      </button>
-
       {/* 3. Gopay */}
       <button
         type="button"
@@ -2178,6 +2221,8 @@ export default function UpgradePage() {
           </span>
         </div>
       </button>
+        </>
+      )}
     </div>
   );
 
@@ -3608,7 +3653,23 @@ export default function UpgradePage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           <div className="mb-4">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Upgrade Paket Alerin
+              Upgrade Paket{" "}
+              <button
+                type="button"
+                onClick={toggleDemoPurchasedMode}
+                title={
+                  isDemoPurchasedMode
+                    ? "Klik untuk kembali ke mode pembelian normal"
+                    : "Klik untuk simulasi paket Alerin Chat Pro (1 Bulan) sudah dibeli"
+                }
+                className={`inline cursor-pointer rounded-lg px-1 -mx-1 transition-all focus:outline-none ${
+                  isDemoPurchasedMode
+                    ? "bg-blue-50 text-[#1A73E8] ring-1 ring-blue-200/80"
+                    : "text-slate-900 hover:text-[#1A73E8]"
+                }`}
+              >
+                Alerin
+              </button>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl mx-auto">
               {planType === "individual"
@@ -4194,17 +4255,20 @@ export default function UpgradePage() {
               {FEATURE_KEYS.map((key) => {
                 const item = PRICING_DATABASE[key];
                 if (!item) return null;
+                const ownedPkg = isDemoPurchasedMode ? DEMO_PURCHASED_PACKAGES[key] : undefined;
+                const isOwned = !!ownedPkg;
                 const savedTier = featureTiers[key] || "plus";
                 const savedDuration = featureDurations[key] || currentDuration;
                 const isSelected =
+                  !isOwned &&
                   selectedFeatures.has(key) &&
                   savedTier === currentTier &&
                   savedDuration === currentDuration;
-                const isSelectedElsewhere = selectedFeatures.has(key) && !isSelected;
+                const isSelectedElsewhere = !isOwned && selectedFeatures.has(key) && !isSelected;
                 const featureTier = currentTier;
                 const price = getPrice(key, featureTier, currentDuration);
                 const tierCopy = item.tierCopy?.[featureTier];
-                const cardDescription = tierCopy ? tierCopy.description : item.description;
+                const cardDescription = item.description;
                 const cardBadges = tierCopy ? tierCopy.badges : item.badges;
 
                 return (
@@ -4212,10 +4276,8 @@ export default function UpgradePage() {
                     key={key}
                     onClick={() => toggleFeature(key)}
                     className={`feature-card cursor-pointer group relative bg-white rounded-2xl p-4 sm:p-5 transition-all flex flex-col justify-between ${
-                      isSelected
+                      isSelected || isSelectedElsewhere
                         ? "border-2 border-[#1A73E8] ring-2 ring-[#1A73E8]/10 shadow-card bg-blue-50/10"
-                        : isSelectedElsewhere
-                        ? "border-2 border-blue-200 bg-blue-50/5 shadow-subtle hover:border-[#1A73E8]/70 hover:shadow-md"
                         : "border-2 border-slate-300 shadow-subtle hover:border-slate-400 hover:shadow-md"
                     }`}
                   >
@@ -4249,17 +4311,21 @@ export default function UpgradePage() {
                             <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#1A73E8] transition-colors tracking-tight truncate">
                               {item.name}
                             </h3>
-                            {isSelectedElsewhere && (
+                            {isOwned && ownedPkg ? (
+                              <span className="mt-1 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold leading-tight text-[#1A73E8]">
+                                Paket Aktif: {formatDurationTierBadge(ownedPkg.duration, ownedPkg.tier)}
+                              </span>
+                            ) : isSelectedElsewhere ? (
                               <span
-                                className={`mt-1 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                                className={`mt-1 inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold leading-tight ${
                                   savedTier === "pro"
-                                    ? "bg-slate-900 text-white"
-                                    : "bg-blue-100 text-[#1A73E8]"
+                                    ? "bg-white border border-slate-300 text-slate-900 shadow-2xs"
+                                    : "bg-blue-100 border border-blue-200/70 text-[#1A73E8]"
                                 }`}
                               >
                                 Dipilih: {formatDurationTierBadge(savedDuration, savedTier)}
                               </span>
-                            )}
+                            ) : null}
                           </div>
                         </div>
 
@@ -4338,7 +4404,7 @@ export default function UpgradePage() {
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleApplyVoucher();
                     }}
-                    placeholder="Masukan kode"
+                    placeholder="Masukkan kode"
                     className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold uppercase tracking-wider text-slate-800 placeholder:normal-case placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition-all"
                   />
                   <svg
@@ -4395,7 +4461,7 @@ export default function UpgradePage() {
                   <h3 className="text-base font-bold text-slate-900">Ringkasan Paket</h3>
                   <p className="text-xs text-slate-500">Pastikan sudah sesuai.</p>
                 </div>
-                <span className="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">
+                <span className="shrink-0 whitespace-nowrap text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">
                   {getDurationReadable(activeOverallDuration, activeOverallTier)}
                 </span>
               </div>
@@ -4419,9 +4485,9 @@ export default function UpgradePage() {
                       return (
                         <div
                           key={key}
-                          className="flex items-center justify-between text-slate-700 font-medium py-1"
+                          className="flex items-center justify-between gap-2 text-slate-700 font-medium py-1"
                         >
-                          <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex items-center gap-1.5 min-w-0 flex-1">
                             <svg
                               className="w-3.5 h-3.5 text-brand-600 shrink-0"
                               viewBox="0 0 24 24"
@@ -4438,10 +4504,10 @@ export default function UpgradePage() {
                               type="button"
                               onClick={() => handleSetFeatureTier(key, tier === "pro" ? "plus" : "pro")}
                               title={tier === "pro" ? "Klik untuk ubah ke Plus" : "Klik untuk ubah ke Pro"}
-                              className={`shrink-0 whitespace-nowrap text-[9.5px] font-bold px-1.5 py-0.2 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
+                              className={`shrink-0 whitespace-nowrap text-[10px] font-bold leading-none px-2 py-1 rounded-md cursor-pointer transition-all hover:opacity-85 active:scale-95 ${
                                 tier === "pro"
-                                  ? "bg-slate-900 text-white"
-                                  : "bg-blue-100 text-[#1A73E8]"
+                                  ? "bg-white border border-slate-300 text-slate-900 shadow-2xs"
+                                  : "bg-blue-100 border border-blue-200/70 text-[#1A73E8]"
                               }`}
                             >
                               {formatDurationTierBadge(itemDuration, tier)}
@@ -5447,9 +5513,13 @@ export default function UpgradePage() {
           {(() => {
             const detail = FEATURE_DETAILS[activeModalFeatureKey];
             const pricing = PRICING_DATABASE[activeModalFeatureKey];
+            const ownedPkg = isDemoPurchasedMode
+              ? DEMO_PURCHASED_PACKAGES[activeModalFeatureKey]
+              : undefined;
+            const isOwned = !!ownedPkg;
             const savedTier = featureTiers[activeModalFeatureKey] || "plus";
             const savedDuration = featureDurations[activeModalFeatureKey] || currentDuration;
-            const isSelected = selectedFeatures.has(activeModalFeatureKey);
+            const isSelected = !isOwned && selectedFeatures.has(activeModalFeatureKey);
             const isSelectedExact =
               isSelected && savedTier === currentTier && savedDuration === currentDuration;
             const isSelectedElsewhere = isSelected && !isSelectedExact;
@@ -5538,16 +5608,50 @@ export default function UpgradePage() {
 
                 {/* Modal Footer (Tanpa garis pembatas & tanpa background shape) */}
                 <div className="px-6 pb-6 pt-2 flex flex-col gap-2.5 shrink-0">
-                  {isSelectedElsewhere && (
+                  {isOwned && ownedPkg ? (
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-center text-xs font-medium text-slate-700">
+                      Paket aktif saat ini:{" "}
+                      <span className="font-bold text-[#1A73E8]">
+                        {formatDurationTierBadge(ownedPkg.duration, ownedPkg.tier)}
+                      </span>
+                    </div>
+                  ) : isSelectedElsewhere ? (
                     <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-center text-xs font-medium text-slate-700">
                       Sudah dipilih di{" "}
                       <span className="font-bold text-[#1A73E8]">
                         {savedTier === "pro" ? "Pro" : "Plus"} {getDurationLabelText(savedDuration)}
                       </span>
                     </div>
-                  )}
+                  ) : null}
                   <div className="flex items-center justify-center gap-2.5 w-full">
-                    {isSelectedExact ? (
+                    {isOwned && ownedPkg ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetKey = activeModalFeatureKey;
+                          setActiveModalFeatureKey(null);
+                          setAlreadyPurchasedModal({
+                            key: targetKey,
+                            tier: ownedPkg.tier,
+                            duration: ownedPkg.duration,
+                          });
+                        }}
+                        className="w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] bg-[#1A73E8] hover:bg-[#1557b0] text-white shadow-md shadow-[#1A73E8]/20"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        <span>Paket Aktif Saat Ini</span>
+                      </button>
+                    ) : isSelectedExact ? (
                       <>
                         <button
                           type="button"
@@ -5743,6 +5847,90 @@ export default function UpgradePage() {
                     className="cursor-pointer rounded-xl bg-[#1A73E8] px-4 py-3 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1557b0] active:scale-[0.98]"
                   >
                     Ya, Ubah Paket
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* MODAL: PAKET SUDAH DIBELI & AKTIF SAAT INI (MODE SIMULASI) */}
+      {alreadyPurchasedModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="already-purchased-dialog-title"
+          className="fixed inset-0 z-[70] overflow-hidden overscroll-none bg-slate-900/55 backdrop-blur-xs p-4 flex items-center justify-center animate-[gemini-fade-in_0.15s_ease-out]"
+          onClick={() => setAlreadyPurchasedModal(null)}
+        >
+          {(() => {
+            const item = PRICING_DATABASE[alreadyPurchasedModal.key];
+            if (!item) return null;
+            const activeBadge = formatDurationTierBadge(
+              alreadyPurchasedModal.duration,
+              alreadyPurchasedModal.tier
+            );
+
+            return (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-[400px] rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl animate-[gemini-zoom-in_0.15s_ease-out]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eff6ff] text-[#1A73E8]">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                      </svg>
+                    </div>
+                    <h3 id="already-purchased-dialog-title" className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                      Paket Ini Sudah Kamu Beli
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Tutup informasi paket aktif"
+                    onClick={() => setAlreadyPurchasedModal(null)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="M4 4l8 8M12 4l-8 8" />
+                    </svg>
+                  </button>
+                </div>
+
+                <p className="mt-4 text-[13.5px] leading-relaxed text-slate-600">
+                  Paket ini sudah kamu beli dan kamu sedang berada di paket ini saat ini.
+                </p>
+
+                <div className="mt-4 rounded-2xl border border-blue-100 bg-[#eff6ff]/70 p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Fitur</span>
+                    <span className="font-semibold text-slate-900">{item.name}</span>
+                  </div>
+                  <div className="h-px bg-blue-100" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Paket Aktif</span>
+                    <span className="font-bold text-[#1A73E8]">{activeBadge}</span>
+                  </div>
+                  <div className="h-px bg-blue-100" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500">Status</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-[#1A73E8]">
+                      Aktif Saat Ini
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={() => setAlreadyPurchasedModal(null)}
+                    className="w-full cursor-pointer rounded-xl bg-[#1A73E8] px-4 py-3 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#1557b0] active:scale-[0.98]"
+                  >
+                    Mengerti
                   </button>
                 </div>
               </div>
