@@ -5,6 +5,8 @@
    "Kerjakan" yang membuka ruang kerja kartu itu di Progres Aktif. Arahan dosen yang belum menjadi Prioritas Utama tampil
    sebagai pemberitahuan terpisah dan tidak menggantikan prioritas. */
 let calPreviewMonth = '';
+/* Ekspansi daftar kartu Progres Aktif pada Beranda desktop ketika > 2 progres aktif. */
+let berandaShowAllActive = false;
 /* Ruang kerja yang dibuka setelah pindah ke Progres Aktif lewat tombol Kerjakan. Tidak ikut disimpan. */
 let pendingTaskOpen = null;
 /* Panel uji: simulasi data Progres Aktif gagal dimuat. Tidak ikut disimpan. */
@@ -147,28 +149,61 @@ function desktopProgressSummary(t) {
   };
 }
 
-function berandaDesktopActiveCard(t) {
+function berandaDesktopProgressCardHtml(t) {
   const info = desktopProgressSummary(t);
+  const ctaAction = t.id ? `home-work:${e(t.id)}` : 'nav:progres';
+  return `
+    <section class="bd-active-card" aria-label="Progres aktif: ${e(info.title)}">
+      <div class="bd-active-pill">${e(info.pill)}</div>
+      <h2 class="bd-active-title">${e(info.title)}</h2>
+      <div class="bd-progress-meta">
+        <span class="bd-progress-pct">${info.pct}% Selesai</span>
+        <span class="bd-progress-status">${e(info.statusLabel)}</span>
+      </div>
+      <div class="bd-progress-track" role="progressbar" aria-valuenow="${info.pct}" aria-valuemin="0" aria-valuemax="100">
+        <div class="bd-progress-fill" style="width:${info.pct}%"></div>
+      </div>
+      <div class="bd-active-footer">
+        <p class="bd-active-note">Terakhir diubah: ${e(info.lastModified)} &bull; Catatan: ${e(info.note)}</p>
+        <button type="button" class="bd-active-cta" data-action="${ctaAction}">
+          <span>Lihat di Progres Aktif</span>
+          ${DESKTOP_BERANDA_ICONS.arrowRight}
+        </button>
+      </div>
+    </section>
+  `;
+}
+
+function berandaDesktopActiveSection(actList, primary) {
+  const orderedTasks = [];
+  if (primary && actList.some(x => x.id === primary.id)) orderedTasks.push(primary);
+  actList.forEach(x => {
+    if (!orderedTasks.some(o => o.id === x.id)) orderedTasks.push(x);
+  });
+  if (!orderedTasks.length) return '';
+
+  const isMulti = orderedTasks.length >= 2;
+  const canExpand = orderedTasks.length > 2;
+  const visibleTasks = !canExpand ? orderedTasks : berandaShowAllActive ? orderedTasks : orderedTasks.slice(0, 2);
+
+  const cardsBlock = isMulti
+    ? `
+      <div class="bd-active-grid">
+        ${visibleTasks.map(berandaDesktopProgressCardHtml).join('')}
+      </div>
+      <div class="bd-active-more-wrap">
+        ${
+          canExpand
+            ? `<button type="button" class="bd-active-more-btn ${berandaShowAllActive ? 'is-expanded' : ''}" data-action="toggle-beranda-progress" aria-expanded="${berandaShowAllActive ? 'true' : 'false'}"><span>${berandaShowAllActive ? 'Tampilkan Lebih Sedikit' : `Lihat Progres Selengkapnya (${orderedTasks.length})`}</span>${I('down')}</button>`
+            : `<button type="button" class="bd-active-more-btn is-disabled" disabled aria-disabled="true"><span>Lihat Progres Selengkapnya</span>${I('down')}</button>`
+        }
+      </div>
+    `
+    : berandaDesktopProgressCardHtml(orderedTasks[0]);
+
   return `
     <div class="bd-active-progress-wrap">
-      <section class="bd-active-card" aria-label="Progres aktif terbaru">
-        <div class="bd-active-pill">${e(info.pill)}</div>
-        <h2 class="bd-active-title">${e(info.title)}</h2>
-        <div class="bd-progress-meta">
-          <span class="bd-progress-pct">${info.pct}% Selesai</span>
-          <span class="bd-progress-status">${e(info.statusLabel)}</span>
-        </div>
-        <div class="bd-progress-track" role="progressbar" aria-valuenow="${info.pct}" aria-valuemin="0" aria-valuemax="100">
-          <div class="bd-progress-fill" style="width:${info.pct}%"></div>
-        </div>
-        <div class="bd-active-footer">
-          <p class="bd-active-note">Terakhir diubah: ${e(info.lastModified)} &bull; Catatan: ${e(info.note)}</p>
-          <button type="button" class="bd-active-cta" data-action="nav:progres">
-            <span>Lihat di Progres Aktif</span>
-            ${DESKTOP_BERANDA_ICONS.arrowRight}
-          </button>
-        </div>
-      </section>
+      ${cardsBlock}
       <div class="bd-divider-row" aria-hidden="true">
         <span class="bd-divider-line"></span>
         <span class="bd-divider-text">PINTASAN FITUR</span>
@@ -180,8 +215,9 @@ function berandaDesktopActiveCard(t) {
 
 function berandaView() {
   const userName = e(S.profile.name || 'Naya');
+  const activeList = activeTasks();
   const activeTask = primaryTask();
-  const hasActiveProgress = activeTasks().length > 0 && !!activeTask;
+  const hasActiveProgress = activeList.length > 0 && !!activeTask;
   const subCopyDesktop = hasActiveProgress
     ? 'Draf skripsimu sudah tersimpan. Yuk, lanjutkan progres atau pilih langkah baru hari ini.'
     : 'Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:';
@@ -224,7 +260,7 @@ function berandaView() {
         <p class="bd-hero-sub bd-hero-sub-desktop">${subCopyDesktop}</p>
         <p class="bd-hero-sub bd-hero-sub-mobile">Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:</p>
       </div>
-      ${hasActiveProgress ? berandaDesktopActiveCard(activeTask) : ''}
+      ${hasActiveProgress ? berandaDesktopActiveSection(activeList, activeTask) : ''}
       <div class="bd-bento-grid">${cardsHtml}</div>
     </div>
   `;
@@ -951,6 +987,10 @@ function conditionChooser() {
 }
 
 Object.assign(ACTIONS, {
+  'toggle-beranda-progress': () => {
+    berandaShowAllActive = !berandaShowAllActive;
+    render();
+  },
   'kondisi-pick': () => {
     modal('Kondisi Skripsimu', conditionChooser(), B('Kembali', 'close-modal'), true);
   },

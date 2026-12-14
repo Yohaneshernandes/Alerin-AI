@@ -16634,6 +16634,93 @@ body.dark .process-logo-glow {
   transform: scale(0.99);
 }
 
+.bd-active-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.bd-active-grid .bd-active-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.bd-active-grid .bd-active-pill {
+  align-self: flex-start;
+}
+
+.bd-active-grid .bd-active-footer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.bd-active-grid .bd-active-note {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.bd-active-grid .bd-active-cta {
+  margin-top: auto;
+}
+
+.bd-active-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.bd-active-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 20px;
+  border-radius: 12px;
+  border: 1px solid #bfdbfe;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  box-shadow: 0 2px 8px rgba(24, 119, 237, 0.08);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bd-active-more-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(24, 119, 237, 0.12);
+}
+
+.bd-active-more-btn svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.bd-active-more-btn.is-expanded svg {
+  transform: rotate(180deg);
+}
+
+.bd-active-more-btn.is-disabled,
+.bd-active-more-btn:disabled {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+
 .bd-divider-row {
   display: flex;
   align-items: center;
@@ -16686,6 +16773,26 @@ body.dark .bd-divider-line {
 
 body.dark .bd-active-footer {
   border-top-color: #475569;
+}
+
+body.dark .bd-active-more-btn {
+  background: #182538;
+  border-color: #2d4a6e;
+  color: #93c5fd;
+  box-shadow: 0 2px 8px rgba(2, 6, 23, 0.25);
+}
+
+body.dark .bd-active-more-btn:hover:not(:disabled) {
+  background: #20354f;
+  border-color: #3b82f6;
+}
+
+body.dark .bd-active-more-btn.is-disabled,
+body.dark .bd-active-more-btn:disabled {
+  background: #162030;
+  border-color: #293548;
+  color: #64748b;
+  box-shadow: none;
 }
 
 .bd-desktop-wrap {
