@@ -27,10 +27,10 @@ const NAV = [
   ['periksa', 'Periksa Skripsi', 'document'],
   ['progres', 'Progres Aktif', 'checklist'],
   ['peta', 'Peta Skripsi', 'map'],
+  ['pustaka', 'Daftar Pustaka', 'book'],
   ['revisi', 'Revisi Dosen', 'edit'],
 ];
 const NAV_HELP = [
-  ['pustaka', 'Daftar Pustaka', 'book'],
   ['mentor', 'Dukungan Mentor', 'people'],
 ];
 function shell(content) {
