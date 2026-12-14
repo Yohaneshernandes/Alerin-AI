@@ -292,6 +292,8 @@ function ideaPageView() {
     'Pengalaman audiens media sosial',
   ];
 
+  const curTopic = String(d.topic || '').trim();
+
   return `
     <div class="mulai-page-head">
       <h1>Mulai Skripsi</h1>
@@ -333,11 +335,14 @@ function ideaPageView() {
       </div>
 
       <div class="idea-topics-row">
-        ${topics.map(t => `
-          <button type="button" class="idea-topic-pill" data-action="use-topic:${e(t)}">
+        ${topics.map(t => {
+          const isSel = curTopic === t;
+          return `
+          <button type="button" class="idea-topic-pill ${isSel ? 'active' : ''}" aria-pressed="${isSel ? 'true' : 'false'}" data-action="use-topic:${e(t)}">
             <span>${e(t)}</span>
           </button>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
 
       <div class="idea-fields-group">

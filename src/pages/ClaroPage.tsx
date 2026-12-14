@@ -32,6 +32,13 @@ import KelolaPaketModal, {
   type ManagedPackageItem,
 } from "@/components/KelolaPaketModal";
 import { downloadAttachmentFile } from "@/utils/generateDownloadFile";
+import {
+  MAX_PINNED_RIWAYAT,
+  RIWAYAT_BATCH_SIZE,
+  RIWAYAT_STORAGE_KEY,
+  appendNextRiwayatBatch,
+  sortPinnedRiwayat,
+} from "@/utils/riwayatHistory";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type NavTab = "percakapan" | "fitur" | "proyek" | "progress" | "quizlab" | "profil";
@@ -172,6 +179,7 @@ const ENGLISH_INTERFACE_COPY: Record<string, string> = {
   "Pasang Aplikasi": "Install App",
   "Untuk desktop dan mobile": "For desktop and mobile",
   "Keluar": "Sign Out",
+  "Data Akun": "Account Data",
   "Detail Informasi": "Personal Details",
   "Edit": "Edit",
   "Nama Lengkap": "Full Name",
@@ -182,6 +190,7 @@ const ENGLISH_INTERFACE_COPY: Record<string, string> = {
   "Dibantu untuk": "Assistance Focus",
   "Fase saat ini": "Current Phase",
   "Akun & Keamanan": "Account & Security",
+  "Keamanan": "Security",
   "Nomor WhatsApp": "WhatsApp Number",
   "Paket": "Plan",
   "Keamanan Akun": "Account Security",
@@ -6065,26 +6074,16 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
     }
   }, [isDarkTheme]);
 
-  const MAX_PINNED_RIWAYAT = 3;
-
-  const sortPinnedRiwayat = (items: RiwayatItem[]): RiwayatItem[] => {
-    const pinnedRaw = items.filter((item) => item.pinned);
-    const pinnedCapped = pinnedRaw.slice(0, MAX_PINNED_RIWAYAT);
-    const overflowUnpinned = pinnedRaw.slice(MAX_PINNED_RIWAYAT).map((item) => ({ ...item, pinned: false }));
-    const unpinned = items.filter((item) => !item.pinned);
-    return [...pinnedCapped, ...overflowUnpinned, ...unpinned];
-  };
-
   const [historyList, setHistoryList] = useState<RiwayatItem[]>(() => {
     try {
-      const saved = localStorage.getItem("alerin_mobile_riwayat");
+      const saved = localStorage.getItem(RIWAYAT_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           const existingIds = new Set(parsed.map((i: RiwayatItem) => i.id));
           const missing = DEFAULT_RIWAYAT_ITEMS.filter((i) => !existingIds.has(i.id));
           const merged = sortPinnedRiwayat([...parsed, ...missing]);
-          localStorage.setItem("alerin_mobile_riwayat", JSON.stringify(merged));
+          localStorage.setItem(RIWAYAT_STORAGE_KEY, JSON.stringify(merged));
           return merged;
         }
       }
@@ -6116,8 +6115,11 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
   const moveProjectListRef = useRef<HTMLDivElement>(null);
   const [deleteConfirmItem, setDeleteConfirmItem] = useState<{ id: string; title: string } | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("proj-1");
-  const [expandedHistory, setExpandedHistory] = useState(false);
-  const [isLoadingMoreHistory, setIsLoadingMoreHistory] = useState(false);
+  const [mobileHistoryLimit, setMobileHistoryLimit] = useState(RIWAYAT_BATCH_SIZE);
+  const [isMobileLoadingMoreHistory, setIsMobileLoadingMoreHistory] = useState(false);
+  const isMobileLoadingRef = useRef(false);
+  const mobileHistoryScrollRef = useRef<HTMLDivElement>(null);
+  const mobileTouchStartYRef = useRef<number | null>(null);
   const [desktopHistoryLimit, setDesktopHistoryLimit] = useState(13);
   const [isDesktopLoadingMoreHistory, setIsDesktopLoadingMoreHistory] = useState(false);
   const isDesktopLoadingRef = useRef(false);
@@ -6164,44 +6166,49 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
     return () => clearTimeout(timer);
   }, [desktopHistoryLimit, unpinnedHistoryItems.length]);
 
+  // Pastikan di tampilan mobile daftar riwayat juga mengisi container sehingga langsung bisa di-scroll
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const checkFill = () => {
+      const el = mobileHistoryScrollRef.current;
+      if (!el || el.clientHeight === 0) return;
+      if (el.scrollHeight <= el.clientHeight && mobileHistoryLimit < unpinnedHistoryItems.length) {
+        setMobileHistoryLimit((prev) => Math.min(prev + 3, unpinnedHistoryItems.length));
+      }
+    };
+    checkFill();
+    const timer = setTimeout(checkFill, 80);
+    const settleTimer = setTimeout(checkFill, 420);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(settleTimer);
+    };
+  }, [mobileDrawerOpen, mobileHistoryLimit, unpinnedHistoryItems.length]);
+
   const saveRiwayatToStorage = (items: RiwayatItem[]) => {
     try {
       const sorted = sortPinnedRiwayat(items);
-      localStorage.setItem("alerin_mobile_riwayat", JSON.stringify(sorted));
+      localStorage.setItem(RIWAYAT_STORAGE_KEY, JSON.stringify(sorted));
     } catch {}
   };
 
-  const handleToggleExpandHistory = () => {
-    if (expandedHistory) {
-      setExpandedHistory(false);
-      return;
-    }
-    setIsLoadingMoreHistory(true);
-    setTimeout(() => {
-      setHistoryList((prev) => {
-        const existingIds = new Set(prev.map((i) => i.id));
-        const missing = DEFAULT_RIWAYAT_ITEMS.filter((i) => !existingIds.has(i.id));
-        if (missing.length === 0) return prev;
-        const next = sortPinnedRiwayat([...prev, ...missing]);
-        saveRiwayatToStorage(next);
-        return next;
-      });
-      setExpandedHistory(true);
-      setIsLoadingMoreHistory(false);
-    }, 650);
-  };
+  const triggerHistoryLoadMore = useCallback((mode: "mobile" | "desktop") => {
+    const isMobile = mode === "mobile";
+    const loadingRef = isMobile ? isMobileLoadingRef : isDesktopLoadingRef;
+    const setLoading = isMobile ? setIsMobileLoadingMoreHistory : setIsDesktopLoadingMoreHistory;
+    const scrollRef = isMobile ? mobileHistoryScrollRef : desktopHistoryScrollRef;
+    const setLimit = isMobile ? setMobileHistoryLimit : setDesktopHistoryLimit;
 
-  const triggerDesktopLoadMore = useCallback(() => {
-    if (isDesktopLoadingRef.current) return;
+    if (loadingRef.current) return;
 
-    isDesktopLoadingRef.current = true;
-    setIsDesktopLoadingMoreHistory(true);
+    loadingRef.current = true;
+    setLoading(true);
 
     // Auto-scroll sedikit ke bawah agar skeleton shimmer terlihat jelas oleh pengguna
     setTimeout(() => {
-      if (desktopHistoryScrollRef.current) {
-        desktopHistoryScrollRef.current.scrollTo({
-          top: desktopHistoryScrollRef.current.scrollHeight,
+      if (scrollRef.current) {
+        scrollRef.current.scrollTo({
+          top: scrollRef.current.scrollHeight,
           behavior: "smooth",
         });
       }
@@ -6209,29 +6216,13 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
 
     setTimeout(() => {
       setHistoryList((prev) => {
-        const existingIds = new Set(prev.map((i) => i.id));
-        const missing = DEFAULT_RIWAYAT_ITEMS.filter((i) => !existingIds.has(i.id));
-        let nextList = [...prev];
-        if (missing.length > 0) {
-          nextList = [...nextList, ...missing];
-        } else {
-          const count = nextList.length;
-          const generatedBatch: RiwayatItem[] = [
-            { id: `rw-arc-${Date.now()}-1`, title: `Diskusi Riset Akademik #${count + 1}`, time: "1 minggu lalu", msgs: [] },
-            { id: `rw-arc-${Date.now()}-2`, title: `Review Literatur Jurnal #${count + 2}`, time: "2 minggu lalu", msgs: [] },
-            { id: `rw-arc-${Date.now()}-3`, title: `Analisis Data Uji Hipotesis #${count + 3}`, time: "3 minggu lalu", msgs: [] },
-            { id: `rw-arc-${Date.now()}-4`, title: `Konsultasi Dosen Pembimbing #${count + 4}`, time: "1 bulan lalu", msgs: [] },
-            { id: `rw-arc-${Date.now()}-5`, title: `Format Penulisan Sitasi #${count + 5}`, time: "1 bulan lalu", msgs: [] },
-          ];
-          nextList = [...nextList, ...generatedBatch];
-        }
-        const sorted = sortPinnedRiwayat(nextList);
+        const sorted = appendNextRiwayatBatch(prev, DEFAULT_RIWAYAT_ITEMS, RIWAYAT_BATCH_SIZE);
         saveRiwayatToStorage(sorted);
         return sorted;
       });
-      setDesktopHistoryLimit((prev) => prev + 10);
-      setIsDesktopLoadingMoreHistory(false);
-      isDesktopLoadingRef.current = false;
+      setLimit((prev) => prev + RIWAYAT_BATCH_SIZE);
+      setLoading(false);
+      loadingRef.current = false;
     }, 700);
   }, []);
 
@@ -6433,18 +6424,6 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
       ),
     },
     {
-      id: "proyek",
-      label: "Proyek Saya",
-      active: !calOpen && activeTab === "proyek",
-      onClick: () => onTab("proyek"),
-      icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-        </svg>
-      ),
-    },
-    {
       id: "kalender",
       label: "Kalender",
       active: calOpen,
@@ -6455,6 +6434,18 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
           <line x1="16" y1="2" x2="16" y2="6" />
           <line x1="8" y1="2" x2="8" y2="6" />
           <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      ),
+    },
+    {
+      id: "proyek",
+      label: "Proyek",
+      active: !calOpen && activeTab === "proyek",
+      onClick: () => onTab("proyek"),
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
         </svg>
       ),
     },
@@ -6711,24 +6702,44 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
 
             {/* Hanya daftar riwayat ini yang memiliki overflow-y-auto */}
             <div
-              ref={isMobileDrawer ? undefined : desktopHistoryScrollRef}
+              ref={isMobileDrawer ? mobileHistoryScrollRef : desktopHistoryScrollRef}
               onScroll={(e) => {
                 if (activeHistoryMenu) setActiveHistoryMenu(null);
-                if (!isMobileDrawer && !isDesktopLoadingRef.current) {
+                const loadingRef = isMobileDrawer ? isMobileLoadingRef : isDesktopLoadingRef;
+                if (!loadingRef.current) {
                   const target = e.currentTarget;
                   if (target.scrollTop + target.clientHeight >= target.scrollHeight - 60) {
-                    triggerDesktopLoadMore();
+                    triggerHistoryLoadMore(isMobileDrawer ? "mobile" : "desktop");
                   }
                 }
               }}
               onWheel={(e) => {
-                if (!isMobileDrawer && !isDesktopLoadingRef.current) {
-                  if (e.deltaY > 0) {
-                    const target = e.currentTarget;
-                    if (target.scrollHeight <= target.clientHeight || target.scrollTop + target.clientHeight >= target.scrollHeight - 60) {
-                      triggerDesktopLoadMore();
-                    }
+                const loadingRef = isMobileDrawer ? isMobileLoadingRef : isDesktopLoadingRef;
+                if (!loadingRef.current && e.deltaY > 0) {
+                  const target = e.currentTarget;
+                  if (target.scrollHeight <= target.clientHeight || target.scrollTop + target.clientHeight >= target.scrollHeight - 60) {
+                    triggerHistoryLoadMore(isMobileDrawer ? "mobile" : "desktop");
                   }
+                }
+              }}
+              onTouchStart={(e) => {
+                if (isMobileDrawer) {
+                  mobileTouchStartYRef.current = e.touches[0]?.clientY ?? null;
+                }
+              }}
+              onTouchMove={(e) => {
+                if (!isMobileDrawer || isMobileLoadingRef.current || mobileTouchStartYRef.current === null) return;
+                const currentY = e.touches[0]?.clientY;
+                if (typeof currentY !== "number") return;
+                const deltaY = mobileTouchStartYRef.current - currentY;
+                const target = e.currentTarget;
+                if (
+                  deltaY > 20 &&
+                  (target.scrollHeight <= target.clientHeight ||
+                    target.scrollTop + target.clientHeight >= target.scrollHeight - 60)
+                ) {
+                  mobileTouchStartYRef.current = null;
+                  triggerHistoryLoadMore("mobile");
                 }
               }}
               className={`flex-1 min-h-0 overflow-y-auto pr-1 pb-1 ${
@@ -6736,58 +6747,19 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
               }`}
             >
               {unpinnedHistoryItems.length > 0 ? (
-                (isMobileDrawer
-                  ? (expandedHistory ? unpinnedHistoryItems : unpinnedHistoryItems.slice(0, 7))
-                  : unpinnedHistoryItems.slice(0, desktopHistoryLimit)
-                ).map((item) => renderHistoryItem(item, isMobileDrawer))
+                unpinnedHistoryItems
+                  .slice(0, isMobileDrawer ? mobileHistoryLimit : desktopHistoryLimit)
+                  .map((item) => renderHistoryItem(item, isMobileDrawer))
               ) : (
                 <p className="px-2 py-1 text-xs text-slate-400">Belum ada riwayat lainnya</p>
               )}
 
-              {/* Loading Skeleton Mobile (saat klik Lihat Selengkapnya) */}
-              {isMobileDrawer && isLoadingMoreHistory && (
-                <div className="space-y-3 py-2.5 px-1.5 animate-pulse">
-                  <div className="h-2.5 w-[68%] rounded-sm bg-neutral-200" />
-                  <div className="h-2.5 w-[36%] rounded-sm bg-neutral-200" />
-                  <div className="h-2.5 w-[56%] rounded-sm bg-neutral-200" />
-                </div>
-              )}
-
-              {/* Loading Skeleton Desktop (saat di-scroll ke bawah riwayat) */}
-              {!isMobileDrawer && isDesktopLoadingMoreHistory && (
+              {/* Loading Skeleton (saat di-scroll ke bawah riwayat di Mobile & Desktop) */}
+              {(isMobileDrawer ? isMobileLoadingMoreHistory : isDesktopLoadingMoreHistory) && (
                 <div className="space-y-3 py-3 px-2 animate-pulse shrink-0">
                   <div className={`h-2.5 w-[68%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
                   <div className={`h-2.5 w-[36%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
                   <div className={`h-2.5 w-[56%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
-                </div>
-              )}
-
-              {isMobileDrawer && unpinnedHistoryItems.length > 7 && !isLoadingMoreHistory && (
-                <div className="pt-1.5 pb-1 px-1">
-                  <button
-                    type="button"
-                    onClick={handleToggleExpandHistory}
-                    className="flex items-center justify-between w-full text-left text-neutral-500 hover:text-blue-600 font-medium transition-colors cursor-pointer group px-1 text-[13px] py-1"
-                  >
-                    <span>
-                      {expandedHistory ? "Tampilkan lebih sedikit" : "Lihat selengkapnya"}
-                    </span>
-                    <svg
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className={`ml-auto text-neutral-400 group-hover:text-blue-600 transition-transform duration-200 ${
-                        expandedHistory ? "rotate-180" : ""
-                      }`}
-                    >
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </button>
                 </div>
               )}
             </div>
@@ -7937,7 +7909,7 @@ const MODES: {
     id: "luma",
     label: "Luma",
     fullTitle: "Luma - Cepat",
-    desc: "Respons cepat untuk pertanyaan, ide, dan kebutuhan sehari-hari.",
+    desc: "Respons cepat untuk pertanyaan,\nide, dan kebutuhan sehari-hari.",
     color: "#334155",
     bg: "#ffffff",
     border: "#e2e8f0",
@@ -9194,7 +9166,7 @@ function ChatInputBox({
                                   </span>
                                 )}
                               </div>
-                              <p className={`text-[11.5px] font-normal leading-relaxed mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                              <p className={`whitespace-pre-line text-[11.5px] font-normal leading-relaxed mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                                 {m.desc}
                               </p>
                             </div>
@@ -19642,8 +19614,7 @@ function ProyekTab({
               </button>
 
               <h1 className="text-[17px] md:text-[22px] font-bold text-neutral-900 tracking-tight">
-                <span className="md:hidden">Proyek</span>
-                <span className="hidden md:inline">Proyek Saya</span>
+                Proyek
               </h1>
 
               <div className="flex items-center gap-2.5 md:gap-3">
@@ -26000,9 +25971,9 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
   const profileViewTitle: Record<Exclude<ProfileView, "main">, string> = {
     "profile-photo": "Ubah Foto Profil",
     "memory-summary": "Ringkasan memori",
-    "edit-profile": "Edit Data Pendaftaran",
+    "edit-profile": "Data Akun",
     "manage-data": "Kelola memori Alerin",
-    "account-security": "Akun & Keamanan",
+    "account-security": "Keamanan",
     password: "Ubah Kata Sandi",
     package: "Kelola Paket",
     "stage-detail": "Detail Tahapan",
@@ -26848,8 +26819,8 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                   {profileView === "edit-profile" && (
                     <div className="mx-auto max-w-2xl">
                       <div className="mb-5">
-                        <p className="text-lg font-bold text-slate-800">Data akun dan akademik</p>
-                        <p className="mt-1 text-[13px] leading-relaxed text-slate-600">Pastikan informasi berikut sesuai dengan data pendaftaranmu agar bantuan Alerin tetap relevan.</p>
+                        <p className="text-lg font-bold text-slate-800">Data Akun &amp; Akademik</p>
+                        <p className="mt-1 text-[13px] leading-relaxed text-slate-600">Pastikan informasi akun dan akademikmu sesuai agar Alerin dapat memberikan bantuan yang tepat.</p>
                       </div>
                       <div className="grid gap-5 sm:grid-cols-2">
                         <label className="block">
@@ -27334,10 +27305,10 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
               {/* Profil tab */}
               {profileView === "main" && subTab === "profil" && (
                 <div className="grid gap-3 md:grid-cols-2">
-                  {/* Detail Informasi */}
+                  {/* Data Akun */}
                   <div className="bg-white rounded-2xl p-5" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="flex items-center justify-between mb-4">
-                      <p className="text-base font-bold text-slate-900">Detail Informasi</p>
+                      <p className="text-base font-bold text-slate-900">Data Akun</p>
                       <button onClick={() => setProfileView("edit-profile")} className="text-sm font-semibold text-blue-600 hover:text-blue-700">Edit</button>
                     </div>
                     <div className="divide-y divide-slate-100">
@@ -27356,10 +27327,10 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     </div>
                   </div>
 
-                  {/* Akun & Keamanan */}
+                  {/* Keamanan */}
                   <div className="bg-white rounded-2xl p-5" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="mb-4 flex items-center gap-2">
-                      <p className="mr-auto text-base font-bold text-slate-900">Akun &amp; Keamanan</p>
+                      <p className="mr-auto text-base font-bold text-slate-900">Keamanan</p>
                       <button type="button" onClick={openAccountSecurity} className="text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700">Edit</button>
                     </div>
                     <div className="divide-y divide-slate-100">
@@ -27626,7 +27597,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                           </button>
                         </span>
                         <span className="mt-1 block font-['Inter:Medium'] text-[13px] font-medium leading-relaxed text-[#1D293D] md:text-xs">
-                          Alerin mengingat konteks penting agar jawaban berikutnya lebih sesuai
+                          Alerin mengingat informasi penting agar jawabannya sesuai kebutuhanmu.
                         </span>
                       </span>
                     </div>
@@ -27995,8 +27966,15 @@ export default function AlerinPage() {
 
   useEffect(() => {
     const handleOpenUsageModal = (event: Event) => {
-      const detail = (event as CustomEvent<{ featureKey?: "chat" | "jurnal" | "skripsi"; tier?: "plus" | "pro" }>).detail;
-      const featureKey = detail?.featureKey === "jurnal" ? "jurnal" : detail?.featureKey === "skripsi" ? "skripsi" : "chat";
+      const detail = (event as CustomEvent<{ featureKey?: "chat" | "jurnal" | "skripsi" | "parafrase"; tier?: "plus" | "pro" }>).detail;
+      const featureKey =
+        detail?.featureKey === "jurnal"
+          ? "jurnal"
+          : detail?.featureKey === "skripsi"
+            ? "skripsi"
+            : detail?.featureKey === "parafrase"
+              ? "parafrase"
+              : "chat";
       const requestedTier = detail?.tier === "pro" ? "pro" : "plus";
       setUsageLimitFeedback(null);
       if (featureKey === "jurnal") {
@@ -28026,6 +28004,22 @@ export default function AlerinPage() {
                   tier: requestedTier,
                   duration: "1_bulan",
                   price: requestedTier === "pro" ? 107000 : 79000,
+                  remainingPercent: 0,
+                }
+              : pkg
+          )
+        );
+      } else if (featureKey === "parafrase") {
+        setUsageLimitExpandedId("pkg-parafrase-limit");
+        setUsageLimitPackages(
+          DEFAULT_ACTIVE_PACKAGES.map((pkg) =>
+            pkg.featureKey === "parafrase"
+              ? {
+                  ...pkg,
+                  id: "pkg-parafrase-limit",
+                  tier: requestedTier,
+                  duration: "1_bulan",
+                  price: requestedTier === "pro" ? 93000 : 69000,
                   remainingPercent: 0,
                 }
               : pkg

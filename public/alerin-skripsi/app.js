@@ -88,6 +88,14 @@ document.addEventListener('input', ev => {
     S[group][k] = el.value;
     unsaved = true;
     if (group === 'draft') S.draftSample = false;
+    if (d.bind === 'draft.topic') {
+      document.querySelectorAll('.idea-topic-pill').forEach(btn => {
+        const val = (btn.dataset.action || '').replace(/^use-topic:/, '');
+        const active = val === el.value.trim();
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
   } else if (el.closest('#overlay-root') && el.matches('input,textarea,select') && !d.guide && !d.taskEvidence)
     /* Kolom panduan dan bukti di Ruang kerja tersimpan otomatis, jadi tidak memicu peringatan "belum disimpan". */
     modalDirty = true;

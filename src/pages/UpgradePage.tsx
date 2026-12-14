@@ -13,6 +13,13 @@ import SaranLaporanModal from "@/components/SaranLaporanModal";
 import PasangPintasanModal from "@/components/PasangPintasanModal";
 import AlerinToast from "@/components/AlerinToast";
 import alerinWordmarkImg from "@/imports/AlerinWordmark.png";
+import {
+  DEFAULT_UPGRADE_RIWAYAT_ITEMS,
+  RIWAYAT_BATCH_SIZE,
+  RIWAYAT_STORAGE_KEY,
+  appendNextRiwayatBatch,
+  sortPinnedRiwayat,
+} from "@/utils/riwayatHistory";
 
 // Deterministic QR Code matrix (33x33) untuk tampilan pembayaran QRIS
 const QR_SIZE = 33;
@@ -94,7 +101,7 @@ const FEATURE_DETAILS: Record<
   chat: {
     name: "Alerin Chat",
     tag: "Diskusi & Riset",
-    desc: "Teman diskusi akademik untuk eksplorasi topik penelitian, penyusunan outline, konsultasi teori, hingga persiapan bimbingan dosen.",
+    desc: "Nikmati akses model AI premium dengan kapasitas penggunaan yang lebih besar untuk mendukung kebutuhan akademik, mulai dari analisis dokumen hingga eksplorasi ide.",
     capabilities: [
       "Diskusi interaktif untuk menemukan ide dan topik skripsi",
       "Penyusunan outline bab dan alur argumen yang runtut",
@@ -102,6 +109,28 @@ const FEATURE_DETAILS: Record<
       "Persiapan presentasi sidang dan simulasi tanya-jawab",
       "Akses obrolan responsif 24 jam tanpa batasan waktu",
     ],
+    tierDetails: {
+      plus: {
+        desc: "Nikmati akses model AI premium dengan kapasitas penggunaan yang lebih besar untuk mendukung kebutuhan akademik, mulai dari analisis dokumen hingga eksplorasi ide.",
+        capabilities: [
+          "Diskusi interaktif untuk menemukan ide dan topik skripsi",
+          "Penyusunan outline bab dan alur argumen yang runtut",
+          "Konsultasi konsep teori, metodologi, dan telaah pustaka",
+          "Persiapan presentasi sidang dan simulasi tanya-jawab",
+          "Akses obrolan responsif 24 jam tanpa batasan waktu",
+        ],
+      },
+      pro: {
+        desc: "Maksimalkan akses model AI premium dengan kapasitas penggunaan yang lebih tinggi untuk mendukung kebutuhan akademik, mulai dari analisis mendalam, eksplorasi ide, hingga penelitian yang lebih kompleks.",
+        capabilities: [
+          "Diskusi interaktif untuk menemukan ide dan topik skripsi",
+          "Penyusunan outline bab dan alur argumen yang runtut",
+          "Konsultasi konsep teori, metodologi, dan telaah pustaka",
+          "Persiapan presentasi sidang dan simulasi tanya-jawab",
+          "Akses obrolan responsif 24 jam tanpa batasan waktu",
+        ],
+      },
+    },
   },
   jurnal: {
     name: "Alerin Jurnal",
@@ -224,7 +253,7 @@ const PRICING_DATABASE: Record<
     },
     original_yearly: 708000,
     description: "Asisten AI untuk kebutuhan akademik, riset, dan analisis materi.",
-    badges: ["Obrolan Riset Cerdas", "Brainstorming 24/7"],
+    badges: ["Akses Model Premium", "Analisis Akademik Mendalam"],
     icon: "05de5.svg",
     mobileIcon: "17983.svg",
     iconClass: "h-[44px] w-[44px]",
@@ -801,25 +830,25 @@ export default function UpgradePage() {
     typeof window !== "undefined" && window.localStorage.getItem("alerin-theme") === "dark"
   );
 
-  const [historyList] = useState<Array<{ id: string; title: string; pinned?: boolean }>>(() => {
+  const [historyList, setHistoryList] = useState<Array<{ id: string; title: string; pinned?: boolean }>>(() => {
     try {
-      const saved = localStorage.getItem("alerin_mobile_riwayat");
+      const saved = localStorage.getItem(RIWAYAT_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const existingIds = new Set(parsed.map((item: { id: string }) => item.id));
+          const missing = DEFAULT_UPGRADE_RIWAYAT_ITEMS.filter((item) => !existingIds.has(item.id));
+          return sortPinnedRiwayat([...parsed, ...missing]);
+        }
       }
     } catch {}
-    return [
-      { id: "rw-u1", title: "Bantu cari ide judul skripsi ..." },
-      { id: "rw-u2", title: "Bantu buat kerangka BAB I..." },
-      { id: "rw-u3", title: "Parafrase abstrak agar be..." },
-      { id: "rw-u4", title: "Analisis data kuantitatif..." },
-      { id: "rw-u5", title: "Review jurnal internasional..." },
-      { id: "rw-u6", title: "Perbaiki format daftar pustaka..." },
-      { id: "rw-u7", title: "Panduan sitasi APA style..." },
-    ];
+    return sortPinnedRiwayat(DEFAULT_UPGRADE_RIWAYAT_ITEMS);
   });
-  const [expandedHistory, setExpandedHistory] = useState(false);
+  const [mobileHistoryLimit, setMobileHistoryLimit] = useState(RIWAYAT_BATCH_SIZE);
+  const [isMobileLoadingMoreHistory, setIsMobileLoadingMoreHistory] = useState(false);
+  const isMobileLoadingRef = useRef(false);
+  const mobileHistoryScrollRef = useRef<HTMLDivElement>(null);
+  const mobileTouchStartYRef = useRef<number | null>(null);
 
   const pinnedHistoryItems = useMemo(
     () => historyList.filter((item) => Boolean(item.pinned)),
@@ -829,6 +858,49 @@ export default function UpgradePage() {
     () => historyList.filter((item) => !item.pinned),
     [historyList]
   );
+
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const checkFill = () => {
+      const el = mobileHistoryScrollRef.current;
+      if (!el || el.clientHeight === 0) return;
+      if (el.scrollHeight <= el.clientHeight && mobileHistoryLimit < unpinnedHistoryItems.length) {
+        setMobileHistoryLimit((prev) => Math.min(prev + 3, unpinnedHistoryItems.length));
+      }
+    };
+    checkFill();
+    const timer = setTimeout(checkFill, 80);
+    const settleTimer = setTimeout(checkFill, 420);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(settleTimer);
+    };
+  }, [mobileDrawerOpen, mobileHistoryLimit, unpinnedHistoryItems.length]);
+
+  const triggerMobileLoadMore = useCallback(() => {
+    if (isMobileLoadingRef.current) return;
+
+    isMobileLoadingRef.current = true;
+    setIsMobileLoadingMoreHistory(true);
+
+    setTimeout(() => {
+      if (mobileHistoryScrollRef.current) {
+        mobileHistoryScrollRef.current.scrollTo({
+          top: mobileHistoryScrollRef.current.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    }, 40);
+
+    setTimeout(() => {
+      setHistoryList((prev) =>
+        appendNextRiwayatBatch(prev, DEFAULT_UPGRADE_RIWAYAT_ITEMS, RIWAYAT_BATCH_SIZE)
+      );
+      setMobileHistoryLimit((prev) => prev + RIWAYAT_BATCH_SIZE);
+      setIsMobileLoadingMoreHistory(false);
+      isMobileLoadingRef.current = false;
+    }, 700);
+  }, []);
 
   useEffect(() => {
     const checkTheme = () => {
@@ -3473,21 +3545,6 @@ export default function UpgradePage() {
                 type="button"
                 onClick={() => {
                   setMobileDrawerOpen(false);
-                  navigate("/?tab=proyek");
-                }}
-                className="w-full flex items-center h-11 px-3.5 py-2.5 rounded-2xl gap-3 text-slate-600 hover:bg-slate-100 font-medium transition-colors text-left cursor-pointer [&>svg]:size-5"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
-                <span className="text-base">Proyek Saya</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileDrawerOpen(false);
                   navigate("/");
                 }}
                 className="w-full flex items-center h-11 px-3.5 py-2.5 rounded-2xl gap-3 text-slate-600 hover:bg-slate-100 font-medium transition-colors text-left cursor-pointer [&>svg]:size-5"
@@ -3499,6 +3556,21 @@ export default function UpgradePage() {
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
                 <span className="text-base">Kalender</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  navigate("/?tab=proyek");
+                }}
+                className="w-full flex items-center h-11 px-3.5 py-2.5 rounded-2xl gap-3 text-slate-600 hover:bg-slate-100 font-medium transition-colors text-left cursor-pointer [&>svg]:size-5"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <span className="text-base">Proyek</span>
               </button>
             </nav>
 
@@ -3560,8 +3632,45 @@ export default function UpgradePage() {
               </div>
 
               {/* Hanya daftar riwayat ini yang memiliki overflow-y-auto */}
-              <div className="flex-1 min-h-0 overflow-y-auto pr-1 pb-1 space-y-1">
-                {(expandedHistory ? unpinnedHistoryItems : unpinnedHistoryItems.slice(0, 7)).map((item) => (
+              <div
+                ref={mobileHistoryScrollRef}
+                onScroll={(e) => {
+                  if (!isMobileLoadingRef.current) {
+                    const target = e.currentTarget;
+                    if (target.scrollTop + target.clientHeight >= target.scrollHeight - 60) {
+                      triggerMobileLoadMore();
+                    }
+                  }
+                }}
+                onWheel={(e) => {
+                  if (!isMobileLoadingRef.current && e.deltaY > 0) {
+                    const target = e.currentTarget;
+                    if (target.scrollHeight <= target.clientHeight || target.scrollTop + target.clientHeight >= target.scrollHeight - 60) {
+                      triggerMobileLoadMore();
+                    }
+                  }
+                }}
+                onTouchStart={(e) => {
+                  mobileTouchStartYRef.current = e.touches[0]?.clientY ?? null;
+                }}
+                onTouchMove={(e) => {
+                  if (isMobileLoadingRef.current || mobileTouchStartYRef.current === null) return;
+                  const currentY = e.touches[0]?.clientY;
+                  if (typeof currentY !== "number") return;
+                  const deltaY = mobileTouchStartYRef.current - currentY;
+                  const target = e.currentTarget;
+                  if (
+                    deltaY > 20 &&
+                    (target.scrollHeight <= target.clientHeight ||
+                      target.scrollTop + target.clientHeight >= target.scrollHeight - 60)
+                  ) {
+                    mobileTouchStartYRef.current = null;
+                    triggerMobileLoadMore();
+                  }
+                }}
+                className="flex-1 min-h-0 overflow-y-auto pr-1 pb-1 space-y-1"
+              >
+                {unpinnedHistoryItems.slice(0, mobileHistoryLimit).map((item) => (
                   <div
                     key={item.id}
                     className="relative flex items-center justify-between rounded-xl px-2 py-1 transition-all hover:bg-slate-50 text-neutral-800"
@@ -3595,30 +3704,12 @@ export default function UpgradePage() {
                   </div>
                 ))}
 
-                {unpinnedHistoryItems.length > 7 && (
-                  <div className="pt-1.5 pb-1 px-1">
-                    <button
-                      type="button"
-                      onClick={() => setExpandedHistory((prev) => !prev)}
-                      className="flex items-center justify-between w-full text-left text-neutral-500 hover:text-blue-600 font-medium transition-colors cursor-pointer group px-1 text-[13px] py-1"
-                    >
-                      <span>{expandedHistory ? "Tampilkan lebih sedikit" : "Lihat selengkapnya"}</span>
-                      <svg
-                        width="13"
-                        height="13"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className={`ml-auto text-neutral-400 group-hover:text-blue-600 transition-transform duration-200 ${
-                          expandedHistory ? "rotate-180" : ""
-                        }`}
-                      >
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    </button>
+                {/* Loading Skeleton Mobile (saat di-scroll ke bawah riwayat) */}
+                {isMobileLoadingMoreHistory && (
+                  <div className="space-y-3 py-3 px-2 animate-pulse shrink-0">
+                    <div className={`h-2.5 w-[68%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
+                    <div className={`h-2.5 w-[36%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
+                    <div className={`h-2.5 w-[56%] rounded-sm ${isDarkTheme ? "bg-slate-700" : "bg-neutral-200"}`} />
                   </div>
                 )}
               </div>
@@ -3653,28 +3744,34 @@ export default function UpgradePage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           <div className="mb-4">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Upgrade Paket{" "}
-              <button
-                type="button"
-                onClick={toggleDemoPurchasedMode}
-                title={
-                  isDemoPurchasedMode
-                    ? "Klik untuk kembali ke mode pembelian normal"
-                    : "Klik untuk simulasi paket Alerin Chat Pro (1 Bulan) sudah dibeli"
-                }
-                className={`inline cursor-pointer rounded-lg px-1 -mx-1 transition-all focus:outline-none ${
-                  isDemoPurchasedMode
-                    ? "bg-blue-50 text-[#1A73E8] ring-1 ring-blue-200/80"
-                    : "text-slate-900 hover:text-[#1A73E8]"
-                }`}
-              >
-                Alerin
-              </button>
+              {planType === "individual" ? (
+                <>
+                  Upgrade Paket{" "}
+                  <button
+                    type="button"
+                    onClick={toggleDemoPurchasedMode}
+                    title={
+                      isDemoPurchasedMode
+                        ? "Klik untuk kembali ke mode pembelian normal"
+                        : "Klik untuk simulasi paket Alerin Chat Pro (1 Bulan) sudah dibeli"
+                    }
+                    className={`inline cursor-pointer rounded-lg px-1 -mx-1 transition-all focus:outline-none ${
+                      isDemoPurchasedMode
+                        ? "bg-blue-50 text-[#1A73E8] ring-1 ring-blue-200/80"
+                        : "text-slate-900 hover:text-[#1A73E8]"
+                    }`}
+                  >
+                    Alerin
+                  </button>
+                </>
+              ) : (
+                "Alerin Business"
+              )}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl mx-auto">
               {planType === "individual"
-                ? "Akses semua fitur penelitian, skripsi, jurnal, dan perkuliahan dalam satu platform cerdas."
-                : "Solusi lisensi terpusat, komputasi AI prioritas, dan kemitraan resmi untuk kampus & lembaga riset."}
+                ? "Nikmati akses premium dan kapasitas penggunaan lebih besar untuk berbagai kebutuhan akademik."
+                : "Solusi AI terintegrasi dengan akses premium yang disesuaikan untuk kebutuhan perguruan tinggi, lembaga penelitian, dan perusahaan."}
             </p>
           </div>
 
@@ -4237,16 +4334,16 @@ export default function UpgradePage() {
             <div className="pt-1">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                  Pilih Fitur yang Diinginkan
+                  Pilih Fitur Alerin
                 </h2>
                 <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80 inline-flex items-center gap-1 shadow-2xs">
-                  <span>Terpilih:</span>
+                  <span>Dipilih:</span>
                   <strong className="text-[#1A73E8] font-bold">{selectedFeatures.size}</strong>
                   <span className="text-slate-400">/4</span>
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Pilih fitur satuan atau kombinasikan beberapa fitur sesuai kebutuhan akademik Anda.
+                Pilih satu atau kombinasikan beberapa fitur sesuai kebutuhan akademik Anda.
               </p>
             </div>
 

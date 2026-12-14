@@ -389,7 +389,7 @@ export function KelolaPaketContent({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="max-w-full truncate text-[13px] font-bold text-slate-900 sm:text-[15px]">
-                    {meta.name} - {tierLabel}
+                    {meta.name} {tierLabel}
                   </p>
                   <div className="mt-1 flex items-center gap-1.5">
                     <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
@@ -454,7 +454,7 @@ export function KelolaPaketContent({
 
                   {/* Benefit Paket (Dinamis per fitur & tier) */}
                   <div className="mt-4">
-                    <p className="text-sm font-bold text-[#1D293D]">Benefit paket</p>
+                    <p className="text-sm font-bold text-[#1D293D]">Keunggulan {tierLabel}</p>
                     <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
                       {benefits.map((benefit) => (
                         <div key={benefit} className="flex items-start gap-2 text-xs text-slate-600">
@@ -550,7 +550,7 @@ export function KelolaPaketContent({
                       {invoicePlacement === "inside" &&
                         renderInvoiceBox(
                           pkg.id,
-                          `Unduh bukti pembayaran untuk paket ${meta.name} - ${tierLabel}.`,
+                          `Unduh bukti pembayaran untuk paket ${meta.name} ${tierLabel}.`,
                           `INV-ALERIN-${pkg.featureKey.toUpperCase()}-${pkg.tier.toUpperCase()}.pdf`,
                         )}
 
@@ -558,7 +558,7 @@ export function KelolaPaketContent({
                         <div>
                           <p className="text-sm font-semibold text-slate-800">Batalkan Paket</p>
                           <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                            Hentikan paket {meta.name} - {tierLabel} sekarang. Benefit aktif akan langsung berhenti.
+                            Pembatalan akan langsung menghentikan seluruh akses {meta.name} {tierLabel}.
                           </p>
                         </div>
                         <button
@@ -614,7 +614,7 @@ export function KelolaPaketContent({
               Apakah kamu yakin untuk membatalkan paket?
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">
-              Paket <span className="font-semibold text-slate-700">{FEATURE_META[pendingCancelPkg.featureKey].name} - {TIER_LABEL[pendingCancelPkg.tier]}</span> akan langsung dihentikan dan seluruh benefit aktifnya tidak lagi berlaku.
+              Paket <span className="font-semibold text-slate-700">{FEATURE_META[pendingCancelPkg.featureKey].name} {TIER_LABEL[pendingCancelPkg.tier]}</span> akan langsung berakhir dan seluruh manfaat paket tidak dapat digunakan lagi.
             </p>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:gap-2.5">
               <button
@@ -701,7 +701,7 @@ export default function KelolaPaketModal({
                 Kelola Paket
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Pilih paket di bawah untuk melihat rincian, benefit, atau mengelola statusnya.
+                Pilih paket untuk melihat rincian, keunggulan, dan batas penggunaan.
               </p>
             </div>
             {packages.length > 0 && (

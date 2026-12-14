@@ -16,7 +16,7 @@ interface FeatureLimitModalProps {
   open: boolean;
   onClose: () => void;
   isDarkMode?: boolean;
-  featureKey: "jurnal" | "skripsi";
+  featureKey: "jurnal" | "skripsi" | "parafrase";
   featureTitle: string;
   subtitle: string;
   dialogAriaLabel: string;
@@ -27,7 +27,7 @@ interface FeatureLimitModalProps {
 }
 
 /**
- * Shared centered quota/limit popup for Alerin features (Jurnal & Skripsi).
+ * Shared centered quota/limit popup for Alerin features (Jurnal, Skripsi & Parafrase).
  * Clicking the header logo cycles through Plus -> Pro -> Gratis limit states.
  */
 export default function FeatureLimitModal({

@@ -1,5 +1,6 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { useNavigate } from "react-router";
+import FeatureLimitModal, { type FeatureLimitCopy } from "./FeatureLimitModal";
 
 const assets = "/assets/parafrase-design";
 
@@ -93,6 +94,27 @@ const PARAFRASE_PRICING: Record<
 > = {
   plus: { "7d": 29000, "30d": 69000 },
   pro: { "7d": 39000, "30d": 93000 },
+};
+
+const PARAFRASE_LIMIT_COPY: FeatureLimitCopy = {
+  gratis: {
+    tierLabel: "Gratis",
+    title: "Batas Paket Gratis Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Parafrase Gratis kamu sudah mencapai batas (0% tersisa). Untuk melanjutkan parafrase naskah dan membuka akses penuh fitur parafrase, silakan pilih Upgrade Paket Plus/Pro.",
+  },
+  plus: {
+    tierLabel: "Plus",
+    title: "Batas Paket Plus Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Parafrase Plus kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian, Upgrade ke Pro, atau Beli Ulang Paket Plus.",
+  },
+  pro: {
+    tierLabel: "Pro",
+    title: "Batas Paket Pro Tercapai",
+    description:
+      "Yah, kuota penggunaan paket Alerin Parafrase Pro kamu telah mencapai batas (0% tersisa) untuk periode masa aktif paket saat ini. Kamu bisa memeriksa detail pemakaian melalui Batas Penggunaan atau klik Beli Ulang Paket.",
+  },
 };
 
 function formatRupiahShort(amount: number): string {
@@ -545,6 +567,7 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
   const [mobileLanguageOpen, setMobileLanguageOpen] = useState(false);
   const [mobileLanguageSearch, setMobileLanguageSearch] = useState("");
   const [packageSheetOpen, setPackageSheetOpen] = useState(false);
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [activePackageTier] = useState<ParafrasePackageTier>("pro");
   const [activePackageDuration] = useState<ParafrasePackageDuration>("30d");
   const [copiedOutput, setCopiedOutput] = useState(false);
@@ -651,9 +674,15 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
                   <path d="M19 12H5" />
                 </svg>
               </button>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/90 bg-slate-100">
-                <img src={`${assets}/ba77d.svg`} alt="" className="h-4 w-4 object-contain" />
-              </div>
+              <button
+                type="button"
+                onClick={() => setLimitModalOpen(true)}
+                aria-label="Informasi batas penggunaan Alerin Parafrase"
+                title="Informasi batas penggunaan Alerin Parafrase"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-slate-100 transition-all hover:bg-slate-200/70 active:scale-95"
+              >
+                <img src={`${assets}/ba77d.svg`} alt="Alerin Parafrase" className="h-4 w-4 object-contain" />
+              </button>
               <p className="truncate font-['Inter:Bold'] text-[15px] font-bold tracking-tight text-slate-900">
                 Alerin Parafrase
               </p>
@@ -986,9 +1015,15 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
             <img src={`${assets}/6ae41.svg`} alt="" />
           </button>
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[15px] border border-[#e4e4e7] bg-[#f4f4f5]">
-              <img src={`${assets}/ba77d.svg`} alt="" />
-            </div>
+            <button
+              type="button"
+              onClick={() => setLimitModalOpen(true)}
+              aria-label="Informasi batas penggunaan Alerin Parafrase"
+              title="Informasi batas penggunaan Alerin Parafrase"
+              className="flex h-[50px] w-[50px] shrink-0 cursor-pointer items-center justify-center rounded-[15px] border border-[#e4e4e7] bg-[#f4f4f5] transition-all hover:bg-slate-200/70 active:scale-95"
+            >
+              <img src={`${assets}/ba77d.svg`} alt="Alerin Parafrase" />
+            </button>
             <p className="truncate font-['Inter:Bold'] text-xl font-bold leading-[30px] text-black md:text-2xl">Alerin Parafrase</p>
           </div>
           <button
@@ -1378,6 +1413,27 @@ export default function ParafraseFigmaPanel({ onBack }: { onBack: () => void }) 
         }}
       />
       <RiwayatParafraseModal open={riwayatOpen} onClose={() => setRiwayatOpen(false)} />
+      <FeatureLimitModal
+        open={limitModalOpen}
+        onClose={() => setLimitModalOpen(false)}
+        featureKey="parafrase"
+        featureTitle="Alerin Parafrase"
+        subtitle="Informasi status dan batas penggunaan paket Alerin Parafrase"
+        dialogAriaLabel="Informasi Batas Penggunaan Alerin Parafrase"
+        logoContent={
+          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200/90 bg-slate-100 shadow-xs">
+            <img src={`${assets}/ba77d.svg`} alt="Alerin Parafrase" className="h-5 w-5 object-contain" />
+          </span>
+        }
+        copyByMode={PARAFRASE_LIMIT_COPY}
+        onOpenPricing={(preferredTier) => {
+          if (preferredTier) {
+            navigate(`/upgrade?feature=parafrase&tier=${preferredTier}&checkout=true`);
+          } else {
+            navigate("/upgrade?feature=parafrase");
+          }
+        }}
+      />
     </div>
   );
 }
