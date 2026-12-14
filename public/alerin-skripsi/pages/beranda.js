@@ -5,8 +5,6 @@
    "Kerjakan" yang membuka ruang kerja kartu itu di Progres Aktif. Arahan dosen yang belum menjadi Prioritas Utama tampil
    sebagai pemberitahuan terpisah dan tidak menggantikan prioritas. */
 let calPreviewMonth = '';
-/* Ekspansi daftar kartu Progres Aktif pada Beranda desktop ketika > 2 progres aktif. */
-let berandaShowAllActive = false;
 /* Ruang kerja yang dibuka setelah pindah ke Progres Aktif lewat tombol Kerjakan. Tidak ikut disimpan. */
 let pendingTaskOpen = null;
 /* Panel uji: simulasi data Progres Aktif gagal dimuat. Tidak ikut disimpan. */
@@ -183,8 +181,8 @@ function berandaDesktopActiveSection(actList, primary) {
   if (!orderedTasks.length) return '';
 
   const isMulti = orderedTasks.length >= 2;
-  const canExpand = orderedTasks.length > 2;
-  const visibleTasks = !canExpand ? orderedTasks : berandaShowAllActive ? orderedTasks : orderedTasks.slice(0, 2);
+  const canNavigateMore = orderedTasks.length > 2;
+  const visibleTasks = orderedTasks.slice(0, 2);
 
   const cardsBlock = isMulti
     ? `
@@ -193,9 +191,9 @@ function berandaDesktopActiveSection(actList, primary) {
       </div>
       <div class="bd-active-more-wrap">
         ${
-          canExpand
-            ? `<button type="button" class="bd-active-more-btn ${berandaShowAllActive ? 'is-expanded' : ''}" data-action="toggle-beranda-progress" aria-expanded="${berandaShowAllActive ? 'true' : 'false'}"><span>${berandaShowAllActive ? 'Tampilkan Lebih Sedikit' : `Lihat Progres Selengkapnya (${orderedTasks.length})`}</span>${I('down')}</button>`
-            : `<button type="button" class="bd-active-more-btn is-disabled" disabled aria-disabled="true"><span>Lihat Progres Selengkapnya</span>${I('down')}</button>`
+          canNavigateMore
+            ? `<button type="button" class="bd-active-more-btn" data-action="nav:progres"><span>Lihat Progres Selengkapnya (${orderedTasks.length})</span>${DESKTOP_BERANDA_ICONS.arrowRight}</button>`
+            : `<button type="button" class="bd-active-more-btn is-disabled" disabled aria-disabled="true"><span>Lihat Progres Selengkapnya</span>${DESKTOP_BERANDA_ICONS.arrowRight}</button>`
         }
       </div>
     `
@@ -987,10 +985,6 @@ function conditionChooser() {
 }
 
 Object.assign(ACTIONS, {
-  'toggle-beranda-progress': () => {
-    berandaShowAllActive = !berandaShowAllActive;
-    render();
-  },
   'kondisi-pick': () => {
     modal('Kondisi Skripsimu', conditionChooser(), B('Kembali', 'close-modal'), true);
   },
