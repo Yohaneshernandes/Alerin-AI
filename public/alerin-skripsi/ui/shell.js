@@ -165,6 +165,8 @@ function notifsModal() {
   const read = S.notificationReads || [];
   const displayUmum = all.filter(n => n.tab === 'umum' || n.tab === 'both');
   const displaySistem = all.filter(n => n.tab === 'sistem' || n.tab === 'both');
+  const unreadUmumCount = displayUmum.filter(n => n.unread).length;
+  const unreadSistemCount = displaySistem.filter(n => n.unread).length;
   const currentList = notifTab === 'umum' ? displayUmum : displaySistem;
   const unreadCount = all.filter(n => !read.includes(n.id)).length;
 
@@ -197,12 +199,12 @@ function notifsModal() {
         <div class="notif-tabs-row">
           <button type="button" class="notif-tab-item ${notifTab === 'umum' ? 'active' : ''}" data-action="notif-tab:umum">
             <span>Umum</span>
-            <span class="notif-tab-badge ${notifTab === 'umum' ? 'active' : ''}">${displayUmum.length}</span>
+            <span class="notif-tab-badge ${notifTab === 'umum' ? 'active' : ''}">${unreadUmumCount}</span>
             ${notifTab === 'umum' ? '<span class="notif-tab-indicator"></span>' : ''}
           </button>
           <button type="button" class="notif-tab-item ${notifTab === 'sistem' ? 'active' : ''}" data-action="notif-tab:sistem">
             <span>Sistem</span>
-            <span class="notif-tab-badge ${notifTab === 'sistem' ? 'active' : ''}">${displaySistem.length}</span>
+            <span class="notif-tab-badge ${notifTab === 'sistem' ? 'active' : ''}">${unreadSistemCount}</span>
             ${notifTab === 'sistem' ? '<span class="notif-tab-indicator"></span>' : ''}
           </button>
         </div>

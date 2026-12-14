@@ -614,7 +614,8 @@ export function KelolaPaketContent({
               Apakah kamu yakin untuk membatalkan paket?
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">
-              Paket <span className="font-semibold text-slate-700">{FEATURE_META[pendingCancelPkg.featureKey].name} {TIER_LABEL[pendingCancelPkg.tier]}</span> akan langsung berakhir dan seluruh manfaat paket tidak dapat digunakan lagi.
+              Paket <span className="font-semibold text-slate-700">{FEATURE_META[pendingCancelPkg.featureKey].name} {TIER_LABEL[pendingCancelPkg.tier]}</span> akan langsung berakhir dan seluruh manfaat paket tidak{" "}
+              <span className="whitespace-nowrap">dapat digunakan lagi.</span>
             </p>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:gap-2.5">
               <button

@@ -33,6 +33,10 @@ function normalizeState() {
   S.profile.kondisi ??= '';
   S.profile.deadline ??= addDaysIso(110);
   S.settings.theme ??= 'light';
+  if (!S.sidebarDefaultCollapsedV1) {
+    S.collapsed = true;
+    S.sidebarDefaultCollapsedV1 = true;
+  }
   S.researchBundles ??= {};
   S.agendas ??= [];
   for (const a of S.agendas) delete a.pushedKey;
@@ -165,7 +169,8 @@ function initialState(empty = true) {
     files: [],
     history: [],
     settings: { motion: true, reading: 'normal', theme: 'light' },
-    collapsed: false,
+    collapsed: true,
+    sidebarDefaultCollapsedV1: true,
     agendas: [],
     biblio: sampleBiblio(true),
     mentorNote: '',

@@ -39,6 +39,17 @@ import {
   appendNextRiwayatBatch,
   sortPinnedRiwayat,
 } from "@/utils/riwayatHistory";
+import LegalNotifIcon from "@/components/LegalNotifIcon";
+import {
+  LEGAL_DOC_UPDATES,
+  OPEN_PROFILE_VIEW_EVENT,
+  PENDING_PROFILE_VIEW_KEY,
+  type LegalProfileView,
+  getAutomaticLegalSystemNotifs,
+  markAllLegalNotifsRead,
+  markLegalNotifReadById,
+  requestOpenLegalProfileView,
+} from "@/utils/legalNotifications";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type NavTab = "percakapan" | "fitur" | "proyek" | "progress" | "quizlab" | "profil";
@@ -5245,6 +5256,7 @@ type NotifItem = {
   time: string;
   unread: boolean;
   tab: NavTab;
+  profileView?: LegalProfileView;
 };
 
 const DEFAULT_NOTIFS_UMUM: NotifItem[] = [
@@ -5382,10 +5394,24 @@ const DEFAULT_NOTIFS_SISTEM: NotifItem[] = [
   },
 ];
 
+function buildSystemNotifications(): NotifItem[] {
+  const legalItems: NotifItem[] = getAutomaticLegalSystemNotifs().map((doc) => ({
+    id: doc.notifId,
+    icon: <LegalNotifIcon profileView={doc.profileView} />,
+    title: doc.title,
+    desc: doc.desc,
+    time: doc.time,
+    unread: doc.unread,
+    tab: "profil",
+    profileView: doc.profileView,
+  }));
+  return [...legalItems, ...DEFAULT_NOTIFS_SISTEM];
+}
+
 function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: (t: NavTab) => void }) {
   const [activeTab, setActiveTab] = useState<"umum" | "sistem">("umum");
   const [notifsUmum, setNotifsUmum] = useState<NotifItem[]>(DEFAULT_NOTIFS_UMUM);
-  const [notifsSistem, setNotifsSistem] = useState<NotifItem[]>(DEFAULT_NOTIFS_SISTEM);
+  const [notifsSistem, setNotifsSistem] = useState<NotifItem[]>(() => buildSystemNotifications());
   const [isSimulatedEmpty, setIsSimulatedEmpty] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 768 : false
@@ -5400,6 +5426,7 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
   }, []);
 
   const handleMarkAllRead = () => {
+    markAllLegalNotifsRead();
     setNotifsUmum((prev) => prev.map((n) => ({ ...n, unread: false })));
     setNotifsSistem((prev) => prev.map((n) => ({ ...n, unread: false })));
   };
@@ -5407,6 +5434,8 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
   // Di tampilan desktop tampilkan 6 notifikasi umum (3 baris x 2 kolom), di mobile tetap 4 notifikasi
   const displayUmum = isSimulatedEmpty ? [] : isDesktop ? notifsUmum : notifsUmum.slice(0, 4);
   const displaySistem = isSimulatedEmpty ? [] : notifsSistem;
+  const unreadUmumCount = displayUmum.filter((n) => n.unread).length;
+  const unreadSistemCount = displaySistem.filter((n) => n.unread).length;
   const currentList = activeTab === "umum" ? displayUmum : displaySistem;
 
   const content = (
@@ -5443,9 +5472,9 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
             <button
               type="button"
               onClick={handleMarkAllRead}
-              disabled={isSimulatedEmpty || currentList.length === 0}
+              disabled={isSimulatedEmpty || (unreadUmumCount === 0 && unreadSistemCount === 0)}
               className={`text-xs font-semibold transition-all ${
-                isSimulatedEmpty || currentList.length === 0
+                isSimulatedEmpty || (unreadUmumCount === 0 && unreadSistemCount === 0)
                   ? "text-slate-400 cursor-not-allowed"
                   : "text-slate-900 hover:text-black active:scale-95 cursor-pointer"
               }`}
@@ -5485,7 +5514,7 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
                   : "bg-slate-100 text-slate-500"
               }`}
             >
-              {displayUmum.length}
+              {unreadUmumCount}
             </span>
             {activeTab === "umum" && (
               <span className="absolute bottom-0 inset-x-0 h-0.5 bg-blue-600 rounded-full" />
@@ -5509,7 +5538,7 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
                   : "bg-slate-100 text-slate-500"
               }`}
             >
-              {displaySistem.length}
+              {unreadSistemCount}
             </span>
             {activeTab === "sistem" && (
               <span className="absolute bottom-0 inset-x-0 h-0.5 bg-blue-600 rounded-full" />
@@ -5557,6 +5586,16 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
                 key={n.id}
                 type="button"
                 onClick={() => {
+                  setNotifsUmum((prev) =>
+                    prev.map((item) => (item.id === n.id ? { ...item, unread: false } : item))
+                  );
+                  setNotifsSistem((prev) =>
+                    prev.map((item) => (item.id === n.id ? { ...item, unread: false } : item))
+                  );
+                  if (n.profileView) {
+                    markLegalNotifReadById(n.id);
+                    requestOpenLegalProfileView(n.profileView);
+                  }
                   onNavigate(n.tab);
                   onClose();
                 }}
@@ -5573,7 +5612,7 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
                     <h4 className="text-[13.5px] font-medium text-slate-900 truncate">{n.title}</h4>
                     {n.unread && <span className="size-2 rounded-full bg-blue-600 shrink-0 inline-block" />}
                   </div>
-                  <p className="text-xs text-slate-500 font-normal leading-relaxed mt-0.5 line-clamp-2">
+                  <p className={`text-xs text-slate-500 font-normal leading-relaxed mt-0.5 ${n.profileView ? "" : "line-clamp-2"}`}>
                     {n.desc}
                   </p>
                   <span className="text-[11px] text-slate-400 font-normal mt-1 block">
@@ -25618,7 +25657,15 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
     }
   })();
   const accountEmail = "rakaaditya@gmail.com";
-  const [subTab, setSubTab] = useState<ProfileSubTab>("profil");
+  const [subTab, setSubTab] = useState<ProfileSubTab>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const pending = window.localStorage.getItem(PENDING_PROFILE_VIEW_KEY);
+        if (pending === "privacy-policy" || pending === "terms") return "umum";
+      } catch {}
+    }
+    return "profil";
+  });
   const subTabListRef = useRef<HTMLDivElement>(null);
   const subTabButtonRefs = useRef<Record<ProfileSubTab, HTMLButtonElement | null>>({
     profil: null,
@@ -25627,7 +25674,44 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
     umum: null,
   });
   const [subTabIndicator, setSubTabIndicator] = useState({ left: 0, top: 0, width: 0, height: 0 });
-  const [profileView, setProfileView] = useState<ProfileView>("main");
+  const [profileView, setProfileView] = useState<ProfileView>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const pending = window.localStorage.getItem(PENDING_PROFILE_VIEW_KEY);
+        if (pending === "privacy-policy" || pending === "terms") {
+          window.localStorage.removeItem(PENDING_PROFILE_VIEW_KEY);
+          return pending;
+        }
+      } catch {}
+    }
+    return "main";
+  });
+
+  useEffect(() => {
+    const consumePendingView = () => {
+      try {
+        const pending = window.localStorage.getItem(PENDING_PROFILE_VIEW_KEY);
+        if (pending === "privacy-policy" || pending === "terms") {
+          window.localStorage.removeItem(PENDING_PROFILE_VIEW_KEY);
+          setSubTab("umum");
+          setProfileView(pending);
+        }
+      } catch {}
+    };
+    consumePendingView();
+    const handleOpenProfileView = (event: Event) => {
+      const targetView = (event as CustomEvent<LegalProfileView>).detail;
+      if (targetView === "privacy-policy" || targetView === "terms") {
+        try {
+          window.localStorage.removeItem(PENDING_PROFILE_VIEW_KEY);
+        } catch {}
+        setSubTab("umum");
+        setProfileView(targetView);
+      }
+    };
+    window.addEventListener(OPEN_PROFILE_VIEW_EVENT, handleOpenProfileView);
+    return () => window.removeEventListener(OPEN_PROFILE_VIEW_EVENT, handleOpenProfileView);
+  }, []);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [deleteAccountModalOpen, setDeleteAccountModalOpen] = useState(false);
@@ -25635,16 +25719,50 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
   const [showDeletePassword, setShowDeletePassword] = useState(false);
+  const [showDeleteScrollCue, setShowDeleteScrollCue] = useState(false);
+  const deleteModalBodyRef = useRef<HTMLDivElement>(null);
+
+  const updateDeleteScrollCue = useCallback(() => {
+    const el = deleteModalBodyRef.current;
+    if (!el) {
+      setShowDeleteScrollCue(false);
+      return;
+    }
+    const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowDeleteScrollCue(remaining > 12);
+  }, []);
 
   const closeDeleteAccountModal = () => {
     setDeleteAccountModalOpen(false);
     setDeleteConfirmText("");
     setDeletePassword("");
     setShowDeletePassword(false);
+    setShowDeleteScrollCue(false);
   };
   const isDeleteTextConfirmed = deleteConfirmText.trim() === "HAPUS";
   const canConfirmDeleteAccount =
     isDeleteTextConfirmed && deletePassword.trim().length > 0;
+
+  useEffect(() => {
+    if (!deleteAccountModalOpen) {
+      setShowDeleteScrollCue(false);
+      return;
+    }
+    updateDeleteScrollCue();
+    const timer = setTimeout(updateDeleteScrollCue, 80);
+    const bodyEl = deleteModalBodyRef.current;
+    const resizeObserver =
+      bodyEl && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => updateDeleteScrollCue())
+        : null;
+    if (bodyEl && resizeObserver) resizeObserver.observe(bodyEl);
+    window.addEventListener("resize", updateDeleteScrollCue);
+    return () => {
+      clearTimeout(timer);
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", updateDeleteScrollCue);
+    };
+  }, [deleteAccountModalOpen, isDeleteTextConfirmed, updateDeleteScrollCue]);
   const [packageModalOpen, setPackageModalOpen] = useState(false);
   type ProfilePackageCardTier = "pro+" | "pro" | "plus" | "gratis";
   const [packageCardTier, setPackageCardTier] = useState<ProfilePackageCardTier>("pro+");
@@ -25663,7 +25781,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
       label: "Paket Alerin Pro+",
       src: "/assets/badge-pro-plus.png?v=1",
       alt: "Paket Alerin Pro+",
-      imgClass: "h-[74px] w-[74px] object-contain",
+      imgClass: "h-[58px] w-[58px] object-contain",
       next: "pro",
       nextTitle: "Klik untuk melihat opsi Paket Alerin Pro",
       ariaLabel: "Ikon Paket Alerin Pro+ (klik untuk beralih ke Paket Alerin Pro)",
@@ -26068,107 +26186,146 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
             </div>
 
             {/* Body Modal */}
-            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-              <ol className="space-y-3 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">
-                <li className="flex items-start gap-2.5">
-                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">1.</span>
-                  <span>
-                    Akun Alerin kamu akan <strong className="font-semibold text-slate-900">dinonaktifkan selama 30 hari</strong>, lalu seluruh data (percakapan, proyek, jurnal, parafrase, skripsi, kalender, dan file) akan <strong className="font-semibold text-slate-900">dihapus permanen.</strong>
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">2.</span>
-                  <span>
-                    <strong className="font-semibold text-slate-900">Akun Class Program kamu tidak akan terhapus</strong> dan tetap bisa digunakan seperti biasa.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">3.</span>
-                  <span>
-                    Email akun saat ini tidak dapat digunakan kembali untuk membuat akun di Alerin.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">4.</span>
-                  <span>
-                    Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi email <strong className="font-semibold text-slate-900">support@alerin.id</strong> jika ingin membatalkan sebelum 30 hari berakhir).
-                  </span>
-                </li>
-              </ol>
+            <div className="relative flex flex-1 min-h-0 flex-col">
+              <div
+                ref={deleteModalBodyRef}
+                onScroll={updateDeleteScrollCue}
+                className="flex-1 space-y-4 overflow-y-auto px-6 py-5"
+              >
+                <ol className="space-y-3 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">1.</span>
+                    <span>
+                      Akun Alerin kamu akan <strong className="font-semibold text-slate-900">dinonaktifkan selama 30 hari</strong>, lalu seluruh data (percakapan, proyek, jurnal, parafrase, skripsi, kalender, dan file) akan <strong className="font-semibold text-slate-900">dihapus permanen.</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">2.</span>
+                    <span>
+                      <strong className="font-semibold text-slate-900">Akun Class Program kamu tidak akan terhapus</strong> dan tetap bisa digunakan seperti biasa.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">3.</span>
+                    <span>
+                      Email akun saat ini tidak dapat digunakan kembali untuk membuat akun di Alerin.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-4 shrink-0 font-bold text-slate-900 tabular-nums">4.</span>
+                    <span>
+                      Selama 30 hari, kamu tidak dapat masuk ke Alerin maupun membatalkan sendiri (hubungi email <strong className="font-semibold text-slate-900">support@alerin.id</strong> jika ingin membatalkan sebelum 30 hari berakhir).
+                    </span>
+                  </li>
+                </ol>
 
-              {/* Banner Status Paket Aktif (Tema Biru Putih) */}
-              <div className="rounded-2xl border border-blue-200/90 bg-[#eff6ff] p-4">
-                <p className="text-[13px] font-bold leading-snug text-[#1e3a8a]">
-                  Paket Pro kamu masih aktif hingga 25 Desember 2026.
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Sisa masa aktif langganan akan hangus dan tidak dapat dikembalikan setelah akun dihapus.
-                </p>
-              </div>
-
-              {/* Input Konfirmasi HAPUS */}
-              <div className="space-y-2 pt-0.5">
-                <label htmlFor="delete-account-confirm-input" className="block text-[13px] font-medium text-slate-700">
-                  Ketik <span className="font-bold text-[#1A73E8]">HAPUS</span> untuk melanjutkan:
-                </label>
-                <input
-                  id="delete-account-confirm-input"
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={deleteConfirmText}
-                  onChange={(e) => {
-                    const nextValue = e.target.value.toUpperCase();
-                    setDeleteConfirmText(nextValue);
-                    if (nextValue.trim() !== "HAPUS") {
-                      setDeletePassword("");
-                      setShowDeletePassword(false);
-                    }
-                  }}
-                  placeholder="HAPUS"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold uppercase text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
-                />
-              </div>
-
-              {/* Input Kata Sandi (muncul setelah mengetik HAPUS) */}
-              {isDeleteTextConfirmed && (
-                <div className="space-y-2 animate-in fade-in duration-150">
-                  <label htmlFor="delete-account-password-input" className="block text-[13px] font-medium text-slate-700">
-                    Masukkan kata sandi untuk verifikasi:
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="delete-account-password-input"
-                      type={showDeletePassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      value={deletePassword}
-                      onChange={e => setDeletePassword(e.target.value)}
-                      placeholder="Masukkan kata sandi"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
-                    />
-                    <button
-                      type="button"
-                      aria-label={showDeletePassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                      onClick={() => setShowDeletePassword(prev => !prev)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showDeletePassword ? (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                          <line x1="1" y1="1" x2="23" y2="23" />
-                        </svg>
-                      ) : (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
+                {/* Banner Status Paket Aktif (Tema Biru Putih) */}
+                <div className="rounded-2xl border border-blue-200/90 bg-[#eff6ff] p-4">
+                  <p className="text-[13px] font-bold leading-snug text-[#1e3a8a]">
+                    Paket Pro kamu masih aktif hingga 25 Desember 2026.
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Sisa masa aktif langganan akan hangus dan tidak dapat dikembalikan setelah akun dihapus.
+                  </p>
                 </div>
+
+                {/* Input Konfirmasi HAPUS */}
+                <div className="space-y-2 pt-0.5">
+                  <label htmlFor="delete-account-confirm-input" className="block text-[13px] font-medium text-slate-700">
+                    Ketik <span className="font-bold text-[#1A73E8]">HAPUS</span> untuk melanjutkan:
+                  </label>
+                  <input
+                    id="delete-account-confirm-input"
+                    type="text"
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={deleteConfirmText}
+                    onChange={(e) => {
+                      const nextValue = e.target.value.toUpperCase();
+                      setDeleteConfirmText(nextValue);
+                      if (nextValue.trim() !== "HAPUS") {
+                        setDeletePassword("");
+                        setShowDeletePassword(false);
+                      }
+                    }}
+                    placeholder="HAPUS"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold uppercase text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
+                  />
+                </div>
+
+                {/* Input Kata Sandi (muncul setelah mengetik HAPUS) */}
+                {isDeleteTextConfirmed && (
+                  <div className="space-y-2 animate-in fade-in duration-150">
+                    <label htmlFor="delete-account-password-input" className="block text-[13px] font-medium text-slate-700">
+                      Masukkan kata sandi untuk verifikasi:
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="delete-account-password-input"
+                        type={showDeletePassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        value={deletePassword}
+                        onChange={e => setDeletePassword(e.target.value)}
+                        placeholder="Masukkan kata sandi"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20"
+                      />
+                      <button
+                        type="button"
+                        aria-label={showDeletePassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                        onClick={() => setShowDeletePassword(prev => !prev)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-600 cursor-pointer"
+                      >
+                        {showDeletePassword ? (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                          </svg>
+                        ) : (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {showDeleteScrollCue && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/90 to-transparent"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = deleteModalBodyRef.current;
+                      if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+                    }}
+                    className="absolute bottom-2.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white/95 px-3 py-1.5 text-[11.5px] font-semibold text-[#1A73E8] shadow-md backdrop-blur-xs transition-all hover:bg-blue-50 active:scale-95 cursor-pointer"
+                  >
+                    <span>Scroll ke bawah</span>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 5v14" />
+                      <path d="m19 12-7 7-7-7" />
+                    </svg>
+                  </button>
+                </>
               )}
             </div>
 
@@ -27186,7 +27343,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     <div className="mx-auto max-w-2xl">
                       <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
                         <p className="text-base font-bold text-slate-900">Kebijakan Privasi Alerin</p>
-                        <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: 2 Oktober 2026</p>
+                        <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: {LEGAL_DOC_UPDATES.privacyPolicy.updatedAtLabel}</p>
                         <p className="mt-3 text-sm leading-7 text-slate-600">
                           Privasimu penting bagi kami. Kebijakan ini menjelaskan data yang Alerin simpan, cara penggunaannya, dan pilihan yang kamu miliki.
                         </p>
@@ -27233,7 +27390,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     <div className="mx-auto max-w-2xl">
                       <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
                         <p className="text-base font-bold text-slate-900">Syarat &amp; Ketentuan Alerin</p>
-                        <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: 2 Oktober 2026</p>
+                        <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: {LEGAL_DOC_UPDATES.termsOfUse.updatedAtLabel}</p>
                         <p className="mt-3 text-sm leading-7 text-slate-600">
                           Dengan menggunakan Alerin, kamu menyetujui ketentuan berikut. Bacalah informasi ini agar kamu memahami hak dan tanggung jawab selama menggunakan layanan.
                         </p>

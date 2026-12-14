@@ -20,6 +20,14 @@ import {
   appendNextRiwayatBatch,
   sortPinnedRiwayat,
 } from "@/utils/riwayatHistory";
+import LegalNotifIcon from "@/components/LegalNotifIcon";
+import {
+  type LegalProfileView,
+  getAutomaticLegalSystemNotifs,
+  markAllLegalNotifsRead,
+  markLegalNotifReadById,
+  requestOpenLegalProfileView,
+} from "@/utils/legalNotifications";
 
 // Deterministic QR Code matrix (33x33) untuk tampilan pembayaran QRIS
 const QR_SIZE = 33;
@@ -371,6 +379,7 @@ interface NotifItemData {
   time: string;
   unread: boolean;
   tab: string;
+  profileView?: LegalProfileView;
 }
 
 const UPGRADE_NOTIFS_UMUM: NotifItemData[] = [
@@ -473,6 +482,20 @@ const UPGRADE_NOTIFS_SISTEM: NotifItemData[] = [
   },
 ];
 
+function buildUpgradeSystemNotifications(): NotifItemData[] {
+  const legalItems: NotifItemData[] = getAutomaticLegalSystemNotifs().map((doc) => ({
+    id: doc.notifId,
+    icon: <LegalNotifIcon profileView={doc.profileView} />,
+    title: doc.title,
+    desc: doc.desc,
+    time: doc.time,
+    unread: doc.unread,
+    tab: "profil",
+    profileView: doc.profileView,
+  }));
+  return [...legalItems, ...UPGRADE_NOTIFS_SISTEM];
+}
+
 function UpgradeNotifModal({
   onClose,
   onNavigate,
@@ -482,7 +505,7 @@ function UpgradeNotifModal({
 }) {
   const [activeTab, setActiveTab] = useState<"umum" | "sistem">("umum");
   const [notifsUmum, setNotifsUmum] = useState<NotifItemData[]>(UPGRADE_NOTIFS_UMUM);
-  const [notifsSistem, setNotifsSistem] = useState<NotifItemData[]>(UPGRADE_NOTIFS_SISTEM);
+  const [notifsSistem, setNotifsSistem] = useState<NotifItemData[]>(() => buildUpgradeSystemNotifications());
   const [isSimulatedEmpty, setIsSimulatedEmpty] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 768 : false
@@ -497,12 +520,15 @@ function UpgradeNotifModal({
   }, []);
 
   const handleMarkAllRead = () => {
+    markAllLegalNotifsRead();
     setNotifsUmum((prev) => prev.map((n) => ({ ...n, unread: false })));
     setNotifsSistem((prev) => prev.map((n) => ({ ...n, unread: false })));
   };
 
   const displayUmum = isSimulatedEmpty ? [] : isDesktop ? notifsUmum : notifsUmum.slice(0, 4);
   const displaySistem = isSimulatedEmpty ? [] : notifsSistem;
+  const unreadUmumCount = displayUmum.filter((n) => n.unread).length;
+  const unreadSistemCount = displaySistem.filter((n) => n.unread).length;
   const currentList = activeTab === "umum" ? displayUmum : displaySistem;
 
   return (
@@ -538,9 +564,9 @@ function UpgradeNotifModal({
             <button
               type="button"
               onClick={handleMarkAllRead}
-              disabled={isSimulatedEmpty || currentList.length === 0}
+              disabled={isSimulatedEmpty || (unreadUmumCount === 0 && unreadSistemCount === 0)}
               className={`text-xs font-semibold transition-all ${
-                isSimulatedEmpty || currentList.length === 0
+                isSimulatedEmpty || (unreadUmumCount === 0 && unreadSistemCount === 0)
                   ? "text-slate-400 cursor-not-allowed"
                   : "text-slate-900 hover:text-black active:scale-95 cursor-pointer"
               }`}
@@ -576,7 +602,7 @@ function UpgradeNotifModal({
                 activeTab === "umum" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"
               }`}
             >
-              {displayUmum.length}
+              {unreadUmumCount}
             </span>
             {activeTab === "umum" && (
               <span className="absolute bottom-0 inset-x-0 h-0.5 bg-blue-600 rounded-full" />
@@ -596,7 +622,7 @@ function UpgradeNotifModal({
                 activeTab === "sistem" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"
               }`}
             >
-              {displaySistem.length}
+              {unreadSistemCount}
             </span>
             {activeTab === "sistem" && (
               <span className="absolute bottom-0 inset-x-0 h-0.5 bg-blue-600 rounded-full" />
@@ -633,6 +659,16 @@ function UpgradeNotifModal({
                 key={n.id}
                 type="button"
                 onClick={() => {
+                  setNotifsUmum((prev) =>
+                    prev.map((item) => (item.id === n.id ? { ...item, unread: false } : item))
+                  );
+                  setNotifsSistem((prev) =>
+                    prev.map((item) => (item.id === n.id ? { ...item, unread: false } : item))
+                  );
+                  if (n.profileView) {
+                    markLegalNotifReadById(n.id);
+                    requestOpenLegalProfileView(n.profileView);
+                  }
                   onNavigate(n.tab);
                   onClose();
                 }}
@@ -646,7 +682,7 @@ function UpgradeNotifModal({
                     <h4 className="text-[13.5px] font-medium text-slate-900 truncate">{n.title}</h4>
                     {n.unread && <span className="size-2 rounded-full bg-blue-600 shrink-0 inline-block" />}
                   </div>
-                  <p className="text-xs text-slate-500 font-normal leading-relaxed mt-0.5 line-clamp-2">
+                  <p className={`text-xs text-slate-500 font-normal leading-relaxed mt-0.5 ${n.profileView ? "" : "line-clamp-2"}`}>
                     {n.desc}
                   </p>
                   <span className="text-[11px] text-slate-400 font-normal mt-1 block">

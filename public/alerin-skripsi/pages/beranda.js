@@ -22,10 +22,10 @@ const SITUASI = [
 const situasiOf = id => SITUASI.find(x => x.id === id);
 
 const DESKTOP_BERANDA_ICONS = {
+  compass: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+  document: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  edit: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
   book: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-  shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
-  bookmark: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`,
-  clipboard: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>`,
   checkCircle: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`,
   arrowRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
 };
@@ -33,43 +33,59 @@ const DESKTOP_BERANDA_ICONS = {
 const DESKTOP_BERANDA_CARDS = [
   {
     spanClass: 'bd-card-wide',
-    icon: 'book',
-    title: 'Mulai Skripsi',
-    desc: 'Bantu susun draf bab per bab secara terstruktur dari awal. Cocok untuk mulai menulis bab baru.',
-    advantagesTitle: 'Keunggulan:',
-    advantages: ['Panduan sistematis per sub-bab', 'Format draf standar akademik'],
+    icon: 'compass',
+    title: 'Mulai Perjalanan Skripsimu',
+    desc: 'Bingung mulai dari mana? Susun topik, judul, hingga kerangka penyusunan skripsi dengan arahan bertahap yang rapi dan terstruktur.',
+    advantagesTitle: 'Kenapa Butuh Ini?',
+    advantages: [
+      'Atasi kebingungan terkait struktur penyusunan skripsi',
+      'Penyusunan Skripsi dari Bab 1 sampai selesai',
+      'Panduan format skripsi sesuai dengan pedoman kampusmu',
+      'Atasi kebingungan terkait struktur penyusunan skripsi',
+    ],
     cta: 'Mulai Sekarang',
     route: 'mulai',
   },
   {
     spanClass: 'bd-card-narrow',
-    icon: 'shield',
-    title: 'Periksa Skripsi',
-    desc: 'Analisis kelayakan, konsistensi teori, dan kualitas draf skripsi sebelum diajukan ke pembimbing.',
-    advantagesTitle: 'Keunggulan',
-    advantages: ['Deteksi inkonsistensi & kesalahan', 'Rekomendasi perbaikan instan'],
-    cta: 'Periksa Draf',
+    icon: 'document',
+    title: 'Periksa Penyusunan Skripsi di Sini',
+    desc: 'Sudah punya draf yang ditulis? Unggah hasilnya untuk melihat bagian mana yang perlu diperbaiki beserta saran perbaikannya.',
+    advantagesTitle: 'Kenapa Butuh Ini?',
+    advantages: [
+      'Dapatkan analisis terkait bagian skripsi yang masih kurang sesuai',
+      'Pengecekan per Bab, atau persiapan sempro hingga sidang',
+      'Pengecekan format sesuai pedoman kampus',
+      'Minimalisir revisi Dosen dengan penyusunan yang rapi',
+    ],
+    cta: 'Periksa Skripsimu',
     route: 'periksa',
   },
   {
     spanClass: 'bd-card-narrow',
-    icon: 'bookmark',
-    title: 'Daftar Pustaka',
-    desc: 'Kelola, format, dan verifikasi sitasi serta daftar referensi sesuai standar penulisan akademik.',
-    advantagesTitle: 'Keunggulan',
-    advantages: ['Generator sitasi (APA, IEEE, dll)', 'Cek keselarasan kutipan teks'],
-    cta: 'Kelola Referensi',
-    route: 'pustaka',
+    icon: 'edit',
+    title: 'Pahami & Selesaikan Revisi Dosen',
+    desc: 'Bingung menerjemahkan coretan Dosen Pembimbing? Upload atau tulis catatan revisimu untuk dianalisa dan disusun menjadi langkah kerja yang lebih jelas.',
+    advantagesTitle: 'Kenapa Butuh Ini?',
+    advantages: [
+      'Bantuan untuk memahami poin revisi dari Dosen Pembimbing',
+      'Atur langkah skripsian sesuai prioritas yang dibutuhkan',
+    ],
+    cta: 'Pahami Revisimu',
+    route: 'revisi',
   },
   {
     spanClass: 'bd-card-wide',
-    icon: 'clipboard',
-    title: 'Revisi Dosen',
-    desc: 'Catat, petakan, dan buat rencana perbaikan terarah berdasarkan masukan dosen pembimbing.',
-    advantagesTitle: 'Keunggulan',
-    advantages: ['Rekap poin revisi per bab', 'Pelacakan status perbaikan'],
-    cta: 'Tinjau Revisi',
-    route: 'revisi',
+    icon: 'book',
+    title: 'Cari & Susun Referensi Penelitian',
+    desc: 'Butuh sumber pendukung atau bingung format sitasi? Temukan referensi relevan dan rapikan daftar pustakamu sesuai ketentuan yang berlaku.',
+    advantagesTitle: 'Kenapa Butuh Ini?',
+    advantages: [
+      'Bantuan penulisan sitasi daftar pustaka sesuai format yang berlaku (APA 7, IEEE, dll)',
+      'Dukungan fitur Cari Jurnal untuk lengkapi referensi penelitianmu',
+    ],
+    cta: 'Kelola Referensi',
+    route: 'pustaka',
   },
 ];
 
@@ -78,8 +94,10 @@ function berandaDesktopView() {
   const cardsHtml = DESKTOP_BERANDA_CARDS.map(
     card => `
       <section class="bd-card ${card.spanClass}">
-        <div class="bd-card-icon">${DESKTOP_BERANDA_ICONS[card.icon]}</div>
-        <h2 class="bd-card-title">${card.title}</h2>
+        <div class="bd-card-head">
+          <div class="bd-card-icon">${DESKTOP_BERANDA_ICONS[card.icon]}</div>
+          <h2 class="bd-card-title">${card.title}</h2>
+        </div>
         <p class="bd-card-desc">${card.desc}</p>
         <div class="bd-adv-block">
           <div class="bd-adv-heading">${card.advantagesTitle}</div>
@@ -108,7 +126,7 @@ function berandaDesktopView() {
     <div class="bd-desktop-wrap">
       <div class="bd-hero-head">
         <h1>Halo <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${userName}</button>.</h1>
-        <p class="bd-hero-sub">Draf skripsimu sudah tersimpan. Yuk, lanjutkan progres atau pilih langkah baru hari ini.</p>
+        <p class="bd-hero-sub">Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:</p>
       </div>
       <div class="bd-bento-grid">${cardsHtml}</div>
     </div>

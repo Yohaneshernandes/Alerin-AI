@@ -16571,20 +16571,27 @@ body.dark .process-logo-glow {
 }
 
 .bd-card-wide {
-  grid-column: span 8;
+  grid-column: span 7;
 }
 
 .bd-card-narrow {
-  grid-column: span 4;
+  grid-column: span 5;
 }
 
-@media (min-width: 761px) and (max-width: 1080px) {
+@media (min-width: 761px) and (max-width: 980px) {
   .bd-card-wide {
-    grid-column: span 7;
+    grid-column: span 6;
   }
   .bd-card-narrow {
-    grid-column: span 5;
+    grid-column: span 6;
   }
+}
+
+.bd-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .bd-card-icon {
@@ -16601,8 +16608,8 @@ body.dark .process-logo-glow {
 }
 
 .bd-card-title {
-  margin: 18px 0 8px 0;
-  font-size: 17px;
+  margin: 0;
+  font-size: 16.5px;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.015em;
