@@ -143,7 +143,7 @@ function desktopProgressSummary(t) {
     pct,
     statusLabel,
     lastModified,
-    note: clip(noteRaw, 80),
+    note: String(noteRaw || '').trim(),
   };
 }
 
