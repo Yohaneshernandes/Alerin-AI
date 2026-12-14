@@ -16510,10 +16510,6 @@ body.dark .process-logo-glow {
   display: none;
 }
 
-.bd-hero-sub-mobile {
-  display: none;
-}
-
 .bd-active-progress-wrap {
   display: block;
 }
@@ -16944,12 +16940,34 @@ body.dark .bd-active-more-btn:disabled {
   .bd-mobile-comma {
     display: inline;
   }
-  .bd-hero-sub-desktop,
-  .bd-active-progress-wrap {
-    display: none !important;
+  .bd-active-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
-  .bd-hero-sub-mobile {
-    display: block;
+  .bd-active-card {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+  .bd-active-title {
+    font-size: 15.5px;
+    margin-bottom: 12px;
+  }
+  .bd-active-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .bd-active-more-wrap {
+    margin-top: 16px;
+  }
+  .bd-active-more-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .bd-divider-row {
+    margin: 20px 0;
+    gap: 12px;
   }
   .bd-hero-head {
     text-align: center;

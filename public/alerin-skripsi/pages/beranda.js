@@ -255,8 +255,7 @@ function berandaView() {
     <div class="bd-desktop-wrap">
       <div class="bd-hero-head">
         <h1>Halo<span class="bd-mobile-comma">,</span> <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${userName}</button>.</h1>
-        <p class="bd-hero-sub bd-hero-sub-desktop">${subCopyDesktop}</p>
-        <p class="bd-hero-sub bd-hero-sub-mobile">Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:</p>
+        <p class="bd-hero-sub">${subCopyDesktop}</p>
       </div>
       ${hasActiveProgress ? berandaDesktopActiveSection(activeList, activeTask) : ''}
       <div class="bd-bento-grid">${cardsHtml}</div>
