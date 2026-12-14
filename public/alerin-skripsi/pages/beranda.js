@@ -89,7 +89,7 @@ const DESKTOP_BERANDA_CARDS = [
   },
 ];
 
-function berandaDesktopView() {
+function berandaView() {
   const userName = e(S.profile.name || 'Naya');
   const cardsHtml = DESKTOP_BERANDA_CARDS.map(
     card => `
@@ -125,7 +125,7 @@ function berandaDesktopView() {
   return `
     <div class="bd-desktop-wrap">
       <div class="bd-hero-head">
-        <h1>Halo <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${userName}</button>.</h1>
+        <h1>Halo<span class="bd-mobile-comma">,</span> <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${userName}</button>.</h1>
         <p class="bd-hero-sub">Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:</p>
       </div>
       <div class="bd-bento-grid">${cardsHtml}</div>
@@ -134,20 +134,7 @@ function berandaDesktopView() {
 }
 
 function berandaPage() {
-  const p = homePriority();
-  return (
-    `<div class="beranda-desktop-view">${berandaDesktopView()}</div>` +
-    `<div class="beranda-mobile-view">` +
-    `<div class="mulai-page-head b18-home-head">
-      <h1>Halo, <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${e(S.profile.name || 'Naya')}</button>.</h1>
-      <p>Selamat datang! Alerin siap menemani langkah skripsimu hari ini.</p>
-    </div>` +
-    homeStrip(p) +
-    directionNotice(p) +
-    `<div class="v7-home-layout qc14-home-layout b18-home-layout">${priorityCard(p)}<aside class="home-schedule">${targetCard()}</aside></div>` +
-    homeShortcuts(p) +
-    `</div>`
-  );
+  return `<div class="beranda-desktop-view">${berandaView()}</div>`;
 }
 
 /* ---------- Prioritas Saat Ini ---------- */
