@@ -89,8 +89,103 @@ const DESKTOP_BERANDA_CARDS = [
   },
 ];
 
+function formatRelativeChangeLabel(isoStr, isSample = false) {
+  if (!isoStr) return isSample ? 'Kemarin' : 'Hari ini';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return isSample ? 'Kemarin' : 'Hari ini';
+  const today = isoToday();
+  const targetDay = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+  if (targetDay === today) return 'Hari ini';
+  const yesterday = addDaysIso(-1);
+  if (targetDay === yesterday) return 'Kemarin';
+  return dateLong(targetDay);
+}
+
+function desktopProgressSummary(t) {
+  const allTasks = Array.isArray(S.tasks) ? S.tasks : [];
+  const doneCount = allTasks.filter(x => x.status === 'done').length;
+  const totalCrit = Array.isArray(t.criteria) ? t.criteria.length : 0;
+  const doneCrit = Array.isArray(t.checks) ? t.checks.filter(Boolean).length : 0;
+  const hasWork = taskHasWork(t);
+
+  let taskFrac = 0.25;
+  if (totalCrit > 0 && doneCrit > 0) taskFrac = doneCrit / totalCrit;
+  else if (hasWork || t.sample) taskFrac = 0.65;
+
+  const pct =
+    allTasks.length > 1 && doneCount > 0
+      ? Math.min(95, Math.max(10, Math.round(((doneCount + taskFrac) / allTasks.length) * 100)))
+      : Math.round(taskFrac * 100);
+
+  let pill = 'Mulai Skripsi';
+  if (t.source === 'revisi' || t.kind === 'rev' || (typeof taskRevs === 'function' && taskRevs(t).length)) {
+    pill = 'Revisi Dosen';
+  } else if (t.source === 'periksa' || (t.findingIds || []).length) {
+    pill = 'Periksa Skripsi';
+  }
+
+  const rawState = taskState(t)?.[1] || 'Sedang dikerjakan';
+  const statusLabel = /^sedang dikerjakan$/i.test(rawState) || /^belum dimulai$/i.test(rawState)
+    ? 'Sedang Dikerjakan'
+    : rawState;
+
+  const savedStamp =
+    t.updatedAt ||
+    (t.part && S.guide?.saved?.[t.part]) ||
+    S.history?.[0]?.time ||
+    '';
+  const lastModified = formatRelativeChangeLabel(savedStamp, Boolean(t.sample));
+  const noteRaw = t.doing || t.reason || S.konteks?.kendala || 'Lanjutkan penyusunan tahap ini.';
+
+  return {
+    pill,
+    title: t.title || 'Progres Skripsi Aktif',
+    pct,
+    statusLabel,
+    lastModified,
+    note: clip(noteRaw, 80),
+  };
+}
+
+function berandaDesktopActiveCard(t) {
+  const info = desktopProgressSummary(t);
+  return `
+    <div class="bd-active-progress-wrap">
+      <section class="bd-active-card" aria-label="Progres aktif terbaru">
+        <div class="bd-active-pill">${e(info.pill)}</div>
+        <h2 class="bd-active-title">${e(info.title)}</h2>
+        <div class="bd-progress-meta">
+          <span class="bd-progress-pct">${info.pct}% Selesai</span>
+          <span class="bd-progress-status">${e(info.statusLabel)}</span>
+        </div>
+        <div class="bd-progress-track" role="progressbar" aria-valuenow="${info.pct}" aria-valuemin="0" aria-valuemax="100">
+          <div class="bd-progress-fill" style="width:${info.pct}%"></div>
+        </div>
+        <div class="bd-active-footer">
+          <p class="bd-active-note">Terakhir diubah: ${e(info.lastModified)} &bull; Catatan: ${e(info.note)}</p>
+          <button type="button" class="bd-active-cta" data-action="nav:progres">
+            <span>Lihat di Progres Aktif</span>
+            ${DESKTOP_BERANDA_ICONS.arrowRight}
+          </button>
+        </div>
+      </section>
+      <div class="bd-divider-row" aria-hidden="true">
+        <span class="bd-divider-line"></span>
+        <span class="bd-divider-text">PINTASAN FITUR</span>
+        <span class="bd-divider-line"></span>
+      </div>
+    </div>
+  `;
+}
+
 function berandaView() {
   const userName = e(S.profile.name || 'Naya');
+  const activeTask = primaryTask();
+  const hasActiveProgress = activeTasks().length > 0 && !!activeTask;
+  const subCopyDesktop = hasActiveProgress
+    ? 'Draf skripsimu sudah tersimpan. Yuk, lanjutkan progres atau pilih langkah baru hari ini.'
+    : 'Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:';
+
   const cardsHtml = DESKTOP_BERANDA_CARDS.map(
     card => `
       <section class="bd-card ${card.spanClass}">
@@ -126,8 +221,10 @@ function berandaView() {
     <div class="bd-desktop-wrap">
       <div class="bd-hero-head">
         <h1>Halo<span class="bd-mobile-comma">,</span> <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${userName}</button>.</h1>
-        <p class="bd-hero-sub">Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:</p>
+        <p class="bd-hero-sub bd-hero-sub-desktop">${subCopyDesktop}</p>
+        <p class="bd-hero-sub bd-hero-sub-mobile">Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:</p>
       </div>
+      ${hasActiveProgress ? berandaDesktopActiveCard(activeTask) : ''}
       <div class="bd-bento-grid">${cardsHtml}</div>
     </div>
   `;
