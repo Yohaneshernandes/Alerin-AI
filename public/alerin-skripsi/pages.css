@@ -17093,3 +17093,47 @@ body.dark .bd-cta-btn {
 body.dark .bd-cta-btn:hover {
   background: #1d4ed8;
 }
+
+/* Profile dropdown menu refresh (Desktop & Mobile) */
+.profile-menu {
+  width: 264px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+}
+
+.profile-menu button {
+  padding: 11px 12px;
+  gap: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.profile-menu button:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.profile-menu .ico {
+  width: 17px;
+  height: 17px;
+  color: #475569;
+  stroke-width: 1.75;
+}
+
+body.dark .profile-menu button {
+  color: #e2e8f0;
+}
+
+body.dark .profile-menu button:hover {
+  background: #20354f;
+  color: #f8fafc;
+}
+
+body.dark .profile-menu .ico {
+  color: #94a3b8;
+}

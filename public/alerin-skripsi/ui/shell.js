@@ -55,14 +55,14 @@ function aboutModal() {
   );
 }
 function profileMenu() {
-  return `<div class="profile-menu" role="menu"><div class="menu-title">Ruang penelitian ${e(S.profile.name || 'Kawan')}</div>${[
+  return `<div class="profile-menu" role="menu">${[
     ['profil', 'Data akun & personalisasi', 'user'],
     ['pedoman', 'Pedoman kampus', 'shield'],
-    ['riwayat', 'Riwayat penelitian', 'history'],
-    ['pengaturan', 'Pengaturan', 'settings'],
-    ['batasan', 'Batasan Alerin', 'info'],
+    ['riwayat', 'Riwayat', 'clock'],
+    ['pengaturan', 'Data Penggunaan', 'settings'],
+    ['batasan', 'Ketentuan Penggunaan', 'info'],
   ]
-    .map(([r, t, i]) => `<button role="menuitem" data-action="nav:${r}">${I(i)}${t}</button>`)
+    .map(([r, t, i]) => `<button role="menuitem" data-action="nav:${r}">${I(i)}<span>${t}</span></button>`)
     .join('')}</div>`;
 }
 const UJI = /uji=1/.test(location.search + location.hash);
