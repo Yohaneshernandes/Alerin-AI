@@ -4444,21 +4444,6 @@ export default function UpgradePage() {
                             <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#1A73E8] transition-colors tracking-tight truncate">
                               {item.name}
                             </h3>
-                            {isOwned && ownedPkg ? (
-                              <span className="mt-1 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold leading-tight text-[#1A73E8]">
-                                Paket Aktif: {formatDurationTierBadge(ownedPkg.duration, ownedPkg.tier)}
-                              </span>
-                            ) : isSelectedElsewhere ? (
-                              <span
-                                className={`mt-1 inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold leading-tight ${
-                                  savedTier === "pro"
-                                    ? "bg-white border border-slate-300 text-slate-900 shadow-2xs"
-                                    : "bg-blue-100 border border-blue-200/70 text-[#1A73E8]"
-                                }`}
-                              >
-                                Dipilih: {formatDurationTierBadge(savedDuration, savedTier)}
-                              </span>
-                            ) : null}
                           </div>
                         </div>
 
@@ -4478,6 +4463,26 @@ export default function UpgradePage() {
                           </div>
                         </div>
                       </div>
+
+                      {isOwned && ownedPkg ? (
+                        <div className="pl-8 mt-1.5">
+                          <span className="inline-flex items-center whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold leading-tight text-[#1A73E8]">
+                            Paket Aktif: {formatDurationTierBadge(ownedPkg.duration, ownedPkg.tier)}
+                          </span>
+                        </div>
+                      ) : isSelectedElsewhere ? (
+                        <div className="pl-8 mt-1.5">
+                          <span
+                            className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-bold leading-tight ${
+                              savedTier === "pro"
+                                ? "bg-white border border-slate-300 text-slate-900 shadow-2xs"
+                                : "bg-blue-100 border border-blue-200/70 text-[#1A73E8]"
+                            }`}
+                          >
+                            Dipilih: {formatDurationTierBadge(savedDuration, savedTier)}
+                          </span>
+                        </div>
+                      ) : null}
 
                       <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">
                         {cardDescription}

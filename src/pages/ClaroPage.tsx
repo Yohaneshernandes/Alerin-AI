@@ -27529,7 +27529,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                           />
                         </button>
                         <div>
-                          <p className="font-display text-xl font-bold text-slate-900">
+                          <p className={`font-display font-bold text-slate-900 ${isFreePackageCard ? "text-[18px] sm:text-[19px]" : "text-xl"}`}>
                             {activePackageCard.label}
                           </p>
                         </div>
