@@ -4447,7 +4447,7 @@ body.dark span[class*="star"] {
     padding: 0 16px !important;
     border-radius: 9999px !important;
     border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
   }
 
   .header-actions {
@@ -4534,7 +4534,7 @@ body.dark span[class*="star"] {
     background: #FFFFFF !important;
     border: 1px solid #E2E8F0 !important;
     border-radius: 9999px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4549,6 +4549,7 @@ body.dark span[class*="star"] {
   .notification-button:hover {
     background: #F8FAFC !important;
     border-color: #CBD5E1 !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12), 0 2px 4px rgba(15, 23, 42, 0.06) !important;
   }
 
   .notif-bell-wrap {
@@ -4591,13 +4592,14 @@ body.dark span[class*="star"] {
     border: 1px solid #E2E8F0 !important;
     border-radius: 9999px !important;
     padding: 4px 14px 4px 8px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
     cursor: pointer !important;
     transition: all 0.15s ease !important;
   }
   .profile-button:hover {
     background: #F8FAFC !important;
     border-color: #CBD5E1 !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12), 0 2px 4px rgba(15, 23, 42, 0.06) !important;
     opacity: 1 !important;
   }
 
