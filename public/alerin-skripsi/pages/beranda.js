@@ -27,6 +27,7 @@ const DESKTOP_BERANDA_ICONS = {
   edit: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`,
   book: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
   checkCircle: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`,
+  squarePen: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>`,
   arrowRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
 };
 
@@ -148,7 +149,10 @@ function berandaDesktopProgressCardHtml(t) {
   const ctaAction = t.id ? `home-work:${e(t.id)}` : 'nav:progres';
   return `
     <section class="bd-active-card" aria-label="Progres aktif: ${e(info.title)}">
-      <div class="bd-active-pill">${e(info.pill)}</div>
+      <div class="bd-active-head">
+        <div class="bd-active-pill">${e(info.pill)}</div>
+        <div class="bd-active-updated-pill">Terakhir diperbarui: ${e(info.lastModified)}</div>
+      </div>
       <h2 class="bd-active-title">${e(info.title)}</h2>
       <div class="bd-progress-meta">
         <span class="bd-progress-pct">${info.pct}% Selesai</span>
@@ -158,7 +162,11 @@ function berandaDesktopProgressCardHtml(t) {
         <div class="bd-progress-fill" style="width:${info.pct}%"></div>
       </div>
       <div class="bd-active-footer">
-        <p class="bd-active-note">Terakhir diubah: ${e(info.lastModified)} &bull; Catatan: ${e(info.note)}</p>
+        <p class="bd-active-note bd-active-note-mobile">Terakhir diubah: ${e(info.lastModified)} &bull; Catatan: ${e(info.note)}</p>
+        <div class="bd-active-note-box">
+          <span class="bd-active-note-ico">${DESKTOP_BERANDA_ICONS.squarePen}</span>
+          <p class="bd-active-note-text">Hal yang Dikerjakan: ${e(info.note)}</p>
+        </div>
         <button type="button" class="bd-active-cta" data-action="${ctaAction}">
           <span>Lihat di Progres Aktif</span>
           ${DESKTOP_BERANDA_ICONS.arrowRight}
