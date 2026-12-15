@@ -16720,6 +16720,10 @@ body.dark .process-logo-glow {
 
 @media (min-width: 761px) {
   .bd-active-more-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+  .bd-active-more-btn:not(:disabled) {
     background: #ffffff;
     border-color: #e2e8f0;
     color: #165bc7;
