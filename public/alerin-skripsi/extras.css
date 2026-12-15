@@ -4517,9 +4517,10 @@ body.dark span[class*="star"] {
   /* Dividers between header buttons */
   .header-divider {
     display: block !important;
-    width: 1px !important;
-    height: 25px !important;
-    background: #DFE5EE !important;
+    width: 1.5px !important;
+    height: 24px !important;
+    background: #94A3B8 !important;
+    border-radius: 9999px !important;
     margin: 0 !important;
     flex-shrink: 0 !important;
     border: none !important;
@@ -4581,15 +4582,15 @@ body.dark span[class*="star"] {
 
   /* Profile Button */
   .profile-button {
-    height: 46px !important;
-    min-height: 46px !important;
+    height: 44px !important;
+    min-height: 44px !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 10px !important;
+    gap: 9px !important;
     background: #FFFFFF !important;
     border: 1px solid #E2E8F0 !important;
     border-radius: 9999px !important;
-    padding: 4px 16px 4px 6px !important;
+    padding: 4px 14px 4px 8px !important;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
     cursor: pointer !important;
     transition: all 0.15s ease !important;
@@ -4601,8 +4602,8 @@ body.dark span[class*="star"] {
   }
 
   .profile-button .avatar {
-    width: 34px !important;
-    height: 34px !important;
+    width: 28px !important;
+    height: 28px !important;
     border-radius: 50% !important;
     background: #CADDFD !important;
     color: #1D4ED8 !important;
@@ -4933,7 +4934,7 @@ body.dark .notif-text {
   stroke: #E4EBF5 !important;
 }
 body.dark .header-divider {
-  background: #34465D !important;
+  background: #64748B !important;
 }
 body.dark .profile-name {
   color: #E4EBF5 !important;
