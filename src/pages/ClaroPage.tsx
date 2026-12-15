@@ -25781,7 +25781,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
       label: "Paket Alerin Pro+",
       src: "/assets/badge-pro-plus.png?v=1",
       alt: "Paket Alerin Pro+",
-      imgClass: "h-[58px] w-[58px] object-contain",
+      imgClass: "h-[67px] w-[67px] object-contain translate-x-[1.5px]",
       next: "pro",
       nextTitle: "Klik untuk melihat opsi Paket Alerin Pro",
       ariaLabel: "Ikon Paket Alerin Pro+ (klik untuk beralih ke Paket Alerin Pro)",
@@ -26454,7 +26454,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
             </div>
 
             <h2 id="no-active-package-dialog-title" className="font-['Plus_Jakarta_Sans:Bold',sans-serif] text-lg font-bold leading-snug text-slate-900">
-              Kamu belum memiliki paket aktif
+              Kamu belum memiliki <span className="whitespace-nowrap">paket aktif</span>
             </h2>
             <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
               Saat ini akun kamu menggunakan paket Gratis. Upgrade ke Plus atau Pro untuk membuka akses penuh fitur Alerin.

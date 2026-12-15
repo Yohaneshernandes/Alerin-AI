@@ -4378,29 +4378,84 @@ body.dark span[class*="star"] {
 
 /* --- Desktop Header (min-width: 769px) --- */
 @media (min-width: 769px) {
+  .app-body {
+    position: relative !important;
+  }
+
   .topbar {
-    height: 74px !important;
-    background: rgba(255, 255, 255, 0.93) !important;
-    border-bottom: 1px solid #DCE4EF !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    padding: 0 36px !important;
+    position: absolute !important;
+    top: 24px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 1440px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 34px !important;
+    background: transparent !important;
+    border-bottom: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
+    gap: 12px !important;
     box-sizing: border-box !important;
+    pointer-events: none !important;
     z-index: 30 !important;
+  }
+
+  .main {
+    padding-top: 26px !important;
+    min-height: 100dvh !important;
+  }
+
+  .bd-hero-head,
+  .mulai-page-head,
+  .b18-progres-head,
+  .peta-page-header,
+  .revisi-v2-head,
+  .pustaka-page-head,
+  .mentor-page-head,
+  .pz-head,
+  .pdm-head,
+  .rw-head,
+  .cfg-head,
+  .page-head,
+  .hasil-awal-head {
+    padding-right: 340px !important;
+  }
+
+  .pk-page-head-v2 {
+    padding-right: 455px !important;
+  }
+
+  .profile-menu {
+    top: 76px !important;
+    right: max(34px, calc((100vw - var(--sidebar, 76px) - 1440px) / 2 + 34px)) !important;
   }
 
   .mobile-menu {
     display: none !important;
   }
 
+  .topbar .topbar-riwayat-btn {
+    pointer-events: auto !important;
+    margin-right: 0 !important;
+    height: 44px !important;
+    padding: 0 16px !important;
+    border-radius: 9999px !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  }
+
   .header-actions {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 16px !important;
-    margin-left: auto !important;
+    gap: 14px !important;
+    margin-left: 0 !important;
+    pointer-events: auto !important;
   }
 
   /* Kembali ke Alerin Button */
@@ -4474,11 +4529,11 @@ body.dark span[class*="star"] {
   .notification-button {
     height: 44px !important;
     min-height: 44px !important;
-    padding: 0 16px !important;
+    padding: 0 18px !important;
     background: #FFFFFF !important;
-    border: 1px solid #DCE4EF !important;
-    border-radius: 12px !important;
-    box-shadow: 0px 1px 2px rgba(25, 55, 86, 0.05) !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4526,22 +4581,28 @@ body.dark span[class*="star"] {
 
   /* Profile Button */
   .profile-button {
+    height: 46px !important;
+    min-height: 46px !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 10px !important;
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 9999px !important;
+    padding: 4px 16px 4px 6px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
     cursor: pointer !important;
-    transition: opacity 0.15s ease !important;
+    transition: all 0.15s ease !important;
   }
   .profile-button:hover {
-    opacity: 0.85 !important;
+    background: #F8FAFC !important;
+    border-color: #CBD5E1 !important;
+    opacity: 1 !important;
   }
 
   .profile-button .avatar {
-    width: 38px !important;
-    height: 38px !important;
+    width: 34px !important;
+    height: 34px !important;
     border-radius: 50% !important;
     background: #CADDFD !important;
     color: #1D4ED8 !important;
@@ -4841,6 +4902,21 @@ body.dark span[class*="star"] {
 body.dark .topbar {
   background: rgba(24, 37, 56, 0.93) !important;
   border-bottom-color: #34465D !important;
+}
+@media (min-width: 769px) {
+  body.dark .topbar {
+    background: transparent !important;
+    border-bottom-color: transparent !important;
+  }
+  body.dark .profile-button {
+    background: #182538 !important;
+    border-color: #34465D !important;
+    box-shadow: 0 2px 8px rgba(2, 6, 23, 0.25) !important;
+  }
+  body.dark .profile-button:hover {
+    background: #1E2E45 !important;
+    border-color: #475D7A !important;
+  }
 }
 body.dark .mobile-menu,
 body.dark .qc14-back-home,

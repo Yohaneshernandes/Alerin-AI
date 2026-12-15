@@ -1679,7 +1679,7 @@ function ProfileCard({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <p className="truncate font-['Inter:Semi_Bold'] text-sm font-semibold text-slate-800">Raka Aditya</p>
-              <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-indigo-950 px-2 py-0.5 font-['Inter:Bold'] text-[8px] font-bold text-white">
+              <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white px-2 py-0.5 font-['Inter:Bold'] text-[8px] font-bold text-slate-900 shadow-2xs">
                 Plus
                 <PlusBadgeIcon size={10} />
               </span>
@@ -13408,7 +13408,7 @@ export default function CariJurnalFigmaPanel({
                   type="button"
                   onClick={() => setUpgradeOpen(true)}
                   title="Lihat Pilihan Paket"
-                  className="inline-flex items-center gap-1 rounded-full bg-[#1e264b] hover:bg-[#2a3466] active:scale-95 px-1.5 py-0.5 font-['Inter:Bold'] text-[7.5px] font-bold text-white leading-none cursor-pointer transition-all shadow-xs"
+                  className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white hover:border-blue-300 hover:bg-blue-50/60 active:scale-95 px-1.5 py-0.5 font-['Inter:Bold'] text-[7.5px] font-bold text-slate-900 leading-none cursor-pointer transition-all shadow-2xs"
                 >
                   Plus
                   <PlusBadgeIcon size={9} />
@@ -13466,7 +13466,7 @@ export default function CariJurnalFigmaPanel({
                             setUpgradeOpen(true);
                           }}
                           title="Lihat Pilihan Paket"
-                          className="inline-flex items-center gap-0.5 rounded-full border border-blue-200 bg-indigo-950 px-1.5 py-0.5 font-['Inter:Bold'] text-[7.5px] font-bold text-white hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-0.5 rounded-full border border-blue-200 bg-white px-1.5 py-0.5 font-['Inter:Bold'] text-[7.5px] font-bold text-slate-900 hover:border-blue-300 hover:bg-blue-50/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
                         >
                           Plus
                         </button>
