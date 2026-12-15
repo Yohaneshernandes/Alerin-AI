@@ -16851,15 +16851,16 @@ body.dark .bd-active-more-btn:disabled {
 
 .bd-bento-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: minmax(0, 4.75fr) minmax(0, 7.25fr);
+  grid-template-rows: auto auto auto;
+  gap: 18px;
   align-items: stretch;
 }
 
 .bd-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
@@ -16873,20 +16874,88 @@ body.dark .bd-active-more-btn:disabled {
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
-.bd-card-wide {
-  grid-column: span 7;
+.bd-card-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.bd-card-narrow {
-  grid-column: span 5;
+.bd-card-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
 }
 
-@media (min-width: 761px) and (max-width: 980px) {
-  .bd-card-wide {
-    grid-column: span 6;
+@media (min-width: 761px) {
+  .bd-card-periksa {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    justify-content: space-between;
+    gap: 18px;
   }
-  .bd-card-narrow {
-    grid-column: span 6;
+  .bd-card-periksa .bd-card-side {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 18px;
+  }
+  .bd-card-periksa .bd-adv-block {
+    margin-bottom: 0;
+  }
+  .bd-card-mulai {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .bd-card-pustaka {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .bd-card-revisi {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .bd-card-mulai,
+  .bd-card-pustaka,
+  .bd-card-revisi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 244px;
+    gap: 24px;
+    align-items: stretch;
+    padding: 22px 24px;
+  }
+  .bd-card-mulai .bd-adv-block,
+  .bd-card-pustaka .bd-adv-block,
+  .bd-card-revisi .bd-adv-block {
+    margin-bottom: 0;
+  }
+  .bd-card-mulai .bd-card-desc,
+  .bd-card-pustaka .bd-card-desc,
+  .bd-card-revisi .bd-card-desc {
+    margin-bottom: 14px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1080px) {
+  .bd-bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .bd-card-periksa,
+  .bd-card-mulai,
+  .bd-card-pustaka,
+  .bd-card-revisi {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .bd-card-periksa .bd-card-illus {
+    max-width: 320px;
+  }
+  .bd-card-mulai,
+  .bd-card-pustaka,
+  .bd-card-revisi {
+    grid-template-columns: minmax(0, 1fr) 216px;
   }
 }
 
@@ -17023,11 +17092,25 @@ body.dark .bd-active-more-btn:disabled {
   }
   .bd-bento-grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     gap: 16px;
   }
   .bd-card-wide,
-  .bd-card-narrow {
+  .bd-card-narrow,
+  .bd-card-periksa,
+  .bd-card-mulai,
+  .bd-card-pustaka,
+  .bd-card-revisi {
     grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .bd-card-illus {
+    display: none !important;
+  }
+  .bd-card-side {
+    width: 100%;
+    margin-top: auto;
+    gap: 0;
   }
   .bd-card {
     padding: 20px 18px;
@@ -17167,4 +17250,381 @@ body.dark .profile-menu button:hover {
 
 body.dark .profile-menu .ico {
   color: #94a3b8;
+}
+
+/* Desktop Bento Card Illustrations */
+.bd-card-illus {
+  width: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+.bd-illus-line {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+.bd-illus-line.w-lg {
+  width: 56px;
+}
+.bd-illus-line.w-md {
+  width: 42px;
+}
+.bd-illus-line.w-sm {
+  width: 30px;
+}
+.bd-illus-line.w-xs {
+  width: 20px;
+}
+
+/* 1. Periksa Skripsi tall preview illustration */
+.bd-illus-periksa {
+  max-width: 276px;
+  margin: auto;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bd-illus-upload {
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.bd-illus-upload-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bd-illus-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bd-illus-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.bd-illus-box {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bd-illus-box.is-checked {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.bd-illus-doc-ico {
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bd-illus-lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bd-illus-status-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bd-illus-status {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bd-illus-status.is-ok {
+  border: 1.3px solid #22c55e;
+  color: #16a34a;
+  background: #f0fdf4;
+}
+.bd-illus-status.is-warn {
+  border: 1.3px solid #ef4444;
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+/* 2. Mulai Skripsi timeline roadmap illustration */
+.bd-illus-mulai {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 4px;
+}
+
+.bd-illus-nodes-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+.bd-illus-nodes-labels.is-top {
+  padding-right: 26px;
+}
+.bd-illus-nodes-labels.is-bottom {
+  padding-left: 28px;
+}
+
+.bd-illus-tag {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bd-illus-track {
+  position: relative;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+.bd-illus-track::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  height: 2px;
+  background: #cbd5e1;
+  transform: translateY(-50%);
+}
+
+.bd-illus-dot {
+  position: relative;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+.bd-illus-dot.is-done {
+  background: #2563eb;
+}
+.bd-illus-dot.is-ring {
+  width: 11px;
+  height: 11px;
+  background: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+/* 3. Cari & Susun Referensi illustration */
+.bd-illus-pustaka {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.bd-illus-chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bd-illus-chip {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.bd-illus-chip.is-active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.bd-illus-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 11px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.bd-illus-search-txt {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bd-illus-kbd {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+/* 4. Revisi Dosen mini checklist + timeline illustration */
+.bd-illus-revisi {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px 0;
+}
+
+.bd-illus-mini-card {
+  width: 96px;
+  padding: 9px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bd-illus-mini-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bd-illus-mini-row .bd-illus-line {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+}
+
+.bd-illus-mini-box {
+  width: 9px;
+  height: 9px;
+  border-radius: 2.5px;
+  border: 1.3px solid #cbd5e1;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+.bd-illus-mini-box.is-checked {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.bd-illus-connector {
+  width: 14px;
+  height: 2px;
+  background: #cbd5e1;
+  flex-shrink: 0;
+}
+
+.bd-illus-mini-timeline {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bd-illus-mini-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bd-illus-mini-lbl.is-top {
+  align-items: center;
+}
+.bd-illus-mini-lbl.is-bottom {
+  align-items: flex-end;
+  padding-right: 4px;
+}
+
+/* Dark theme adjustments for Desktop card illustrations */
+body.dark .bd-illus-periksa,
+body.dark .bd-illus-mini-card {
+  background: #132033;
+  border-color: #34465d;
+}
+body.dark .bd-illus-upload,
+body.dark .bd-illus-check-row,
+body.dark .bd-illus-chip,
+body.dark .bd-illus-search-bar {
+  background: #182538;
+  border-color: #34465d;
+  color: #cbd5e1;
+}
+body.dark .bd-illus-chip.is-active {
+  background: #20354f;
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+body.dark .bd-illus-kbd {
+  background: #20354f;
+  border-color: #34465d;
+  color: #b2c2d8;
+}
+body.dark .bd-illus-line,
+body.dark .bd-illus-track::before,
+body.dark .bd-illus-connector,
+body.dark .bd-illus-dot {
+  background: #475569;
+}
+body.dark .bd-illus-dot.is-done,
+body.dark .bd-illus-dot.is-ring {
+  background: #3b82f6;
 }

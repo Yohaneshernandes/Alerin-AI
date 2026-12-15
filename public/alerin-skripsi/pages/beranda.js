@@ -211,6 +211,99 @@ function berandaDesktopActiveSection(actList, primary) {
   `;
 }
 
+function bdCardIllustration(route) {
+  if (route === 'periksa') {
+    return `
+      <div class="bd-card-illus bd-illus-periksa" aria-hidden="true">
+        <div class="bd-illus-upload">
+          <div class="bd-illus-upload-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9.5 14.5 2.5-2.5 2.5 2.5"/></svg>
+          </div>
+          <span>Unggah Draf · PDF / DOCX</span>
+        </div>
+        <div class="bd-illus-checks">
+          <div class="bd-illus-check-row">
+            <span class="bd-illus-box is-checked"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="bd-illus-lines"><span class="bd-illus-line w-lg"></span><span class="bd-illus-line w-sm"></span></span>
+            <span class="bd-illus-status is-ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </div>
+          <div class="bd-illus-check-row">
+            <span class="bd-illus-box is-checked"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="bd-illus-lines"><span class="bd-illus-line w-md"></span><span class="bd-illus-line w-lg"></span></span>
+            <span class="bd-illus-status is-ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </div>
+          <div class="bd-illus-check-row">
+            <span class="bd-illus-doc-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <span class="bd-illus-lines"><span class="bd-illus-line w-sm"></span><span class="bd-illus-line w-md"></span></span>
+            <span class="bd-illus-status-group">
+              <span class="bd-illus-status is-warn"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+              <span class="bd-illus-status is-ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (route === 'mulai') {
+    return `
+      <div class="bd-card-illus bd-illus-mulai" aria-hidden="true">
+        <div class="bd-illus-nodes-labels is-top">
+          <span class="bd-illus-tag"><span class="bd-illus-line w-lg"></span><span class="bd-illus-line w-sm"></span></span>
+          <span class="bd-illus-tag is-mid"><span class="bd-illus-line w-md"></span><span class="bd-illus-line w-xs"></span></span>
+        </div>
+        <div class="bd-illus-track">
+          <span class="bd-illus-dot is-done"></span>
+          <span class="bd-illus-dot is-done"></span>
+          <span class="bd-illus-dot is-ring"></span>
+          <span class="bd-illus-dot"></span>
+        </div>
+        <div class="bd-illus-nodes-labels is-bottom">
+          <span class="bd-illus-tag"><span class="bd-illus-line w-md"></span><span class="bd-illus-line w-xs"></span></span>
+          <span class="bd-illus-tag"><span class="bd-illus-line w-lg"></span><span class="bd-illus-line w-sm"></span></span>
+        </div>
+      </div>
+    `;
+  }
+  if (route === 'pustaka') {
+    return `
+      <div class="bd-card-illus bd-illus-pustaka" aria-hidden="true">
+        <div class="bd-illus-chips">
+          <span class="bd-illus-chip is-active">APA 7</span>
+          <span class="bd-illus-chip">IEEE</span>
+          <span class="bd-illus-chip">Harvard</span>
+        </div>
+        <div class="bd-illus-search-bar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="bd-illus-search-txt">Referensi Penelitian</span>
+          <span class="bd-illus-kbd">&#8984; K</span>
+        </div>
+      </div>
+    `;
+  }
+  if (route === 'revisi') {
+    return `
+      <div class="bd-card-illus bd-illus-revisi" aria-hidden="true">
+        <div class="bd-illus-mini-card">
+          <div class="bd-illus-mini-row"><span class="bd-illus-mini-box is-checked"></span><span class="bd-illus-line w-md"></span></div>
+          <div class="bd-illus-mini-row"><span class="bd-illus-mini-box is-checked"></span><span class="bd-illus-line w-sm"></span></div>
+          <div class="bd-illus-mini-row"><span class="bd-illus-mini-box"></span><span class="bd-illus-line w-lg"></span></div>
+        </div>
+        <span class="bd-illus-connector"></span>
+        <div class="bd-illus-mini-timeline">
+          <div class="bd-illus-mini-lbl is-top"><span class="bd-illus-line w-sm"></span></div>
+          <div class="bd-illus-track">
+            <span class="bd-illus-dot is-done"></span>
+            <span class="bd-illus-dot is-ring"></span>
+            <span class="bd-illus-dot is-done"></span>
+          </div>
+          <div class="bd-illus-mini-lbl is-bottom"><span class="bd-illus-line w-md"></span><span class="bd-illus-line w-xs"></span></div>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
 function berandaView() {
   const userName = e(S.profile.name || 'Naya');
   const activeList = activeTasks();
@@ -222,31 +315,36 @@ function berandaView() {
 
   const cardsHtml = DESKTOP_BERANDA_CARDS.map(
     card => `
-      <section class="bd-card ${card.spanClass}">
-        <div class="bd-card-head">
-          <div class="bd-card-icon">${DESKTOP_BERANDA_ICONS[card.icon]}</div>
-          <h2 class="bd-card-title">${card.title}</h2>
+      <section class="bd-card bd-card-${card.route} ${card.spanClass}">
+        <div class="bd-card-main">
+          <div class="bd-card-head">
+            <div class="bd-card-icon">${DESKTOP_BERANDA_ICONS[card.icon]}</div>
+            <h2 class="bd-card-title">${card.title}</h2>
+          </div>
+          <p class="bd-card-desc">${card.desc}</p>
+          <div class="bd-adv-block">
+            <div class="bd-adv-heading">${card.advantagesTitle}</div>
+            <ul class="bd-adv-list">
+              ${card.advantages
+                .map(
+                  adv => `
+                    <li class="bd-adv-item">
+                      <span class="bd-adv-ico">${DESKTOP_BERANDA_ICONS.checkCircle}</span>
+                      <span>${adv}</span>
+                    </li>
+                  `,
+                )
+                .join('')}
+            </ul>
+          </div>
         </div>
-        <p class="bd-card-desc">${card.desc}</p>
-        <div class="bd-adv-block">
-          <div class="bd-adv-heading">${card.advantagesTitle}</div>
-          <ul class="bd-adv-list">
-            ${card.advantages
-              .map(
-                adv => `
-                  <li class="bd-adv-item">
-                    <span class="bd-adv-ico">${DESKTOP_BERANDA_ICONS.checkCircle}</span>
-                    <span>${adv}</span>
-                  </li>
-                `,
-              )
-              .join('')}
-          </ul>
+        <div class="bd-card-side">
+          ${bdCardIllustration(card.route)}
+          <button type="button" class="bd-cta-btn" data-action="nav:${card.route}">
+            <span>${card.cta}</span>
+            ${DESKTOP_BERANDA_ICONS.arrowRight}
+          </button>
         </div>
-        <button type="button" class="bd-cta-btn" data-action="nav:${card.route}">
-          <span>${card.cta}</span>
-          ${DESKTOP_BERANDA_ICONS.arrowRight}
-        </button>
       </section>
     `,
   ).join('');
