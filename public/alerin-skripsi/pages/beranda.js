@@ -218,7 +218,7 @@ function berandaView() {
   const hasActiveProgress = activeList.length > 0 && !!activeTask;
   const subCopyDesktop = hasActiveProgress
     ? 'Draf skripsimu sudah tersimpan. Yuk, lanjutkan progres atau pilih langkah baru hari ini.'
-    : 'Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan:';
+    : 'Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan';
 
   const cardsHtml = DESKTOP_BERANDA_CARDS.map(
     card => `
