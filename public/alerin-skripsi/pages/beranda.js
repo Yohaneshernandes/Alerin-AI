@@ -36,7 +36,6 @@ const DESKTOP_BERANDA_CARDS = [
     icon: 'compass',
     title: 'Mulai Perjalanan Skripsimu',
     desc: 'Bingung mulai dari mana? Susun topik, judul, hingga kerangka penyusunan skripsi dengan arahan bertahap yang rapi dan terstruktur.',
-    advantagesTitle: 'Kenapa Butuh Ini?',
     advantages: [
       'Dapatkan hingga 5 Rekomendasi Judul Skripsi',
       'Penyusunan Skripsi dari Bab I sampai selesai',
@@ -51,7 +50,6 @@ const DESKTOP_BERANDA_CARDS = [
     icon: 'document',
     title: 'Periksa Penyusunan Skripsi di Sini',
     desc: 'Sudah punya draf yang ditulis? Unggah hasilnya untuk melihat bagian mana yang perlu diperbaiki beserta saran perbaikannya.',
-    advantagesTitle: 'Kenapa Butuh Ini?',
     advantages: [
       'Dapatkan analisis terkait bagian skripsi yang masih kurang sesuai',
       'Pengecekan per Bab, atau persiapan sempro hingga sidang',
@@ -66,7 +64,6 @@ const DESKTOP_BERANDA_CARDS = [
     icon: 'edit',
     title: 'Pahami & Selesaikan Revisi Dosen',
     desc: 'Bingung menerjemahkan coretan Dosen Pembimbing? Upload atau tulis catatan revisimu untuk dianalisa dan disusun menjadi langkah kerja yang lebih jelas.',
-    advantagesTitle: 'Kenapa Butuh Ini?',
     advantages: [
       'Bantuan untuk memahami poin revisi dari Dosen Pembimbing',
       'Atur langkah skripsian sesuai prioritas yang dibutuhkan',
@@ -79,9 +76,8 @@ const DESKTOP_BERANDA_CARDS = [
     icon: 'book',
     title: 'Cari & Susun Referensi Penelitian',
     desc: 'Butuh sumber pendukung atau bingung format sitasi? Temukan referensi relevan dan rapikan daftar pustakamu sesuai ketentuan yang berlaku.',
-    advantagesTitle: 'Kenapa Butuh Ini?',
     advantages: [
-      'Bantuan penulisan sitasi daftar pustaka sesuai format yang berlaku (APA 7, IEEE, dll)',
+      'Bantuan penulisan sitasi daftar pustaka sesuai format yang berlaku<br>(APA 7, IEEE, dll)',
       'Dukungan fitur Cari Jurnal untuk lengkapi referensi penelitianmu',
     ],
     cta: 'Kelola Referensi',
@@ -323,7 +319,7 @@ function berandaView() {
           </div>
           <p class="bd-card-desc">${card.desc}</p>
           <div class="bd-adv-block">
-            <div class="bd-adv-heading">${card.advantagesTitle}</div>
+            ${card.advantagesTitle ? `<div class="bd-adv-heading">${card.advantagesTitle}</div>` : ''}
             <ul class="bd-adv-list">
               ${card.advantages
                 .map(

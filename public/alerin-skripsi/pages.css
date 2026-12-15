@@ -16851,7 +16851,7 @@ body.dark .bd-active-more-btn:disabled {
 
 .bd-bento-grid {
   display: grid;
-  grid-template-columns: minmax(0, 4.75fr) minmax(0, 7.25fr);
+  grid-template-columns: minmax(0, 7.25fr) minmax(0, 4.75fr);
   grid-template-rows: auto auto auto;
   gap: 18px;
   align-items: stretch;
@@ -16891,7 +16891,7 @@ body.dark .bd-active-more-btn:disabled {
 
 @media (min-width: 761px) {
   .bd-card-periksa {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 1 / span 3;
     justify-content: space-between;
     gap: 18px;
@@ -16905,15 +16905,15 @@ body.dark .bd-active-more-btn:disabled {
     margin-bottom: 0;
   }
   .bd-card-mulai {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
   }
   .bd-card-pustaka {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
   }
   .bd-card-revisi {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 3;
   }
   .bd-card-mulai,
@@ -16925,6 +16925,11 @@ body.dark .bd-active-more-btn:disabled {
     align-items: stretch;
     padding: 22px 24px;
   }
+  .bd-card-mulai .bd-card-head,
+  .bd-card-pustaka .bd-card-head,
+  .bd-card-revisi .bd-card-head {
+    margin-bottom: 10px;
+  }
   .bd-card-mulai .bd-adv-block,
   .bd-card-pustaka .bd-adv-block,
   .bd-card-revisi .bd-adv-block {
@@ -16933,7 +16938,7 @@ body.dark .bd-active-more-btn:disabled {
   .bd-card-mulai .bd-card-desc,
   .bd-card-pustaka .bd-card-desc,
   .bd-card-revisi .bd-card-desc {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 }
 
@@ -16989,7 +16994,7 @@ body.dark .bd-active-more-btn:disabled {
 }
 
 .bd-card .bd-card-desc {
-  margin: 0 0 18px 0;
+  margin: 0 0 14px 0;
   font-size: 13px;
   font-weight: 400;
   line-height: 1.6 !important;
@@ -16998,7 +17003,7 @@ body.dark .bd-active-more-btn:disabled {
 
 .bd-adv-block {
   width: 100%;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .bd-adv-heading {
@@ -17015,7 +17020,7 @@ body.dark .bd-active-more-btn:disabled {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .bd-adv-item {
