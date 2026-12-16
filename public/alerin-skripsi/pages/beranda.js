@@ -9,6 +9,8 @@ let calPreviewMonth = '';
 let pendingTaskOpen = null;
 /* Panel uji: simulasi data Progres Aktif gagal dimuat. Tidak ikut disimpan. */
 let ujiProgresGagal = false;
+/* Accordion Pintasan Fitur khusus tampilan Mobile (default: kartu pertama terbuka). */
+let mobileExpandedBerandaCard = 'mulai';
 /* Kalender Alerin Induk belum terhubung di prototipe. Beranda tidak mengklaim pengingat sudah dikirim. */
 const KALENDER_INDUK_TERHUBUNG = false;
 /* Kondisi pengerjaan. Terpisah dari posisi penelitian: mengubahnya tidak memindahkan tahap. */
@@ -29,6 +31,7 @@ const DESKTOP_BERANDA_ICONS = {
   checkCircle: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`,
   squarePen: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>`,
   arrowRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+  chevronDown: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
 };
 
 const DESKTOP_BERANDA_CARDS = [
@@ -317,13 +320,15 @@ function berandaView() {
     ? 'Draf skripsimu sudah tersimpan. Yuk, lanjutkan progres atau pilih langkah baru hari ini.'
     : 'Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan';
 
-  const cardsHtml = DESKTOP_BERANDA_CARDS.map(
-    card => `
-      <section class="bd-card bd-card-${card.route} ${card.spanClass}">
+  const cardsHtml = DESKTOP_BERANDA_CARDS.map(card => {
+    const isExpanded = mobileExpandedBerandaCard === card.route;
+    return `
+      <section class="bd-card bd-card-${card.route} ${card.spanClass} ${isExpanded ? 'is-mobile-expanded' : ''}" data-route="${card.route}">
         <div class="bd-card-main">
-          <div class="bd-card-head">
+          <div class="bd-card-head" data-action="toggle-bd-card:${card.route}" role="button" tabindex="0" aria-expanded="${isExpanded}">
             <div class="bd-card-icon">${DESKTOP_BERANDA_ICONS[card.icon]}</div>
             <h2 class="bd-card-title">${card.title}</h2>
+            <span class="bd-card-chevron" aria-hidden="true">${DESKTOP_BERANDA_ICONS.chevronDown}</span>
           </div>
           <p class="bd-card-desc">${card.desc}</p>
           <div class="bd-adv-block">
@@ -350,8 +355,8 @@ function berandaView() {
           </button>
         </div>
       </section>
-    `,
-  ).join('');
+    `;
+  }).join('');
 
   return `
     <div class="bd-desktop-wrap">
@@ -1133,6 +1138,22 @@ Object.assign(ACTIONS, {
     render();
     if (Array.isArray(S.tasks)) toast(was ? 'Progres Aktif berhasil dimuat ulang.' : 'Progres Aktif dimuat ulang.');
     else toast('Progres Aktif masih belum dapat dimuat. Unduh salinan data di Pengaturan, lalu hubungi Admin.', 'error', 6500);
+  },
+  'toggle-bd-card': (routeName, btn) => {
+    if (!window.matchMedia('(max-width: 760px)').matches) return;
+    const next = mobileExpandedBerandaCard === routeName ? '' : routeName;
+    mobileExpandedBerandaCard = next;
+    const grid = btn?.closest('.bd-bento-grid');
+    if (grid) {
+      grid.querySelectorAll('.bd-card').forEach(el => {
+        const r = el.getAttribute('data-route') || '';
+        const expanded = r === next;
+        el.classList.toggle('is-mobile-expanded', expanded);
+        el.querySelector('.bd-card-head')?.setAttribute('aria-expanded', String(expanded));
+      });
+      return;
+    }
+    render();
   },
   'pos-edit': () => {
     positionModal();
