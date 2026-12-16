@@ -5047,6 +5047,43 @@ body.dark .back-icon-circle {
     display: flex !important;
     align-items: center !important;
   }
+  .sidebar .brand-actions {
+    gap: 4px !important;
+  }
+  .sidebar .brand-action-btn[data-action="search"] {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 12px !important;
+    color: #334155 !important;
+  }
+  .sidebar .brand-action-btn[data-action="search"]:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  .sidebar .brand-action-btn[data-action="search"] .ico {
+    width: 17px !important;
+    height: 17px !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+  }
+  .sidebar .brand-action-btn.sidebar-toggle {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(229, 229, 229, 0.8) !important;
+    background: transparent !important;
+    color: #262626 !important;
+  }
+  .sidebar .brand-action-btn.sidebar-toggle:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  .sidebar .brand-action-btn.sidebar-toggle .ico {
+    width: 14px !important;
+    height: 14px !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+  }
 }
 .brand-wordmark {
   height: 18px !important;
@@ -5058,12 +5095,31 @@ body.dark .back-icon-circle {
 }
 @media (max-width: 768px) {
   .brand-wordmark {
-    height: 17px !important;
+    height: 20px !important;
   }
 }
 body.dark .brand-wordmark,
 .dark .brand-wordmark {
   filter: brightness(0) invert(1) !important;
+}
+body.dark .sidebar .brand-action-btn[data-action="search"],
+.dark .sidebar .brand-action-btn[data-action="search"] {
+  color: #cbd5e1 !important;
+}
+body.dark .sidebar .brand-action-btn[data-action="search"]:hover,
+.dark .sidebar .brand-action-btn[data-action="search"]:hover {
+  background: #1e293b !important;
+  color: #ffffff !important;
+}
+body.dark .sidebar .brand-action-btn.sidebar-toggle,
+.dark .sidebar .brand-action-btn.sidebar-toggle {
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.dark .sidebar .brand-action-btn.sidebar-toggle:hover,
+.dark .sidebar .brand-action-btn.sidebar-toggle:hover {
+  background: #1e293b !important;
+  color: #ffffff !important;
 }
 body.dark .sidebar-logo-circle {
   background: #182538 !important;

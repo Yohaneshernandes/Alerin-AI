@@ -9793,13 +9793,13 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     bottom: 0 !important;
     height: 100% !important;
     max-height: 100dvh !important;
-    width: 280px !important;
+    width: 288px !important;
     max-width: 85vw !important;
     background: #ffffff !important;
     border-right: 1px solid #DCE4EF !important;
     box-shadow: none !important;
     z-index: 100 !important;
-    padding: 16px 14px !important;
+    padding: 20px 16px !important;
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
@@ -9814,15 +9814,15 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     box-shadow: 0px 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
   }
 
-  /* Brand inside Drawer */
+  /* Brand inside Drawer (matched to Alerin Chat Mobile) */
   .sidebar .brand,
   .collapsed .sidebar .brand {
     display: flex !important;
     align-items: center !important;
-    min-height: 40px !important;
-    padding: 0 4px !important;
-    margin-bottom: 12px !important;
-    gap: 9px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    margin-bottom: 24px !important;
+    gap: 10px !important;
     flex-direction: row !important;
   }
   .sidebar .brand-icon-box,
@@ -9834,13 +9834,13 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     display: inline-flex !important;
   }
   .sidebar .sidebar-logo-circle {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
   }
   .sidebar .sidebar-alerin-icon {
-    width: 17px !important;
-    height: 17px !important;
+    width: 20px !important;
+    height: 20px !important;
   }
   .sidebar .brand-name,
   .collapsed .sidebar .brand-name {
@@ -9858,14 +9858,15 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .collapsed .sidebar .brand-actions {
     display: flex !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 4px !important;
     margin-left: auto !important;
     flex-shrink: 0 !important;
   }
   .sidebar .brand-action-btn {
-    width: 24px !important;
-    height: 24px !important;
-    color: #52647D !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 12px !important;
+    color: #334155 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -9873,7 +9874,19 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .sidebar .brand-action-btn .ico {
     width: 18px !important;
     height: 18px !important;
-    stroke: #52647D !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+  }
+  .sidebar .brand-action-btn.sidebar-toggle {
+    border-radius: 9999px !important;
+    border: 1px solid rgba(229, 229, 229, 0.8) !important;
+    color: #262626 !important;
+  }
+  .sidebar .brand-action-btn.sidebar-toggle .ico {
+    width: 15px !important;
+    height: 15px !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
   }
 
   /* Nav items inside Drawer */
