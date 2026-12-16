@@ -37,11 +37,7 @@ function planModal() {
 
         <div class="b18-plan-content">
           <header class="b18-plan-header">
-            <span class="b18-plan-eyebrow">PAKET ALERIN SKRIPSI</span>
-            <h2 id="plan-modal-title" class="b18-plan-title">Ruang yang sesuai dengan<br class="b18-mobile-br"> kebutuhanmu.</h2>
-            <p class="b18-plan-subtitle">
-              Semua paket membuka alur utama. Kedalaman penjelasan, kapasitas, dan jatah penggunaan menyesuaikan kebutuhan penelitian.
-            </p>
+            <h2 id="plan-modal-title" class="b18-plan-eyebrow">PILIH PAKET</h2>
           </header>
 
           <div class="b18-plan-body">

@@ -7159,7 +7159,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   padding: 25px 36px 30px !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 25px !important;
+  gap: 20px !important;
   box-sizing: border-box !important;
   overflow-y: auto !important;
   max-height: calc(100dvh - 60px) !important;
@@ -7173,13 +7173,14 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 }
 
 .b18-plan-eyebrow {
-  color: #64748B !important;
-  font-size: 11px !important;
+  color: #0F172A !important;
+  font-size: 18px !important;
   font-family: 'Inter', sans-serif !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
-  line-height: 16.5px !important;
-  letter-spacing: 1.1px !important;
+  line-height: 24px !important;
+  letter-spacing: 0.04em !important;
+  margin: 0 !important;
 }
 
 .b18-plan-title {
@@ -7369,6 +7370,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   background: #1a2a40 !important;
   color: #8da2bd !important;
 }
+.dark .b18-plan-eyebrow,
 .dark .b18-plan-title {
   color: #f1f5f9 !important;
 }
@@ -7403,6 +7405,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   gap: 4px !important;
   width: 100% !important;
   max-width: 340px !important;
+  margin: 0 auto !important;
   padding: 4px !important;
   background: #F1F5F9 !important;
   border: 1px solid #E2E8F0 !important;
@@ -7520,20 +7523,20 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     flex-direction: column !important;
   }
   .b18-plan-header {
-    padding: 20px 15px 12px 15px !important;
+    padding: 16px 48px 16px 15px !important;
     border-bottom: 1px solid #DCE4EF !important;
     gap: 1.3px !important;
     position: relative !important;
     width: 100% !important;
     box-sizing: border-box !important;
-    padding-right: 48px !important;
   }
   .b18-plan-eyebrow {
-    font-size: 10px !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
-    line-height: 15px !important;
-    letter-spacing: 1px !important;
-    color: #64748B !important;
+    line-height: 20px !important;
+    letter-spacing: 0.04em !important;
+    color: #0F172A !important;
+    margin: 0 !important;
   }
   .b18-plan-title {
     font-size: 18px !important;
@@ -7578,7 +7581,8 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     box-sizing: border-box !important;
   }
   .b18-plan-duration-tabs {
-    max-width: 100% !important;
+    max-width: 280px !important;
+    margin: 0 auto !important;
   }
   .b18-plan-duration-btn {
     font-size: 12px !important;
@@ -7718,6 +7722,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   }
   .dark .b18-plan-header {
     border-bottom-color: #24364e !important;
+  }
+  .dark .b18-plan-eyebrow {
+    color: #f1f5f9 !important;
   }
 }
 
