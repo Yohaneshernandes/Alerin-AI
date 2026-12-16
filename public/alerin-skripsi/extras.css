@@ -5044,7 +5044,26 @@ body.dark .back-icon-circle {
 @media (min-width: 761px) {
   body:not(.collapsed) .sidebar .brand-name {
     padding-left: 0 !important;
+    display: flex !important;
+    align-items: center !important;
   }
+}
+.brand-wordmark {
+  height: 18px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  display: block !important;
+  object-fit: contain !important;
+  user-select: none !important;
+}
+@media (max-width: 768px) {
+  .brand-wordmark {
+    height: 17px !important;
+  }
+}
+body.dark .brand-wordmark,
+.dark .brand-wordmark {
+  filter: brightness(0) invert(1) !important;
 }
 body.dark .sidebar-logo-circle {
   background: #182538 !important;

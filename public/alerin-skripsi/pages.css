@@ -9851,7 +9851,8 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     white-space: nowrap !important;
     flex: 1 !important;
     min-width: 0 !important;
-    display: block !important;
+    display: flex !important;
+    align-items: center !important;
   }
   .sidebar .brand-actions,
   .collapsed .sidebar .brand-actions {

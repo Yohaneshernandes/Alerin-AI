@@ -6001,7 +6001,7 @@ function AddTargetModal({ onClose, onToast }: { onClose: () => void; onToast: (m
 
 const ShellDrawerContext = createContext<() => void>(() => {});
 
-function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActiveChat = false }: { children: React.ReactNode; activeTab: NavTab; onTab: (t: NavTab) => void; onOpenHistory: (msgs: ChatMsg[], lastMode?: ModeKey) => void; onNewChat: () => void; hasActiveChat?: boolean }) {
+function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActiveChat = false, onOpenSharedChat }: { children: React.ReactNode; activeTab: NavTab; onTab: (t: NavTab) => void; onOpenHistory: (msgs: ChatMsg[], lastMode?: ModeKey) => void; onNewChat: () => void; hasActiveChat?: boolean; onOpenSharedChat?: (preview: SharedChatPreviewData) => void }) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -7088,7 +7088,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
       {/* Dropdown Menu titik tiga riwayat di luar <aside> dan scroll container agar tidak terpotong (Mobile & Desktop) */}
       {activeHistoryMenu && (() => {
         const { item, rect } = activeHistoryMenu;
-        const estimatedHeight = 196;
+        const estimatedHeight = 240;
         const spaceBelow = window.innerHeight - rect.bottom;
         const openUpward = spaceBelow < estimatedHeight && rect.top > spaceBelow;
         const menuWidth = 212;
@@ -7180,6 +7180,46 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                   </button>
                 );
               })()}
+
+              <button
+                type="button"
+                onClick={() => {
+                  const target = item;
+                  const shareUrl = `${window.location.origin}/share/${target.id}`;
+                  if (navigator?.clipboard?.writeText) {
+                    navigator.clipboard.writeText(shareUrl).catch(() => {});
+                  }
+                  setActiveHistoryMenu(null);
+                  if (mobileDrawerOpen) closeMobileDrawer(true);
+                  if (onOpenSharedChat) {
+                    const fallbackMsgs: ChatMsg[] =
+                      target.msgs && target.msgs.length > 0
+                        ? target.msgs.map((m) => ({ ...m }))
+                        : [
+                            { role: "user", text: target.title, time: now() },
+                            { role: "claro", text: getAIResponse(target.title), time: now() },
+                          ];
+                    onOpenSharedChat({
+                      id: target.id,
+                      title: target.title,
+                      msgs: fallbackMsgs,
+                      shareUrl,
+                      ctaLabel: "Lanjutkan Obrolan",
+                    });
+                  }
+                  showToast("Tautan obrolan berhasil disalin!");
+                }}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium active:scale-[0.99] transition-all text-left ${
+                  isDarkTheme ? "text-slate-200 hover:bg-slate-800" : "text-slate-800 hover:bg-slate-100/70"
+                }`}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${isDarkTheme ? "text-slate-400" : "text-slate-500"}`}>
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+                <span>Bagikan</span>
+              </button>
 
               <div className={`h-px my-1 mx-1 ${isDarkTheme ? "bg-slate-700/80" : "bg-slate-100"}`} />
 
@@ -28294,6 +28334,7 @@ export default function AlerinPage() {
         if (t !== "fitur") setPendingFeature(undefined);
       }}
       onOpenHistory={openHistory}
+      onOpenSharedChat={setSharedPreview}
       onNewChat={() => {
         setHistoryMsgs(undefined);
         setHistoryMode(undefined);
