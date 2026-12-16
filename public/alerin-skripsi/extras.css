@@ -4650,8 +4650,10 @@ body.dark span[class*="star"] {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 3px !important;
-    padding: 1px 8px !important;
+    gap: 4px !important;
+    height: auto !important;
+    min-height: 20px !important;
+    padding: 2px 10px !important;
     background: #FFFFFF !important;
     border: 1px solid #BFDBFE !important;
     border-radius: 9999px !important;
@@ -4665,8 +4667,8 @@ body.dark span[class*="star"] {
   }
 
   .profile-badge-ico {
-    width: 11px !important;
-    height: 11px !important;
+    width: 12px !important;
+    height: 12px !important;
     object-fit: contain !important;
     display: block !important;
     flex-shrink: 0 !important;
