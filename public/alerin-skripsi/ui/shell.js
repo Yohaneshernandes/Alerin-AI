@@ -82,8 +82,7 @@ function ujiPanel() {
       '',
     )}<button class="btn small" data-action="uji:kosong">Data akun kosong</button><button class="btn small" data-action="uji:contoh">Isi Ceritakan dengan contoh</button><button class="btn small" data-action="uji:naskah">Muat naskah contoh di Periksa</button><button class="btn small danger" data-action="uji:reset">Hapus semua data uji</button></div></details>`;
 }
-/* Notifikasi: disamakan dengan desain Notifikasi Alerin Chat */
-let notifTab = 'umum';
+/* Notifikasi: satu daftar terpadu tanpa tab Umum/Sistem */
 let notifSimulatedEmpty = false;
 
 const NOTIF_ICONS = {
@@ -152,6 +151,54 @@ function notifItems() {
       unread: !read.includes(id)
     });
   }
+  const sampleProgressNotifs = [
+    {
+      id: 'sample-prog-1',
+      icon: NOTIF_ICONS.target,
+      title: 'Progres Bab I · Latar Belakang (25%)',
+      detail: 'Lanjutkan penyusunan fenomena penelitian dan data pendukung pada draf Bab I.',
+      time: 'Baru saja',
+      action: 'nav:progres'
+    },
+    {
+      id: 'sample-prog-2',
+      icon: NOTIF_ICONS.alarm,
+      title: 'Tenggat Bab I · Rumusan Masalah',
+      detail: 'Tinggal 2 hari lagi menuju target selesai. Pastikan subjek dan fokus penelitian sudah tercantum.',
+      time: '2 jam lalu',
+      action: 'nav:progres'
+    },
+    {
+      id: 'sample-prog-3',
+      icon: NOTIF_ICONS.book,
+      title: 'Progres Bab II · Tinjauan Pustaka (50%)',
+      detail: '3 referensi jurnal utama sudah tersimpan dan siap dirangkai ke kajian teori.',
+      time: 'Hari ini',
+      action: 'nav:progres'
+    },
+    {
+      id: 'sample-prog-4',
+      icon: NOTIF_ICONS.bulb,
+      title: 'Progres Bab III · Metode Penelitian',
+      detail: 'Dosen pembimbing memberi catatan untuk memperjelas teknik pengambilan sampel.',
+      time: 'Kemarin',
+      action: 'nav:progres'
+    },
+    {
+      id: 'sample-prog-5',
+      icon: NOTIF_ICONS.trending,
+      title: 'Ringkasan Progres Aktif Skripsi',
+      detail: '2 bagian skripsi mengalami kemajuan minggu ini. Cek prioritas tugas berikutnya di Progres Aktif.',
+      time: '2 hari lalu',
+      action: 'nav:progres'
+    }
+  ];
+  for (const sp of sampleProgressNotifs) {
+    items.push({
+      ...sp,
+      unread: !read.includes(sp.id)
+    });
+  }
   return items;
 }
 
@@ -161,14 +208,9 @@ function notifsModal() {
   lastFocus = document.activeElement;
   modalDirty = false;
   document.body.style.overflow = 'hidden';
-  const all = notifSimulatedEmpty ? [] : notifItems();
+  const currentList = notifSimulatedEmpty ? [] : notifItems();
   const read = S.notificationReads || [];
-  const displayUmum = all.filter(n => n.tab === 'umum' || n.tab === 'both');
-  const displaySistem = all.filter(n => n.tab === 'sistem' || n.tab === 'both');
-  const unreadUmumCount = displayUmum.filter(n => n.unread).length;
-  const unreadSistemCount = displaySistem.filter(n => n.unread).length;
-  const currentList = notifTab === 'umum' ? displayUmum : displaySistem;
-  const unreadCount = all.filter(n => !read.includes(n.id)).length;
+  const unreadCount = currentList.filter(n => !read.includes(n.id)).length;
 
   $('#overlay-root').innerHTML = `
     <div class="overlay notif-overlay" data-overlay="true">
@@ -196,49 +238,23 @@ function notifsModal() {
           </div>
         </div>
 
-        <div class="notif-tabs-row">
-          <button type="button" class="notif-tab-item ${notifTab === 'umum' ? 'active' : ''}" data-action="notif-tab:umum">
-            <span>Umum</span>
-            <span class="notif-tab-badge ${notifTab === 'umum' ? 'active' : ''}">${unreadUmumCount}</span>
-            ${notifTab === 'umum' ? '<span class="notif-tab-indicator"></span>' : ''}
-          </button>
-          <button type="button" class="notif-tab-item ${notifTab === 'sistem' ? 'active' : ''}" data-action="notif-tab:sistem">
-            <span>Sistem</span>
-            <span class="notif-tab-badge ${notifTab === 'sistem' ? 'active' : ''}">${unreadSistemCount}</span>
-            ${notifTab === 'sistem' ? '<span class="notif-tab-indicator"></span>' : ''}
-          </button>
-        </div>
-
         <div class="notif-modal-body">
           ${currentList.length === 0 ? `
             <div class="notif-empty-state">
               <div class="notif-empty-icon">
-                ${notifTab === 'umum' ? `
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                    <line x1="4" y1="4" x2="20" y2="20" />
-                  </svg>
-                ` : `
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                `}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  <line x1="4" y1="4" x2="20" y2="20" />
+                </svg>
               </div>
-              <h4 class="notif-empty-title">
-                ${notifTab === 'umum' ? 'Tidak ada notifikasi' : 'Tidak ada notifikasi sistem'}
-              </h4>
-              <p class="notif-empty-desc">
-                ${notifTab === 'umum'
-                  ? 'Belum ada pembaruan tugas, deadline, atau aktivitas penelitian baru untukmu saat ini.'
-                  : 'Semua sistem sinkronisasi data dan server berjalan normal tanpa kendala.'}
-              </p>
+              <h4 class="notif-empty-title">Tidak ada notifikasi</h4>
+              <p class="notif-empty-desc">Belum ada pembaruan tugas, deadline, atau aktivitas penelitian baru untukmu saat ini.</p>
             </div>
           ` : `
             <div class="notif-items-grid">
               ${currentList.map(n => `
-                <button type="button" class="notif-item-card" data-action="${n.action || 'close-modal'}">
+                <button type="button" class="notif-item-card" data-action="notif-open:${e(n.id)}" data-target-action="${e(n.action || 'nav:progres')}">
                   <div class="notif-item-icon">
                     ${n.icon}
                   </div>
@@ -468,9 +484,15 @@ Object.assign(ACTIONS, {
   notifs: () => {
     notifsModal();
   },
-  'notif-tab': arg => {
-    notifTab = arg === 'sistem' ? 'sistem' : 'umum';
-    notifsModal();
+  'notif-open': (id, btn) => {
+    if (id) {
+      S.notificationReads = [...new Set([...(S.notificationReads || []), id])];
+      persist();
+    }
+    const targetAction = btn?.getAttribute('data-target-action') || 'nav:progres';
+    closeModal(true);
+    if (targetAction && targetAction !== 'close-modal') runAction(targetAction, btn);
+    else render();
   },
   'notif-toggle-empty': () => {
     notifSimulatedEmpty = !notifSimulatedEmpty;
