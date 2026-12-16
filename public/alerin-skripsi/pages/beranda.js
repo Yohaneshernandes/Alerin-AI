@@ -211,7 +211,7 @@ function berandaDesktopActiveSection(actList, primary) {
       ${cardsBlock}
       <div class="bd-divider-row" aria-hidden="true">
         <span class="bd-divider-line"></span>
-        <span class="bd-divider-text">PINTASAN FITUR</span>
+        <span class="bd-divider-text">FITUR UTAMA ALERIN SKRIPSI</span>
         <span class="bd-divider-line"></span>
       </div>
     </div>
