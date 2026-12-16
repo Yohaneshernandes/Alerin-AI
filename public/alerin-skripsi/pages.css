@@ -17118,6 +17118,19 @@ body.dark .bd-active-more-btn:disabled {
   flex-shrink: 0;
 }
 
+.bd-nowrap {
+  white-space: nowrap;
+}
+
+@media (min-width: 761px) {
+  body:not(.collapsed) .bd-collapsed-only-br {
+    display: none;
+  }
+  body:not(.collapsed) .bd-open-nowrap {
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 760px) {
   .bd-mobile-comma {
     display: inline;

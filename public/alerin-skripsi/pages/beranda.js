@@ -78,7 +78,7 @@ const DESKTOP_BERANDA_CARDS = [
     title: 'Cari & Susun Referensi Penelitian',
     desc: 'Butuh sumber pendukung atau bingung format sitasi? Temukan referensi relevan dan rapikan daftar pustakamu sesuai ketentuan yang berlaku.',
     advantages: [
-      'Bantuan penulisan sitasi daftar pustaka sesuai format yang berlaku<br>(APA 7, IEEE, dll)',
+      'Bantuan penulisan sitasi daftar pustaka sesuai format yang <span class="bd-open-nowrap">berlaku<br class="bd-collapsed-only-br"> <span class="bd-nowrap">(APA 7, IEEE, dll)</span></span>',
       'Dukungan fitur Cari Jurnal untuk lengkapi referensi penelitianmu',
     ],
     cta: 'Kelola Referensi',
