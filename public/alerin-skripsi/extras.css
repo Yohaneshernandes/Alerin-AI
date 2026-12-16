@@ -4576,9 +4576,19 @@ body.dark span[class*="star"] {
     white-space: nowrap !important;
   }
 
-  /* On desktop without active unreads, hide dot */
-  .notif-dot {
-    display: none !important;
+  /* Red notification dot on desktop bell icon (rendered only when unread > 0) */
+  .notif-bell-wrap .notif-dot,
+  .notification-button .notif-dot {
+    position: absolute !important;
+    top: -1px !important;
+    right: -1px !important;
+    width: 7.5px !important;
+    height: 7.5px !important;
+    margin-left: 0 !important;
+    background: #EF4444 !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 0 0 1.5px #ffffff !important;
+    display: block !important;
   }
 
   /* Profile Button */
