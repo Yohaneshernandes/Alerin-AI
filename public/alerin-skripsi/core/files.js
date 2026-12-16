@@ -128,7 +128,7 @@ function download(name, content, type = 'text/plain;charset=utf-8') {
   return saveFile(name, content, type);
 }
 const UPLOAD_RULES = {
-  periksa: ['pdf', 'docx', 'txt'],
+  periksa: ['docx', 'pdf', 'txt', 'm4a', 'mp3', 'jpg', 'jpeg', 'png'],
   'home-draft': ['pdf', 'docx'],
   'home-naskah': ['pdf', 'docx'],
   revisi6: ['pdf', 'docx', 'jpg', 'jpeg', 'png', 'mp3', 'm4a'],

@@ -10635,6 +10635,730 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   color: #94A3B8;
 }
 
+/* Preview modal helpers (all viewports) */
+.pk-preview-box {
+  margin-top: 14px;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+.pk-preview-img {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.pk-preview-audio {
+  width: 100%;
+}
+.pk-preview-text {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #1E293B;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.pk-output-info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #334155;
+}
+.pk-output-info-body p {
+  margin: 0;
+}
+.dark .pk-preview-box,
+.dark .pk-preview-text {
+  background: #111a28;
+  border-color: #34465d;
+  color: #E2E8F0;
+}
+.dark .pk-output-info-body {
+  color: #CBD5E1;
+}
+
+/* ========================================================
+   PERIKSA & REVISI SKRIPSI - DESKTOP ONLY (>= 761px)
+   ======================================================== */
+@media (min-width: 761px) {
+  .pk-mb-only {
+    display: none !important;
+  }
+
+  .pk-page-v2 {
+    gap: 18px !important;
+  }
+
+  .pk-page-head-v2 {
+    gap: 5px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .pk-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: Inter, sans-serif;
+    font-size: 12.5px;
+    line-height: 18px;
+    margin-bottom: 2px;
+  }
+
+  .pk-bc-link {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: #64748B;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .pk-bc-link:hover {
+    color: #186DD8;
+  }
+
+  .pk-bc-sep {
+    color: #94A3B8;
+  }
+
+  .pk-bc-curr {
+    color: #1E293B;
+    font-weight: 500;
+  }
+
+  .pk-page-title-v2 {
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    line-height: 34px !important;
+    color: #0F172A !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .pk-page-desc-v2 {
+    font-size: 13.5px !important;
+    line-height: 20px !important;
+    color: #64748B !important;
+    max-width: 680px !important;
+  }
+
+  .pk-dt-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    width: 100%;
+  }
+
+  @media (min-width: 960px) {
+    .pk-dt-layout {
+      grid-template-columns: minmax(0, 1fr) 310px;
+    }
+  }
+
+  .pk-card-v2 {
+    padding: 24px 26px !important;
+    border-radius: 14px !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    gap: 20px !important;
+  }
+
+  .pk-section-v2 {
+    gap: 12px !important;
+  }
+
+  .pk-section-title-v2 {
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    line-height: 22px !important;
+    color: #0F172A !important;
+  }
+
+  .pk-label-v2 {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #1E293B !important;
+  }
+
+  .pk-dt-opt {
+    font-weight: 400;
+    color: #64748B;
+  }
+
+  .pk-select-v2 {
+    height: 44px !important;
+    min-height: 44px !important;
+    font-size: 13.5px !important;
+    padding: 9px 38px 9px 13px !important;
+  }
+
+  /* Reorder Materials section on Desktop: Textarea first, Upload second */
+  .pk-section-materials {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+
+  .pk-text-field-wrap {
+    order: 1;
+  }
+
+  .pk-upload-block {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pk-text-field-wrap .pk-label-v2 {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #0F172A !important;
+  }
+
+  .pk-text-field-wrap .pk-counter-v2 {
+    font-size: 12px !important;
+    color: #94A3B8 !important;
+  }
+
+  #periksa-text.pk-textarea-v2 {
+    min-height: 92px !important;
+    padding: 12px 14px !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    border-radius: 8px !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+
+  #periksa-text.pk-textarea-v2::placeholder {
+    font-size: 13px !important;
+    color: #94A3B8 !important;
+  }
+
+  /* Upload Section Desktop */
+  .pk-dt-upload-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .pk-dt-upload-heading {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    color: #0F172A;
+  }
+
+  .pk-dt-upload-sub {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #64748B;
+  }
+
+  .pk-upload-zone-v2 {
+    min-height: 76px !important;
+    padding: 18px 20px !important;
+    border: 1.5px dashed #CBD5E1 !important;
+    border-radius: 10px !important;
+    background: #F8FAFC !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .pk-upload-zone-v2:hover {
+    border-color: #186DD8 !important;
+    background: #F0F7FF !important;
+  }
+
+  .pk-dt-upload-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pk-dt-cloud-ico {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .pk-dt-upload-text {
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+  }
+
+  /* File Terunggah Desktop Card List */
+  .pk-file-list {
+    margin-top: 4px;
+  }
+
+  .pk-dt-filelist-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pk-dt-filelist-title {
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748B;
+  }
+
+  .pk-dt-filelist-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .pk-dt-frow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #F1F5F9;
+    min-height: 48px;
+    box-sizing: border-box;
+  }
+
+  .pk-dt-frow:last-child {
+    border-bottom: none;
+  }
+
+  .pk-dt-fleft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .pk-dt-fbadge {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pk-dt-fbadge.is-docx {
+    background: #EFF6FF;
+    color: #2563EB;
+  }
+
+  .pk-dt-fbadge.is-pdf {
+    background: #FEF2F2;
+    color: #DC2626;
+  }
+
+  .pk-dt-fbadge.is-txt {
+    background: #F1F5F9;
+    color: #475569;
+  }
+
+  .pk-dt-fbadge.is-img {
+    background: #ECFEFF;
+    color: #0284C7;
+  }
+
+  .pk-dt-fbadge.is-audio {
+    background: #F1F5F9;
+    color: #475569;
+  }
+
+  .pk-dt-fname {
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1E293B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pk-dt-fdur {
+    font-weight: 500;
+    color: #475569;
+  }
+
+  .pk-dt-factions {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .pk-dt-fsize {
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    color: #94A3B8;
+  }
+
+  .pk-dt-preview-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .pk-dt-preview-btn:hover {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+  }
+
+  .pk-dt-trash-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .pk-dt-trash-btn .ico {
+    width: 15px !important;
+    height: 15px !important;
+    stroke: currentColor !important;
+    color: currentColor !important;
+  }
+
+  .pk-dt-trash-btn:hover {
+    color: #DC2626;
+    background: #FEF2F2;
+  }
+
+  /* Inline Audio Controls */
+  .pk-dt-audio-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .pk-audio-play-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    border: none;
+    background: #F1F5F9;
+    color: #0F172A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .pk-audio-play-btn:hover,
+  .pk-audio-play-btn.is-playing {
+    background: #186DD8;
+    color: #FFFFFF;
+  }
+
+  .pk-audio-range {
+    width: 112px;
+    height: 4px;
+    accent-color: #186DD8;
+    cursor: pointer;
+  }
+
+  .pk-audio-time {
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    color: #64748B;
+    min-width: 36px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Bottom Row: Hasil Akhir + Periksa & Perbaiki */
+  .pk-dt-bottom-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 2px;
+  }
+
+  .pk-dt-output-col {
+    flex: 1;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pk-dt-output-label-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pk-dt-output-label {
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+  }
+
+  .pk-dt-info-btn {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .pk-dt-info-btn .ico {
+    width: 15px !important;
+    height: 15px !important;
+    stroke: currentColor !important;
+    color: currentColor !important;
+  }
+
+  .pk-dt-info-btn:hover {
+    color: #186DD8;
+  }
+
+  .pk-dt-output-select {
+    height: 44px !important;
+    min-height: 44px !important;
+    font-size: 13.5px !important;
+  }
+
+  .pk-dt-submit-col {
+    flex-shrink: 0;
+  }
+
+  .pk-dt-submit-btn {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 22px !important;
+    border-radius: 8px !important;
+    background: #186DD8 !important;
+    border: 1px solid #186DD8 !important;
+    color: #FFFFFF !important;
+    font-family: Inter, sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .pk-dt-submit-btn:hover {
+    background: #155BB5 !important;
+    border-color: #155BB5 !important;
+  }
+
+  /* Right Guide Card: Cara Pakai Periksa & Revisi */
+  .pk-guide-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 22px 22px 24px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
+  }
+
+  .pk-guide-title {
+    margin: 0 0 18px 0;
+    font-family: Inter, sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 22px;
+    color: #0F172A;
+  }
+
+  .pk-guide-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .pk-guide-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pk-guide-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: #186DD8;
+    color: #FFFFFF;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pk-guide-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .pk-guide-copy strong {
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 18px;
+    color: #0F172A;
+  }
+
+  .pk-guide-copy p {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    color: #64748B;
+  }
+
+  /* Dark Mode Desktop Periksa & Revisi */
+  body.dark .pk-bc-link {
+    color: #94A3B8;
+  }
+  body.dark .pk-bc-link:hover {
+    color: #60A5FA;
+  }
+  body.dark .pk-bc-sep {
+    color: #64748B;
+  }
+  body.dark .pk-bc-curr,
+  body.dark .pk-page-title-v2,
+  body.dark .pk-section-title-v2,
+  body.dark .pk-text-field-wrap .pk-label-v2,
+  body.dark .pk-dt-upload-heading,
+  body.dark .pk-dt-output-label,
+  body.dark .pk-guide-title,
+  body.dark .pk-guide-copy strong {
+    color: #F1F5F9 !important;
+  }
+  body.dark .pk-dt-opt,
+  body.dark .pk-dt-upload-sub,
+  body.dark .pk-dt-upload-text,
+  body.dark .pk-dt-filelist-title,
+  body.dark .pk-guide-copy p {
+    color: #94A3B8;
+  }
+  body.dark .pk-upload-zone-v2 {
+    background: rgba(17, 26, 40, 0.72) !important;
+    border-color: #34465d !important;
+  }
+  body.dark .pk-upload-zone-v2:hover {
+    border-color: #3B82F6 !important;
+    background: rgba(30, 58, 95, 0.45) !important;
+  }
+  body.dark .pk-dt-filelist-card,
+  body.dark .pk-guide-card {
+    background: #182538;
+    border-color: #34465d;
+  }
+  body.dark .pk-dt-frow {
+    border-bottom-color: #24364f;
+  }
+  body.dark .pk-dt-fname {
+    color: #E2E8F0;
+  }
+  body.dark .pk-dt-fdur,
+  body.dark .pk-dt-fsize,
+  body.dark .pk-audio-time {
+    color: #94A3B8;
+  }
+  body.dark .pk-dt-fbadge.is-docx {
+    background: rgba(37, 99, 235, 0.18);
+    color: #60A5FA;
+  }
+  body.dark .pk-dt-fbadge.is-pdf {
+    background: rgba(220, 38, 38, 0.18);
+    color: #F87171;
+  }
+  body.dark .pk-dt-fbadge.is-txt,
+  body.dark .pk-dt-fbadge.is-audio {
+    background: rgba(148, 163, 184, 0.16);
+    color: #CBD5E1;
+  }
+  body.dark .pk-dt-fbadge.is-img {
+    background: rgba(2, 132, 199, 0.2);
+    color: #38BDF8;
+  }
+  body.dark .pk-dt-preview-btn {
+    background: #111a28;
+    border-color: #34465d;
+    color: #E2E8F0;
+  }
+  body.dark .pk-dt-preview-btn:hover {
+    background: #21344d;
+  }
+  body.dark .pk-audio-play-btn {
+    background: #24364f;
+    color: #E2E8F0;
+  }
+  body.dark .pk-dt-trash-btn:hover {
+    background: rgba(220, 38, 38, 0.18);
+    color: #F87171;
+  }
+}
+
 /* ==========================================================================
    Ruang Kerja Penelitian (Kerjakan Task Modal) - Figma Spec 2026-11-23
    ========================================================================== */
@@ -14261,6 +14985,9 @@ body.dark-mode .btn-peta-action-subtle,
   /* ========================================================
      PERIKSA SKRIPSI MOBILE REDESIGN (Figma 390px)
      ======================================================== */
+  .pk-dt-only {
+    display: none !important;
+  }
   .pk-page-v2 {
     width: 100% !important;
     max-width: 100% !important;

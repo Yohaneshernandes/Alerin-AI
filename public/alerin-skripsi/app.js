@@ -99,8 +99,14 @@ document.addEventListener('input', ev => {
   } else if (el.closest('#overlay-root') && el.matches('input,textarea,select') && !d.guide && !d.taskEvidence)
     /* Kolom panduan dan bukti di Ruang kerja tersimpan otomatis, jadi tidak memicu peringatan "belum disimpan". */
     modalDirty = true;
-  const counter = $(`[data-count="${el.id}"]`);
-  if (counter && el.maxLength > 0) counter.textContent = `${el.value.length}/${el.maxLength}`;
+  $$(`[data-count="${el.id}"]`).forEach(counter => {
+    if (el.maxLength > 0) {
+      counter.textContent =
+        counter.dataset.format === 'id'
+          ? `${el.value.length.toLocaleString('id-ID')}/${el.maxLength.toLocaleString('id-ID')}`
+          : `${el.value.length}/${el.maxLength}`;
+    }
+  });
   if (el.id === 'command-search') $('#command-results').innerHTML = searchResults(el.value);
   if (d.dp) onSourceInput(el);
   if (el.id === 'dp-search') {

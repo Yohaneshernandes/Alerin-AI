@@ -348,6 +348,7 @@ function uploadZone(context, label = 'Tambahkan dokumen', formats = '', size = l
 }
 function fileList(context) {
   const list = S.files.filter(f => f.context === context);
+  if (context === 'periksa' && typeof periksaFileList === 'function') return periksaFileList(list);
   return `<div class="file-list" data-file-list="${e(context)}">${list.map(f => `<div class="file-row">${I('file')}<div class="file-copy"><strong>${e(f.name)}</strong><small>${fileSize(f.size)} · ${e(localTime(f.time))} · Tersimpan, belum dianalisis</small></div>${B('Buka', 'open-file:' + f.id, 'small')}<button class="icon-btn" data-action="file-del:${f.id}" aria-label="Hapus ${e(f.name)}">${I('close')}</button></div>`).join('')}</div>`;
 }
 

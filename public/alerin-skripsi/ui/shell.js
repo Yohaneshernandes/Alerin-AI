@@ -485,9 +485,19 @@ Object.assign(ACTIONS, {
         return;
       }
       const url = URL.createObjectURL(blob);
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      let preview = '';
+      if (['jpg', 'jpeg', 'png'].includes(ext)) {
+        preview = `<div class="pk-preview-box"><img src="${url}" alt="${e(f.name)}" class="pk-preview-img"></div>`;
+      } else if (['mp3', 'm4a'].includes(ext)) {
+        preview = `<div class="pk-preview-box"><audio controls src="${url}" class="pk-preview-audio"></audio></div>`;
+      } else if (ext === 'txt') {
+        const txt = await blob.text();
+        preview = `<pre class="pk-preview-text">${e(txt.slice(0, 6000))}${txt.length > 6000 ? '\n...' : ''}</pre>`;
+      }
       modal(
-        'Lampiran tersimpan',
-        `<h3>${e(f.name)}</h3><p class="mt">${fileSize(f.size)} · ditambahkan ${e(localTime(f.time))} WIB</p><div class="mt">${note('Berkas asli dapat dibuka atau diunduh. Isi belum dianalisis AI.')}</div>`,
+        'Preview Lampiran',
+        `<h3>${e(f.name)}</h3><p class="mt">${fileSize(f.size)} · ditambahkan ${e(localTime(f.time))} WIB</p>${preview}<div class="mt">${note('Berkas asli dapat dibuka atau diunduh.')}</div>`,
         B('Tutup', 'close-modal') +
           `<a class="btn" href="${url}" download="${e(f.name)}">${I('download')}Unduh berkas</a><a class="btn primary" href="${url}" target="_blank" rel="noopener">${I('external')}Buka berkas</a>`,
       );
