@@ -5013,8 +5013,16 @@ body.dark .back-icon-circle {
   display: block !important;
   object-fit: contain !important;
 }
-body.collapsed .sidebar .sidebar-brand-logo {
-  display: none !important;
+@media (min-width: 769px) {
+  body.collapsed .sidebar .sidebar-brand-logo {
+    display: none !important;
+  }
+}
+@media (max-width: 768px) {
+  body.collapsed .sidebar .sidebar-brand-logo,
+  .sidebar .sidebar-brand-logo {
+    display: inline-flex !important;
+  }
 }
 @media (min-width: 761px) {
   body:not(.collapsed) .sidebar .brand-name {

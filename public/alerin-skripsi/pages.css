@@ -9819,7 +9819,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     display: flex !important;
     align-items: center !important;
     min-height: 40px !important;
-    padding: 0 6px !important;
+    padding: 0 4px !important;
     margin-bottom: 12px !important;
     gap: 9px !important;
     flex-direction: row !important;
@@ -9828,22 +9828,37 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .collapsed .sidebar .brand-icon-box {
     display: none !important;
   }
+  .sidebar .sidebar-brand-logo,
+  body.collapsed .sidebar .sidebar-brand-logo {
+    display: inline-flex !important;
+  }
+  .sidebar .sidebar-logo-circle {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+  }
+  .sidebar .sidebar-alerin-icon {
+    width: 17px !important;
+    height: 17px !important;
+  }
   .sidebar .brand-name,
   .collapsed .sidebar .brand-name {
     color: #142238 !important;
-    font-size: 18px !important;
+    font-size: 16.5px !important;
     font-weight: 730 !important;
-    line-height: 22.8px !important;
+    line-height: 22px !important;
     white-space: nowrap !important;
     flex: 1 !important;
+    min-width: 0 !important;
     display: block !important;
   }
   .sidebar .brand-actions,
   .collapsed .sidebar .brand-actions {
     display: flex !important;
     align-items: center !important;
-    gap: 9px !important;
+    gap: 6px !important;
     margin-left: auto !important;
+    flex-shrink: 0 !important;
   }
   .sidebar .brand-action-btn {
     width: 24px !important;
