@@ -4557,6 +4557,9 @@ body.dark span[class*="star"] {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0 !important;
   }
 
   .notification-button .ico {
@@ -4580,14 +4583,18 @@ body.dark span[class*="star"] {
   .notif-bell-wrap .notif-dot,
   .notification-button .notif-dot {
     position: absolute !important;
-    top: -1px !important;
-    right: -1px !important;
-    width: 7.5px !important;
-    height: 7.5px !important;
-    margin-left: 0 !important;
+    top: 1px !important;
+    right: 2px !important;
+    width: 6px !important;
+    height: 6px !important;
+    min-width: 6px !important;
+    min-height: 6px !important;
+    padding: 0 !important;
+    margin: 0 !important;
     background: #EF4444 !important;
-    border-radius: 9999px !important;
+    border-radius: 50% !important;
     box-shadow: 0 0 0 1.5px #ffffff !important;
+    box-sizing: border-box !important;
     display: block !important;
   }
 
