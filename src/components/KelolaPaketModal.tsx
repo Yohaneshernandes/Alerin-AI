@@ -101,16 +101,21 @@ const FEATURE_BENEFITS: Record<PackageFeatureKey, Record<PackageTier, string[]>>
       "Pilihan gaya bahasa akademik dasar",
     ],
     plus: [
-      "Parafrase alami dengan mempertahankan makna asli",
-      "Gaya bahasa Formal Akademik dan Ringkas",
-      "Optimasi lolos uji kemiripan dasar",
-      "Kapasitas hingga 5.000 kata per dokumen",
+      "Penggunaan lebih besar",
+      "Pilihan mode parafrase",
+      "Pilihan tingkat perubahan",
+      "Unggahan Kata/Karakter 3.000-15.000",
+      "Unggahan lebih besar",
+      "Ukuran File 15 MB",
+      "Penyimpanan 50 riwayat",
     ],
     pro: [
-      "Parafrase mendalam bebas plagiasi & AI detector",
-      "Semua gaya bahasa (Formal, Ringkas, Luwes, Baku)",
-      "Terintegrasi Alerin Chat untuk eksplorasi diksi",
-      "Mendukung naskah hingga 10.000 kata per dokumen",
+      "Penggunaan maksimum",
+      "Pilihan mode parafrase",
+      "Pilihan tingkat perubahan",
+      "Unggahan Kata/Karakter 5.000/40.000",
+      "Unggahan maksimum",
+      "Penyimpanan 100 riwayat",
     ],
   },
   skripsi: {
@@ -137,16 +142,24 @@ const FEATURE_BENEFITS: Record<PackageFeatureKey, Record<PackageTier, string[]>>
       "Ringkasan materi kuliah standar",
     ],
     plus: [
-      "Diskusi interaktif ide dan topik penelitian",
-      "Penyusunan outline bab dan alur argumen runtut",
-      "Konsultasi konsep teori dan telaah pustaka",
-      "Akses model respons cepat untuk tugas kuliah",
+      "Akses ke seluruh model (Luma, Vera, dan Alta)",
+      "Memori diperluas",
+      "Kapasitas penggunaan lebih luas",
+      "Analisis dokumen dan materi akademik lebih mendalam",
+      "Kapasitas jawaban lebih panjang dan terperinci",
+      "Analisis gambar dengan kapasitas penggunaan lebih besar",
+      "Unggah dokumen dengan ukuran hingga 10 MB",
+      "Kapasitas penyimpanan akun lebih luas",
     ],
     pro: [
-      "Akses penuh model penalaran tingkat lanjut",
-      "Simulasi tanya-jawab presentasi dan sidang skripsi",
-      "Analisis lampiran dokumen dan materi kapasitas besar",
-      "Prioritas antrean respons AI tercepat 24 jam",
+      "Akses ke seluruh model (Luma, Vera, dan Alta)",
+      "Memori maksimal",
+      "Kapasitas penggunaan tertinggi",
+      "Analisis dokumen kompleks dan materi akademik berskala besar",
+      "Kapasitas jawaban terpanjang untuk pembahasan mendalam",
+      "Analisis gambar dengan kapasitas penggunaan terbesar",
+      "Unggah dokumen dengan ukuran hingga 20 MB",
+      "Kapasitas penyimpanan akun maksimal",
     ],
   },
   jurnal: {
@@ -155,16 +168,26 @@ const FEATURE_BENEFITS: Record<PackageFeatureKey, Record<PackageTier, string[]>>
       "Pratinjau abstrak publikasi ilmiah",
     ],
     plus: [
-      "Eksplorasi jurnal nasional SINTA & Scopus",
-      "Ringkasan matriks sintesis literatur dasar",
-      "Format sitasi instan APA 7th, IEEE & Harvard",
-      "Simpan & kelola koleksi referensi pribadi",
+      "Kuota Cari Jurnal, Literature Review dan Peta Penelitian lebih besar",
+      "Literature Review dengan analisis mendalam",
+      "Analisis Peta Penelitian dengan cakupan paling luas",
+      "Bandingkan lebih banyak jurnal dalam tabel penelitian",
+      "Pencarian berbasis paragraf dengan input lebih panjang",
+      "Pencarian jurnal melalui unggahan file hingga 20 MB",
+      "Kapasitas koleksi jurnal lebih besar",
+      "Lebih banyak rekomendasi jurnal sesuai topik riset",
+      "Pembaruan rekomendasi lebih sering",
     ],
     pro: [
-      "Akses 200 juta+ artikel ilmiah & repositori dunia",
-      "Peta penelitian & deteksi gap riset tanpa batas",
-      "Tanya-jawab interaktif langsung ke file PDF jurnal",
-      "Ekspor referensi massal ke Mendeley & Zotero",
+      "Akses Cari Jurnal, Literature Review dan Peta Penelitian paling tinggi",
+      "Literature Review dengan analisis jurnal paling maksimal",
+      "Analisis Peta Penelitian dengan pemetaan jurnal tanpa batas",
+      "Kapasitas perbandingan jurnal terbesar dalam tabel penelitian",
+      "Pencarian berbasis paragraf dengan kapasitas input terbesar",
+      "Pencarian jurnal melalui unggahan file hingga 30 MB",
+      "Kapasitas koleksi pribadi terbesar",
+      "Pilihan rekomendasi jurnal paling banyak",
+      "Kuota pembaruan rekomendasi tertinggi",
     ],
   },
 };
@@ -611,7 +634,9 @@ export function KelolaPaketContent({
               </svg>
             </div>
             <h3 id="cancel-package-confirm-title" className="text-base font-extrabold text-slate-900">
-              Apakah kamu yakin untuk membatalkan paket?
+              Apakah kamu yakin untuk{" "}
+              <br className="sm:hidden" />
+              <span className="whitespace-nowrap">membatalkan paket?</span>
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">
               Paket <span className="font-semibold text-slate-700">{FEATURE_META[pendingCancelPkg.featureKey].name} {TIER_LABEL[pendingCancelPkg.tier]}</span> akan langsung berakhir dan seluruh manfaat paket tidak{" "}

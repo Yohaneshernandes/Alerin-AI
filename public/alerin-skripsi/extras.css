@@ -4650,14 +4650,26 @@ body.dark span[class*="star"] {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 1px 6px !important;
-    background: #186DD8 !important;
-    border-radius: 4px !important;
-    color: #FFFFFF !important;
-    font-size: 8.5px !important;
+    gap: 3px !important;
+    padding: 1px 8px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #BFDBFE !important;
+    border-radius: 9999px !important;
+    color: #0F172A !important;
+    font-size: 10.5px !important;
     font-weight: 700 !important;
-    line-height: 13px !important;
-    letter-spacing: 0.04em !important;
+    line-height: 14px !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  .profile-badge-ico {
+    width: 11px !important;
+    height: 11px !important;
+    object-fit: contain !important;
+    display: block !important;
+    flex-shrink: 0 !important;
   }
 
   .profile-chevron {
@@ -4940,6 +4952,11 @@ body.dark .header-divider {
 }
 body.dark .profile-name {
   color: #E4EBF5 !important;
+}
+body.dark .profile-badge {
+  background: #0F172A !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  color: #F1F5F9 !important;
 }
 body.dark .profile-sub {
   color: #B2C2D8 !important;

@@ -111,31 +111,40 @@ const FEATURE_DETAILS: Record<
     tag: "Diskusi & Riset",
     desc: "Nikmati akses model AI premium dengan kapasitas penggunaan yang lebih besar untuk mendukung kebutuhan akademik, mulai dari analisis dokumen hingga eksplorasi ide.",
     capabilities: [
-      "Diskusi interaktif untuk menemukan ide dan topik skripsi",
-      "Penyusunan outline bab dan alur argumen yang runtut",
-      "Konsultasi konsep teori, metodologi, dan telaah pustaka",
-      "Persiapan presentasi sidang dan simulasi tanya-jawab",
-      "Akses obrolan responsif 24 jam tanpa batasan waktu",
+      "Akses ke seluruh model (Luma, Vera, dan Alta)",
+      "Memori diperluas",
+      "Kapasitas penggunaan lebih luas",
+      "Analisis dokumen dan materi akademik lebih mendalam",
+      "Kapasitas jawaban lebih panjang dan terperinci",
+      "Analisis gambar dengan kapasitas penggunaan lebih besar",
+      "Unggah dokumen dengan ukuran hingga 10 MB",
+      "Kapasitas penyimpanan akun lebih luas",
     ],
     tierDetails: {
       plus: {
         desc: "Nikmati akses model AI premium dengan kapasitas penggunaan yang lebih besar untuk mendukung kebutuhan akademik, mulai dari analisis dokumen hingga eksplorasi ide.",
         capabilities: [
-          "Diskusi interaktif untuk menemukan ide dan topik skripsi",
-          "Penyusunan outline bab dan alur argumen yang runtut",
-          "Konsultasi konsep teori, metodologi, dan telaah pustaka",
-          "Persiapan presentasi sidang dan simulasi tanya-jawab",
-          "Akses obrolan responsif 24 jam tanpa batasan waktu",
+          "Akses ke seluruh model (Luma, Vera, dan Alta)",
+          "Memori diperluas",
+          "Kapasitas penggunaan lebih luas",
+          "Analisis dokumen dan materi akademik lebih mendalam",
+          "Kapasitas jawaban lebih panjang dan terperinci",
+          "Analisis gambar dengan kapasitas penggunaan lebih besar",
+          "Unggah dokumen dengan ukuran hingga 10 MB",
+          "Kapasitas penyimpanan akun lebih luas",
         ],
       },
       pro: {
         desc: "Maksimalkan akses model AI premium dengan kapasitas penggunaan yang lebih tinggi untuk mendukung kebutuhan akademik, mulai dari analisis mendalam, eksplorasi ide, hingga penelitian yang lebih kompleks.",
         capabilities: [
-          "Diskusi interaktif untuk menemukan ide dan topik skripsi",
-          "Penyusunan outline bab dan alur argumen yang runtut",
-          "Konsultasi konsep teori, metodologi, dan telaah pustaka",
-          "Persiapan presentasi sidang dan simulasi tanya-jawab",
-          "Akses obrolan responsif 24 jam tanpa batasan waktu",
+          "Akses ke seluruh model (Luma, Vera, dan Alta)",
+          "Memori maksimal",
+          "Kapasitas penggunaan tertinggi",
+          "Analisis dokumen kompleks dan materi akademik berskala besar",
+          "Kapasitas jawaban terpanjang untuk pembahasan mendalam",
+          "Analisis gambar dengan kapasitas penggunaan terbesar",
+          "Unggah dokumen dengan ukuran hingga 20 MB",
+          "Kapasitas penyimpanan akun maksimal",
         ],
       },
     },
@@ -146,8 +155,8 @@ const FEATURE_DETAILS: Record<
     desc: "Kembangkan riset lebih optimal dengan akses yang lebih luas ke berbagai referensi dan sumber ilmiah untuk memperkaya perspektif penelitian.",
     capabilities: [
       "Kuota Cari Jurnal, Literature Review dan Peta Penelitian lebih besar",
-      "Literature Review dengan cakupan hingga 500 jurnal",
-      "Analisis Peta Penelitian hingga 500 jurnal",
+      "Literature Review dengan analisis mendalam",
+      "Analisis Peta Penelitian dengan cakupan paling luas",
       "Bandingkan lebih banyak jurnal dalam tabel penelitian",
       "Pencarian berbasis paragraf dengan input lebih panjang",
       "Pencarian jurnal melalui unggahan file hingga 20 MB",
@@ -160,8 +169,8 @@ const FEATURE_DETAILS: Record<
         desc: "Kembangkan riset lebih optimal dengan akses yang lebih luas ke berbagai referensi dan sumber ilmiah untuk memperkaya perspektif penelitian.",
         capabilities: [
           "Kuota Cari Jurnal, Literature Review dan Peta Penelitian lebih besar",
-          "Literature Review dengan cakupan hingga 500 jurnal",
-          "Analisis Peta Penelitian hingga 500 jurnal",
+          "Literature Review dengan analisis mendalam",
+          "Analisis Peta Penelitian dengan cakupan paling luas",
           "Bandingkan lebih banyak jurnal dalam tabel penelitian",
           "Pencarian berbasis paragraf dengan input lebih panjang",
           "Pencarian jurnal melalui unggahan file hingga 20 MB",
@@ -223,14 +232,41 @@ const FEATURE_DETAILS: Record<
   parafrase: {
     name: "Alerin Parafrase",
     tag: "Parafrase Akademik",
-    desc: "Tulis ulang kalimat dan paragraf ilmiah agar bebas dari plagiasi Turnitin dan detektor AI kampus, dengan tetap menjaga keutuhan makna aslinya.",
+    desc: "Menulis ulang teks dengan mode dan tingkat perubahan yang lebih lengkap.",
     capabilities: [
-      "Parafrase alami yang mempertahankan konteks dan makna asli",
-      "Optimasi lolos uji Turnitin dan AI detector kampus",
-      "Terintegrasi Alerin Chat untuk eksplorasi diksi dan sinonim",
-      "Pilihan gaya bahasa: Formal Akademik, Ringkas, Luwes, dan Baku",
-      "Mendukung naskah panjang hingga 10.000 kata per dokumen",
+      "Penggunaan lebih besar",
+      "Pilihan mode parafrase",
+      "Pilihan tingkat perubahan",
+      "Unggahan Kata/Karakter 3.000-15.000",
+      "Unggahan lebih besar",
+      "Ukuran File 15 MB",
+      "Penyimpanan 50 riwayat",
     ],
+    tierDetails: {
+      plus: {
+        desc: "Menulis ulang teks dengan mode dan tingkat perubahan yang lebih lengkap.",
+        capabilities: [
+          "Penggunaan lebih besar",
+          "Pilihan mode parafrase",
+          "Pilihan tingkat perubahan",
+          "Unggahan Kata/Karakter 3.000-15.000",
+          "Unggahan lebih besar",
+          "Ukuran File 15 MB",
+          "Penyimpanan 50 riwayat",
+        ],
+      },
+      pro: {
+        desc: "Penggunaan lebih maksimal dengan mode dan tingkat perubahan yang lengkap.",
+        capabilities: [
+          "Penggunaan maksimum",
+          "Pilihan mode parafrase",
+          "Pilihan tingkat perubahan",
+          "Unggahan Kata/Karakter 5.000/40.000",
+          "Unggahan maksimum",
+          "Penyimpanan 100 riwayat",
+        ],
+      },
+    },
   },
 };
 
@@ -301,13 +337,13 @@ const PRICING_DATABASE: Record<
     },
     original_yearly: 948000,
     description: "Pendamping skripsi dari perencanaan, penyusunan, hingga revisi dosen.",
-    badges: ["Skripsian dari Awal", "Cek Progres tiap Bab"],
+    badges: ["Jatah Pemeriksaan Maksimal", "Fokus Jelang Sempro & Sidang"],
     tierCopy: {
       plus: {
-        badges: ["Skripsian dari Awal", "Cek Progres tiap Bab"],
+        badges: ["Jatah Pemeriksaan Maksimal", "Fokus Jelang Sempro & Sidang"],
       },
       pro: {
-        badges: ["Kuota Lebih Besar", "Selesaikan Lebih Cepat"],
+        badges: ["Mendapat Pengalaman Penuh", "Kejar Momen Sidang Lebih Cepat"],
       },
     },
     icon: "4d2e9.svg",
@@ -325,13 +361,13 @@ const PRICING_DATABASE: Record<
     },
     original_yearly: 828000,
     description: "Tingkatkan kualitas tulisan sesuai gaya, bahasa, dan tingkat perubahan.",
-    badges: ["Perubahan Mendalam", "Semua Mode Bahasa"],
+    badges: ["Parafrase Teks Lebih Maksimal", "Mode dan Tingkat Perubahan Lengkap"],
     tierCopy: {
       plus: {
-        badges: ["Perubahan Mendalam", "Semua Mode Bahasa"],
+        badges: ["Parafrase Teks Lebih Maksimal", "Mode dan Tingkat Perubahan Lengkap"],
       },
       pro: {
-        badges: ["Kuota Lebih Besar", "Kapasitas Tinggi"],
+        badges: ["Parafrase Teks Lebih Panjang", "Mode dan Tingkat Perubahan Lengkap"],
       },
     },
     icon: "377ce.svg",
@@ -4379,7 +4415,8 @@ export default function UpgradePage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Pilih satu atau kombinasikan beberapa fitur sesuai kebutuhan akademik Anda.
+                Pilih satu atau kombinasikan beberapa fitur sesuai{" "}
+                <span className="whitespace-nowrap">kebutuhan akademik Anda.</span>
               </p>
             </div>
 
