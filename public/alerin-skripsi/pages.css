@@ -13300,13 +13300,27 @@ body.dark-mode .btn-peta-action-subtle,
   .chat-fab {
     width: 46px !important;
     height: 46px !important;
-    border-radius: 23px !important;
-    background: #186DD8 !important;
-    box-shadow: 0px 5px 22px rgba(52, 124, 234, 0.19) !important;
-    outline: 3px white solid !important;
-    outline-offset: -3px !important;
+    border-radius: 50% !important;
+    border: 2.5px solid transparent !important;
+    background:
+      linear-gradient(#ffffff, #ffffff) padding-box,
+      linear-gradient(135deg, #c9ecff 0%, #cde3ff 48%, #b1c8fc 100%) border-box !important;
+    color: #1d4ed8 !important;
+    padding: 0 !important;
+    outline: none !important;
+    box-shadow: 0 6px 20px rgba(24, 109, 216, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
     right: 16px !important;
     bottom: 18px !important;
+  }
+  .chat-fab-logo {
+    width: 21px !important;
+    height: 21px !important;
+  }
+  body.dark .chat-fab {
+    background:
+      linear-gradient(#132033, #132033) padding-box,
+      linear-gradient(135deg, rgba(125, 211, 252, 0.55) 0%, rgba(147, 197, 253, 0.65) 100%) border-box !important;
+    color: #93c5fd !important;
   }
 
   /* Dark Mode Overrides for Mobile Beranda */
@@ -17733,4 +17747,10 @@ body.dark .bd-illus-dot {
 body.dark .bd-illus-dot.is-done,
 body.dark .bd-illus-dot.is-ring {
   background: #3b82f6;
+}
+body.dark .chat-fab {
+  background:
+    linear-gradient(#132033, #132033) padding-box,
+    linear-gradient(135deg, rgba(125, 211, 252, 0.55) 0%, rgba(147, 197, 253, 0.65) 100%) border-box;
+  color: #93c5fd;
 }
