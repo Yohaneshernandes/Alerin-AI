@@ -4701,35 +4701,35 @@ body.dark span[class*="star"] {
 /* --- Mobile Header (max-width: 768px) --- */
 @media (max-width: 768px) {
   .topbar {
-    height: 68px !important;
-    min-height: 68px !important;
+    height: 58px !important;
+    min-height: 58px !important;
     padding: 0 16px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     flex-wrap: nowrap !important;
-    background: rgba(255, 255, 255, 0.93) !important;
-    border-bottom: 1px solid #DCE4EF !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.6) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
     box-sizing: border-box !important;
     z-index: 30 !important;
   }
 
   .mobile-menu {
     display: inline-flex !important;
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    min-height: 42px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    border: 1px solid #DCE4EF !important;
-    border-radius: 12px !important;
-    box-shadow: 0px 1.375px 2.75px rgba(25, 55, 86, 0.05) !important;
+    background: rgba(255, 255, 255, 0.75) !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #475569 !important;
+    color: #1E293B !important;
     flex-shrink: 0 !important;
     cursor: pointer !important;
     transition: all 0.15s ease !important;
@@ -4739,11 +4739,11 @@ body.dark span[class*="star"] {
     border-color: #cbd5e1 !important;
   }
   .mobile-menu .ico {
-    width: 20px !important;
-    height: 20px !important;
-    stroke: #475569 !important;
-    color: #475569 !important;
-    stroke-width: 2 !important;
+    width: 19px !important;
+    height: 19px !important;
+    stroke: #1E293B !important;
+    color: #1E293B !important;
+    stroke-width: 2.1 !important;
     display: block !important;
   }
 
@@ -4755,9 +4755,9 @@ body.dark span[class*="star"] {
     margin-left: auto !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 10px !important;
+    gap: 8px !important;
     flex-shrink: 0 !important;
-    height: 42px !important;
+    height: 38px !important;
   }
 
   .header-divider {
@@ -4810,18 +4810,18 @@ body.dark span[class*="star"] {
     object-fit: contain !important;
   }
 
-  /* Button 2: Notification Bell (Square icon-only button with blue dot) */
+  /* Button 2: Notification Bell (Circular icon-only button matched to Alerin Chat Mobile) */
   .notification-button {
     order: 2 !important;
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    min-height: 42px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    border: 1px solid #DCE4EF !important;
-    border-radius: 12px !important;
-    box-shadow: 0px 1.375px 2.75px rgba(25, 55, 86, 0.05) !important;
+    background: rgba(255, 255, 255, 0.75) !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4842,30 +4842,30 @@ body.dark span[class*="star"] {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 22px !important;
-    height: 22px !important;
+    width: 18px !important;
+    height: 18px !important;
   }
   .notification-button .ico {
-    width: 20px !important;
-    height: 20px !important;
-    stroke: #334155 !important;
-    color: #334155 !important;
-    stroke-width: 1.8 !important;
+    width: 17px !important;
+    height: 17px !important;
+    stroke: #1E293B !important;
+    color: #1E293B !important;
+    stroke-width: 1.9 !important;
     display: block !important;
   }
   .notification-button .notif-dot {
     position: absolute !important;
     top: -1px !important;
-    right: 0px !important;
-    width: 7.5px !important;
-    height: 7.5px !important;
-    background: #186DD8 !important;
-    border-radius: 50% !important;
-    box-shadow: 0 0 0 1.5px #ffffff !important;
+    right: -1px !important;
+    width: 8px !important;
+    height: 8px !important;
+    background: #EF4444 !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 0 0 2px #ffffff !important;
     display: block !important;
   }
 
-  /* Button 3: Profile Avatar (Circular button) */
+  /* Button 3: Profile Avatar (Circular button matched to Alerin Chat Mobile) */
   .profile-button {
     order: 3 !important;
     background: transparent !important;
@@ -4885,21 +4885,21 @@ body.dark span[class*="star"] {
     display: none !important;
   }
   .profile-button .avatar {
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    min-height: 42px !important;
-    border-radius: 50% !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    border-radius: 9999px !important;
     background: #CADDFD !important;
     color: #1D4ED8 !important;
-    font-size: 16px !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     line-height: 1 !important;
     border: none !important;
-    box-shadow: none !important;
+    box-shadow: 0 0 0 1px rgba(226, 232, 240, 0.9) !important;
     transition: opacity 0.15s ease !important;
     overflow: hidden !important;
     padding: 0 !important;
@@ -4966,6 +4966,9 @@ body.dark .profile-sub {
 body.dark .profile-button .avatar {
   background: #CADDFD !important;
   color: #73AFFF !important;
+}
+body.dark .notification-button .notif-dot {
+  box-shadow: 0 0 0 2px #182538 !important;
 }
 body.dark .back-icon-circle {
   background: #20354F !important;
