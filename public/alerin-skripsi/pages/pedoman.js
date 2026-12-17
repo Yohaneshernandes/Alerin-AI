@@ -27,6 +27,29 @@ function showPedomanUploadModal(status) {
   modal(title, body, '', 'pdm-status-modal');
 }
 
+function pdmDeleteFileConfirmModal(id) {
+  const f = (S.files || []).find(x => x.id === id);
+  if (!f) return;
+  const ext = (f.name.split('.').pop() || 'PDF').toUpperCase();
+  const body = `
+    <div class="pdm-del-confirm-body">
+      <div class="pdm-del-file-chip">
+        <span class="pdm-uploaded-file-ico" aria-hidden="true">${I('file')}</span>
+        <div class="pdm-del-file-meta">
+          <strong>${e(f.name)}</strong>
+          <span>${e(ext)} • ${e(fileSize(f.size))}</span>
+        </div>
+      </div>
+      <p class="pdm-del-confirm-desc">Apakah kamu yakin ingin menghapus file pedoman kampus ini? Acuan pedoman yang sedang digunakan akan dihapus dan tindakan ini tidak dapat dibatalkan.</p>
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="pdm-del-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" class="pdm-del-btn-confirm" data-action="pdm-file-del-exec:${e(f.id)}">Hapus</button>
+  `;
+  modal('Hapus File?', body, foot, 'pdm-del-modal');
+}
+
 function pedomanPage() {
   const pedomanFiles = S.files.filter(f => f.context === 'pedoman');
   const activeFile = pedomanFiles.at(-1) || null;
@@ -70,7 +93,7 @@ function pedomanPage() {
                   <span class="pdm-uploaded-file-ico" aria-hidden="true">${I('file')}</span>
                   <strong class="pdm-uploaded-name">${e(activeFile.name)}</strong>
                 </div>
-                <button type="button" class="pdm-del-btn" data-action="file-del:${e(activeFile.id)}">Hapus</button>
+                <button type="button" class="pdm-del-btn" data-action="pdm-file-del-confirm:${e(activeFile.id)}">Hapus</button>
               </div>
 
               <p class="pdm-uploaded-desc">
@@ -140,4 +163,24 @@ function pedomanPage() {
       </div>
     </div>
   `;
+}
+
+if (typeof ACTIONS !== 'undefined') {
+  Object.assign(ACTIONS, {
+    'pdm-file-del-confirm': arg => {
+      pdmDeleteFileConfirmModal(arg);
+    },
+    'pdm-file-del-exec': arg => {
+      const f = (S.files || []).find(x => x.id === arg);
+      if (!f) {
+        closeModal(true);
+        return;
+      }
+      S.files = (S.files || []).filter(x => x.id !== arg);
+      persist();
+      closeModal(true);
+      refreshFileLists(f.context);
+      toast('File pedoman kampus berhasil dihapus.');
+    },
+  });
 }
