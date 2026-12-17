@@ -244,8 +244,8 @@ function periksaPage() {
               <div class="pk-select-wrap-v2">
                 <select id="periksa-output" data-periksa="outputFormat" class="pk-select-v2 pk-dt-output-select">
                   <option value="txt" ${outFmt === 'txt' ? 'selected' : ''}>Catatan hasil saja (.TXT)</option>
-                  <option value="docx" ${outFmt === 'docx' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.docx)</option>
-                  <option value="pdf" ${outFmt === 'pdf' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.pdf)</option>
+                  <option value="docx" ${outFmt === 'docx' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.DOCX)</option>
+                  <option value="pdf" ${outFmt === 'pdf' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.PDF)</option>
                 </select>
                 <div class="pk-select-arrow-v2">${I('down')}</div>
               </div>
