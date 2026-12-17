@@ -15782,19 +15782,21 @@ body.dark-mode .btn-peta-action-subtle,
   .pk-page-head-v2 {
     align-items: center !important;
     text-align: center !important;
-    padding-top: 6px !important;
-    margin-bottom: 2px !important;
+    padding-top: 8px !important;
+    margin-bottom: 4px !important;
+    gap: 6px !important;
   }
   .pk-page-title-v2 {
-    font-size: 22px !important;
-    line-height: 28px !important;
+    font-size: 30px !important;
+    font-weight: 700 !important;
+    line-height: 36px !important;
     text-align: center !important;
   }
   .pk-page-desc-v2 {
-    font-size: 12.5px !important;
-    line-height: 18px !important;
+    font-size: 13px !important;
+    line-height: 19px !important;
     text-align: center !important;
-    max-width: 260px !important;
+    max-width: 320px !important;
     margin: 0 auto !important;
   }
   .pk-card-v2 {
