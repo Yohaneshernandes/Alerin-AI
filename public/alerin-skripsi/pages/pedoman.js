@@ -120,7 +120,11 @@ function pedomanPage() {
           }
 
           <p class="pdm-note">
-            Berkas yang sudah diupload dapat dibuka kembali di fitur Data Penggunaan. Jika ingin diperbarui, hapus dulu berkas yang lama.
+            ${
+              hasFiles
+                ? 'Hanya 1 pedoman kampus saja yang bisa diupload. Jika kamu ingin mengganti dengan yang baru, gunakan tombol Update Pedoman Kampus.'
+                : 'Berkas yang sudah diupload dapat dibuka kembali di fitur Data Penggunaan. Jika ingin diperbarui, hapus dulu berkas yang lama.'
+            }
           </p>
         </section>
 
