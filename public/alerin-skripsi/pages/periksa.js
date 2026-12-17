@@ -503,32 +503,43 @@ async function runPeriksa() {
   }
 }
 
+function formatPkHistoryDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '-';
+  const datePart = d.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  });
+  const timePart = d
+    .toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Jakarta',
+    })
+    .replace(':', '.');
+  return `${datePart} • ${timePart} WIB`;
+}
+
 function periksaHistoryModal() {
   const list = S.reviews || [];
-  const activeId = latestReview()?.id || '';
+  const docSvg =
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
   const body = list.length
     ? `<div class="pk-history-list">${list
         .map(r => {
-          const isCurrent = r.id === activeId;
-          const findingsCount = (r.findings || []).length;
-          const strengthsCount = (r.strengths || []).filter(([j]) => j !== 'Subbagian sudah terbaca').length;
           return `
-            <div class="pk-history-item${isCurrent ? ' is-current' : ''}">
-              <div class="pk-history-top">
-                <span class="pill blue">${e(r.scope || 'Periksa Skripsi')}</span>
-                ${isCurrent ? '<span class="pill green">Terakhir dibuka</span>' : ''}
+            <div class="pk-history-row">
+              <div class="pk-history-left">
+                <span class="pk-history-ico-circle" aria-hidden="true">${docSvg}</span>
+                <div class="pk-history-copy">
+                  <div class="pk-history-title">${e(r.scope || r.title || 'Periksa Skripsi')}</div>
+                  <div class="pk-history-meta">${e(formatPkHistoryDate(r.date))}</div>
+                </div>
               </div>
-              <div class="pk-history-title">${e(r.title || 'Tanpa judul penelitian')}</div>
-              <div class="pk-history-meta">
-                <span>${e(localTime(r.date))} WIB</span>
-                <span>·</span>
-                <span>${findingsCount} temuan</span>
-                <span>·</span>
-                <span>${strengthsCount} poin kuat</span>
-              </div>
-              <div class="pk-history-actions">
-                <button type="button" class="btn primary small" data-action="open-review-item:${e(r.id)}">Buka Hasil</button>
-              </div>
+              <button type="button" class="btn primary pk-history-open-btn" data-action="open-review-item:${e(r.id)}">Buka Hasil</button>
             </div>
           `;
         })
@@ -536,10 +547,15 @@ function periksaHistoryModal() {
     : `<div class="pk-history-empty">
         <div class="pk-history-empty-ico">${I('history')}</div>
         <strong>Belum ada riwayat pemeriksaan</strong>
-        <p>Jalankan <strong>Periksa Sekarang</strong> untuk menyimpan dan melihat riwayat pemeriksaan skripsimu di sini.</p>
+        <p>Jalankan <strong>Periksa &amp; Perbaiki</strong> untuk menyimpan dan melihat riwayat pemeriksaan skripsimu di sini.</p>
       </div>`;
 
-  modal('Riwayat Periksa Skripsi', body, B('Tutup', 'close-modal', 'soft'), true);
+  modal(
+    'Riwayat Periksa & Revisi Skripsi',
+    body,
+    '<button type="button" class="pk-history-close-btn" data-action="close-modal">Tutup</button>',
+    'pk-history-modal',
+  );
 }
 
 function pkDeleteFileConfirmModal(id) {
