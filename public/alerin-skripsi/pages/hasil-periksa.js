@@ -83,11 +83,10 @@ function hasilPeriksaPage() {
       pageEmpty('Belum ada hasil pemeriksaan', 'Pilih bab atau unggah naskah yang ingin diperiksa.', 'nav:periksa', 'Periksa Skripsi')
     );
 
-  const file = hpFileMeta(r);
-  const leftItems = HP_V2_ITEMS.map(
+  const rowsHtml = HP_V2_ITEMS.map(
     (item, idx) => `
-      <div class="hp-v2-item">
-        <div class="hp-v2-item-head">
+      <div class="hp-v2-row">
+        <div class="hp-v2-row-left">
           <span class="hp-v2-num" aria-hidden="true">${idx + 1}</span>
           <h3 class="hp-v2-item-title">${e(item.title)}</h3>
         </div>
@@ -98,25 +97,7 @@ function hasilPeriksaPage() {
     `,
   ).join('');
 
-  const rightItems = HP_V2_ITEMS.map(
-    (item, idx) => `
-      <div class="hp-v2-item">
-        <div class="hp-v2-item-head hp-v2-item-head-between">
-          <div class="hp-v2-item-head-left">
-            <span class="hp-v2-num" aria-hidden="true">${idx + 1}</span>
-            <h3 class="hp-v2-item-title">${e(item.title)}</h3>
-          </div>
-          <button type="button" class="hp-v2-copy-btn" data-action="hp-copy-item:${e(item.id)}">
-            ${I('copy')}
-            <span>Salin</span>
-          </button>
-        </div>
-        <div class="hp-v2-revision-box">
-          ${item.revision.map(p => `<p>${e(p)}</p>`).join('')}
-        </div>
-      </div>
-    `,
-  ).join('');
+  const syncIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>`;
 
   return `
     <div class="pk-page-v2 hp-v2-page">
@@ -125,30 +106,20 @@ function hasilPeriksaPage() {
         <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan <br class="pk-mb-only">perbaikan untuk skripsimu.</p>
       </div>
 
-      <div class="hp-v2-grid">
-        <section class="card hp-v2-card" aria-labelledby="hp-heading-review">
-          <h2 id="hp-heading-review" class="hp-v2-card-title">Hasil Pemeriksaan</h2>
-          <div class="hp-v2-list">${leftItems}</div>
-        </section>
+      <section class="card hp-v2-card" aria-labelledby="hp-heading-review">
+        <h2 id="hp-heading-review" class="hp-v2-card-title">Hasil Pemeriksaan</h2>
+        <div class="hp-v2-list">${rowsHtml}</div>
+      </section>
 
-        <section class="card hp-v2-card" aria-labelledby="hp-heading-revision">
-          <h2 id="hp-heading-revision" class="hp-v2-card-title">Hasil Perbaikan</h2>
-          <div class="hp-v2-list">${rightItems}</div>
-        </section>
-      </div>
-
-      <section class="card hp-v2-file-card" aria-label="Unduh file hasil perbaikan">
-        <div class="hp-v2-file-left">
-          <span class="hp-v2-file-badge" aria-hidden="true">${I('file')}</span>
-          <div class="hp-v2-file-meta">
-            <strong class="hp-v2-file-title">File hasil perbaikan</strong>
-            <span class="hp-v2-file-sub">${e(file.filename)} &bull; ${e(file.label)} &bull; ${e(file.size)}</span>
+      <section class="card hp-v2-sync-card" aria-label="Sinkronisasi Progres Aktif">
+        <div class="hp-v2-sync-copy">
+          <div class="hp-v2-sync-title-row">
+            <span class="hp-v2-sync-ico" aria-hidden="true">${syncIconSvg}</span>
+            <h3 class="hp-v2-sync-title">Sinkronisasi Progres Aktif</h3>
           </div>
+          <p class="hp-v2-sync-desc">Alerin mendeteksi jika kamu mengirimkan draf (menunjukkan bab yang terbaca), <br class="pk-dt-only">bawa <strong>Hasil Pemeriksaan</strong> ke progres aktif dan lihat analisis mendetailnya.</p>
         </div>
-        <button type="button" class="btn primary hp-v2-download-btn" data-action="hp-download-file">
-          ${I('download')}
-          <span>Unduh file hasil perbaikan</span>
-        </button>
+        <button type="button" class="btn primary hp-v2-sync-btn" data-action="hp-send-to-progres">Kirim ke Progres Aktif</button>
       </section>
     </div>
   `;
@@ -196,6 +167,47 @@ function addFindingToProgress(fid) {
 Object.assign(ACTIONS, {
   'finding-add': arg => {
     addFindingToProgress(arg);
+  },
+  'hp-send-to-progres': () => {
+    const r = latestReview();
+    if (!r) {
+      go('progres');
+      return;
+    }
+    const unlinked = (r.findings || []).filter(f => !f.taskId);
+    if (unlinked.length) {
+      unlinked.forEach(f => {
+        let t = S.tasks.find(x => x.part === f.part && x.status !== 'deferred');
+        if (t) {
+          if (t.status === 'done') {
+            t.status = 'todo';
+            t.reopenReason = 'Temuan pemeriksaan baru';
+            t.completedAt = null;
+          }
+        } else {
+          t =
+            PARTS[f.part] && !S.tasks.some(x => x.part === f.part)
+              ? partTask(f.part, { title: 'Perbaiki: ' + f.title, source: 'periksa', reason: f.why, doing: f.fix })
+              : plainTask({
+                  title: 'Perbaiki: ' + f.title,
+                  part: f.part,
+                  phase: partPhase(f.part),
+                  source: 'periksa',
+                  reason: f.why,
+                  doing: f.fix,
+                  deliverable: 'Bagian yang sudah kamu perbaiki sendiri.',
+                });
+        }
+        (t.findingIds ??= []).includes(f.id) || t.findingIds.push(f.id);
+        f.taskId = t.id;
+      });
+      record('Hasil pemeriksaan dikirim ke Progres Aktif', r.scope || 'Periksa Skripsi');
+      reorderTasks(true, 'Ada temuan pemeriksaan baru');
+      fillSlots();
+      persist();
+    }
+    go('progres');
+    toast(unlinked.length ? 'Hasil pemeriksaan dikirim ke Progres Aktif.' : 'Membuka Progres Aktif.');
   },
   'hp-copy-item': arg => {
     const item = HP_V2_ITEMS.find(x => x.id === arg);
