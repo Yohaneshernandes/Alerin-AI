@@ -1619,6 +1619,100 @@ body.dark .pz-footnote {
   margin: 0;
 }
 
+/* Modal Upload Berhasil / Gagal (Pedoman Kampus) */
+.modal.pdm-status-modal {
+  max-width: 440px !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  border-radius: 20px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important;
+  overflow: hidden !important;
+}
+.modal.pdm-status-modal .modal-head {
+  display: none !important;
+}
+.modal.pdm-status-modal .modal-body {
+  padding: 32px 28px 28px !important;
+  background: #ffffff !important;
+}
+.pdm-status-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.pdm-status-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdm-status-ico.is-success {
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+}
+.pdm-status-ico.is-success .ico {
+  width: 24px;
+  height: 24px;
+  color: #10B981;
+  stroke: #10B981;
+  stroke-width: 2.4;
+}
+.pdm-status-ico.is-error {
+  background: #FEE2E2;
+  border: 1px solid #FECACA;
+}
+.pdm-status-ico.is-error .ico {
+  width: 22px;
+  height: 22px;
+  color: #EF4444;
+  stroke: #EF4444;
+  stroke-width: 2.4;
+}
+.pdm-status-title {
+  margin: 16px 0 8px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  line-height: 26px !important;
+  color: #0F172A !important;
+}
+.pdm-status-desc {
+  margin: 0 !important;
+  max-width: 375px;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 22px !important;
+  color: #475569 !important;
+}
+.pdm-status-desc strong {
+  color: #0F172A;
+  font-weight: 700;
+}
+.pdm-status-btn {
+  margin-top: 22px;
+  min-width: 120px;
+  padding: 11px 28px;
+  border: 0;
+  border-radius: 12px;
+  background: #186DD8;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(24, 109, 216, 0.22);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.pdm-status-btn:hover {
+  background: #125AB5;
+}
+
 .pdm-upload-zone {
   align-self: stretch;
   min-height: 184px;
@@ -2042,6 +2136,32 @@ body.dark .pz-footnote {
     padding: 12px 18px;
     font-size: 13px;
   }
+  .modal.pdm-status-modal {
+    max-width: calc(100vw - 32px) !important;
+    border-radius: 18px !important;
+  }
+  .modal.pdm-status-modal .modal-body {
+    padding: 26px 20px 22px !important;
+  }
+  .pdm-status-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+  .pdm-status-title {
+    margin: 14px 0 6px !important;
+    font-size: 17.5px !important;
+    line-height: 24px !important;
+  }
+  .pdm-status-desc {
+    font-size: 13.5px !important;
+    line-height: 21px !important;
+  }
+  .pdm-status-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 11px 20px;
+  }
 }
 
 /* Dark Mode */
@@ -2150,6 +2270,32 @@ body.dark .pdm-cta-btn {
   background: #186DD8;
 }
 body.dark .pdm-cta-btn:hover {
+  background: #125AB5;
+}
+body.dark .modal.pdm-status-modal,
+body.dark .modal.pdm-status-modal .modal-body {
+  background: #182538 !important;
+  border-color: #34465d !important;
+}
+body.dark .pdm-status-title,
+body.dark .pdm-status-desc strong {
+  color: #f1f5f9 !important;
+}
+body.dark .pdm-status-desc {
+  color: #cbd5e1 !important;
+}
+body.dark .pdm-status-ico.is-success {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+body.dark .pdm-status-ico.is-error {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+body.dark .pdm-status-btn {
+  background: #186DD8;
+}
+body.dark .pdm-status-btn:hover {
   background: #125AB5;
 }
 

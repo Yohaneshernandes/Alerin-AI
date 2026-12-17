@@ -8,6 +8,25 @@ function pedomanRelativeTime(iso) {
   return `Terakhir diperbarui ${localTime(iso)}`;
 }
 
+function showPedomanUploadModal(status) {
+  const isSuccess = status === 'success';
+  const title = isSuccess ? 'Upload Berhasil' : 'Upload Gagal';
+  const desc = isSuccess
+    ? 'Pedoman Kampus Berhasil Diupload, Jika Ingin Mengubahnya, Klik <strong>Update Pedoman Kampus</strong>.'
+    : 'File yang kamu kirimkan mungkin tidak terbaca sebagian atau tidak sesuai dengan format seharusnya. Coba <strong>upload ulang</strong>, ya..';
+  const icon = isSuccess ? I('check') : I('close');
+
+  const body = `
+    <div class="pdm-status-wrap">
+      <div class="pdm-status-ico ${isSuccess ? 'is-success' : 'is-error'}" aria-hidden="true">${icon}</div>
+      <h2 id="modal-title" class="pdm-status-title">${e(title)}</h2>
+      <p class="pdm-status-desc">${desc}</p>
+      <button type="button" class="pdm-status-btn" data-action="close-modal">Mengerti</button>
+    </div>
+  `;
+  modal(title, body, '', 'pdm-status-modal');
+}
+
 function pedomanPage() {
   const pedomanFiles = S.files.filter(f => f.context === 'pedoman');
   const activeFile = pedomanFiles.at(-1) || null;

@@ -171,12 +171,16 @@ async function uploadFiles(files, context) {
   let count = 0;
   uploadMessage(context, '');
   if (all.length > 10) {
+    if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {
+      showPedomanUploadModal('error');
+      return;
+    }
     uploadMessage(context, 'Maksimal 10 berkas dalam satu kali unggah.');
     return;
   }
   for (const file of all) {
     const ext = file.name.split('.').pop().toLowerCase();
-    let mb = limit().mb;
+    let mb = context === 'pedoman' ? 30 : limit().mb;
     if (['jpg', 'jpeg', 'png'].includes(ext)) mb = { Gratis: 2, Plus: 5, Pro: 10 }[S.plan];
     if (['mp3', 'm4a'].includes(ext)) mb = { Gratis: 10, Plus: 15, Pro: 30 }[S.plan];
     if (!ok.includes(ext)) {
@@ -194,7 +198,7 @@ async function uploadFiles(files, context) {
       h = Math.imul(h, 16777619);
     }
     const hash = file.size + ':' + (h >>> 0).toString(16);
-    if (S.files.some(f => f.context === context && f.hash === hash)) {
+    if (context !== 'pedoman' && S.files.some(f => f.context === context && f.hash === hash)) {
       errors.push(`${file.name}: berkas yang sama sudah ada di daftar.`);
       continue;
     }
@@ -222,7 +226,17 @@ async function uploadFiles(files, context) {
     record('Berkas ditambahkan', `${count} berkas`);
     persist();
     refreshFileLists(context);
+    if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {
+      showPedomanUploadModal('success');
+      return;
+    }
     toast(count === 1 ? 'Berkas ditambahkan.' : `${count} berkas ditambahkan.`);
   }
-  if (errors.length) uploadMessage(context, 'Ups! ' + errors.join(' '));
+  if (errors.length) {
+    if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {
+      showPedomanUploadModal('error');
+      return;
+    }
+    uploadMessage(context, 'Ups! ' + errors.join(' '));
+  }
 }
