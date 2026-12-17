@@ -10875,7 +10875,20 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .pk-text-field-wrap .pk-counter-v2 {
   font-size: 12px !important;
   font-weight: 500 !important;
+  line-height: 16.5px !important;
   color: #94A3B8 !important;
+}
+
+@media (min-width: 761px) {
+  .pk-text-field-wrap .pk-dt-opt {
+    font-family: Inter, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 16.5px !important;
+    color: #94A3B8 !important;
+    letter-spacing: 0 !important;
+    margin-left: 2px;
+  }
 }
 
 #periksa-text.pk-textarea-v2 {
