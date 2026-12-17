@@ -185,8 +185,14 @@ function periksaPage() {
           <div class="pk-section-v2 pk-section-materials">
             <div class="field pk-field-v2 pk-text-field-wrap">
               <div class="pk-label-row-v2">
-                <div class="pk-label-left-v2">
-                  <label for="periksa-text" class="pk-label-v2"><span class="pk-dt-only">Tambahkan teks untuk bahan pemeriksaan</span><span class="pk-mb-only">Catatan Pemeriksaan</span> <span class="pk-dt-opt">(Opsional)</span></label>
+                <div class="pk-label-left-v2 pk-text-label-left">
+                  <label for="periksa-text" class="pk-label-v2"><span class="pk-dt-only">Tambahkan teks untuk bahan pemeriksaan</span><span class="pk-mb-only">Catatan Pemeriksaan <span class="pk-dt-opt">(Opsional)</span></span></label>
+                  <span class="pk-info-tip-wrap pk-dt-only">
+                    <button type="button" class="pk-dt-info-btn pk-info-tip-btn" aria-label="Informasi pengisian teks bahan pemeriksaan" aria-describedby="pk-text-tooltip">
+                      ${I('info')}
+                    </button>
+                    <span id="pk-text-tooltip" class="pk-info-popover" role="tooltip">Wajib diisi jika kamu tidak melampirkan file untuk diperiksa.</span>
+                  </span>
                 </div>
                 <span class="pk-counter-v2 pk-dt-only" data-count="periksa-text" data-format="id">${textLength.toLocaleString('id-ID')}/20.000</span>
               </div>
