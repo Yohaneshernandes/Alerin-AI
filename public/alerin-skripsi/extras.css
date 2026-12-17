@@ -4427,12 +4427,9 @@ body.dark span[class*="star"] {
     padding-right: 340px !important;
   }
 
-  .pk-page-head-v2 {
-    padding-right: 455px !important;
-  }
-
+  .pk-page-head-v2,
   .pk-page-head-v2.hp-v2-head {
-    padding-right: 540px !important;
+    padding-right: 455px !important;
   }
 
   .profile-menu {
@@ -4452,6 +4449,40 @@ body.dark span[class*="star"] {
     border-radius: 9999px !important;
     border: 1px solid #E2E8F0 !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .topbar .topbar-back-btn {
+    pointer-events: auto !important;
+    margin-right: 0 !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 24px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    color: #1E293B !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 18px !important;
+    transition: all 0.15s ease !important;
+  }
+  .topbar .topbar-back-btn:hover {
+    background: #F8FAFC !important;
+    border-color: #CBD5E1 !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12), 0 2px 4px rgba(15, 23, 42, 0.06) !important;
+  }
+  .topbar .topbar-back-btn .ico {
+    width: 18px !important;
+    height: 18px !important;
+    stroke: #1E293B !important;
+    color: #1E293B !important;
+    stroke-width: 1.8 !important;
+    display: block !important;
   }
 
   .header-actions {
@@ -4958,13 +4989,15 @@ body.dark .topbar {
 }
 body.dark .mobile-menu,
 body.dark .qc14-back-home,
-body.dark .notification-button {
+body.dark .notification-button,
+body.dark .topbar .topbar-back-btn {
   background: #182538 !important;
   border-color: #34465D !important;
   color: #E4EBF5 !important;
 }
 body.dark .mobile-menu .ico,
 body.dark .notification-button .ico,
+body.dark .topbar .topbar-back-btn .ico,
 body.dark .qc14-back-text,
 body.dark .notif-text {
   color: #E4EBF5 !important;

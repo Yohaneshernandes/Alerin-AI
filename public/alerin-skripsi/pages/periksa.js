@@ -657,6 +657,23 @@ Object.assign(ACTIONS, {
   'run-periksa': async () => {
     await runPeriksa();
   },
+  'periksa-back-fresh': () => {
+    stopPkAudio();
+    S.periksa = {
+      mode: 'bab',
+      chapter: '1',
+      part: '',
+      prep: 'sempro',
+      text: '',
+      focus: '',
+      title: S.title || '',
+      outputFormat: 'txt',
+      scopeV: 3,
+    };
+    S.files = (S.files || []).filter(f => f.context !== 'periksa');
+    persist();
+    go('periksa');
+  },
   'periksa-ulang': () => {
     const r = latestReview(),
       p = periksaScope();
