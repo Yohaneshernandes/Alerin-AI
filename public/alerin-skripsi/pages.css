@@ -9783,7 +9783,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
      DRAWER SIDEBAR (Gambar 1)
      ---------------------------------------------------- */
   .sidebar-scrim {
-    display: none;
+    display: block !important;
     position: fixed !important;
     inset: 0 !important;
     z-index: 99 !important;
@@ -9792,9 +9792,16 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     backdrop-filter: blur(2px) !important;
     -webkit-backdrop-filter: blur(2px) !important;
     touch-action: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 0.26s ease, visibility 0s linear 0.26s !important;
   }
   body.sidebar-open .sidebar-scrim {
-    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: opacity 0.28s ease, visibility 0s linear 0s !important;
   }
 
   .sidebar,
@@ -9816,14 +9823,20 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     flex-direction: column !important;
     overflow-y: auto !important;
     box-sizing: border-box !important;
-    transform: translateX(-105%) !important;
-    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
-    visibility: visible !important;
+    transform: translateX(-100%) !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    will-change: transform !important;
+    transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.26s, box-shadow 0.26s ease !important;
   }
 
-  body.sidebar-open .sidebar {
+  body.sidebar-open .sidebar,
+  body.collapsed.sidebar-open .sidebar {
     transform: translateX(0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
     box-shadow: 0px 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s, box-shadow 0.28s ease !important;
   }
 
   /* Brand inside Drawer (matched to Alerin Chat Mobile) */
@@ -14121,9 +14134,9 @@ body.dark-mode .btn-peta-action-subtle,
     --sidebar: 0px !important;
   }
   body:not(.sidebar-open) .sidebar {
-    display: none !important;
     transform: translateX(-100%) !important;
-    width: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
   .app-body,
   body.collapsed .app-body,
