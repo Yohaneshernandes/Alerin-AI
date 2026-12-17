@@ -153,7 +153,7 @@ function periksaPage() {
 
             <div class="pk-dropdown-row-v2">
               <div class="field pk-field-v2">
-                <label for="periksa-chapter" class="pk-label-v2">Bagian Skripsi</label>
+                <label for="periksa-chapter" class="pk-label-v2">Bagian Utama</label>
                 <div class="pk-select-wrap-v2">
                   <select id="periksa-chapter" data-periksa="chapter" class="pk-select-v2">
                     ${chapterOpts()
@@ -205,7 +205,7 @@ function periksaPage() {
             <!-- Upload File -->
             <div class="pk-upload-block">
               <div class="pk-dt-upload-head">
-                <h2 class="pk-dt-upload-heading">Unggah File untuk Diperiksa Alerin</h2>
+                <h2 class="pk-dt-upload-heading">Tambahkan Catatan Pemeriksaan</h2>
               </div>
               <label class="upload-zone pk-upload-zone-v2" for="upload-periksa">
                 <span class="pk-dt-upload-inline pk-dt-only">
