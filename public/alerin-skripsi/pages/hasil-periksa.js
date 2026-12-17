@@ -111,13 +111,13 @@ function hasilPeriksaPage() {
         <div class="hp-v2-list">${rowsHtml}</div>
       </section>
 
-      <section class="card hp-v2-sync-card" aria-label="Sinkronisasi Progres Aktif">
+      <section class="card hp-v2-sync-card" aria-label="Lanjutkan Perbaikan di Progres Aktif">
         <div class="hp-v2-sync-copy">
           <div class="hp-v2-sync-title-row">
             <span class="hp-v2-sync-ico" aria-hidden="true">${syncIconSvg}</span>
-            <h3 class="hp-v2-sync-title">Sinkronisasi Progres Aktif</h3>
+            <h3 class="hp-v2-sync-title">Lanjutkan Perbaikan di Progres Aktif</h3>
           </div>
-          <p class="hp-v2-sync-desc">Alerin mendeteksi jika kamu mengirimkan draf (menunjukkan bab yang terbaca), <br class="pk-dt-only">bawa <strong>Hasil Pemeriksaan</strong> ke progres aktif dan lihat analisis mendetailnya.</p>
+          <p class="hp-v2-sync-desc">Temuan yang perlu diperbaiki akan ditambahkan sebagai pekerjaan di Progres Aktif. <br class="pk-dt-only">Buka pekerjaan tersebut untuk melihat bagian yang perlu diperbaiki dan mulai kerjakan.</p>
         </div>
         <button type="button" class="btn primary hp-v2-sync-btn" data-action="hp-send-to-progres">Kirim ke Progres Aktif</button>
       </section>
