@@ -685,11 +685,24 @@ Object.assign(ACTIONS, {
   'pk-output-info': () => {
     modal(
       'Bentuk Hasil Pemeriksaan',
-      `<div class="pk-output-info-body">
-        <p><strong>Catatan hasil saja (.TXT):</strong> Menampilkan ringkasan temuan dan catatan perbaikan beserta file catatan berformat .TXT.</p>
-        <p><strong>Catatan hasil dengan file perbaikan (.docx / .pdf):</strong> Menampilkan hasil pemeriksaan dan perbaikan beserta file naskah perbaikan (.docx atau .pdf).</p>
-      </div>`,
-      B('Mengerti', 'close-modal', 'primary'),
+      `<ul class="pk-output-info-list">
+        <li class="pk-output-info-item">
+          <span class="pk-output-info-dot" aria-hidden="true"></span>
+          <div class="pk-output-info-copy">
+            <strong>Catatan hasil saja (.TXT)</strong>
+            <p>Menampilkan ringkasan temuan dan catatan perbaikan beserta file catatan berformat .TXT.</p>
+          </div>
+        </li>
+        <li class="pk-output-info-item">
+          <span class="pk-output-info-dot" aria-hidden="true"></span>
+          <div class="pk-output-info-copy">
+            <strong>Catatan hasil dengan file perbaikan (.DOCX atau .PDF)</strong>
+            <p>Menampilkan hasil pemeriksaan dan perbaikan beserta file naskah perbaikan (.DOCX atau .PDF).</p>
+          </div>
+        </li>
+      </ul>`,
+      `<button type="button" class="btn primary pk-output-info-ok" data-action="close-modal">Mengerti</button>`,
+      'pk-output-info-modal',
     );
   },
   'pk-audio-toggle': async arg => {
