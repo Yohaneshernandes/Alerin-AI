@@ -139,8 +139,8 @@ function periksaPage() {
   return `
     <div class="pk-page-v2">
       <div class="pk-page-head-v2">
-        <h1 class="pk-page-title-v2">Periksa &amp; Revisi Skripsi</h1>
-        <p class="pk-page-desc-v2">Unggah naskahmu dan tambahkan arahan dosen jika ada.</p>
+        <h1 class="pk-page-title-v2">Periksa Skripsi</h1>
+        <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan perbaikan untuk skripsimu.</p>
       </div>
 
       <div class="pk-dt-layout">
