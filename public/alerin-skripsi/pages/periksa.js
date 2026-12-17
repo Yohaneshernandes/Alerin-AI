@@ -186,7 +186,7 @@ function periksaPage() {
             <div class="field pk-field-v2 pk-text-field-wrap">
               <div class="pk-label-row-v2">
                 <div class="pk-label-left-v2 pk-text-label-left">
-                  <label for="periksa-text" class="pk-label-v2">Tambahkan teks untuk bahan pemeriksaan</label>
+                  <label for="periksa-text" class="pk-label-v2">Tambahkan Catatan Pemeriksaan</label>
                   <span class="pk-info-tip-wrap">
                     <button type="button" class="pk-dt-info-btn pk-info-tip-btn" data-action="pk-text-info-toggle" aria-label="Informasi pengisian teks bahan pemeriksaan" aria-describedby="pk-text-tooltip" aria-expanded="false">
                       ${I('info')}
@@ -205,7 +205,7 @@ function periksaPage() {
             <!-- Upload File -->
             <div class="pk-upload-block">
               <div class="pk-dt-upload-head">
-                <h2 class="pk-dt-upload-heading">Tambahkan Catatan Pemeriksaan</h2>
+                <h2 class="pk-dt-upload-heading">Unggah File untuk Diperiksa Alerin</h2>
               </div>
               <label class="upload-zone pk-upload-zone-v2" for="upload-periksa">
                 <span class="pk-dt-upload-inline pk-dt-only">
