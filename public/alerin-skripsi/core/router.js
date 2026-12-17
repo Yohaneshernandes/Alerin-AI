@@ -16,7 +16,7 @@ const pageNames = {
   paket: 'Paket Alerin Skripsi',
   batasan: 'Batasan Alerin',
   'hasil-awal': 'Arah penelitian awal',
-  'hasil-periksa': 'Hasil pemeriksaan',
+  'hasil-periksa': 'Hasil Pemeriksaan',
   ditunda: 'Pekerjaan ditunda',
 };
 function go(r) {

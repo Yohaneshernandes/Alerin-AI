@@ -318,7 +318,27 @@ function notifsModal() {
 const ALERIN_CHAT_URL = 'https://alerin.id/';
 function chatPanel() {
   const judul = S.title ? `judul penelitianmu <strong>“${e(S.title)}”</strong>` : 'Judul penelitianmu belum dipilih';
-  return `<aside class="chat-panel chat-shortcut" aria-label="Pintasan Alerin Chat"><div class="chat-head"><img src="assets/alerin.svg" alt=""><div><strong>Alerin Chat</strong></div><button class="icon-btn" data-action="chat" aria-label="Tutup pintasan Alerin Chat">${I('close')}</button></div><div class="chat-shortcut-body"><p>Kamu sedang di fitur <strong>${e(pageNames[route] || 'Beranda')}</strong>, ${judul}. Ada yang dibingungkan? Diskusikan bersama Alerin Chat</p><a class="btn primary chat-shortcut-link" href="${ALERIN_CHAT_URL}" onclick="if(window.parent && window.parent !== window){window.parent.postMessage({type:'openAlerinChat'},'*');window.parent.postMessage('backToAlerin','*');event.preventDefault();}else{window.open('${ALERIN_CHAT_URL}','_blank');event.preventDefault();}" target="_blank" rel="noopener">${I('external')}Buka Alerin Chat</a></div></aside>`;
+  const bubbleSvg =
+    '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+  return `
+    <aside class="chat-panel chat-shortcut" aria-label="Pintasan Alerin Chat">
+      <div class="chat-head">
+        <img src="assets/alerin.svg" alt="Alerin">
+        <div class="chat-head-copy">
+          <strong>Alerin Chat</strong>
+          <span class="chat-head-status"><span class="chat-status-dot" aria-hidden="true"></span>Asisten AI</span>
+        </div>
+        <button type="button" class="icon-btn chat-close-btn" data-action="chat" aria-label="Tutup pintasan Alerin Chat">${I('close')}</button>
+      </div>
+      <div class="chat-shortcut-body">
+        <div class="chat-shortcut-copy">
+          <p>Kamu sedang di fitur <strong>${e(pageNames[route] || 'Beranda')}</strong>,<br>${judul}.</p>
+          <p>Ada yang dibingungkan? Diskusikan bersama <strong>Alerin Chat</strong>.</p>
+        </div>
+        <a class="btn primary chat-shortcut-link" href="${ALERIN_CHAT_URL}" onclick="if(window.parent && window.parent !== window){window.parent.postMessage({type:'openAlerinChat'},'*');window.parent.postMessage('backToAlerin','*');event.preventDefault();}else{window.open('${ALERIN_CHAT_URL}','_blank');event.preventDefault();}" target="_blank" rel="noopener">${bubbleSvg}<span>Buka Alerin Chat</span></a>
+      </div>
+    </aside>
+  `;
 }
 function ujiAction(k) {
   const sample = initialState(false);
