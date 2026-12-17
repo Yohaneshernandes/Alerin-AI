@@ -2158,10 +2158,10 @@ body.dark .pz-footnote {
   }
   .pdm-card-header {
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
   }
   .pdm-card-title {
-    font-size: 16px;
+    font-size: 16.5px;
     line-height: 22px;
   }
   .pdm-badge {
@@ -2169,9 +2169,22 @@ body.dark .pz-footnote {
     padding: 4px 10px;
   }
   .pdm-update-pill {
-    font-size: 11px;
-    padding: 5px 11px;
-    gap: 5px;
+    width: 100%;
+    justify-content: center;
+    padding: 10px 16px;
+    min-height: 42px;
+    border-radius: 12px;
+    background: #EFF6FF;
+    border: 1px solid #C7DDFA;
+    font-size: 13.5px;
+    font-weight: 550;
+    line-height: 18px;
+    gap: 8px;
+    box-sizing: border-box;
+  }
+  .pdm-update-pill .ico {
+    width: 16px;
+    height: 16px;
   }
   .pdm-uploaded-box {
     padding: 16px;
