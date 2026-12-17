@@ -35,10 +35,8 @@ function periksaScope() {
   if (p.part && !(PARTS[p.part] && /^\d+$/.test(p.chapter) && PARTS[p.part].chapter === +p.chapter)) p.part = '';
   return p;
 }
-const isPeriksaDesktop = () => typeof matchMedia === 'function' && matchMedia('(min-width: 761px)').matches;
 const DESKTOP_TEXT_PLACEHOLDER =
   'Misalnya, perjelas kesenjangan penelitian di bagian latar belakang, perbaiki sitasi, atau tambahkan catatan arahan dosen...';
-const MOBILE_TEXT_PLACEHOLDER = 'Tulis progres skripsimu di sini, jika tidak ada file yang diupload.';
 
 let pkAudioEl = null;
 let pkAudioId = '';
@@ -121,54 +119,27 @@ function periksaFileList(list) {
     })
     .join('');
 
-  const mbRows = list
-    .map(
-      f =>
-        `<div class="file-row">${I('file')}<div class="file-copy"><strong>${e(f.name)}</strong><small>${fileSize(f.size)} · ${e(localTime(f.time))} · Tersimpan, belum dianalisis</small></div>${B('Buka', 'open-file:' + f.id, 'small')}<button class="icon-btn" data-action="file-del:${f.id}" aria-label="Hapus ${e(f.name)}">${I('close')}</button></div>`,
-    )
-    .join('');
-
   return `
     <div class="file-list pk-file-list" data-file-list="periksa">
-      <div class="pk-dt-filelist-wrap pk-dt-only">
+      <div class="pk-dt-filelist-wrap">
         <div class="pk-dt-filelist-title">File Terunggah (${list.length} file):</div>
         <div class="pk-dt-filelist-card">${dtRows}</div>
       </div>
-      <div class="pk-mb-filelist-wrap pk-mb-only">${mbRows}</div>
     </div>
   `;
 }
 
 function periksaPage() {
   const p = periksaScope();
-  const ch = /^\d+$/.test(p.chapter) ? CHAPTERS[+p.chapter - 1] : null,
-    titleOnly = p.chapter === 'title',
-    whole = p.chapter === 'all' || p.mode === 'prep',
-    last = latestReview();
-
-  const titleLength = String(p.title || '').length;
-  const focusLength = String(p.focus || '').length;
+  const ch = /^\d+$/.test(p.chapter) ? CHAPTERS[+p.chapter - 1] : null;
   const textLength = String(p.text || '').length;
-  const hasPeriksaFile = S.files.some(f => f.context === 'periksa');
   const outFmt = p.outputFormat || 'docx';
-  const textPh = isPeriksaDesktop() ? DESKTOP_TEXT_PLACEHOLDER : MOBILE_TEXT_PLACEHOLDER;
 
   return `
     <div class="pk-page-v2">
       <div class="pk-page-head-v2">
-        <div class="pk-breadcrumb pk-dt-only">
-          <button type="button" class="pk-bc-link" data-action="nav:beranda">Beranda</button>
-          <span class="pk-bc-sep" aria-hidden="true">/</span>
-          <span class="pk-bc-curr">Periksa &amp; Revisi Skripsi</span>
-        </div>
-        <h1 class="pk-page-title-v2">
-          <span class="pk-dt-only">Periksa &amp; Revisi Skripsi</span>
-          <span class="pk-mb-only">Periksa Penyusunan Skripsimu</span>
-        </h1>
-        <p class="pk-page-desc-v2">
-          <span class="pk-dt-only">Unggah naskahmu dan tambahkan arahan dosen jika ada.</span>
-          <span class="pk-mb-only">Cek judul, bab tertentu, atau periksa keseluruhan naskah sebelum sempro atau sidang.</span>
-        </p>
+        <h1 class="pk-page-title-v2">Periksa &amp; Revisi Skripsi</h1>
+        <p class="pk-page-desc-v2">Unggah naskahmu dan tambahkan arahan dosen jika ada.</p>
       </div>
 
       <div class="pk-dt-layout">
@@ -176,19 +147,12 @@ function periksaPage() {
           <!-- Bagian 1: Pilih Bagian Skripsi -->
           <div class="pk-section-v2">
             <div class="pk-section-head-v2">
-              <h2 class="pk-section-title-v2">
-                <span class="pk-dt-only">Pilih Bagian Skripsi</span>
-                <span class="pk-mb-only">Pilih bagian yang diperiksa</span>
-              </h2>
+              <h2 class="pk-section-title-v2">Pilih Bagian Skripsi</h2>
             </div>
 
             <div class="pk-dropdown-row-v2">
-              <!-- Dropdown 1 -->
               <div class="field pk-field-v2">
-                <label for="periksa-chapter" class="pk-label-v2">
-                  <span class="pk-dt-only">Bagian Skripsi</span>
-                  <span class="pk-mb-only">Bagian yang ingin diperiksa</span>
-                </label>
+                <label for="periksa-chapter" class="pk-label-v2">Bagian Skripsi</label>
                 <div class="pk-select-wrap-v2">
                   <select id="periksa-chapter" data-periksa="chapter" class="pk-select-v2">
                     ${scopeGroups()
@@ -207,14 +171,9 @@ function periksaPage() {
                 </div>
               </div>
 
-              <!-- Dropdown 2 -->
               <div class="field pk-field-v2">
                 <div class="pk-label-row-v2">
-                  <label for="periksa-part" class="pk-label-v2">
-                    <span class="pk-dt-only">Subbagian (Opsional)</span>
-                    <span class="pk-mb-only">Subbagian</span>
-                  </label>
-                  <span class="pk-optional-badge-v2 pk-mb-only">Opsional</span>
+                  <label for="periksa-part" class="pk-label-v2">Subbagian (Opsional)</label>
                 </div>
                 <div class="pk-select-wrap-v2">
                   <select id="periksa-part" data-periksa="part" class="pk-select-v2" ${ch ? '' : 'disabled'}>
@@ -235,23 +194,26 @@ function periksaPage() {
             </div>
           </div>
 
-          <div class="pk-divider-v2 pk-mb-only"></div>
-
-          <!-- Bagian 2: Bahan pemeriksaan (Urutan Desktop vs Mobile diatur via CSS order) -->
+          <!-- Bagian 2: Teks Bahan Pemeriksaan -->
           <div class="pk-section-v2 pk-section-materials">
-            <div class="pk-section-head-v2 pk-mb-only">
-              <h2 class="pk-section-title-v2">Tambahkan bahan pemeriksaan</h2>
-              <p class="pk-section-desc-v2">Tambahkan bahan yang ingin ditinjau.</p>
+            <div class="field pk-field-v2 pk-text-field-wrap">
+              <div class="pk-label-row-v2">
+                <div class="pk-label-left-v2">
+                  <label for="periksa-text" class="pk-label-v2">Tambahkan teks untuk bahan pemeriksaan <span class="pk-dt-opt">(Opsional)</span></label>
+                </div>
+                <span class="pk-counter-v2" data-count="periksa-text" data-format="id">${textLength.toLocaleString('id-ID')}/20.000</span>
+              </div>
+              <textarea id="periksa-text" maxlength="20000" data-periksa="text" class="pk-textarea-v2" placeholder="${e(DESKTOP_TEXT_PLACEHOLDER)}" rows="3">${e(p.text)}</textarea>
             </div>
 
-            <!-- Upload Block -->
+            <!-- Upload File -->
             <div class="pk-upload-block">
-              <div class="pk-dt-upload-head pk-dt-only">
+              <div class="pk-dt-upload-head">
                 <h2 class="pk-dt-upload-heading">Unggah File untuk Diperiksa Alerin</h2>
                 <p class="pk-dt-upload-sub">Format yang didukung: DOCX, PDF, TXT, M4A, MP3, JPG/JPEG, dan PNG (Maks. ${limit().mb} MB)</p>
               </div>
               <label class="upload-zone pk-upload-zone-v2" for="upload-periksa">
-                <span class="pk-dt-upload-inline pk-dt-only">
+                <span class="pk-dt-upload-inline">
                   <svg class="pk-dt-cloud-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
                     <path d="M12 12v9"/>
@@ -259,59 +221,14 @@ function periksaPage() {
                   </svg>
                   <span class="pk-dt-upload-text">Unggah dokumen, rekaman audio, atau gambar di sini</span>
                 </span>
-                <div class="pk-upload-icon-circle-v2 pk-mb-only">
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0070BA" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5.83333 13.3333C4.13372 13.3352 2.70485 12.0581 2.51676 10.3689C2.32867 8.67971 3.4416 7.11952 5.1 6.7475C4.61776 4.49845 6.0522 2.28099 8.30125 1.79875C10.5503 1.31651 12.7678 2.75095 13.25 5H13.3333C15.474 4.99785 17.268 6.61812 17.4831 8.74792C17.6982 10.8777 16.2645 12.824 14.1667 13.25M12.5 10.8333L10 8.33333M10 8.33333L7.5 10.8333M10 8.33333V18.3333"/>
-                  </svg>
-                </div>
-                <strong class="pk-upload-title-v2 pk-mb-only">Unggah file di sini</strong>
-                <small class="pk-upload-desc-v2 pk-mb-only">PDF, DOCX, atau TXT</small>
-                <small class="pk-upload-cta-v2 pk-mb-only">Maks. ${limit().mb} MB</small>
                 <input class="native-input" id="upload-periksa" type="file" data-file-context="periksa" accept=".docx,.pdf,.txt,.m4a,.mp3,.jpg,.jpeg,.png" multiple>
               </label>
               ${fileList('periksa')}
             </div>
-
-            <!-- Title Field (Mobile only) -->
-            <div class="field pk-field-v2 pk-title-field-wrap pk-mb-only">
-              <div class="pk-label-row-v2">
-                <label for="periksa-title" class="pk-label-v2">Judul penelitian <span class="pk-required-star-v2">*</span></label>
-                <span class="pk-counter-v2" data-count="periksa-title">${titleLength}/220</span>
-              </div>
-              <textarea id="periksa-title" maxlength="220" data-periksa="title" class="pk-textarea-v2" placeholder="Tuliskan judul penelitianmu" rows="3">${e(p.title)}</textarea>
-            </div>
-
-            <!-- Main Text Field (Desktop & Mobile) -->
-            <div class="field pk-field-v2 pk-text-field-wrap">
-              <div class="pk-label-row-v2">
-                <div class="pk-label-left-v2">
-                  <label for="periksa-text" class="pk-label-v2">
-                    <span class="pk-dt-only">Tambahkan teks untuk bahan pemeriksaan <span class="pk-dt-opt">(Opsional)</span></span>
-                    <span class="pk-mb-only">Tulis progres skripsimu di sini<span class="pk-required-star-v2" data-periksa-req="star" ${hasPeriksaFile || titleOnly ? 'hidden' : ''}>*</span></span>
-                  </label>
-                  <span class="pk-optional-sub-v2 pk-mb-only" data-periksa-req="sub">${hasPeriksaFile || titleOnly ? '· Opsional' : '· Wajib jika tidak ada file'}</span>
-                </div>
-                <span class="pk-counter-v2 pk-dt-only" data-count="periksa-text" data-format="id">${textLength.toLocaleString('id-ID')}/20.000</span>
-                <span class="pk-counter-v2 pk-mb-only" data-count="periksa-text">${textLength}/20000</span>
-              </div>
-              <textarea id="periksa-text" maxlength="20000" data-periksa="text" class="pk-textarea-v2" placeholder="${e(textPh)}" rows="4">${e(p.text)}</textarea>
-            </div>
-
-            <!-- Focus Field (Mobile only) -->
-            <div class="field pk-field-v2 pk-focus-field-wrap pk-mb-only">
-              <div class="pk-label-row-v2">
-                <div class="pk-label-left-v2">
-                  <label for="periksa-focus" class="pk-label-v2">Bagian yang menjadi fokus utama</label>
-                  <span class="pk-optional-sub-v2">· Opsional</span>
-                </div>
-                <span class="pk-counter-v2" data-count="periksa-focus">${focusLength}/400</span>
-              </div>
-              <textarea id="periksa-focus" maxlength="400" data-periksa="focus" class="pk-textarea-v2" placeholder="Misalnya: kesesuaian instrumen dan variabel penelitian." rows="3">${e(p.focus)}</textarea>
-            </div>
           </div>
 
-          <!-- Desktop Bottom Output & Submit Row -->
-          <div class="pk-dt-bottom-row pk-dt-only">
+          <!-- Hasil Akhir & Tombol Aksi -->
+          <div class="pk-dt-bottom-row">
             <div class="pk-dt-output-col">
               <div class="pk-dt-output-label-row">
                 <label for="periksa-output" class="pk-dt-output-label">Hasil Akhir Sesuai Kebutuhan</label>
@@ -332,26 +249,10 @@ function periksaPage() {
               <button type="button" class="btn primary pk-dt-submit-btn" data-action="run-periksa">Periksa &amp; Perbaiki</button>
             </div>
           </div>
-
-          <!-- Mobile Actions & Disclaimer -->
-          <div class="pk-actions-section-v2 pk-mb-only">
-            <div class="pk-btn-wrap-v2">
-              <button class="btn primary pk-submit-btn-v2" data-action="run-periksa">
-                <span>Periksa Sekarang</span>
-                ${I('arrow')}
-              </button>
-              ${last ? `<button class="btn text pk-last-btn-v2" data-action="nav:hasil-periksa">Buka Hasil Terakhir</button>` : ''}
-            </div>
-
-            <div class="pk-disclaimer-banner-v2">
-              <div class="pk-disclaimer-icon-v2">${I('warning')}</div>
-              <div class="pk-disclaimer-text-v2">Alerin Skripsi hanya menganalisis dan menemukan kesalahan, perbaikannya tetap kamu tulis sendiri.</div>
-            </div>
-          </div>
         </section>
 
-        <!-- Right Guide Card (Desktop Only) -->
-        <aside class="pk-guide-card pk-dt-only" aria-label="Cara Pakai Periksa & Revisi">
+        <!-- Cara Pakai Periksa & Revisi -->
+        <aside class="pk-guide-card" aria-label="Cara Pakai Periksa & Revisi">
           <h2 class="pk-guide-title">Cara Pakai Periksa &amp; Revisi</h2>
           <ol class="pk-guide-steps">
             <li class="pk-guide-step">
@@ -383,10 +284,6 @@ function periksaPage() {
 }
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('resize', () => {
-    const ta = document.getElementById('periksa-text');
-    if (ta) ta.placeholder = isPeriksaDesktop() ? DESKTOP_TEXT_PLACEHOLDER : MOBILE_TEXT_PLACEHOLDER;
-  });
   document.addEventListener('input', ev => {
     const el = ev.target;
     const seekId = el?.dataset?.audioSeek;
@@ -462,23 +359,13 @@ function placeFindings(findings, text, p) {
 async function runPeriksa() {
   const p = periksaScope();
   clearErrors();
-  const desktop = isPeriksaDesktop();
-  p.title = ($('#periksa-title')?.value ?? p.title ?? '').trim();
+  p.title = String(p.title || S.title || 'Naskah Skripsi').trim();
   p.text = ($('#periksa-text')?.value ?? p.text ?? '').trim();
-  p.focus = ($('#periksa-focus')?.value ?? p.focus ?? '').trim();
   if ($('#periksa-output')) p.outputFormat = $('#periksa-output').value || p.outputFormat || 'docx';
   const titleOnly = p.chapter === 'title',
     whole = p.chapter === 'all' || p.mode === 'prep',
     hasFile = S.files.some(f => f.context === 'periksa');
   let ok = true;
-  if (!desktop) {
-    if (!p.title) ok = fieldError('periksa-title', 'Kolom ini perlu diisi dulu.');
-    else if (isAsal(p.title))
-      ok = fieldError('periksa-title', 'Isiannya belum bisa Alerin pahami. Coba tulis dengan kalimat biasa.');
-    if (!ok) $('#periksa-title')?.closest('details')?.setAttribute('open', '');
-  } else if (!p.title) {
-    p.title = S.title || 'Naskah Skripsi';
-  }
   /* Semua cakupan selain Judul butuh bahan, termasuk kesiapan seminar dan sidang. */
   if (!titleOnly && !hasFile && p.text.length < 80) {
     ok = false;
