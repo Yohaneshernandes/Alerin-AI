@@ -73,7 +73,7 @@ function normalizeState() {
   }
   ensureGuide();
   S.history ??= [];
-  if (S.sample && (!Array.isArray(S.history) || S.history.length === 0)) {
+  if (S.sample && (!Array.isArray(S.history) || S.history.length === 0 || S.history.every(x => String(x?.id || '').startsWith('h-sample-') && !x?.category))) {
     S.history = sampleHistory();
   }
   for (const k of ['_pastAgenda', '_pendingOrder', 'refs', 'updates', 'removedFiles', 'draftStep', 'selectedTitle', 'lastResearchUpdate'])
@@ -318,28 +318,44 @@ function initialState(empty = true) {
 function sampleHistory() {
   return [
     {
+      id: 'h-sample-5',
+      category: 'mulai',
+      route: 'mulai',
+      title: 'Bab I — Latar Belakang Disusun',
+      detail: 'Judul: Pengaruh Strategi Konten Pendek terhadap Minat Beli UMKM • 4/4 tahapan selesai',
+      time: '2026-12-17T15:45:00+07:00',
+    },
+    {
       id: 'h-sample-4',
-      title: 'Tinjauan Alerin dijalankan',
-      detail: 'Tindak lanjut arahan: Jurnal • 0/3 kriteria terpenuhi',
-      time: '2026-11-22T16:04:00+07:00',
+      category: 'periksa',
+      route: 'hasil-periksa',
+      title: 'Pemeriksaan Naskah & Perbaikan Bab I',
+      detail: 'Bab I · Pendahuluan — 3 temuan teridentifikasi & 2 perbaikan diterapkan • Hasil: Catatan + File Perbaikan',
+      time: '2026-12-17T14:30:00+07:00',
     },
     {
       id: 'h-sample-3',
-      title: 'Arahan dijadikan Progres Aktif',
-      detail: 'Tindak lanjut arahan: Jurnal • 0/3 kriteria terpenuhi',
-      time: '2026-11-20T09:13:00+07:00',
+      category: 'mulai',
+      route: 'hasil-awal:titles',
+      title: 'Penyusunan Judul & Rancangan Penelitian',
+      detail: 'Judul terpilih: Pengaruh Strategi Konten Pendek terhadap Minat Beli UMKM • Outline & kerangka selesai',
+      time: '2026-12-17T11:15:00+07:00',
     },
     {
       id: 'h-sample-2',
-      title: 'Pemahaman arahan diubah',
-      detail: 'Tindak lanjut arahan: Judul dan Latar Belakang • 0/3 kriteria terpenuhi',
-      time: '2026-11-19T16:27:00+07:00',
+      category: 'periksa',
+      route: 'hasil-periksa',
+      title: 'Pemeriksaan Draf Bab I — Latar Belakang',
+      detail: 'Unggahan: draf_bab1_revisi_v1.docx • Evaluasi kesenjangan & sitasi selesai • Hasil: Hanya Catatan',
+      time: '2026-12-16T16:20:00+07:00',
     },
     {
       id: 'h-sample-1',
-      title: 'Arahan dosen dicatat',
-      detail: 'Tindak lanjut arahan: Judul dan Latar Belakang • 0/3 kriteria terpenuhi',
-      time: '2026-11-19T10:32:00+07:00',
+      category: 'mulai',
+      route: 'mulai',
+      title: 'Bab II — Tinjauan Pustaka Dimulai',
+      detail: 'Subbab: Landasan Teori • Data input tersimpan di Progres Aktif',
+      time: '2026-12-16T14:10:00+07:00',
     },
   ];
 }
