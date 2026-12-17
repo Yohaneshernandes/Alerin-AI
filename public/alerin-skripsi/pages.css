@@ -10763,9 +10763,11 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 }
 
 .pk-section-title-v2 {
-  font-size: 15px !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 18px !important;
   font-weight: 700 !important;
-  line-height: 22px !important;
+  line-height: 25px !important;
+  letter-spacing: -0.015em !important;
   color: #0F172A !important;
   margin: 0 !important;
 }
@@ -10785,8 +10787,10 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 }
 
 .pk-dt-opt {
+  font-size: 13px;
   font-weight: 400;
   color: #64748B;
+  letter-spacing: 0;
 }
 
 .pk-select-wrap-v2 {
@@ -10835,9 +10839,20 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   gap: 20px !important;
 }
 
+.pk-text-field-wrap {
+  gap: 10px !important;
+}
+
+.pk-text-field-wrap .pk-label-row-v2 {
+  align-items: center !important;
+}
+
 .pk-text-field-wrap .pk-label-v2 {
-  font-size: 14px !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 18px !important;
   font-weight: 700 !important;
+  line-height: 25px !important;
+  letter-spacing: -0.015em !important;
   color: #0F172A !important;
 }
 
@@ -10878,11 +10893,12 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 
 .pk-dt-upload-heading {
   margin: 0;
-  font-family: Inter, sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  color: #0F172A;
+  font-family: Inter, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 25px !important;
+  letter-spacing: -0.015em !important;
+  color: #0F172A !important;
 }
 
 .pk-dt-upload-sub {
@@ -11154,20 +11170,22 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .pk-dt-output-label-row {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .pk-dt-output-label {
-  font-family: Inter, sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #0F172A;
+  font-family: Inter, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 25px !important;
+  letter-spacing: -0.015em !important;
+  color: #0F172A !important;
   margin: 0;
 }
 
