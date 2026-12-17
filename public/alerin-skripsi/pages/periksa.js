@@ -383,7 +383,10 @@ async function runPeriksa() {
     $('details.paste')?.setAttribute('open', '');
     ok = fieldError('periksa-text', 'Isiannya belum bisa Alerin pahami. Coba tulis dengan kalimat biasa.');
   }
-  if (!ok) return focusFirstError();
+  if (!ok) {
+    document.querySelector('.pk-text-field-wrap.invalid')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return false;
+  }
   let kurang = null;
   await processing(
     [

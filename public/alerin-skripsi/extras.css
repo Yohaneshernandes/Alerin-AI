@@ -4441,16 +4441,7 @@ body.dark span[class*="star"] {
     display: none !important;
   }
 
-  .topbar .topbar-riwayat-btn {
-    pointer-events: auto !important;
-    margin-right: 0 !important;
-    height: 44px !important;
-    padding: 0 16px !important;
-    border-radius: 9999px !important;
-    border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
-  }
-
+  .topbar .topbar-riwayat-btn,
   .topbar .topbar-back-btn {
     pointer-events: auto !important;
     margin-right: 0 !important;
@@ -4471,11 +4462,13 @@ body.dark span[class*="star"] {
     line-height: 18px !important;
     transition: all 0.15s ease !important;
   }
+  .topbar .topbar-riwayat-btn:hover,
   .topbar .topbar-back-btn:hover {
     background: #F8FAFC !important;
     border-color: #CBD5E1 !important;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12), 0 2px 4px rgba(15, 23, 42, 0.06) !important;
   }
+  .topbar .topbar-riwayat-btn .ico,
   .topbar .topbar-back-btn .ico {
     width: 18px !important;
     height: 18px !important;
@@ -4990,6 +4983,7 @@ body.dark .topbar {
 body.dark .mobile-menu,
 body.dark .qc14-back-home,
 body.dark .notification-button,
+body.dark .topbar .topbar-riwayat-btn,
 body.dark .topbar .topbar-back-btn {
   background: #182538 !important;
   border-color: #34465D !important;
@@ -4997,6 +4991,7 @@ body.dark .topbar .topbar-back-btn {
 }
 body.dark .mobile-menu .ico,
 body.dark .notification-button .ico,
+body.dark .topbar .topbar-riwayat-btn .ico,
 body.dark .topbar .topbar-back-btn .ico,
 body.dark .qc14-back-text,
 body.dark .notif-text {

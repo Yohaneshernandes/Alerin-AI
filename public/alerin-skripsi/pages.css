@@ -10870,6 +10870,18 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   line-height: inherit !important;
   letter-spacing: inherit !important;
   color: inherit !important;
+  margin-left: 0 !important;
+}
+
+.pk-section-materials .field-error,
+.pk-text-field-wrap .field-error {
+  color: #E42728 !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .pk-text-field-wrap .pk-counter-v2 {
@@ -11516,6 +11528,10 @@ body.dark #periksa-text.pk-textarea-v2 {
 body.dark .pk-select-arrow-v2 .ico {
   stroke: #94A3B8 !important;
   color: #94A3B8 !important;
+}
+body.dark .pk-section-materials .field-error,
+body.dark .pk-text-field-wrap .field-error {
+  color: #F87171 !important;
 }
 body.dark .pk-upload-zone-v2 {
   background: rgba(17, 26, 40, 0.72) !important;
@@ -15582,6 +15598,15 @@ body.dark-mode .btn-peta-action-subtle,
     font-size: 11px !important;
     color: #94A3B8 !important;
     pointer-events: none;
+  }
+  .pk-section-materials .field-error,
+  .pk-text-field-wrap .field-error {
+    color: #E42728 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .pk-upload-zone-v2 {
     padding: 20px 16px !important;
