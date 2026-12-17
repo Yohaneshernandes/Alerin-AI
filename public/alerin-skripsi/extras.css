@@ -1437,7 +1437,7 @@ body.dark .pz-footnote {
   background: #EEF4FF;
   border: 1px solid #DBEAFE;
   border-radius: 9999px;
-  color: #1D63DC;
+  color: #186DD8;
   font-size: 11px;
   font-family: 'Inter', sans-serif;
   font-weight: 600;
@@ -1479,14 +1479,15 @@ body.dark .pz-footnote {
   justify-content: center;
   align-items: center;
   margin-bottom: 6px;
-  color: #2563EB;
+  color: #186DD8;
 }
 
 .pdm-upload-icon-circle svg,
 .pdm-upload-icon-circle .ico {
   width: 20px;
   height: 20px;
-  color: #2563EB;
+  color: #186DD8;
+  stroke: #186DD8;
 }
 
 .pdm-upload-title {
@@ -1510,7 +1511,7 @@ body.dark .pz-footnote {
 }
 
 .pdm-upload-hint {
-  color: #1D63DC;
+  color: #186DD8;
   font-size: 12.5px;
   font-family: 'Inter', sans-serif;
   font-weight: 600;
@@ -1642,7 +1643,8 @@ body.dark .pz-footnote {
 .pdm-side-icon-square .ico {
   width: 17px;
   height: 17px;
-  color: #2563EB;
+  color: #186DD8;
+  stroke: #186DD8;
 }
 
 .pdm-side-title {
@@ -1880,13 +1882,13 @@ body.dark .pdm-bullet-text {
   color: #cbd5e1;
 }
 body.dark .pdm-bullet-dot {
-  background: #3b82f6;
+  background: #186DD8;
 }
 body.dark .pdm-cta-btn {
-  background: #2563eb;
+  background: #186DD8;
 }
 body.dark .pdm-cta-btn:hover {
-  background: #1d4ed8;
+  background: #125AB5;
 }
 
 
