@@ -129,11 +129,16 @@ function periksaFileList(list) {
   `;
 }
 
+function pkIsMobile() {
+  return typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
+}
+
 function periksaPage() {
   const p = periksaScope();
   const ch = /^\d+$/.test(p.chapter) ? CHAPTERS[+p.chapter - 1] : null;
   const textLength = String(p.text || '').length;
   const outFmt = p.outputFormat || 'docx';
+  const mob = pkIsMobile();
 
   return `
     <div class="pk-page-v2">
@@ -199,27 +204,39 @@ function periksaPage() {
             <div class="field pk-field-v2 pk-text-field-wrap">
               <div class="pk-label-row-v2">
                 <div class="pk-label-left-v2">
-                  <label for="periksa-text" class="pk-label-v2">Tambahkan teks untuk bahan pemeriksaan <span class="pk-dt-opt">(Opsional)</span></label>
+                  <label for="periksa-text" class="pk-label-v2"><span class="pk-dt-only">Tambahkan teks untuk bahan pemeriksaan</span><span class="pk-mb-only">Catatan Pemeriksaan</span> <span class="pk-dt-opt">(Opsional)</span></label>
                 </div>
-                <span class="pk-counter-v2" data-count="periksa-text" data-format="id">${textLength.toLocaleString('id-ID')}/20.000</span>
+                <span class="pk-counter-v2 pk-dt-only" data-count="periksa-text" data-format="id">${textLength.toLocaleString('id-ID')}/20.000</span>
               </div>
-              <textarea id="periksa-text" maxlength="20000" data-periksa="text" class="pk-textarea-v2" placeholder="${e(DESKTOP_TEXT_PLACEHOLDER)}" rows="3">${e(p.text)}</textarea>
+              <div class="pk-textarea-box">
+                <textarea id="periksa-text" maxlength="20000" data-periksa="text" class="pk-textarea-v2" placeholder="${e(DESKTOP_TEXT_PLACEHOLDER)}" rows="3">${e(p.text)}</textarea>
+                <span class="pk-counter-v2 pk-textarea-inner-count pk-mb-only" data-count="periksa-text" data-format="id">${textLength.toLocaleString('id-ID')}/20.000</span>
+              </div>
             </div>
 
             <!-- Upload File -->
             <div class="pk-upload-block">
               <div class="pk-dt-upload-head">
-                <h2 class="pk-dt-upload-heading">Unggah File untuk Diperiksa Alerin</h2>
-                <p class="pk-dt-upload-sub">Format yang didukung: DOCX, PDF, TXT, M4A, MP3, JPG/JPEG, dan PNG (Maks. ${limit().mb} MB)</p>
+                <h2 class="pk-dt-upload-heading"><span class="pk-dt-only">Unggah File untuk Diperiksa Alerin</span><span class="pk-mb-only">Unggah Dokumen &amp; Audio Naskah</span></h2>
+                <p class="pk-dt-upload-sub pk-dt-only">Format yang didukung: DOCX, PDF, TXT, M4A, MP3, JPG/JPEG, dan PNG (Maks. ${limit().mb} MB)</p>
               </div>
               <label class="upload-zone pk-upload-zone-v2" for="upload-periksa">
-                <span class="pk-dt-upload-inline">
+                <span class="pk-dt-upload-inline pk-dt-only">
                   <svg class="pk-dt-cloud-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
                     <path d="M12 12v9"/>
                     <path d="m16 16-4-4-4 4"/>
                   </svg>
                   <span class="pk-dt-upload-text">Unggah dokumen, rekaman audio, atau gambar di sini</span>
+                </span>
+                <span class="pk-mb-upload-stack pk-mb-only">
+                  <svg class="pk-mb-cloud-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+                    <path d="M12 12v9"/>
+                    <path d="m16 16-4-4-4 4"/>
+                  </svg>
+                  <span class="pk-mb-upload-title">Unggah dokumen, rekaman audio, atau gambar di sini</span>
+                  <span class="pk-mb-upload-sub">DOCX, PDF, TXT, M4A, atau MP3<br>Maksimal ${limit().mb} MB</span>
                 </span>
                 <input class="native-input" id="upload-periksa" type="file" data-file-context="periksa" accept=".docx,.pdf,.txt,.m4a,.mp3,.jpg,.jpeg,.png" multiple>
               </label>
@@ -238,9 +255,9 @@ function periksaPage() {
               </div>
               <div class="pk-select-wrap-v2">
                 <select id="periksa-output" data-periksa="outputFormat" class="pk-select-v2 pk-dt-output-select">
-                  <option value="docx" ${outFmt === 'docx' ? 'selected' : ''}>Catatan Hasil dengan file perbaikan (.docx)</option>
+                  <option value="docx" ${outFmt === 'docx' ? 'selected' : ''}>${mob ? 'Hasil dengan file perbaikan (.docx)' : 'Catatan Hasil dengan file perbaikan (.docx)'}</option>
                   <option value="notes" ${outFmt === 'notes' ? 'selected' : ''}>Catatan Hasil saja</option>
-                  <option value="pdf" ${outFmt === 'pdf' ? 'selected' : ''}>Catatan Hasil dengan file perbaikan (.pdf)</option>
+                  <option value="pdf" ${outFmt === 'pdf' ? 'selected' : ''}>${mob ? 'Hasil dengan file perbaikan (.pdf)' : 'Catatan Hasil dengan file perbaikan (.pdf)'}</option>
                 </select>
                 <div class="pk-select-arrow-v2">${I('down')}</div>
               </div>
@@ -284,6 +301,16 @@ function periksaPage() {
 }
 
 if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    const sel = document.getElementById('periksa-output');
+    if (sel) {
+      const m = pkIsMobile();
+      const dOpt = sel.querySelector('option[value="docx"]');
+      const pOpt = sel.querySelector('option[value="pdf"]');
+      if (dOpt) dOpt.textContent = m ? 'Hasil dengan file perbaikan (.docx)' : 'Catatan Hasil dengan file perbaikan (.docx)';
+      if (pOpt) pOpt.textContent = m ? 'Hasil dengan file perbaikan (.pdf)' : 'Catatan Hasil dengan file perbaikan (.pdf)';
+    }
+  });
   document.addEventListener('input', ev => {
     const el = ev.target;
     const seekId = el?.dataset?.audioSeek;

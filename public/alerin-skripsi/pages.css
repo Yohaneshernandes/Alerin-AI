@@ -10693,6 +10693,12 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 /* ========================================================
    PERIKSA & REVISI SKRIPSI (UNIFIED DESKTOP & MOBILE)
    ======================================================== */
+@media (min-width: 761px) {
+  .pk-mb-only {
+    display: none !important;
+  }
+}
+
 .pk-page-v2 {
   width: 100%;
   max-width: 1440px;
@@ -10856,6 +10862,16 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   color: #0F172A !important;
 }
 
+.pk-text-field-wrap .pk-label-v2 .pk-dt-only,
+.pk-text-field-wrap .pk-label-v2 .pk-mb-only {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  color: inherit !important;
+}
+
 .pk-text-field-wrap .pk-counter-v2 {
   font-size: 12px !important;
   font-weight: 500 !important;
@@ -10883,6 +10899,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   display: flex;
   flex-direction: column;
   gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .pk-dt-upload-head {
@@ -10952,12 +10971,18 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 /* File Terunggah Card Stack */
 .pk-file-list {
   margin-top: 2px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .pk-dt-filelist-wrap {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .pk-dt-filelist-title {
@@ -15057,75 +15082,233 @@ body.dark-mode .btn-peta-action-subtle,
   }
 
   /* ========================================================
-     PERIKSA & REVISI SKRIPSI MOBILE RESPONSIVE (<= 760px)
+     PERIKSA & REVISI SKRIPSI MOBILE (<= 760px)
      ======================================================== */
+  .pk-dt-only {
+    display: none !important;
+  }
   .pk-page-v2 {
     gap: 14px !important;
   }
   .pk-page-head-v2 {
+    align-items: center !important;
+    text-align: center !important;
     padding-top: 6px !important;
-    margin-bottom: 0 !important;
+    margin-bottom: 2px !important;
   }
   .pk-page-title-v2 {
-    font-size: 23px !important;
-    line-height: 29px !important;
+    font-size: 22px !important;
+    line-height: 28px !important;
+    text-align: center !important;
   }
   .pk-page-desc-v2 {
-    font-size: 13px !important;
-    line-height: 19px !important;
+    font-size: 12.5px !important;
+    line-height: 18px !important;
+    text-align: center !important;
+    max-width: 260px !important;
+    margin: 0 auto !important;
   }
   .pk-card-v2 {
     padding: 16px !important;
-    gap: 16px !important;
+    gap: 18px !important;
+  }
+  .pk-section-v2,
+  .pk-section-materials {
+    gap: 12px !important;
+  }
+  .pk-section-title-v2,
+  .pk-text-field-wrap .pk-label-v2,
+  .pk-dt-upload-heading,
+  .pk-dt-output-label {
+    font-size: 15.5px !important;
+    line-height: 22px !important;
+    font-weight: 700 !important;
+  }
+  .pk-dt-opt {
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
   }
   .pk-dropdown-row-v2 {
     grid-template-columns: 1fr !important;
     gap: 12px !important;
   }
   .pk-select-v2 {
+    height: 44px !important;
+    min-height: 44px !important;
     font-size: 13.5px !important;
   }
-  .pk-dt-output-select {
-    font-size: 12px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+  .pk-textarea-box {
+    position: relative;
+    width: 100%;
+  }
+  #periksa-text.pk-textarea-v2 {
+    min-height: 92px !important;
+    padding: 11px 12px 26px !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+  .pk-textarea-inner-count {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    font-size: 11px !important;
+    color: #94A3B8 !important;
+    pointer-events: none;
   }
   .pk-upload-zone-v2 {
-    padding: 16px 14px !important;
+    padding: 20px 16px !important;
+    min-height: 136px !important;
+    background: #F4F9FF !important;
+    border: 1.5px dashed #93C5FD !important;
+    border-radius: 12px !important;
   }
-  .pk-dt-upload-text {
-    font-size: 12.5px !important;
+  .pk-mb-upload-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .pk-mb-cloud-ico {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 2px;
+  }
+  .pk-mb-upload-title {
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #1E293B;
+    max-width: 230px;
+  }
+  .pk-mb-upload-sub {
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #64748B;
+  }
+  .pk-dt-filelist-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
   }
   .pk-dt-frow {
+    border: none !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+    border-radius: 0 !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    min-height: 46px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .pk-dt-frow:last-child {
+    border-bottom: none !important;
+  }
+  .pk-dt-frow:not(.is-audio-row) {
+    flex-wrap: nowrap !important;
+  }
+  .pk-dt-frow:not(.is-audio-row) .pk-dt-fleft {
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    overflow: hidden !important;
+  }
+  .pk-dt-fname {
+    display: block !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 12.5px !important;
+  }
+  .pk-dt-frow:not(.is-audio-row) .pk-dt-fsize {
+    display: none !important;
+  }
+  .pk-dt-frow:not(.is-audio-row) .pk-dt-factions {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    gap: 4px !important;
+  }
+  .pk-dt-preview-btn {
+    height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 11.5px !important;
+    flex-shrink: 0 !important;
+  }
+  .pk-dt-frow.is-audio-row {
     flex-wrap: wrap !important;
     gap: 8px !important;
-    padding: 10px !important;
   }
-  .pk-dt-fleft {
-    min-width: 100% !important;
-  }
-  .pk-dt-factions,
-  .pk-dt-audio-controls {
+  .pk-dt-frow.is-audio-row .pk-dt-fleft {
+    flex: 1 1 100% !important;
     width: 100% !important;
-    justify-content: space-between !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .pk-dt-frow.is-audio-row .pk-dt-audio-controls {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding-left: 38px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
   }
   .pk-audio-range {
-    flex: 1 !important;
-    width: auto !important;
-    min-width: 80px !important;
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    min-width: 0 !important;
   }
   .pk-dt-bottom-row {
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 14px !important;
+    gap: 12px !important;
+    padding-top: 4px !important;
+  }
+  .pk-dt-output-select {
+    font-size: 13.5px !important;
   }
   .pk-dt-submit-btn {
     width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
     justify-content: center !important;
   }
   .pk-guide-card {
     padding: 18px 16px !important;
+  }
+  body.dark .pk-upload-zone-v2 {
+    background: rgba(24, 37, 56, 0.72) !important;
+    border-color: #3B82F6 !important;
+  }
+  body.dark .pk-mb-upload-title {
+    color: #F1F5F9 !important;
+  }
+  body.dark .pk-mb-upload-sub,
+  body.dark .pk-textarea-inner-count {
+    color: #94A3B8 !important;
+  }
+  body.dark .pk-dt-filelist-card {
+    background: #182538 !important;
+    border-color: #34465D !important;
+  }
+  body.dark .pk-dt-frow {
+    background: #182538 !important;
+    border-bottom-color: #24364F !important;
   }
 
   /* ========================================================
