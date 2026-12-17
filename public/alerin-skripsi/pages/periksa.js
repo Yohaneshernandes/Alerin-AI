@@ -140,7 +140,7 @@ function periksaPage() {
     <div class="pk-page-v2">
       <div class="pk-page-head-v2">
         <h1 class="pk-page-title-v2">Periksa Skripsi</h1>
-        <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan perbaikan untuk skripsimu.</p>
+        <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan <br class="pk-mb-only">perbaikan untuk skripsimu.</p>
       </div>
 
       <div class="pk-dt-layout">

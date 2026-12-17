@@ -122,7 +122,7 @@ function hasilPeriksaPage() {
     <div class="pk-page-v2 hp-v2-page">
       <div class="pk-page-head-v2 hp-v2-head">
         <h1 class="pk-page-title-v2">Periksa Skripsi</h1>
-        <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan perbaikan untuk skripsimu.</p>
+        <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan <br class="pk-mb-only">perbaikan untuk skripsimu.</p>
       </div>
 
       <div class="hp-v2-grid">
