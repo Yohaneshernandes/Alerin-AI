@@ -131,9 +131,9 @@ function ensureGuide() {
   S.guide.saved ??= {};
 }
 function ensurePeriksa() {
-  S.periksa ??= { mode: 'bab', chapter: '1', part: '', prep: 'sempro', text: '', focus: '', title: '', outputFormat: 'docx' };
+  S.periksa ??= { mode: 'bab', chapter: '1', part: '', prep: 'sempro', text: '', focus: '', title: '', outputFormat: 'txt' };
   if (!S.periksa.title && S.title) S.periksa.title = S.title;
-  if (!S.periksa.outputFormat) S.periksa.outputFormat = 'docx';
+  if (!S.periksa.outputFormat || S.periksa.outputFormat === 'notes') S.periksa.outputFormat = 'txt';
   return S.periksa;
 }
 function initialState(empty = true) {

@@ -4431,6 +4431,10 @@ body.dark span[class*="star"] {
     padding-right: 455px !important;
   }
 
+  .pk-page-head-v2.hp-v2-head {
+    padding-right: 540px !important;
+  }
+
   .profile-menu {
     top: 76px !important;
     right: max(34px, calc((100vw - var(--sidebar, 76px) - 1440px) / 2 + 34px)) !important;

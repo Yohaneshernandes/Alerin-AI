@@ -130,16 +130,11 @@ function periksaFileList(list) {
   `;
 }
 
-function pkIsMobile() {
-  return typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
-}
-
 function periksaPage() {
   const p = periksaScope();
   const ch = /^\d+$/.test(p.chapter) ? CHAPTERS[+p.chapter - 1] : null;
   const textLength = String(p.text || '').length;
-  const outFmt = p.outputFormat || 'docx';
-  const mob = pkIsMobile();
+  const outFmt = p.outputFormat || 'txt';
 
   return `
     <div class="pk-page-v2">
@@ -242,9 +237,9 @@ function periksaPage() {
               </div>
               <div class="pk-select-wrap-v2">
                 <select id="periksa-output" data-periksa="outputFormat" class="pk-select-v2 pk-dt-output-select">
-                  <option value="docx" ${outFmt === 'docx' ? 'selected' : ''}>${mob ? 'Hasil dengan file perbaikan (.docx)' : 'Catatan Hasil dengan file perbaikan (.docx)'}</option>
-                  <option value="notes" ${outFmt === 'notes' ? 'selected' : ''}>Catatan Hasil saja</option>
-                  <option value="pdf" ${outFmt === 'pdf' ? 'selected' : ''}>${mob ? 'Hasil dengan file perbaikan (.pdf)' : 'Catatan Hasil dengan file perbaikan (.pdf)'}</option>
+                  <option value="txt" ${outFmt === 'txt' ? 'selected' : ''}>Catatan hasil saja (.TXT)</option>
+                  <option value="docx" ${outFmt === 'docx' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.docx)</option>
+                  <option value="pdf" ${outFmt === 'pdf' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.pdf)</option>
                 </select>
                 <div class="pk-select-arrow-v2">${I('down')}</div>
               </div>
@@ -288,16 +283,6 @@ function periksaPage() {
 }
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('resize', () => {
-    const sel = document.getElementById('periksa-output');
-    if (sel) {
-      const m = pkIsMobile();
-      const dOpt = sel.querySelector('option[value="docx"]');
-      const pOpt = sel.querySelector('option[value="pdf"]');
-      if (dOpt) dOpt.textContent = m ? 'Hasil dengan file perbaikan (.docx)' : 'Catatan Hasil dengan file perbaikan (.docx)';
-      if (pOpt) pOpt.textContent = m ? 'Hasil dengan file perbaikan (.pdf)' : 'Catatan Hasil dengan file perbaikan (.pdf)';
-    }
-  });
   document.addEventListener('input', ev => {
     const el = ev.target;
     const seekId = el?.dataset?.audioSeek;
@@ -578,8 +563,8 @@ Object.assign(ACTIONS, {
     modal(
       'Bentuk Hasil Pemeriksaan',
       `<div class="pk-output-info-body">
-        <p><strong>Catatan Hasil dengan file perbaikan (.docx / .pdf):</strong> Menampilkan daftar temuan beserta file naskah yang sudah dilengkapi saran perbaikan langsung.</p>
-        <p><strong>Catatan Hasil saja:</strong> Menampilkan ringkasan temuan, poin kuat, dan arahan revisi per bagian tanpa mengunduh file perbaikan.</p>
+        <p><strong>Catatan hasil saja (.TXT):</strong> Menampilkan ringkasan temuan dan catatan perbaikan beserta file catatan berformat .TXT.</p>
+        <p><strong>Catatan hasil dengan file perbaikan (.docx / .pdf):</strong> Menampilkan hasil pemeriksaan dan perbaikan beserta file naskah perbaikan (.docx atau .pdf).</p>
       </div>`,
       B('Mengerti', 'close-modal', 'primary'),
     );

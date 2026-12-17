@@ -11493,6 +11493,310 @@ body.dark .pk-guide-num {
   box-shadow: 0 0 0 3px #182538;
 }
 
+/* ========================================================
+   HASIL PEMERIKSAAN & PERBAIKAN (.hp-v2-*)
+   ======================================================== */
+.hp-v2-page {
+  gap: 20px !important;
+}
+
+.hp-v2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.hp-v2-card {
+  padding: 22px 24px !important;
+  border-radius: 14px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0;
+}
+
+.hp-v2-card-title {
+  margin: 0 0 18px 0 !important;
+  padding-bottom: 14px !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 22px !important;
+  color: #0F172A !important;
+}
+
+.hp-v2-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hp-v2-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.hp-v2-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.hp-v2-item-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hp-v2-item-head-between {
+  justify-content: space-between;
+}
+
+.hp-v2-item-head-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.hp-v2-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hp-v2-item-title {
+  margin: 0 !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  color: #0F172A !important;
+}
+
+.hp-v2-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hp-v2-item-body p {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.hp-v2-copy-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #475569;
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hp-v2-copy-btn .ico {
+  width: 13px !important;
+  height: 13px !important;
+  stroke: currentColor !important;
+  color: currentColor !important;
+}
+
+.hp-v2-copy-btn:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+.hp-v2-revision-box {
+  background: #F4F8FF;
+  border: 1px solid #E5EEFA;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hp-v2-revision-box p {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #1E293B;
+}
+
+.hp-v2-file-card {
+  padding: 14px 18px !important;
+  border-radius: 14px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hp-v2-file-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hp-v2-file-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #EFF6FF;
+  color: #186DD8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hp-v2-file-badge .ico {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: currentColor !important;
+  color: currentColor !important;
+}
+
+.hp-v2-file-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hp-v2-file-title {
+  font-family: Inter, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 18px;
+  color: #0F172A;
+}
+
+.hp-v2-file-sub {
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  color: #64748B;
+  word-break: break-word;
+}
+
+.hp-v2-download-btn {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 8px !important;
+  background: #186DD8 !important;
+  border: 1px solid #186DD8 !important;
+  color: #FFFFFF !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+
+.hp-v2-download-btn:hover {
+  background: #155BB5 !important;
+  border-color: #155BB5 !important;
+}
+
+.hp-v2-download-btn .ico {
+  width: 16px !important;
+  height: 16px !important;
+  stroke: currentColor !important;
+  color: currentColor !important;
+}
+
+@media (max-width: 900px) {
+  .hp-v2-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark Mode Hasil Pemeriksaan & Perbaikan */
+body.dark .hp-v2-card,
+body.dark .hp-v2-file-card {
+  background: #182538 !important;
+  border-color: #34465D !important;
+}
+body.dark .hp-v2-card-title,
+body.dark .hp-v2-item-title,
+body.dark .hp-v2-file-title {
+  color: #F1F5F9 !important;
+}
+body.dark .hp-v2-card-title,
+body.dark .hp-v2-item {
+  border-bottom-color: #24364F !important;
+}
+body.dark .hp-v2-num,
+body.dark .hp-v2-file-badge {
+  background: rgba(37, 99, 235, 0.22);
+  color: #60A5FA;
+}
+body.dark .hp-v2-item-body p,
+body.dark .hp-v2-file-sub {
+  color: #94A3B8;
+}
+body.dark .hp-v2-revision-box {
+  background: #111A28;
+  border-color: #293B52;
+}
+body.dark .hp-v2-revision-box p {
+  color: #E2E8F0;
+}
+body.dark .hp-v2-copy-btn {
+  background: #111A28;
+  border-color: #34465D;
+  color: #CBD5E1;
+}
+body.dark .hp-v2-copy-btn:hover {
+  background: #21344D;
+  color: #F8FAFC;
+}
+
 /* ==========================================================================
    Ruang Kerja Penelitian (Kerjakan Task Modal) - Figma Spec 2026-11-23
    ========================================================================== */
@@ -15315,7 +15619,29 @@ body.dark-mode .btn-peta-action-subtle,
     padding-top: 4px !important;
   }
   .pk-dt-output-select {
-    font-size: 13.5px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .topbar-back-btn {
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    gap: 5px !important;
+  }
+  .hp-v2-card {
+    padding: 16px !important;
+  }
+  .hp-v2-file-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 14px 16px !important;
+  }
+  .hp-v2-download-btn {
+    width: 100% !important;
+    height: 42px !important;
+    min-height: 42px !important;
   }
   .pk-dt-submit-btn {
     width: 100% !important;

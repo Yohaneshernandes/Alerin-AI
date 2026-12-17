@@ -26,36 +26,132 @@ function reviewBasis(r) {
   if (r.focus) notes.push(`<strong>Yang kamu minta diperhatikan:</strong> ${e(r.focus)}`);
   return `<div class="review-basis">${rows.join('') || item('edit', 'Judul saja', 'Hanya judul yang diperiksa.')}</div>${notes.map(n => `<p class="small muted mt">${n}</p>`).join('')}`;
 }
+const HP_V2_ITEMS = [
+  {
+    id: 'bg',
+    title: 'Latar belakang',
+    review: [
+      'Latar belakang sudah membahas penggunaan TikTok dan kebiasaan belajar mahasiswa secara umum. Namun, bagian ini belum menjelaskan apa yang belum dijawab oleh penelitian terdahulu.',
+      'Akibatnya, alasan untuk meneliti hubungan durasi penggunaan TikTok dengan konsentrasi belajar mahasiswa semester akhir saat mengerjakan skripsi belum terlihat.',
+    ],
+    revision: [
+      'Kajian terdahulu membahas hubungan penggunaan TikTok dengan kebiasaan belajar mahasiswa secara umum [sitasi].',
+      'Penelitian ini berfokus pada hubungan durasi penggunaan TikTok dengan konsentrasi belajar mahasiswa semester akhir saat mengerjakan skripsi.',
+    ],
+  },
+  {
+    id: 'qm',
+    title: 'Rumusan masalah',
+    review: [
+      'Pertanyaan masih terlalu luas. Rumusan masalah belum membatasi durasi penggunaan TikTok, konsentrasi belajar, dan kelompok mahasiswa yang akan diteliti.',
+    ],
+    revision: [
+      'Apakah durasi penggunaan TikTok berhubungan dengan konsentrasi belajar mahasiswa semester akhir di Universitas X saat mengerjakan skripsi?',
+    ],
+  },
+  {
+    id: 'obj',
+    title: 'Tujuan penelitian',
+    review: [
+      'Tujuan belum menyebutkan hubungan yang akan dianalisis. Variabel, kelompok mahasiswa, dan konteks pengerjaan skripsi perlu selaras dengan rumusan masalah.',
+    ],
+    revision: [
+      'Penelitian ini bertujuan untuk menganalisis hubungan antara durasi penggunaan TikTok dan konsentrasi belajar mahasiswa semester akhir di Universitas X saat mengerjakan skripsi.',
+    ],
+  },
+];
+
+function hpFileMeta(r) {
+  const fmt = r?.outputFormat === 'pdf' ? 'pdf' : r?.outputFormat === 'txt' ? 'txt' : 'docx';
+  const map = {
+    txt: { ext: 'txt', label: 'TXT', size: '8 KB' },
+    docx: { ext: 'docx', label: 'DOCX', size: '24 KB' },
+    pdf: { ext: 'pdf', label: 'PDF', size: '42 KB' },
+  };
+  const info = map[fmt] || map.docx;
+  return {
+    ...info,
+    filename: `Bab I - Contoh - Hasil Perbaikan.${info.ext}`,
+  };
+}
+
 function hasilPeriksaPage() {
   const r = latestReview();
   if (!r)
     return (
       pageHead('Hasil Periksa Skripsi', 'Belum ada pemeriksaan.') +
-      pageEmpty('Belum ada hasil pemeriksaan', 'Pilih judul, bab, atau kesiapan yang ingin diperiksa.', 'nav:periksa', 'Periksa Skripsi')
+      pageEmpty('Belum ada hasil pemeriksaan', 'Pilih bab atau unggah naskah yang ingin diperiksa.', 'nav:periksa', 'Periksa Skripsi')
     );
-  const kuat = (r.strengths || []).filter(([j]) => j !== 'Subbagian sudah terbaca'),
-    n = r.findings.length,
-    crit = r.findings.filter(f => f.severity === 'kritis').length,
-    tertaut = r.findings.filter(f => f.taskId).length,
-    stage = reviewStage(r);
-  const desc = n
-    ? `Alerin menemukan ${n} hal yang perlu kamu perbaiki${crit ? `, ${crit} di antaranya penting dicek lebih dulu` : ''}. ${tertaut}/${n} sudah ada di Progres Aktif.`
-    : 'Aturan pemeriksaan Alerin tidak menemukan masalah pada bahan ini. Tetap bahas bersama pembimbingmu.';
-  const meta = [r.scope, stage !== null ? 'Tahap terbaca: ' + stageName(stage) : '', localTime(r.date) + ' WIB', 'Contoh, belum analisis AI']
-    .filter(Boolean)
-    .join(' · ');
-  const head = (no, title, extra = '') =>
-    `<div class="report-heading"><span>${no}</span><h2>${title}</h2>${extra}</div>`;
-  const strong = kuat.length
-    ? `<h3 class="mt">Yang Sudah Kuat (${kuat.length})</h3>${kuat.map(([judul, ket]) => `<article class="review-observation strength"><h3>${I('check')} ${e(judul)}</h3><p>${e(ket)}</p></article>`).join('')}`
-    : '';
-  return (
-    pageHead('Hasil Periksa Skripsi', e(r.title || S.title || 'Judul belum diisi')) +
-    `<div class="review-report"><section class="card report-section">${head('01', 'Hasil Peninjauan Alerin', badge(n ? n + ' temuan' : 'Belum ada temuan', n ? 'amber' : 'green'))}<p class="review-scope">${e(meta)}</p><p>${e(desc)}</p>${strong}<p class="small muted mt">Dibaca dari bahan yang kamu kirim, bukan penilaian akhir. Persetujuan pembimbing dan persyaratan kampus tidak dinilai Alerin.</p><div class="actions mt">${B('Periksa Ulang', 'periksa-ulang', 'text', 'refresh')}</div></section>` +
-    `<section class="card report-section">${head('02', 'Dasar Pemeriksaan')}${reviewBasis(r)}</section>` +
-    `<section class="card report-section">${head('03', 'Hal yang Perlu Diperbaiki')}${n ? `<p class="muted mt">Tambahkan temuan ke Progres Aktif agar menjadi pekerjaan. Temuan untuk subbagian yang sudah punya kartu masuk ke kartu itu. Maksimal tiga pekerjaan aktif; sisanya masuk antrean.</p><div class="repair-cards">${r.findings.map(findingCard).join('')}</div>` : '<p class="muted mt">Tidak ada temuan dari aturan pemeriksaan Alerin.</p>'}</section>` +
-    `<section class="card report-section mentor-handoff">${head('04', 'Bahas dengan Mentor')}<p class="mt">Butuh tinjauan manusia? Ringkasan dan temuan pemeriksaan ini ikut terbawa ke Dukungan Mentor, jadi kamu tidak perlu menjelaskan ulang.</p><div class="actions mt">${B('Siapkan Bimbingan', 'mentor-from-review', 'primary', 'people')}</div></section></div><p class="v6-disclaimer">Disclaimer: ${e(DISCLAIMER.replace(/^Disclaimer:\s*/, ''))}</p>`
-  );
+
+  const file = hpFileMeta(r);
+  const leftItems = HP_V2_ITEMS.map(
+    (item, idx) => `
+      <div class="hp-v2-item">
+        <div class="hp-v2-item-head">
+          <span class="hp-v2-num" aria-hidden="true">${idx + 1}</span>
+          <h3 class="hp-v2-item-title">${e(item.title)}</h3>
+        </div>
+        <div class="hp-v2-item-body">
+          ${item.review.map(p => `<p>${e(p)}</p>`).join('')}
+        </div>
+      </div>
+    `,
+  ).join('');
+
+  const rightItems = HP_V2_ITEMS.map(
+    (item, idx) => `
+      <div class="hp-v2-item">
+        <div class="hp-v2-item-head hp-v2-item-head-between">
+          <div class="hp-v2-item-head-left">
+            <span class="hp-v2-num" aria-hidden="true">${idx + 1}</span>
+            <h3 class="hp-v2-item-title">${e(item.title)}</h3>
+          </div>
+          <button type="button" class="hp-v2-copy-btn" data-action="hp-copy-item:${e(item.id)}">
+            ${I('copy')}
+            <span>Salin</span>
+          </button>
+        </div>
+        <div class="hp-v2-revision-box">
+          ${item.revision.map(p => `<p>${e(p)}</p>`).join('')}
+        </div>
+      </div>
+    `,
+  ).join('');
+
+  return `
+    <div class="pk-page-v2 hp-v2-page">
+      <div class="pk-page-head-v2 hp-v2-head">
+        <h1 class="pk-page-title-v2">Periksa &amp; Revisi Skripsi</h1>
+        <p class="pk-page-desc-v2">Unggah naskahmu dan tambahkan arahan dosen jika ada.</p>
+      </div>
+
+      <div class="hp-v2-grid">
+        <section class="card hp-v2-card" aria-labelledby="hp-heading-review">
+          <h2 id="hp-heading-review" class="hp-v2-card-title">Hasil Pemeriksaan</h2>
+          <div class="hp-v2-list">${leftItems}</div>
+        </section>
+
+        <section class="card hp-v2-card" aria-labelledby="hp-heading-revision">
+          <h2 id="hp-heading-revision" class="hp-v2-card-title">Hasil Perbaikan</h2>
+          <div class="hp-v2-list">${rightItems}</div>
+        </section>
+      </div>
+
+      <section class="card hp-v2-file-card" aria-label="Unduh file hasil perbaikan">
+        <div class="hp-v2-file-left">
+          <span class="hp-v2-file-badge" aria-hidden="true">${I('file')}</span>
+          <div class="hp-v2-file-meta">
+            <strong class="hp-v2-file-title">File hasil perbaikan</strong>
+            <span class="hp-v2-file-sub">${e(file.filename)} &bull; ${e(file.label)} &bull; ${e(file.size)}</span>
+          </div>
+        </div>
+        <button type="button" class="btn primary hp-v2-download-btn" data-action="hp-download-file">
+          ${I('download')}
+          <span>Unduh file hasil perbaikan</span>
+        </button>
+      </section>
+    </div>
+  `;
 }
 /* Tambahkan ke Progres: satu kartu per subbagian (keputusan 16 November).
    - Subbagian sudah punya kartu → temuan masuk ke kartu itu; kartu yang Selesai dibuka lagi dengan alasan
@@ -100,5 +196,30 @@ function addFindingToProgress(fid) {
 Object.assign(ACTIONS, {
   'finding-add': arg => {
     addFindingToProgress(arg);
+  },
+  'hp-copy-item': arg => {
+    const item = HP_V2_ITEMS.find(x => x.id === arg);
+    if (!item) return;
+    copyText(item.revision.join('\n\n'));
+  },
+  'hp-download-file': () => {
+    const r = latestReview();
+    const file = hpFileMeta(r);
+    const lines = [
+      'PERIKSA & REVISI SKRIPSI — ALERIN SKRIPSI',
+      '==========================================',
+      '',
+      ...HP_V2_ITEMS.flatMap((it, i) => [
+        `${i + 1}. ${it.title.toUpperCase()}`,
+        'Hasil Pemeriksaan:',
+        ...it.review,
+        '',
+        'Hasil Perbaikan:',
+        ...it.revision,
+        '',
+      ]),
+    ];
+    download(file.filename, lines.join('\n'), 'text/plain;charset=utf-8');
+    toast(`Mengunduh ${file.filename}`);
   },
 });
