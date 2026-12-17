@@ -17791,8 +17791,8 @@ body.dark-mode .btn-peta-action-subtle,
   background: #FFFFFF;
 }
 .chat-panel .chat-head img {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -17800,8 +17800,7 @@ body.dark-mode .btn-peta-action-subtle,
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
 }
 .chat-panel .chat-head strong {
   font-family: Inter, sans-serif;
@@ -17809,23 +17808,6 @@ body.dark-mode .btn-peta-action-subtle,
   font-weight: 700;
   line-height: 1.3;
   color: #0F172A;
-}
-.chat-head-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: Inter, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: #64748B;
-}
-.chat-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #22C55E;
-  flex-shrink: 0;
 }
 .chat-close-btn {
   width: 30px !important;
@@ -17930,7 +17912,6 @@ body.dark .chat-panel .chat-head strong,
 body.dark .chat-shortcut-body p strong {
   color: #F8FAFC;
 }
-body.dark .chat-head-status,
 body.dark .chat-shortcut-body p {
   color: #94A3B8;
 }

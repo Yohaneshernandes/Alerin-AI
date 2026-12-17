@@ -326,7 +326,6 @@ function chatPanel() {
         <img src="assets/alerin.svg" alt="Alerin">
         <div class="chat-head-copy">
           <strong>Alerin Chat</strong>
-          <span class="chat-head-status"><span class="chat-status-dot" aria-hidden="true"></span>Asisten AI</span>
         </div>
         <button type="button" class="icon-btn chat-close-btn" data-action="chat" aria-label="Tutup pintasan Alerin Chat">${I('close')}</button>
       </div>
