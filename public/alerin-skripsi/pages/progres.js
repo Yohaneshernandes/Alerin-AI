@@ -17,7 +17,7 @@ function relatedBlocks(t, compact = false, inModal = false) {
     return `<div class="v6-direction-excerpt"><p class="small muted">Catatan asli · Bimbingan ${dateLong(r.date)}</p><p>“${e(kutipan)}”</p>${compact ? '' : `<p class="small"><strong>Pemahaman:</strong> ${e(r.understanding?.maksud || '')}</p>`}${status}</div>`;
   };
   const allDone = revs.length && revs.every(r => r.status === 'done');
-  const rev = `<section class="v6-linked-directions"><div class="between"><h4>Arahan dosen terkait (${revs.length})</h4>${revs.length ? badge(allDone ? 'Sudah ditindaklanjuti' : 'Menunggu tindak lanjut', allDone ? 'green' : 'amber') : ''}</div>${revs.length ? revs.map(revItem).join('') : '<p class="small muted">Tidak ada arahan tertaut.</p>'}<div class="actions">${revs.length ? B('Lihat di Revisi Dosen', 'nav:revisi', 'text', 'link') : ''}${inModal || ['done', 'queued'].includes(t.status) ? '' : B('Tambah arahan', 'add-revision:' + t.id, 'text', 'plus')}</div></section>`;
+  const rev = `<section class="v6-linked-directions"><div class="between"><h4>Arahan dosen terkait (${revs.length})</h4>${revs.length ? badge(allDone ? 'Sudah ditindaklanjuti' : 'Menunggu tindak lanjut', allDone ? 'green' : 'amber') : ''}</div>${revs.length ? revs.map(revItem).join('') : '<p class="small muted">Tidak ada arahan tertaut.</p>'}<div class="actions">${inModal || ['done', 'queued'].includes(t.status) ? '' : B('Tambah arahan', 'add-revision:' + t.id, 'text', 'plus')}</div></section>`;
   const fin = fs.length
     ? `<section class="v6-linked-directions"><h4>Temuan pemeriksaan terkait (${fs.length})</h4>${fs.map(f => `<div class="v6-direction-excerpt"><strong>${e(f.title)}</strong><p class="small">${e(f.fix)}</p><p class="small muted">${e(f.location || '')}</p></div>`).join('')}${B('Lihat Pemeriksaan', 'nav:hasil-periksa', 'text', 'link')}</section>`
     : '';
@@ -801,7 +801,7 @@ function showTask(id, alasan = '') {
     <section class="b18-ws-laporan-section">
       <div class="b18-ws-laporan-head">
         <h3 class="b18-ws-laporan-title">Laporan perubahan</h3>
-        <p class="b18-ws-laporan-desc">Tulis perubahan yang menjawab arahan dosen dan letaknya di naskah. Laporan ini tersimpan di Revisi Dosen saat kartu dicatat selesai.</p>
+        <p class="b18-ws-laporan-desc">Tulis perubahan yang menjawab arahan dosen dan letaknya di naskah. Laporan ini tersimpan pada riwayat pekerjaan saat kartu dicatat selesai.</p>
       </div>
       <div class="b18-ws-field">
         <label class="b18-ws-field-label" for="task-evidence">
@@ -920,8 +920,8 @@ function completeTask(id) {
     const belum = taskPendingRevs(t).some(r => !revUnderstood(r));
     modal(
       'Belum bisa dicatat selesai',
-      `<p>${e(block.text)}</p><p class="small muted">${belum ? 'Setujui dulu pemahaman Alerin atas arahan itu, lalu laporkan tindak lanjutnya di Revisi Dosen.' : 'Laporkan tindak lanjut arahannya di Revisi Dosen dulu.'}</p>`,
-      B('Kembali', 'close-modal') + B('Lihat di Revisi Dosen', 'nav:revisi', 'primary'),
+      `<p>${e(block.text)}</p><p class="small muted">${belum ? 'Setujui dulu pemahaman Alerin atas arahan tersebut dan laporkan tindak lanjutnya.' : 'Laporkan tindak lanjut arahannya terlebih dahulu.'}</p>`,
+      B('Kembali', 'close-modal'),
     );
     return;
   }

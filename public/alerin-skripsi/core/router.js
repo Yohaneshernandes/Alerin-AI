@@ -6,7 +6,6 @@ const pageNames = {
   periksa: 'Periksa Skripsi',
   progres: 'Progres Aktif',
   peta: 'Peta Skripsi',
-  revisi: 'Revisi Dosen',
   pustaka: 'Daftar Pustaka',
   mentor: 'Dukungan Mentor',
   profil: 'Data akun & personalisasi',
@@ -29,7 +28,7 @@ function go(r) {
 function safeRoute(r) {
   r = String(r || '').split('?')[0];
   if (r === 'referensi') r = 'pustaka';
-  if (r === 'uji') r = 'beranda';
+  if (r === 'uji' || r === 'revisi') r = 'beranda';
   return Object.hasOwn(pageNames, r) ? r : 'beranda';
 }
 function render() {
@@ -43,7 +42,6 @@ function render() {
     progres: progresPage,
     ditunda: ditundaPage,
     peta: petaPage,
-    revisi: revisiPage,
     pustaka: pustakaPage,
     mentor: mentorPage,
     profil: profilPage,

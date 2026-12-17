@@ -18,7 +18,7 @@ function searchResults(q) {
       .join('') +
         ('kalender alerin agenda'.includes(q.toLowerCase().trim()) || /kalend|agenda|jadwal/i.test(q)
           ? `<button data-action="calendar">${I('calendar')}<span>Kalender Alerin</span>${I('arrow')}</button>`
-          : '') || '<p class="small muted">Halaman belum ditemukan. Coba “progres”, “pedoman”, atau “revisi”.</p>'
+          : '') || '<p class="small muted">Halaman belum ditemukan. Coba “progres”, “periksa”, atau “pedoman”.</p>'
   );
 }
 const NAV = [
@@ -28,7 +28,6 @@ const NAV = [
   ['progres', 'Progres Aktif', 'checklist'],
   ['peta', 'Peta Skripsi', 'map'],
   ['pustaka', 'Daftar Pustaka', 'book'],
-  ['revisi', 'Revisi Dosen', 'edit'],
 ];
 const NAV_HELP = [
   ['mentor', 'Dukungan Mentor', 'people'],
@@ -53,8 +52,7 @@ function profileTierMeta() {
   return { tierIcon, tierLabel };
 }
 function shell(content) {
-  const pending = pendingRevisions().length,
-    unread = notifUnread();
+  const unread = notifUnread();
   const { tierIcon, tierLabel } = profileTierMeta();
   const isActive = r =>
     route === r ||
@@ -62,7 +60,7 @@ function shell(content) {
     (r === 'mulai' && route === 'hasil-awal') ||
     (r === 'periksa' && route === 'hasil-periksa');
   const navButton = ([r, label, ico]) =>
-    `<button class="nav-btn ${isActive(r) ? 'active' : ''}" data-action="nav:${r}" ${isActive(r) ? 'aria-current="page"' : ''} aria-label="${label}">${I(ico)}<span>${label}</span>${r === 'revisi' && pending ? `<span class="nav-count" aria-label="${pending} arahan belum ditindaklanjuti">${pending}</span>` : ''}<span class="sidebar-tooltip">${label}</span></button>`;
+    `<button class="nav-btn ${isActive(r) ? 'active' : ''}" data-action="nav:${r}" ${isActive(r) ? 'aria-current="page"' : ''} aria-label="${label}">${I(ico)}<span>${label}</span><span class="sidebar-tooltip">${label}</span></button>`;
   return `<button class="sidebar-scrim" data-action="sidebar" aria-label="Tutup navigasi"></button>
     <aside class="sidebar" aria-label="Navigasi penelitian"><div class="brand"><button type="button" class="brand-icon-box" data-action="brand-toggle" aria-label="Buka sidebar" title="Buka sidebar">${I('sidebar')}<span class="sidebar-tooltip">Buka sidebar</span></button><a class="sidebar-brand-logo" href="/?tab=fitur" data-action="back-to-alerin" onclick="if(window.parent && window.parent !== window){window.parent.postMessage('backToAlerin','*');event.preventDefault();}else{window.location.href='/?tab=fitur';event.preventDefault();}" title="Kembali ke Semua Fitur Alerin" aria-label="Kembali ke Semua Fitur Alerin"><div class="sidebar-logo-circle"><img src="assets/alerin.svg" alt="Alerin" class="sidebar-alerin-icon"></div></a><div class="brand-name" data-action="nav:beranda" role="button" tabindex="0" title="Alerin Skripsi · Beranda"><img src="assets/alerin-skripsi-wordmark.png?v=1" alt="Alerin Skripsi" class="brand-wordmark" draggable="false"></div><div class="brand-actions"><button class="brand-action-btn" data-action="search" aria-label="Cari halaman atau fitur" title="Cari · Ctrl K">${I('search')}</button><button class="brand-action-btn sidebar-toggle" data-action="sidebar" aria-label="Tutup sidebar" title="Tutup atau ringkas sidebar">${I('sidebar')}</button></div></div><nav class="nav-group" aria-label="Navigasi utama">${NAV.map(navButton).join('')}</nav><div class="nav-sep"></div><div class="nav-label">BANTUAN TERHUBUNG</div><nav class="nav-group" aria-label="Bantuan terhubung">${NAV_HELP.map(navButton).join('')}</nav><div class="sidebar-bottom"><div class="plan-box"><p class="plan-upgrade-desc">Akses lebih banyak penggunaan dengan <span class="plan-upgrade-highlight">Alerin Pro</span></p><button type="button" class="plan-btn" data-action="open-plan-modal" title="Upgrade Sekarang"><span>Upgrade Sekarang</span></button></div></div></aside>
     <div class="app-body"><header class="topbar"><button class="icon-btn mobile-menu" data-action="sidebar" aria-label="Buka navigasi" aria-expanded="false">${I('menu')}</button>${route === 'periksa' ? `<button type="button" class="btn topbar-riwayat-btn" data-action="open-periksa-history" aria-label="Riwayat Periksa Skripsi" title="Riwayat Periksa Skripsi">${I('history')}<span>Riwayat</span></button>` : ''}${route === 'hasil-periksa' ? `<button type="button" class="btn topbar-riwayat-btn topbar-back-btn" data-action="periksa-back-fresh" aria-label="Kembali" title="Kembali">${I('back')}<span>Kembali</span></button>` : ''}<div class="header-actions"><button type="button" class="btn notification-button" data-action="notifs" aria-label="Buka notifikasi${unread ? ': ' + unread + ' baru' : ''}"><span class="notif-bell-wrap">${I('bell')}${unread > 0 ? '<span class="notif-dot" aria-hidden="true"></span>' : ''}</span><span class="notif-text">Notifikasi</span></button><div class="header-divider"></div><button class="profile-button" data-action="profile-menu" aria-label="Buka menu profil" aria-expanded="${menuOpen}"><span class="avatar"><img src="assets/avatar-default.svg?v=20261210b" alt="${e(S.profile.name || 'Naya')}" class="avatar-img"></span><span class="profile-info"><span class="profile-name-row"><span class="profile-name">${e(S.profile.name || 'Naya')}</span><span class="profile-badge"><span>${e(tierLabel)}</span>${tierIcon ? `<img src="${tierIcon}" alt="${e(tierLabel)}" class="profile-badge-ico" width="11" height="11">` : ''}</span></span><span class="profile-sub">${e(S.profile.major || 'Manajemen')}</span></span><span class="profile-chevron">${I('down')}</span></button></div></header><main id="main" class="main" tabindex="-1">${content}</main></div><button class="chat-fab" data-action="chat" aria-label="${chatOpen ? 'Tutup' : 'Buka'} pintasan Alerin Chat" aria-expanded="${chatOpen}" title="Alerin Chat">${chatOpen ? I('close') : '<img src="/assets/alerin-logo-only.png" alt="Alerin Chat" class="chat-fab-logo">'}</button>${chatOpen ? chatPanel() : ''}${menuOpen ? profileMenu() : ''}${ujiPanel()}`;
@@ -70,7 +68,7 @@ function shell(content) {
 function aboutModal() {
   modal(
     'Tentang Alerin Skripsi',
-    `<div class="flex mb"><img src="assets/alerin.svg" alt="" width="36" height="40"><div><h3>Ruang penelitian yang terhubung.</h3><p class="small">Revisi QC · 15 November 2026</p></div></div><p>Beranda, Mulai Skripsi, Periksa Skripsi, Progres Aktif, Peta Skripsi, Revisi Dosen, Daftar Pustaka, dan Dukungan Mentor memakai satu data penelitian yang sama di perangkat ini.</p><h3 class="mt">Yang dapat dicoba</h3><p>Konfirmasi posisi penelitian, perbarui kondisi, susun opsi judul, periksa bab atau kesiapan sempro dan sidang, ubah temuan menjadi pekerjaan, catat arahan dosen, atur target, dan rapikan daftar pustaka.</p><h3 class="mt">Cakupan prototipe</h3><p>Analisis AI, transkripsi, pembayaran, sinkronisasi antarperangkat, Kalender Alerin Induk, dan pengiriman otomatis ke mentor belum terhubung. Hasil yang ditandai Contoh adalah contoh, bukan analisis naskahmu.</p><div class="mt">${note('Situs publik tidak membagikan isian atau unggahan antarpengunjung. Tiap peramban menyimpan datanya sendiri.')}</div>`,
+    `<div class="flex mb"><img src="assets/alerin.svg" alt="" width="36" height="40"><div><h3>Ruang penelitian yang terhubung.</h3><p class="small">Revisi QC · 15 November 2026</p></div></div><p>Beranda, Mulai Skripsi, Periksa Skripsi, Progres Aktif, Peta Skripsi, Daftar Pustaka, dan Dukungan Mentor memakai satu data penelitian yang sama di perangkat ini.</p><h3 class="mt">Yang dapat dicoba</h3><p>Konfirmasi posisi penelitian, perbarui kondisi, susun opsi judul, periksa bab atau kesiapan sempro dan sidang, ubah temuan menjadi pekerjaan, atur target, dan rapikan daftar pustaka.</p><h3 class="mt">Cakupan prototipe</h3><p>Analisis AI, transkripsi, pembayaran, sinkronisasi antarperangkat, Kalender Alerin Induk, dan pengiriman otomatis ke mentor belum terhubung. Hasil yang ditandai Contoh adalah contoh, bukan analisis naskahmu.</p><div class="mt">${note('Situs publik tidak membagikan isian atau unggahan antarpengunjung. Tiap peramban menyimpan datanya sendiri.')}</div>`,
     B('Mengerti', 'close-modal', 'primary'),
   );
 }
@@ -145,19 +143,6 @@ function notifItems() {
       action: 'cal-edit:' + a.id,
       unread: !read.includes('agenda:' + a.id + ':' + a.date + ':' + (a.time || ''))
     });
-  for (const r of pendingRevisions()) {
-    const id = 'direction:' + r.id + ':' + (r.updatedAt || r.date || '');
-    items.push({
-      id,
-      tab: 'umum',
-      title: 'Arahan dosen perlu ditindaklanjuti',
-      detail: r.topic || r.text,
-      time: 'Hari ini',
-      icon: NOTIF_ICONS.target,
-      action: 'nav:revisi',
-      unread: !read.includes(id)
-    });
-  }
   const rv = latestReview();
   if (rv && S.files.some(f => f.context === 'periksa' && f.time > rv.date)) {
     const id = 'review:' + rv.id;
