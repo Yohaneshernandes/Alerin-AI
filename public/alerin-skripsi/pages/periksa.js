@@ -99,7 +99,7 @@ function periksaFileList(list) {
               </button>
               <input type="range" class="pk-audio-range" min="0" max="100" value="0" data-audio-seek="${e(f.id)}" aria-label="Posisi audio ${e(f.name)}">
               <span class="pk-audio-time" data-audio-curr="${e(f.id)}">00:00</span>
-              <button type="button" class="pk-dt-trash-btn" data-action="file-del:${e(f.id)}" aria-label="Hapus ${e(f.name)}">${I('trash')}</button>
+              <button type="button" class="pk-dt-trash-btn" data-action="pk-file-del-confirm:${e(f.id)}" aria-label="Hapus ${e(f.name)}">${I('trash')}</button>
             </div>
           </div>
         `;
@@ -112,8 +112,8 @@ function periksaFileList(list) {
           </div>
           <div class="pk-dt-factions">
             <span class="pk-dt-fsize">${formatPkSize(f.size)}</span>
-            <button type="button" class="pk-dt-preview-btn" data-action="open-file:${e(f.id)}">Lihat Preview</button>
-            <button type="button" class="pk-dt-trash-btn" data-action="file-del:${e(f.id)}" aria-label="Hapus ${e(f.name)}">${I('trash')}</button>
+            <button type="button" class="pk-dt-preview-btn" data-action="pk-preview-file:${e(f.id)}">Lihat Preview</button>
+            <button type="button" class="pk-dt-trash-btn" data-action="pk-file-del-confirm:${e(f.id)}" aria-label="Hapus ${e(f.name)}">${I('trash')}</button>
           </div>
         </div>
       `;
@@ -534,6 +534,120 @@ function periksaHistoryModal() {
   modal('Riwayat Periksa Skripsi', body, B('Tutup', 'close-modal', 'soft'), true);
 }
 
+function pkDeleteFileConfirmModal(id) {
+  const f = (S.files || []).find(x => x.id === id);
+  if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  const body = `
+    <div class="pk-del-confirm-body">
+      <div class="pk-del-file-chip">
+        ${pkFileBadgeSvg(ext)}
+        <div class="pk-del-file-meta">
+          <strong>${e(f.name)}</strong>
+          <span>${formatPkSize(f.size)}</span>
+        </div>
+      </div>
+      <p class="pk-del-confirm-desc">Apakah kamu yakin ingin menghapus file ini dari daftar unggahan? Tindakan ini tidak dapat dibatalkan.</p>
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="pk-del-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" class="pk-del-btn-confirm" data-action="pk-file-del-exec:${e(f.id)}">Hapus</button>
+  `;
+  modal('Hapus File?', body, foot, 'pk-file-del-modal');
+}
+
+async function pkPreviewUploadedFile(id) {
+  const f = (S.files || []).find(x => x.id === id);
+  if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  /* Buka jendela baru sinkron di dalam gestur klik agar tidak diblokir popup blocker (Desktop & Mobile). */
+  const previewWin = window.open('', '_blank');
+  if (previewWin && !previewWin.closed && ext === 'docx') {
+    previewWin.document.write(
+      '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memuat Preview...</title><style>body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#475569;display:grid;place-items:center;min-height:100vh}</style></head><body>Menyiapkan preview dokumen...</body></html>',
+    );
+    previewWin.document.close();
+  }
+  try {
+    const blob = await fileStore('get', id);
+    if (!blob) {
+      if (previewWin && !previewWin.closed) previewWin.close();
+      toast('Isi berkas tidak tersedia di peramban ini. Unggah ulang berkasnya.', 'error');
+      return;
+    }
+    const mimeMap = {
+      pdf: 'application/pdf',
+      txt: 'text/plain;charset=utf-8',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      mp3: 'audio/mpeg',
+      m4a: 'audio/mp4',
+    };
+    const typedBlob =
+      ext === 'txt' || !blob.type
+        ? new Blob([blob], { type: mimeMap[ext] || blob.type || 'application/octet-stream' })
+        : blob;
+    const url = URL.createObjectURL(typedBlob);
+    if (ext === 'docx') {
+      try {
+        const doc = await extractDocument({
+          name: f.name,
+          arrayBuffer: () => blob.arrayBuffer(),
+          text: () => blob.text(),
+        });
+        const text = (doc?.text || '').trim();
+        if (previewWin && !previewWin.closed && text) {
+          const paragraphs = text
+            .split(/\n{2,}/)
+            .map(p => `<p>${e(p).replace(/\n/g, '<br>')}</p>`)
+            .join('');
+          previewWin.document.open();
+          previewWin.document.write(
+            `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(f.name)}</title><style>body{margin:0;background:#f1f5f9;color:#0f172a;font-family:Inter,system-ui,-apple-system,sans-serif}.bar{position:sticky;top:0;background:#ffffff;border-bottom:1px solid #e2e8f0;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.bar strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar a{display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;background:#186dd8;color:#fff;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}.page{max-width:800px;margin:24px auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:32px;box-shadow:0 2px 8px rgba(15,23,42,.05);line-height:1.75;font-size:14.5px;white-space:normal}.page p{margin:0 0 14px}@media(max-width:640px){.page{margin:12px;padding:20px}}</style></head><body><div class="bar"><strong>${e(f.name)}</strong><a href="${url}" download="${e(f.name)}">Unduh berkas</a></div><article class="page">${paragraphs}</article></body></html>`,
+          );
+          previewWin.document.close();
+          try {
+            previewWin.opener = null;
+          } catch {}
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          return;
+        }
+      } catch {
+        /* fallback ke unduhan langsung bila pembacaan DOCX gagal */
+      }
+      if (previewWin && !previewWin.closed) previewWin.close();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = f.name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
+    }
+    if (previewWin && !previewWin.closed) {
+      previewWin.location.replace(url);
+      try {
+        previewWin.opener = null;
+      } catch {}
+    } else {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.append(a);
+      a.click();
+      a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch {
+    if (previewWin && !previewWin.closed) previewWin.close();
+    toast('Berkas belum dapat dibuka. Coba unggah ulang.', 'error');
+  }
+}
+
 function stopPkAudio() {
   if (pkAudioEl) {
     pkAudioEl.pause();
@@ -628,6 +742,25 @@ Object.assign(ACTIONS, {
   },
   'open-periksa-history': () => {
     periksaHistoryModal();
+  },
+  'pk-preview-file': async arg => {
+    await pkPreviewUploadedFile(arg);
+  },
+  'pk-file-del-confirm': arg => {
+    pkDeleteFileConfirmModal(arg);
+  },
+  'pk-file-del-exec': arg => {
+    const f = (S.files || []).find(x => x.id === arg);
+    if (!f) {
+      closeModal(true);
+      return;
+    }
+    if (pkAudioId === arg) stopPkAudio();
+    S.files = (S.files || []).filter(x => x.id !== arg);
+    persist();
+    refreshFileLists(f.context);
+    closeModal(true);
+    toast('File berhasil dihapus dari daftar.');
   },
   'open-review-item': arg => {
     const match = (S.reviews || []).find(x => x.id === arg);

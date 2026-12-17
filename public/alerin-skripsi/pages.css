@@ -11598,6 +11598,154 @@ body.dark .pk-guide-num {
   box-shadow: 0 0 0 3px #182538;
 }
 
+/* Modal Konfirmasi Hapus File Terunggah (Periksa Skripsi) */
+.modal.pk-file-del-modal {
+  max-width: 440px !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  border-radius: 20px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2) !important;
+  overflow: hidden !important;
+}
+.modal.pk-file-del-modal .modal-head {
+  padding: 20px 24px 16px !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  background: #ffffff !important;
+}
+.modal.pk-file-del-modal .modal-head h2 {
+  margin: 0 !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  line-height: 26px !important;
+}
+.modal.pk-file-del-modal .modal-body {
+  padding: 18px 24px !important;
+  background: #ffffff !important;
+}
+.pk-del-confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pk-del-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+}
+.pk-del-file-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pk-del-file-meta strong {
+  font-family: Inter, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0F172A;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pk-del-file-meta span {
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  color: #64748B;
+}
+.pk-del-confirm-desc {
+  margin: 0 !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: #475569 !important;
+}
+.modal.pk-file-del-modal .modal-footer {
+  padding: 16px 24px 20px !important;
+  background: #ffffff !important;
+  border-top: 1px solid #E2E8F0 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.pk-del-btn-cancel {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 10px !important;
+  background: #F8FAFC !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #334155 !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+.pk-del-btn-cancel:hover {
+  background: #F1F5F9 !important;
+  border-color: #94A3B8 !important;
+}
+.pk-del-btn-confirm {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 20px !important;
+  border-radius: 10px !important;
+  background: #E42728 !important;
+  border: 1px solid #E42728 !important;
+  color: #FFFFFF !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+.pk-del-btn-confirm:hover {
+  background: #DC2626 !important;
+  border-color: #DC2626 !important;
+}
+body.dark .modal.pk-file-del-modal,
+body.dark .modal.pk-file-del-modal .modal-head,
+body.dark .modal.pk-file-del-modal .modal-body,
+body.dark .modal.pk-file-del-modal .modal-footer {
+  background: #101C2E !important;
+  border-color: #24364F !important;
+}
+body.dark .modal.pk-file-del-modal .modal-head h2,
+body.dark .pk-del-file-meta strong {
+  color: #F1F5F9 !important;
+}
+body.dark .pk-del-file-chip {
+  background: #182538 !important;
+  border-color: #2A3C53 !important;
+}
+body.dark .pk-del-file-meta span,
+body.dark .pk-del-confirm-desc {
+  color: #94A3B8 !important;
+}
+body.dark .pk-del-btn-cancel {
+  background: #182538 !important;
+  border-color: #34465D !important;
+  color: #E2E8F0 !important;
+}
+body.dark .pk-del-btn-confirm {
+  background: #EF4444 !important;
+  border-color: #EF4444 !important;
+}
+
 /* ========================================================
    HASIL PEMERIKSAAN & PERBAIKAN (.hp-v2-*)
    ======================================================== */
@@ -15784,6 +15932,32 @@ body.dark-mode .btn-peta-action-subtle,
   body.dark .pk-dt-frow {
     background: #182538 !important;
     border-bottom-color: #24364F !important;
+  }
+  .modal.pk-file-del-modal {
+    width: calc(100vw - 32px) !important;
+    max-width: 360px !important;
+    border-radius: 18px !important;
+  }
+  .modal.pk-file-del-modal .modal-head {
+    padding: 16px 20px 14px !important;
+  }
+  .modal.pk-file-del-modal .modal-head h2 {
+    font-size: 16.5px !important;
+  }
+  .modal.pk-file-del-modal .modal-body {
+    padding: 16px 20px !important;
+  }
+  .modal.pk-file-del-modal .modal-footer {
+    padding: 14px 20px 18px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 10px !important;
+  }
+  .pk-del-btn-cancel,
+  .pk-del-btn-confirm {
+    flex: 1 1 0 !important;
+    height: 42px !important;
+    min-height: 42px !important;
   }
 
   /* ========================================================
