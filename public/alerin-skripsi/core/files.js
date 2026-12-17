@@ -136,6 +136,10 @@ const UPLOAD_RULES = {
 const uploadAllowed = ctx =>
   UPLOAD_RULES[ctx] || (ctx.startsWith('task-') ? ['pdf', 'docx', 'jpg', 'jpeg', 'png'] : ['pdf', 'docx']);
 function refreshFileLists(ctx) {
+  if (ctx === 'pedoman' && typeof route !== 'undefined' && route === 'pedoman' && typeof render === 'function') {
+    render();
+    return;
+  }
   $$(`[data-file-list="${ctx}"]`).forEach(el => {
     el.outerHTML = fileList(ctx);
   });
@@ -205,6 +209,9 @@ async function uploadFiles(files, context) {
     };
     try {
       await fileStore('put', meta.id, file);
+      if (context === 'pedoman') {
+        S.files = S.files.filter(f => f.context !== 'pedoman');
+      }
       S.files.push(meta);
       count++;
     } catch {

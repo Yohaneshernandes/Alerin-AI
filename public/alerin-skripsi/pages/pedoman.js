@@ -1,8 +1,18 @@
 'use strict';
 /* Halaman pedoman. */
+function pedomanRelativeTime(iso) {
+  if (!iso) return 'Terakhir diperbarui baru saja';
+  const diffMin = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  if (diffMin < 2) return 'Terakhir diperbarui baru saja';
+  if (diffMin < 60) return `Terakhir diperbarui ${diffMin} menit lalu`;
+  return `Terakhir diperbarui ${localTime(iso)}`;
+}
+
 function pedomanPage() {
-  const hasFiles = S.files.some(f => f.context === 'pedoman');
-  const uploadLabel = hasFiles ? 'Update pedoman kampus' : 'Unggah pedoman kampus';
+  const pedomanFiles = S.files.filter(f => f.context === 'pedoman');
+  const activeFile = pedomanFiles.at(-1) || null;
+  const hasFiles = !!activeFile;
+  const fileExt = activeFile ? (activeFile.name.split('.').pop() || 'PDF').toUpperCase() : '';
 
   return `
     <div class="pdm-page">
@@ -16,24 +26,56 @@ function pedomanPage() {
         <section class="pdm-card-main">
           <div class="pdm-card-header">
             <h2 class="pdm-card-title">Pedoman Penelitian</h2>
-            <span class="pdm-badge">Sangat disarankan</span>
+            ${
+              hasFiles
+                ? `<label class="pdm-update-pill" for="upload-pedoman">${I('refresh')}<span>Update Pedoman Kampus</span></label>`
+                : `<span class="pdm-badge">Sangat disarankan</span>`
+            }
           </div>
 
-          <label class="upload-zone pdm-upload-zone" for="upload-pedoman">
-            <div class="pdm-upload-icon-circle" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
-                <path d="M12 12v9"/>
-                <path d="m16 16-4-4-4 4"/>
-              </svg>
-            </div>
-            <p class="pdm-upload-title">${e(uploadLabel)}</p>
-            <p class="pdm-upload-format">PDF atau DOCX · Maksimal 30 MB</p>
-            <p class="pdm-upload-hint">Klik untuk memilih atau letakkan di sini.</p>
-            <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc" multiple>
-          </label>
+          ${
+            hasFiles
+              ? `
+            <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
+            <div class="pdm-uploaded-box" data-file-list="pedoman">
+              <div class="pdm-uploaded-top">
+                <div class="pdm-uploaded-meta-left">
+                  <span class="pdm-uploaded-badge">${I('check')}<span>Pedoman terunggah</span></span>
+                  <span class="pdm-uploaded-type">${e(fileExt)} • ${e(fileSize(activeFile.size))}</span>
+                </div>
+                <span class="pdm-uploaded-time">${e(pedomanRelativeTime(activeFile.time))}</span>
+              </div>
 
-          ${fileList('pedoman')}
+              <div class="pdm-uploaded-main">
+                <div class="pdm-uploaded-file">
+                  <span class="pdm-uploaded-file-ico" aria-hidden="true">${I('file')}</span>
+                  <strong class="pdm-uploaded-name">${e(activeFile.name)}</strong>
+                </div>
+                <button type="button" class="pdm-del-btn" data-action="file-del:${e(activeFile.id)}">Hapus</button>
+              </div>
+
+              <p class="pdm-uploaded-desc">
+                File ini sedang digunakan Alerin sebagai acuan format bab dan penyusunan saran skripsimu.
+              </p>
+            </div>
+          `
+              : `
+            <label class="upload-zone pdm-upload-zone" for="upload-pedoman">
+              <div class="pdm-upload-icon-circle" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+                  <path d="M12 12v9"/>
+                  <path d="m16 16-4-4-4 4"/>
+                </svg>
+              </div>
+              <p class="pdm-upload-title">Unggah pedoman kampus</p>
+              <p class="pdm-upload-format">PDF atau DOCX · Maksimal 30 MB</p>
+              <p class="pdm-upload-hint">Klik untuk memilih atau letakkan di sini.</p>
+              <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
+            </label>
+            <div class="file-list" data-file-list="pedoman"></div>
+          `
+          }
 
           <p class="pdm-note">
             Berkas yang sudah diupload dapat dibuka kembali di fitur Data Penggunaan. Jika ingin diperbarui, hapus dulu berkas yang lama.
