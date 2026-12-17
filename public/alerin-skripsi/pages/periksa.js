@@ -5,34 +5,35 @@
    dari pilihan ini, jadi data pemeriksaan tetap memakai mode, prep, dan chapter seperti sebelumnya. */
 const NASKAH_MIN = 1500;
 const PREP_SCOPE = { 'prep-sempro': 'sempro', 'prep-sidang': 'sidang' };
-const scopeGroups = () => [
-  ['Judul', [['title', 'Judul Penelitian']]],
-  ['Per bab', CHAPTERS.map((c, i) => [String(i + 1), `Bab ${c[0]} · ${c[1]}`])],
-  [
-    'Naskah utuh',
-    [
-      ['all', `Keseluruhan naskah (Bab I–${lastRoman()})`],
-      ['prep-sempro', `Kesiapan Sempro (Bab I–${proposalRoman()})`],
-      ['prep-sidang', `Kesiapan Sidang (Bab I–${lastRoman()})`],
-    ],
-  ],
+const chapterOpts = () => [
+  ['1', 'Bab I · Pendahuluan'],
+  ['2', 'Bab II · Tinjauan Pustaka'],
+  ['3', 'Bab III · Metodologi'],
+  ['4', 'Bab IV · Hasil & Pembahasan'],
+  ['5', 'Bab V · Penutup'],
+  ['all', 'Keseluruhan naskah'],
 ];
-const chapterOpts = () => scopeGroups().flatMap(g => g[1]);
-/* Rapikan cakupan sebelum dipakai. Data lama (mode prep + nomor bab) dipindah sekali ke pilihan kesiapan. */
+const BAB1_PERIKSA_PARTS = new Set(['background', 'questions', 'objectives']);
+const periksaChapterParts = ch =>
+  !ch
+    ? []
+    : ch[0] === 'I'
+      ? ch[2].filter(x => BAB1_PERIKSA_PARTS.has(x[0]) && partApplies(x[0]))
+      : ch[2].filter(x => partApplies(x[0]));
+/* Rapikan cakupan sebelum dipakai. Data lama dipindah aman ke pilihan yang aktif. */
 function periksaScope() {
   const p = ensurePeriksa();
   if (!p.scopeV) {
-    if (p.mode === 'prep') p.chapter = p.prep === 'sidang' ? 'prep-sidang' : 'prep-sempro';
-    p.scopeV = 2;
+    if (p.mode === 'prep') p.chapter = 'all';
+    p.scopeV = 3;
   }
   if (!chapterOpts().some(o => o[0] === p.chapter)) {
-    /* Susunan bab bisa berganti (5 atau 6 bab); bab yang tidak ada lagi kembali ke Bab I. */
     p.chapter = '1';
     p.part = '';
   }
-  p.mode = PREP_SCOPE[p.chapter] ? 'prep' : 'bab';
-  if (p.mode === 'prep') p.prep = PREP_SCOPE[p.chapter];
-  if (p.part && !(PARTS[p.part] && /^\d+$/.test(p.chapter) && PARTS[p.part].chapter === +p.chapter)) p.part = '';
+  p.mode = 'bab';
+  const ch = /^\d+$/.test(p.chapter) ? CHAPTERS[+p.chapter - 1] : null;
+  if (p.part && !periksaChapterParts(ch).some(x => x[0] === p.part)) p.part = '';
   return p;
 }
 const DESKTOP_TEXT_PLACEHOLDER =
@@ -160,16 +161,8 @@ function periksaPage() {
                 <label for="periksa-chapter" class="pk-label-v2">Bagian Skripsi</label>
                 <div class="pk-select-wrap-v2">
                   <select id="periksa-chapter" data-periksa="chapter" class="pk-select-v2">
-                    ${scopeGroups()
-                      .map(
-                        ([g, opts]) =>
-                          `<optgroup label="${g}">${opts
-                            .map(
-                              ([v, l]) =>
-                                `<option value="${v}" ${p.chapter === v ? 'selected' : ''}>${e(l)}</option>`,
-                            )
-                            .join('')}</optgroup>`,
-                      )
+                    ${chapterOpts()
+                      .map(([v, l]) => `<option value="${v}" ${p.chapter === v ? 'selected' : ''}>${e(l)}</option>`)
                       .join('')}
                   </select>
                   <div class="pk-select-arrow-v2">${I('down')}</div>
@@ -183,15 +176,9 @@ function periksaPage() {
                 <div class="pk-select-wrap-v2">
                   <select id="periksa-part" data-periksa="part" class="pk-select-v2" ${ch ? '' : 'disabled'}>
                     <option value="">${ch ? `Seluruh Bab ${ch[0]}` : 'Pilih bab untuk memilih subbagian'}</option>
-                    ${ch
-                      ? ch[2]
-                          .filter(x => partApplies(x[0]))
-                          .map(
-                            x =>
-                              `<option value="${x[0]}" ${p.part === x[0] ? 'selected' : ''}>${e(x[1])}</option>`,
-                          )
-                          .join('')
-                      : ''}
+                    ${periksaChapterParts(ch)
+                      .map(x => `<option value="${x[0]}" ${p.part === x[0] ? 'selected' : ''}>${e(x[1])}</option>`)
+                      .join('')}
                   </select>
                   <div class="pk-select-arrow-v2">${I('down')}</div>
                 </div>
