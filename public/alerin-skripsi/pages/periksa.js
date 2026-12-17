@@ -264,21 +264,21 @@ function periksaPage() {
               <span class="pk-guide-num" aria-hidden="true">1</span>
               <div class="pk-guide-copy">
                 <strong>Pilih Bagian Skripsi</strong>
-                <p>Tentukan bab atau subbab yang ingin dicek (Latar Belakang, Rumusan Masalah, dll.).</p>
+                <p>Tentukan bab atau subbab yang ingin diperiksa dan diperbaiki.</p>
               </div>
             </li>
             <li class="pk-guide-step">
               <span class="pk-guide-num" aria-hidden="true">2</span>
               <div class="pk-guide-copy">
-                <strong>Isi Catatan atau Unggah File</strong>
-                <p>Tulis catatan pemeriksaan, atau unggah dokumen, foto, maupun audio sebagai bahan cek.</p>
+                <strong>Isi Catatan Pemeriksaan</strong>
+                <p>Tulis catatan apa saja yang ingin diperbaiki atau revisinya.</p>
               </div>
             </li>
             <li class="pk-guide-step">
               <span class="pk-guide-num" aria-hidden="true">3</span>
               <div class="pk-guide-copy">
-                <strong>Tentukan Bentuk Hasil</strong>
-                <p>Pilih Hanya Catatan atau Catatan + File Perbaikan, lalu klik Periksa &amp; Perbaiki.</p>
+                <strong>Unggah File</strong>
+                <p>Unggah dokumen, foto, maupun audio sebagai bahan pemeriksaan.</p>
               </div>
             </li>
           </ol>
