@@ -37,7 +37,7 @@ function periksaScope() {
   return p;
 }
 const DESKTOP_TEXT_PLACEHOLDER =
-  'Misalnya, perjelas kesenjangan penelitian di bagian latar belakang, perbaiki sitasi, atau tambahkan catatan arahan dosen...';
+  'Contoh: Periksa apakah rumusan masalah sudah sesuai dengan tujuan penelitian. Jika ada arahan dosen, sertakan di sini.';
 
 let pkAudioEl = null;
 let pkAudioId = '';
@@ -134,7 +134,6 @@ function periksaPage() {
   const p = periksaScope();
   const ch = /^\d+$/.test(p.chapter) ? CHAPTERS[+p.chapter - 1] : null;
   const textLength = String(p.text || '').length;
-  const outFmt = p.outputFormat || 'txt';
 
   return `
     <div class="pk-page-v2">
@@ -232,24 +231,8 @@ function periksaPage() {
             </div>
           </div>
 
-          <!-- Hasil Akhir & Tombol Aksi -->
+          <!-- Tombol Aksi -->
           <div class="pk-dt-bottom-row">
-            <div class="pk-dt-output-col">
-              <div class="pk-dt-output-label-row">
-                <label for="periksa-output" class="pk-dt-output-label">Hasil Akhir Sesuai Kebutuhan</label>
-                <button type="button" class="pk-dt-info-btn" data-action="pk-output-info" aria-label="Informasi pilihan hasil akhir" title="Pilih catatan saja atau sertakan file perbaikan dalam format DOCX atau PDF.">
-                  ${I('info')}
-                </button>
-              </div>
-              <div class="pk-select-wrap-v2">
-                <select id="periksa-output" data-periksa="outputFormat" class="pk-select-v2 pk-dt-output-select">
-                  <option value="txt" ${outFmt === 'txt' ? 'selected' : ''}>Catatan hasil saja (.TXT)</option>
-                  <option value="docx" ${outFmt === 'docx' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.DOCX)</option>
-                  <option value="pdf" ${outFmt === 'pdf' ? 'selected' : ''}>Catatan hasil dengan file perbaikan (.PDF)</option>
-                </select>
-                <div class="pk-select-arrow-v2">${I('down')}</div>
-              </div>
-            </div>
             <div class="pk-dt-submit-col">
               <button type="button" class="btn primary pk-dt-submit-btn" data-action="run-periksa">Periksa &amp; Perbaiki</button>
             </div>

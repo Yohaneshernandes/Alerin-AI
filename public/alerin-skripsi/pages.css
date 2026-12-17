@@ -11416,23 +11416,22 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   font-variant-numeric: tabular-nums;
 }
 
-/* Bottom Row: Hasil Akhir + Periksa & Perbaiki */
+/* Bottom Row: Periksa & Perbaiki */
 .pk-dt-bottom-row {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
   gap: 16px;
-  padding-top: 2px;
+  padding-top: 4px;
+  border-top: none !important;
 }
 
 @media (min-width: 761px) {
   .pk-dt-bottom-row {
-    border-top: 1px solid #F1F5F9;
-    padding-top: 18px;
-    margin-top: 2px;
-  }
-  body.dark .pk-dt-bottom-row {
-    border-top-color: #24364F;
+    border-top: none !important;
+    padding-top: 6px;
+    margin-top: 0;
+    justify-content: flex-end;
   }
 }
 
