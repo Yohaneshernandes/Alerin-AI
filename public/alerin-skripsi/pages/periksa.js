@@ -218,16 +218,16 @@ function periksaPage() {
             <div class="pk-upload-block">
               <div class="pk-dt-upload-head">
                 <h2 class="pk-dt-upload-heading"><span class="pk-dt-only">Unggah File untuk Diperiksa Alerin</span><span class="pk-mb-only">Unggah Dokumen &amp; Audio Naskah</span></h2>
-                <p class="pk-dt-upload-sub pk-dt-only">Format yang didukung: DOCX, PDF, TXT, M4A, MP3, JPG/JPEG, dan PNG (Maks. ${limit().mb} MB)</p>
               </div>
               <label class="upload-zone pk-upload-zone-v2" for="upload-periksa">
                 <span class="pk-dt-upload-inline pk-dt-only">
-                  <svg class="pk-dt-cloud-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="pk-dt-cloud-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
                     <path d="M12 12v9"/>
                     <path d="m16 16-4-4-4 4"/>
                   </svg>
                   <span class="pk-dt-upload-text">Unggah dokumen, rekaman audio, atau gambar di sini</span>
+                  <span class="pk-dt-upload-formats">DOCX, PDF, TXT, M4A, MP3, JPG/JPEG, dan PNG (Maks. ${limit().mb} MB)</span>
                 </span>
                 <span class="pk-mb-upload-stack pk-mb-only">
                   <svg class="pk-mb-cloud-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -10887,6 +10887,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   border: 1px solid #E2E8F0 !important;
   background: #FFFFFF !important;
   color: #1E293B !important;
+  resize: none !important;
 }
 
 #periksa-text.pk-textarea-v2::placeholder {
@@ -10930,12 +10931,12 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 }
 
 .pk-upload-zone-v2 {
-  min-height: 68px !important;
-  padding: 16px 20px !important;
+  min-height: 112px !important;
+  padding: 24px 20px !important;
   border: 1.5px dashed #CBD5E1 !important;
   border-radius: 10px !important;
   background: #F8FAFC !important;
-  flex-direction: row !important;
+  flex-direction: column !important;
   justify-content: center !important;
   align-items: center !important;
   cursor: pointer !important;
@@ -10948,24 +10949,34 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 }
 
 .pk-dt-upload-inline {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
   text-align: center;
 }
 
 .pk-dt-cloud-ico {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
+  margin-bottom: 3px;
 }
 
 .pk-dt-upload-text {
   font-family: Inter, sans-serif;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   color: #475569;
+}
+
+.pk-dt-upload-formats {
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #94A3B8;
 }
 
 /* File Terunggah Card Stack */
@@ -11188,6 +11199,17 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   justify-content: space-between;
   gap: 16px;
   padding-top: 2px;
+}
+
+@media (min-width: 761px) {
+  .pk-dt-bottom-row {
+    border-top: 1px solid #F1F5F9;
+    padding-top: 18px;
+    margin-top: 2px;
+  }
+  body.dark .pk-dt-bottom-row {
+    border-top-color: #24364F;
+  }
 }
 
 .pk-dt-output-col {
