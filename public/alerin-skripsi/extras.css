@@ -3703,36 +3703,39 @@ body.dark .tahap-btn-cancel:hover {
     --sidebar: 0px !important;
   }
 
-  /* Hide desktop sidebar on mobile when drawer is closed */
-  body:not(.sidebar-open) .sidebar,
-  body:not(.sidebar-open) aside.sidebar {
-    display: none !important;
-    width: 0 !important;
-    max-width: 0 !important;
-    min-width: 0 !important;
-    transform: translateX(-105%) !important;
-    position: absolute !important;
-    left: -9999px !important;
-    pointer-events: none !important;
-    visibility: hidden !important;
-  }
-
-  /* Show mobile sidebar drawer when open */
-  body.sidebar-open .sidebar-scrim {
+  /* Mobile sidebar drawer: slide left-to-right open & right-to-left close (matched to Alerin Utama) */
+  .sidebar-scrim,
+  body:not(.sidebar-open) .sidebar-scrim {
     display: block !important;
     position: fixed !important;
     inset: 0 !important;
     z-index: 99 !important;
     background: rgba(15, 23, 42, 0.45) !important;
+    border: none !important;
     backdrop-filter: blur(4px) !important;
     -webkit-backdrop-filter: blur(4px) !important;
     touch-action: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    will-change: opacity !important;
+    transition: opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s !important;
   }
 
-  body.sidebar-open .sidebar,
-  body.sidebar-open aside.sidebar,
-  body.collapsed.sidebar-open .sidebar,
-  body.collapsed.sidebar-open aside.sidebar {
+  body.sidebar-open .sidebar-scrim {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: opacity 0.38s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s !important;
+  }
+
+  .sidebar,
+  aside.sidebar,
+  .collapsed .sidebar,
+  body.collapsed .sidebar,
+  body.collapsed aside.sidebar,
+  body:not(.sidebar-open) .sidebar,
+  body:not(.sidebar-open) aside.sidebar {
     display: flex !important;
     position: fixed !important;
     top: 0 !important;
@@ -3745,18 +3748,33 @@ body.dark .tahap-btn-cancel:hover {
     min-width: 260px !important;
     background: #FFFFFF !important;
     border-right: 1px solid #DCE4EF !important;
-    transform: translateX(0) !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
+    transform: translate3d(-100%, 0, 0) !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
     z-index: 100 !important;
     padding: 20px 15px !important;
     box-sizing: border-box !important;
     flex-direction: column !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
-    box-shadow: 0px 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
+    box-shadow: none !important;
+    will-change: transform !important;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s, box-shadow 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
   }
 
+  body.sidebar-open .sidebar,
+  body.sidebar-open aside.sidebar,
+  body.collapsed.sidebar-open .sidebar,
+  body.collapsed.sidebar-open aside.sidebar {
+    transform: translate3d(0, 0, 0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    box-shadow: 0px 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
+    transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s, box-shadow 0.38s cubic-bezier(0.32, 0.72, 0, 1) !important;
+  }
+
+  body.dark .sidebar,
+  body.dark aside.sidebar,
   body.dark.sidebar-open .sidebar,
   body.dark.sidebar-open aside.sidebar {
     background: #0F172A !important;

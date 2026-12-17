@@ -450,8 +450,8 @@ Object.assign(ACTIONS, {
     if (matchMedia('(max-width:768px)').matches) {
       const open = document.body.classList.toggle('sidebar-open');
       $('.mobile-menu')?.setAttribute('aria-expanded', String(open));
-      if (open) $('.sidebar-toggle')?.focus();
-      else $('.mobile-menu')?.focus();
+      if (open) $('.sidebar-toggle')?.focus({ preventScroll: true });
+      else $('.mobile-menu')?.focus({ preventScroll: true });
     } else {
       S.collapsed = !S.collapsed;
       persist();
