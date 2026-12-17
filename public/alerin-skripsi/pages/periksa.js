@@ -397,24 +397,7 @@ async function runPeriksa() {
   }
   let kurang = null;
   await processing(
-    [
-      {
-        title: 'Memeriksa kelengkapan bahan',
-        subtitle: 'Mohon tunggu sebentar, Alerin sedang meninjau kesesuaian bahan penelitianmu.',
-      },
-      {
-        title: 'Menganalisis alur dan struktur bab',
-        subtitle: 'Mencocokkan keterkaitan antarbagian dan fokus pemeriksaan yang kamu pilih.',
-      },
-      {
-        title: 'Mengidentifikasi bagian yang perlu diperbaiki',
-        subtitle: 'Menandai ketidaksesuaian argumen, metode, dan kelengkapan penjelasan.',
-      },
-      {
-        title: 'Menyusun hasil pemeriksaan',
-        subtitle: 'Hampir selesai, menyiapkan ringkasan temuan untuk segera kamu tinjau.',
-      },
-    ],
+    null,
     async () => {
     const read = titleOnly ? { text: '', files: [] } : await readPeriksaFiles();
     const text = (read.text + '\n' + (titleOnly ? '' : p.text)).trim();
@@ -488,7 +471,19 @@ async function runPeriksa() {
     synchronizeResearch();
     persist();
     go('hasil-periksa');
-  });
+    },
+    '',
+    {
+      variant: 'periksa',
+      mainTitle: 'Menyusun Hasil Pemeriksaan dan Perbaikan',
+      steps: [
+        { label: 'Membaca Naskah', until: 25 },
+        { label: 'Mengoreksi Kesalahan', until: 50 },
+        { label: 'Menyusun Temuan', until: 88 },
+        { label: 'Menyiapkan Perbaikan', until: 100 },
+      ],
+    },
+  );
   if (kurang) {
     closeModal(true);
     persist();

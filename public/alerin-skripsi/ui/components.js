@@ -54,9 +54,159 @@ function closeModal(force = false) {
   modalBusy = false;
   lastFocus?.focus?.();
 }
-async function processing(titleOrStages, action, subtitle = 'Mohon tunggu sebentar, Alerin sedang menyiapkan hasilnya untukmu.') {
+async function processing(
+  titleOrStages,
+  action,
+  subtitle = 'Mohon tunggu sebentar, Alerin sedang menyiapkan hasilnya untukmu.',
+  opts = null,
+) {
   if (modalBusy) return;
   modalBusy = true;
+
+  if (opts && opts.variant === 'periksa') {
+    const steps = opts.steps || [
+      { label: 'Membaca Naskah', until: 25 },
+      { label: 'Mengoreksi Kesalahan', until: 50 },
+      { label: 'Menyusun Temuan', until: 88 },
+      { label: 'Menyiapkan Perbaikan', until: 100 },
+    ];
+    const mainTitle = opts.mainTitle || 'Menyusun Hasil Pemeriksaan dan Perbaikan';
+    const checkSvg =
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    const circ = 2 * Math.PI * 44;
+
+    modal(
+      '',
+      `<div class="pk-load-state" id="pk-load-state">
+        <div class="pk-load-ring-wrap">
+          <svg class="pk-load-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="pkLoadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="55%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#1D4ED8"/>
+              </linearGradient>
+            </defs>
+            <circle class="pk-load-ring-track" cx="50" cy="50" r="44"/>
+            <circle class="pk-load-ring-arc" id="pk-load-ring-arc" cx="50" cy="50" r="44" stroke="url(#pkLoadGrad)" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${circ.toFixed(2)}"/>
+          </svg>
+          <img src="assets/alerin.svg" alt="Alerin" class="pk-load-logo">
+          <span class="pk-load-ring-pct" id="pk-load-ring-pct">0%</span>
+        </div>
+        <h3 class="pk-load-heading">${e(mainTitle)}</h3>
+        <div class="pk-load-steps" id="pk-load-steps">
+          ${steps
+            .map(
+              (st, idx) => `
+            <div class="pk-load-step is-pending" data-step-idx="${idx}">
+              <div class="pk-load-step-track">
+                <span class="pk-load-step-node" aria-hidden="true">
+                  <span class="pk-load-node-check">${checkSvg}</span>
+                  <span class="pk-load-node-spin"></span>
+                </span>
+              </div>
+              <div class="pk-load-step-text">
+                <span class="pk-load-step-label">${e(st.label)}</span>
+                <span class="pk-load-step-pct" data-step-pct="${idx}"></span>
+              </div>
+            </div>`,
+            )
+            .join('')}
+        </div>
+        <div class="pk-load-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pk-load-bar-wrap">
+          <div class="pk-load-bar-fill" id="pk-load-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>`,
+    );
+
+    const modalEl = document.querySelector('#overlay-root .modal');
+    if (modalEl) modalEl.classList.add('process-modal', 'pk-loading-modal');
+
+    const stateEl = document.getElementById('pk-load-state');
+    const arcEl = document.getElementById('pk-load-ring-arc');
+    const ringPctEl = document.getElementById('pk-load-ring-pct');
+    const barWrapEl = document.getElementById('pk-load-bar-wrap');
+    const barFillEl = document.getElementById('pk-load-bar-fill');
+    const stepEls = [...document.querySelectorAll('#pk-load-steps .pk-load-step')];
+
+    const updateUI = pct => {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      const offset = circ * (1 - pct / 100);
+      if (arcEl) arcEl.setAttribute('stroke-dashoffset', offset.toFixed(2));
+      if (ringPctEl) ringPctEl.textContent = `${clamped}%`;
+      if (barFillEl) barFillEl.style.width = `${pct.toFixed(1)}%`;
+      if (barWrapEl) barWrapEl.setAttribute('aria-valuenow', String(clamped));
+
+      let activeIdx = steps.findIndex(st => clamped < st.until);
+      if (clamped >= 100) activeIdx = steps.length;
+
+      stepEls.forEach((el, idx) => {
+        const done = idx < activeIdx;
+        const active = idx === activeIdx;
+        el.classList.toggle('is-done', done);
+        el.classList.toggle('is-active', active);
+        el.classList.toggle('is-pending', !done && !active);
+        const segState =
+          idx < activeIdx - 1 || activeIdx >= steps.length
+            ? 'seg-done'
+            : idx === activeIdx - 1
+              ? 'seg-active'
+              : 'seg-pending';
+        el.classList.remove('seg-done', 'seg-active', 'seg-pending');
+        el.classList.add(segState);
+
+        const prevSegState =
+          idx - 1 < activeIdx - 1 || activeIdx >= steps.length
+            ? 'prev-done'
+            : idx - 1 === activeIdx - 1
+              ? 'prev-active'
+              : 'prev-pending';
+        el.classList.remove('prev-done', 'prev-active', 'prev-pending');
+        if (idx > 0) el.classList.add(prevSegState);
+
+        const pctSpan = el.querySelector(`[data-step-pct="${idx}"]`);
+        if (pctSpan) pctSpan.textContent = active ? `(${clamped}%)` : '';
+      });
+    };
+
+    try {
+      const totalMs = 4200;
+      const start = performance.now();
+      await new Promise(resolve => {
+        const frame = now => {
+          if (!stateEl || !document.body.contains(stateEl)) {
+            resolve(false);
+            return;
+          }
+          const t = Math.min(1, (now - start) / totalMs);
+          /* Kurva halus agar progres terasa hidup dari awal hingga selesai */
+          const eased = t < 0.85 ? t * (1 / 0.85) * 0.88 : 0.88 + ((t - 0.85) / 0.15) * 0.12;
+          updateUI(eased * 100);
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            updateUI(100);
+            resolve(true);
+          }
+        };
+        requestAnimationFrame(frame);
+      });
+      if (!stateEl || !document.body.contains(stateEl)) {
+        return;
+      }
+      await new Promise(r => setTimeout(r, 240));
+      if (!stateEl || !document.body.contains(stateEl)) {
+        return;
+      }
+      await action();
+    } catch (error) {
+      closeModal(true);
+      throw error;
+    } finally {
+      modalBusy = false;
+    }
+    return;
+  }
 
   const rawStages = Array.isArray(titleOrStages) && titleOrStages.length
     ? titleOrStages

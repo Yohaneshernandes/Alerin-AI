@@ -18135,6 +18135,379 @@ body.dark .process-logo-glow {
   background: radial-gradient(circle, rgba(59, 130, 246, 0.45) 0%, rgba(37, 99, 235, 0.16) 55%, transparent 80%);
 }
 
+/* ========================================================
+   Periksa Skripsi Animated 4-Step Loading Modal
+   ======================================================== */
+.modal.pk-loading-modal {
+  max-width: 720px !important;
+  width: 100% !important;
+  background: #FFFFFF !important;
+  border-radius: 22px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 25px 65px rgba(15, 23, 42, 0.18) !important;
+}
+.modal.pk-loading-modal .modal-head {
+  padding: 16px 20px 0 !important;
+}
+.modal.pk-loading-modal .modal-body {
+  padding: 4px 40px 38px !important;
+}
+.pk-load-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.pk-load-ring-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.pk-load-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pk-load-ring-track {
+  fill: none;
+  stroke: #E2E8F0;
+  stroke-width: 4.5;
+}
+.pk-load-ring-arc {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.08s linear;
+}
+.pk-load-logo {
+  position: relative;
+  z-index: 1;
+  width: 44px !important;
+  height: 44px !important;
+  object-fit: contain !important;
+  animation: alerinLogoHeartbeat 1.4s ease-in-out infinite;
+}
+.pk-load-ring-pct {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  background: #EFF6FF;
+  color: #186DD8;
+  border: 2.5px solid #FFFFFF;
+  border-radius: 9999px;
+  padding: 2px 11px;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.14);
+}
+.pk-load-heading {
+  margin: 26px 0 28px !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  color: #0F172A !important;
+  letter-spacing: -0.015em !important;
+}
+.pk-load-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  align-items: start;
+}
+.pk-load-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.pk-load-step-track {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pk-load-step:not(:first-child) .pk-load-step-track::before,
+.pk-load-step:not(:last-child) .pk-load-step-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: #E2E8F0;
+  transition: background-color 0.25s ease;
+  z-index: 0;
+}
+.pk-load-step:not(:first-child) .pk-load-step-track::before {
+  left: 0;
+  right: calc(50% + 12px);
+}
+.pk-load-step:not(:last-child) .pk-load-step-track::after {
+  left: calc(50% + 12px);
+  right: 0;
+}
+.pk-load-step.prev-done .pk-load-step-track::before,
+.pk-load-step.seg-done .pk-load-step-track::after {
+  background: #10B981;
+}
+.pk-load-step.prev-active .pk-load-step-track::before,
+.pk-load-step.seg-active .pk-load-step-track::after {
+  background: #186DD8;
+}
+.pk-load-step-node {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+.pk-load-node-check,
+.pk-load-node-spin {
+  display: none;
+}
+.pk-load-step.is-done .pk-load-step-node {
+  background: #10B981;
+  border-color: #10B981;
+  color: #FFFFFF;
+}
+.pk-load-step.is-done .pk-load-node-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pk-load-step.is-active .pk-load-step-node {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+}
+.pk-load-step.is-active .pk-load-node-spin {
+  display: block;
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: #186DD8;
+  border-right-color: #186DD8;
+  animation: pkLoadSpin 0.85s linear infinite;
+}
+@keyframes pkLoadSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pk-load-step-text {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+}
+.pk-load-step-label {
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #94A3B8;
+  transition: color 0.2s ease;
+}
+.pk-load-step.is-done .pk-load-step-label {
+  color: #64748B;
+  font-weight: 500;
+}
+.pk-load-step.is-active .pk-load-step-label {
+  color: #0F172A;
+  font-weight: 700;
+}
+.pk-load-step-pct {
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+  min-height: 18px;
+}
+.pk-load-bar-track {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  margin-top: 26px;
+  background: #EFF6FF;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.pk-load-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #3B82F6 0%, #186DD8 100%);
+  overflow: hidden;
+}
+.pk-load-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: alerinProgressSheen 1.15s ease-in-out infinite;
+}
+
+/* Dark Mode for Periksa Loading Modal */
+body.dark .modal.pk-loading-modal {
+  background: #101C2E !important;
+  border-color: #24364F !important;
+}
+body.dark .pk-load-ring-track {
+  stroke: #24364F;
+}
+body.dark .pk-load-ring-pct {
+  background: #1E3A8A;
+  color: #93C5FD;
+  border-color: #101C2E;
+}
+body.dark .pk-load-heading,
+body.dark .pk-load-step.is-active .pk-load-step-label,
+body.dark .pk-load-step-pct {
+  color: #F1F5F9 !important;
+}
+body.dark .pk-load-step.is-done .pk-load-step-label {
+  color: #94A3B8;
+}
+body.dark .pk-load-step-label {
+  color: #64748B;
+}
+body.dark .pk-load-step-node {
+  background: #101C2E;
+  border-color: #334155;
+}
+body.dark .pk-load-step.is-active .pk-load-step-node {
+  background: #101C2E;
+  border-color: #334155;
+}
+body.dark .pk-load-step.prev-pending .pk-load-step-track::before,
+body.dark .pk-load-step.seg-pending .pk-load-step-track::after {
+  background: #24364F;
+}
+body.dark .pk-load-step.prev-done .pk-load-step-track::before,
+body.dark .pk-load-step.seg-done .pk-load-step-track::after {
+  background: #10B981;
+}
+body.dark .pk-load-step.prev-active .pk-load-step-track::before,
+body.dark .pk-load-step.seg-active .pk-load-step-track::after {
+  background: #3B82F6;
+}
+body.dark .pk-load-bar-track {
+  background: #1E293B;
+}
+
+/* Mobile Responsive Layout for Periksa Loading Modal */
+@media (max-width: 760px) {
+  .modal.pk-loading-modal {
+    width: calc(100vw - 28px) !important;
+    max-width: 390px !important;
+    border-radius: 20px !important;
+  }
+  .modal.pk-loading-modal .modal-head {
+    padding: 14px 16px 0 !important;
+  }
+  .modal.pk-loading-modal .modal-body {
+    padding: 4px 22px 28px !important;
+  }
+  .pk-load-ring-wrap {
+    width: 86px;
+    height: 86px;
+  }
+  .pk-load-logo {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .pk-load-ring-pct {
+    font-size: 12px;
+    padding: 1px 10px;
+  }
+  .pk-load-heading {
+    margin: 22px 0 22px !important;
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+    max-width: 260px;
+  }
+  .pk-load-steps {
+    display: flex;
+    flex-direction: column;
+    max-width: 250px;
+    margin: 0 auto;
+    gap: 0;
+  }
+  .pk-load-step {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+  .pk-load-step:last-child {
+    padding-bottom: 0;
+  }
+  .pk-load-step-track {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .pk-load-step:not(:first-child) .pk-load-step-track::before {
+    display: none;
+  }
+  .pk-load-step:not(:last-child) .pk-load-step-track::after {
+    left: 50%;
+    right: auto;
+    top: 24px;
+    bottom: -16px;
+    width: 2px;
+    height: auto;
+    transform: translateX(-50%);
+  }
+  .pk-load-step-text {
+    margin-top: 2px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 0;
+    text-align: left;
+  }
+  .pk-load-step-label {
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .pk-load-step-pct {
+    font-size: 13px;
+    line-height: 20px;
+    min-height: 0;
+  }
+  .pk-load-bar-track {
+    margin-top: 22px;
+    height: 7px;
+  }
+}
+
 
 
 
