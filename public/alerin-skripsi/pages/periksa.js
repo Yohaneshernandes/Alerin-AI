@@ -186,9 +186,9 @@ function periksaPage() {
             <div class="field pk-field-v2 pk-text-field-wrap">
               <div class="pk-label-row-v2">
                 <div class="pk-label-left-v2 pk-text-label-left">
-                  <label for="periksa-text" class="pk-label-v2"><span class="pk-dt-only">Tambahkan teks untuk bahan pemeriksaan</span><span class="pk-mb-only">Catatan Pemeriksaan <span class="pk-dt-opt">(Opsional)</span></span></label>
-                  <span class="pk-info-tip-wrap pk-dt-only">
-                    <button type="button" class="pk-dt-info-btn pk-info-tip-btn" aria-label="Informasi pengisian teks bahan pemeriksaan" aria-describedby="pk-text-tooltip">
+                  <label for="periksa-text" class="pk-label-v2">Tambahkan teks untuk bahan pemeriksaan</label>
+                  <span class="pk-info-tip-wrap">
+                    <button type="button" class="pk-dt-info-btn pk-info-tip-btn" data-action="pk-text-info-toggle" aria-label="Informasi pengisian teks bahan pemeriksaan" aria-describedby="pk-text-tooltip" aria-expanded="false">
                       ${I('info')}
                     </button>
                     <span id="pk-text-tooltip" class="pk-info-popover" role="tooltip">Wajib diisi jika kamu tidak melampirkan file untuk diperiksa.</span>
@@ -205,7 +205,7 @@ function periksaPage() {
             <!-- Upload File -->
             <div class="pk-upload-block">
               <div class="pk-dt-upload-head">
-                <h2 class="pk-dt-upload-heading"><span class="pk-dt-only">Unggah File untuk Diperiksa Alerin</span><span class="pk-mb-only">Unggah Dokumen &amp; Audio Naskah</span></h2>
+                <h2 class="pk-dt-upload-heading">Unggah File untuk Diperiksa Alerin</h2>
               </div>
               <label class="upload-zone pk-upload-zone-v2" for="upload-periksa">
                 <span class="pk-dt-upload-inline pk-dt-only">
@@ -224,7 +224,7 @@ function periksaPage() {
                     <path d="m16 16-4-4-4 4"/>
                   </svg>
                   <span class="pk-mb-upload-title">Unggah dokumen, rekaman audio, atau gambar di sini</span>
-                  <span class="pk-mb-upload-sub">DOCX, PDF, TXT, M4A, atau MP3<br>Maksimal ${limit().mb} MB</span>
+                  <span class="pk-mb-upload-sub">DOCX, PDF, TXT, M4A, MP3, JPG/JPEG, dan PNG<br>(Maks. ${limit().mb} MB)</span>
                 </span>
                 <input class="native-input" id="upload-periksa" type="file" data-file-context="periksa" accept=".docx,.pdf,.txt,.m4a,.mp3,.jpg,.jpeg,.png" multiple>
               </label>
@@ -295,6 +295,14 @@ if (typeof window !== 'undefined') {
     if (!seekId || !pkAudioEl || pkAudioId !== seekId || !pkAudioEl.duration) return;
     const pct = Number(el.value || 0) / 100;
     pkAudioEl.currentTime = pct * pkAudioEl.duration;
+  });
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.pk-info-tip-wrap')) {
+      document.querySelectorAll('.pk-info-tip-wrap.is-open').forEach(wrap => {
+        wrap.classList.remove('is-open');
+        wrap.querySelector('.pk-info-tip-btn')?.setAttribute('aria-expanded', 'false');
+      });
+    }
   });
 }
 async function readPeriksaFiles() {
@@ -682,6 +690,14 @@ function updatePkAudioRowUI(fileId, playing, currSec, durSec) {
 }
 
 Object.assign(ACTIONS, {
+  'pk-text-info-toggle': (_arg, btn) => {
+    if (!window.matchMedia('(max-width: 760px)').matches) return;
+    const wrap = btn?.closest('.pk-info-tip-wrap');
+    if (!wrap) return;
+    const next = !wrap.classList.contains('is-open');
+    wrap.classList.toggle('is-open', next);
+    btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+  },
   'pk-output-info': () => {
     modal(
       'Bentuk Hasil Pemeriksaan',
