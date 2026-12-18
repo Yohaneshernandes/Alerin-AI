@@ -525,11 +525,11 @@ function periksaHistoryModal() {
     : `<div class="pk-history-empty">
         <div class="pk-history-empty-ico">${I('history')}</div>
         <strong>Belum ada riwayat pemeriksaan</strong>
-        <p>Jalankan <strong>Periksa &amp; Perbaiki</strong> untuk menyimpan dan melihat riwayat pemeriksaan skripsimu di sini.</p>
+        <p>Yuk, periksa skripsimu sekarang dan dapatkan hasil perbaikan yang lebih sesuai.</p>
       </div>`;
 
   modal(
-    'Riwayat Periksa & Revisi Skripsi',
+    'Riwayat Periksa Skripsi',
     body,
     '<button type="button" class="pk-history-close-btn" data-action="close-modal">Tutup</button>',
     'pk-history-modal',
