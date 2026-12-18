@@ -327,7 +327,7 @@ function petaPage() {
     `;
 
   const targetsHtml = `
-    <div class="peta-targets-grid">
+    <div id="peta-targets-section" class="peta-targets-grid">
       <div class="peta-target-card">
         <div class="peta-card-header">
           <h3 class="peta-card-title">Target Penyelesaian Skripsi</h3>
@@ -407,6 +407,20 @@ Object.assign(ACTIONS, {
   'peta-all': () => {
     petaOpen = petaOpen.size === ALERIN.phases.length ? new Set() : new Set(ALERIN.phases.map((_, i) => i));
     render();
+  },
+  'peta-target-focus': () => {
+    closeModal(true);
+    go('peta');
+    requestAnimationFrame(() => {
+      const el = $('#peta-targets-section') || document.querySelector('.peta-targets-grid');
+      if (el) {
+        el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        el.classList.remove('is-target-highlight');
+        void el.offsetWidth;
+        el.classList.add('is-target-highlight');
+        setTimeout(() => el.classList.remove('is-target-highlight'), 1600);
+      }
+    });
   },
   'peta-focus': arg => {
     const i = +arg;

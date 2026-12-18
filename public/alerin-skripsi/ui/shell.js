@@ -130,95 +130,36 @@ const NOTIF_ICONS = {
 
 function notifItems() {
   const read = S.notificationReads || [];
-  const cutoff = addDaysIso(7),
-    items = [];
-  for (const a of (S.agendas || []).filter(a => a.remind !== false && !a.done && !a.log && a.date >= isoToday() && a.date <= cutoff))
-    items.push({
-      id: 'agenda:' + a.id + ':' + a.date + ':' + (a.time || ''),
-      tab: 'umum',
-      title: a.title,
-      detail: dateLong(a.date) + (a.time ? ' · ' + a.time + ' WIB' : ''),
-      time: 'Agenda dekat',
-      icon: NOTIF_ICONS.alarm,
-      action: 'cal-edit:' + a.id,
-      unread: !read.includes('agenda:' + a.id + ':' + a.date + ':' + (a.time || ''))
-    });
-  const rv = latestReview();
-  if (rv && S.files.some(f => f.context === 'periksa' && f.time > rv.date)) {
-    const id = 'review:' + rv.id;
-    items.push({
-      id,
-      tab: 'sistem',
-      icon: NOTIF_ICONS.shield,
-      title: 'Bahan pemeriksaan telah diperbarui',
-      detail: 'Periksa ulang bahan terbaru agar temuan mengikuti naskah yang digunakan.',
-      time: 'Hari ini',
-      action: 'nav:periksa',
-      unread: !read.includes(id)
-    });
-  }
-  if (S.needsReview) {
-    const id = 'title-review:' + (S.activeTitle?.id || S.title || 'current');
-    items.push({
-      id,
-      tab: 'both',
-      icon: NOTIF_ICONS.book,
-      title: 'Judul aktif berubah',
-      detail: 'Rancangan dan hasil sebelumnya tetap tersimpan serta perlu ditinjau ulang. Periksa keselarasannya di Periksa Skripsi.',
-      time: 'Perlu ditinjau',
-      action: 'periksa-judul',
-      unread: !read.includes(id)
-    });
-  }
-  const sampleProgressNotifs = [
+  const targetNotifs = [
     {
-      id: 'sample-prog-1',
+      id: 'target-notif-1',
       icon: NOTIF_ICONS.target,
-      title: 'Progres Bab I · Latar Belakang (25%)',
-      detail: 'Lanjutkan penyusunan fenomena penelitian dan data pendukung pada draf Bab I.',
-      time: 'Baru saja',
-      action: 'nav:progres'
+      title: 'Target skripsimu 7 hari lagi',
+      detail: 'Cek jadwal target penyelesaian skripsimu di Peta Penelitian.',
+      time: '7 hari lagi',
+      action: 'peta-target-focus',
     },
     {
-      id: 'sample-prog-2',
+      id: 'target-notif-2',
       icon: NOTIF_ICONS.alarm,
-      title: 'Tenggat Bab I · Rumusan Masalah',
-      detail: 'Tinggal 2 hari lagi menuju target selesai. Pastikan subjek dan fokus penelitian sudah tercantum.',
-      time: '2 jam lalu',
-      action: 'nav:progres'
+      title: '3 hari lagi menuju targetmu',
+      detail: 'Pastikan progres target terdekatmu berjalan sesuai rencana.',
+      time: '3 hari lagi',
+      action: 'peta-target-focus',
     },
     {
-      id: 'sample-prog-3',
-      icon: NOTIF_ICONS.book,
-      title: 'Progres Bab II · Tinjauan Pustaka (50%)',
-      detail: '3 referensi jurnal utama sudah tersimpan dan siap dirangkai ke kajian teori.',
-      time: 'Hari ini',
-      action: 'nav:progres'
+      id: 'target-notif-3',
+      icon: NOTIF_ICONS.check,
+      title: 'Besok deadline bimbingan bab 1',
+      detail: 'Siapkan draf dan catatan sebelum jadwal bimbingan besok.',
+      time: 'Besok',
+      action: 'peta-target-focus',
     },
-    {
-      id: 'sample-prog-4',
-      icon: NOTIF_ICONS.bulb,
-      title: 'Progres Bab III · Metode Penelitian',
-      detail: 'Dosen pembimbing memberi catatan untuk memperjelas teknik pengambilan sampel.',
-      time: 'Kemarin',
-      action: 'nav:progres'
-    },
-    {
-      id: 'sample-prog-5',
-      icon: NOTIF_ICONS.trending,
-      title: 'Ringkasan Progres Aktif Skripsi',
-      detail: '2 bagian skripsi mengalami kemajuan minggu ini. Cek prioritas tugas berikutnya di Progres Aktif.',
-      time: '2 hari lalu',
-      action: 'nav:progres'
-    }
   ];
-  for (const sp of sampleProgressNotifs) {
-    items.push({
-      ...sp,
-      unread: !read.includes(sp.id)
-    });
-  }
-  return items;
+  return targetNotifs.map(t => ({
+    ...t,
+    unread: !read.includes(t.id),
+  }));
 }
 
 const notifUnread = () => notifSimulatedEmpty ? 0 : notifItems().filter(n => !(S.notificationReads || []).includes(n.id)).length;
@@ -268,12 +209,12 @@ function notifsModal() {
                 </svg>
               </div>
               <h4 class="notif-empty-title">Tidak ada notifikasi</h4>
-              <p class="notif-empty-desc">Belum ada pembaruan tugas, deadline, atau aktivitas penelitian baru untukmu saat ini.</p>
+              <p class="notif-empty-desc">Belum ada pengingat target penelitian untukmu saat ini.</p>
             </div>
           ` : `
             <div class="notif-items-grid">
               ${currentList.map(n => `
-                <button type="button" class="notif-item-card" data-action="notif-open:${e(n.id)}" data-target-action="${e(n.action || 'nav:progres')}">
+                <button type="button" class="notif-item-card" data-action="notif-open:${e(n.id)}" data-target-action="${e(n.action || 'peta-target-focus')}">
                   <div class="notif-item-icon">
                     ${n.icon}
                   </div>
@@ -283,7 +224,7 @@ function notifsModal() {
                       ${!read.includes(n.id) ? '<span class="notif-unread-dot"></span>' : ''}
                     </div>
                     <p class="notif-item-desc">${e(n.detail || n.desc || '')}</p>
-                    <span class="notif-item-time">${e(n.time || 'Baru saja')}</span>
+                    <span class="notif-item-pill">${e(n.time || 'Target')}</span>
                   </div>
                   <div class="notif-item-arrow">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -537,7 +478,7 @@ Object.assign(ACTIONS, {
       S.notificationReads = [...new Set([...(S.notificationReads || []), id])];
       persist();
     }
-    const targetAction = btn?.getAttribute('data-target-action') || 'nav:progres';
+    const targetAction = btn?.getAttribute('data-target-action') || 'peta-target-focus';
     closeModal(true);
     if (targetAction && targetAction !== 'close-modal') runAction(targetAction, btn);
     else render();
