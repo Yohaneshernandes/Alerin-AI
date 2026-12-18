@@ -59,25 +59,20 @@ function pedomanPage() {
   return `
     <div class="pdm-page">
       <div class="pdm-head">
-        <h1 class="pdm-title">Pedoman kampus</h1>
-        <p class="pdm-desc">Tambahkan pedoman terbaru program studimu sebagai acuan format dan ketentuan akademik.</p>
+        <h1 class="pdm-title">Pedoman Skripsi</h1>
+        <p class="pdm-desc">Unggah pedoman agar hasil rekomendasi skripsi lebih sesuai.</p>
       </div>
 
       <div class="pdm-layout">
-        <!-- Kartu Kiri Atas: Pedoman Penelitian -->
+        <!-- Kartu Kiri Atas: Unggah Pedoman -->
         <section class="pdm-card-main">
-          <div class="pdm-card-header">
-            <h2 class="pdm-card-title">Pedoman Penelitian</h2>
-            ${
-              hasFiles
-                ? `<label class="pdm-update-pill" for="upload-pedoman">${I('refresh')}<span>Update Pedoman Kampus</span></label>`
-                : `<span class="pdm-badge">Sangat disarankan</span>`
-            }
-          </div>
-
           ${
             hasFiles
               ? `
+            <div class="pdm-card-header">
+              <h2 class="pdm-card-title">Pedoman Skripsi</h2>
+              <label class="pdm-update-pill" for="upload-pedoman">${I('refresh')}<span>Update Pedoman Kampus</span></label>
+            </div>
             <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
             <div class="pdm-uploaded-box" data-file-list="pedoman">
               <div class="pdm-uploaded-top">
@@ -100,6 +95,9 @@ function pedomanPage() {
                 File ini sedang digunakan Alerin sebagai acuan format bab dan penyusunan saran skripsimu.
               </p>
             </div>
+            <p class="pdm-note">
+              Hanya 1 pedoman kampus saja yang bisa diupload. Jika kamu ingin mengganti dengan yang baru, gunakan tombol Update Pedoman Kampus.
+            </p>
           `
               : `
             <label class="upload-zone pdm-upload-zone" for="upload-pedoman">
@@ -110,7 +108,7 @@ function pedomanPage() {
                   <path d="m16 16-4-4-4 4"/>
                 </svg>
               </div>
-              <p class="pdm-upload-title">Unggah pedoman kampus</p>
+              <p class="pdm-upload-title">Unggah di Sini</p>
               <p class="pdm-upload-format">PDF atau DOCX · Maksimal 30 MB</p>
               <p class="pdm-upload-hint">Klik untuk memilih atau letakkan di sini.</p>
               <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
@@ -118,49 +116,41 @@ function pedomanPage() {
             <div class="file-list" data-file-list="pedoman"></div>
           `
           }
-
-          <p class="pdm-note">
-            ${
-              hasFiles
-                ? 'Hanya 1 pedoman kampus saja yang bisa diupload. Jika kamu ingin mengganti dengan yang baru, gunakan tombol Update Pedoman Kampus.'
-                : 'Berkas yang sudah diupload dapat dibuka kembali di fitur Data Penggunaan. Jika ingin diperbarui, hapus dulu berkas yang lama.'
-            }
-          </p>
         </section>
 
-        <!-- Kartu Kanan: Gunakan acuan yang sesuai -->
+        <!-- Kartu Kanan: Gunakan pedoman skripsi yang sesuai -->
         <aside class="pdm-card-side">
           <div class="pdm-side-header">
             <div class="pdm-side-icon-square" aria-hidden="true">
               ${I('book')}
             </div>
-            <h3 class="pdm-side-title">Gunakan acuan yang sesuai</h3>
+            <h3 class="pdm-side-title">Gunakan pedoman skripsi yang sesuai</h3>
           </div>
 
           <div class="pdm-bullets">
             <div class="pdm-bullet-item">
               <span class="pdm-bullet-dot" aria-hidden="true"></span>
-              <div class="pdm-bullet-text">Pastikan versi dan tahun pedoman sudah terupdate.</div>
+              <div class="pdm-bullet-text">Pastikan pedoman yang kamu unggah adalah versi terbaru.</div>
             </div>
             <div class="pdm-bullet-item">
               <span class="pdm-bullet-dot" aria-hidden="true"></span>
-              <div class="pdm-bullet-text">Jangan gunakan pedoman dari kampus yang tidak sesuai.</div>
+              <div class="pdm-bullet-text">Gunakan pedoman resmi dari kampus atau program studimu.</div>
             </div>
             <div class="pdm-bullet-item">
               <span class="pdm-bullet-dot" aria-hidden="true"></span>
-              <div class="pdm-bullet-text">Konsultasikan pada pembimbing terkait format bab yang disarankan Alerin.</div>
+              <div class="pdm-bullet-text">Cek setiap hasil rekomendasi Alerin sesuai pedoman skripsi.</div>
             </div>
           </div>
         </aside>
 
-        <!-- Kartu Kiri Bawah: Lanjutkan penyusunan skripsimu -->
+        <!-- Kartu Kiri Bawah: Lanjut kerjakan skripsimu -->
         <section class="pdm-cta-card">
           <div class="pdm-cta-copy">
-            <h3 class="pdm-cta-title">Lanjutkan penyusunan skripsimu</h3>
-            <p class="pdm-cta-desc">Kembali ke halaman Mulai Skripsi untuk menyusun bab sesuai pedoman kampusmu.</p>
+            <h3 class="pdm-cta-title">Lanjut kerjakan skripsimu</h3>
+            <p class="pdm-cta-desc">Alerin akan jadikan pedoman skripsi sebagai acuan penyusunan.</p>
           </div>
           <button type="button" class="pdm-cta-btn" data-action="nav:mulai">
-            <span>Menuju Mulai Skripsi</span>
+            <span>Mulai Skripsi</span>
             ${I('arrow')}
           </button>
         </section>
