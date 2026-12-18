@@ -4960,10 +4960,11 @@ export default function UpgradePage() {
                   type="tel"
                   inputMode="numeric"
                   pattern="[0-9]*"
+                  maxLength={16}
                   placeholder="Contoh: 081234567890"
                   value={bizForm.whatsapp}
                   onChange={(e) => {
-                    const numericOnly = e.target.value.replace(/\D/g, "");
+                    const numericOnly = e.target.value.replace(/\D/g, "").slice(0, 16);
                     setBizForm((prev) => ({ ...prev, whatsapp: numericOnly }));
                   }}
                   className="w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border border-slate-200 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-slate-400"
