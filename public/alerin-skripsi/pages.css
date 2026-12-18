@@ -257,10 +257,10 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .pustaka-page-head{margin-bottom:24px}
 .pustaka-page-head h1{color:#142238;font-size:30px;font-weight:650;line-height:37.5px;margin:0;letter-spacing:-.3px}
 .pustaka-page-head p{color:#637087;font-size:13px;font-weight:400;line-height:22.75px;margin:4px 0 0}
-.pustaka-top-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr);gap:20px;align-items:start}
+.pustaka-top-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,0.94fr);gap:20px;align-items:stretch}
 @media(max-width:1080px){.pustaka-top-grid{grid-template-columns:1fr}}
 .pustaka-card{background:#fff;border-radius:16px;border:1px solid #dce4ef;box-shadow:0 2px 4px rgba(35,58,87,.01);padding:24px;box-sizing:border-box}
-.pustaka-source-card{min-height:545px}
+.pustaka-source-card{height:100%;display:flex;flex-direction:column}
 .pustaka-card-header{margin-bottom:18px}
 .pustaka-card-header.between{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .pustaka-card-header h2{font-size:18px;font-weight:650;color:#142238;line-height:25.2px;margin:0}
@@ -268,10 +268,10 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .btn-cari-jurnal{background:#edf4ff;border-radius:9px;color:#125ab5;font-size:12px;font-weight:600;line-height:17.4px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:none;cursor:pointer;flex-shrink:0;transition:all .15s ease}
 .btn-cari-jurnal:hover{background:#deecff}
 .btn-cari-jurnal .ico{width:16px;height:16px;color:#125ab5;stroke:#125ab5}
-.pustaka-field-row{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px;margin-top:14px}
-.pustaka-field-row label{font-size:12px;font-weight:600;color:#4c5b70;line-height:18px;margin:0;display:flex;align-items:center;gap:2px}
-.pustaka-field-row label .req,.pustaka-col-field label .req{color:#DC2626!important;font-size:12px;font-weight:700!important}
-.pustaka-field-row label .opt,.pustaka-col-field label .opt,.pustaka-doi-label-row .opt{color:#52647d;font-size:10px;font-weight:400;line-height:15px}
+.pustaka-field-row{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px;margin-top:16px;margin-bottom:0}
+.pustaka-field-row label{font-size:12px;font-weight:600;color:#4c5b70;line-height:18px;margin:0;display:flex;align-items:center;gap:0}
+.pustaka-field-row label .req,.pustaka-col-field label .req{color:#DC2626!important;font-size:12px;font-weight:700!important;margin-left:0!important}
+.pustaka-field-row label .opt,.pustaka-col-field label .opt,.pustaka-doi-label-row .opt{color:#94a3b8;font-size:10px;font-weight:400;line-height:15px;margin-left:6px}
 .pustaka-input-wrap{min-width:0;width:100%}
 .pustaka-custom-dropdown{position:relative;width:100%}
 .pustaka-dropdown-trigger{width:100%;min-height:44px;height:44px;padding:10px 14px;background:#fff;border:1px solid #dfe5ee;border-radius:8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;box-sizing:border-box;transition:border-color .15s ease,box-shadow .15s ease}
@@ -293,12 +293,12 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .pustaka-input{width:100%;min-height:44px;height:44px;padding:10px 14px;background:#fff;border:1px solid #dfe5ee;border-radius:8px;font-size:12px;color:#202e42;box-sizing:border-box}
 .pustaka-input::placeholder{color:#a4aebd;font-size:12px}
 .pustaka-input:focus,.pustaka-select-wrap select:focus,.pustaka-doi-box:focus-within{border-color:#347cea!important;outline:none}
-.pustaka-two-fields{display:grid;grid-template-columns:186px minmax(0,1fr);gap:14px;margin-top:14px}
-.pustaka-three-fields{display:grid;grid-template-columns:186px minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
-.pustaka-col-field{display:flex;flex-direction:column;gap:8px;min-width:0}
-.pustaka-col-field label{font-size:12px;font-weight:600;color:#4c5b70;line-height:18px;margin:0;display:flex;align-items:center;gap:4px}
-.pustaka-doi-group{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.pustaka-doi-label-row{display:flex;align-items:center;gap:5px}
+.pustaka-two-fields{display:grid;grid-template-columns:186px minmax(0,1fr);gap:14px;margin-top:16px}
+.pustaka-three-fields{display:grid;grid-template-columns:186px minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+.pustaka-col-field{display:flex;flex-direction:column;gap:8px;min-width:0;margin-bottom:0}
+.pustaka-col-field label{font-size:12px;font-weight:600;color:#4c5b70;line-height:18px;margin:0;display:flex;align-items:center;gap:0}
+.pustaka-doi-group{margin-top:16px;margin-bottom:0;display:flex;flex-direction:column;gap:8px}
+.pustaka-doi-label-row{display:flex;align-items:center;gap:0}
 .pustaka-doi-label{font-size:12px;font-weight:600;color:#4c5b70;line-height:18px}
 .pustaka-doi-box{display:flex;align-items:center;background:#fff;border:1px solid #dfe5ee;border-radius:8px;padding:4px 5px 4px 14px;min-height:45px;box-sizing:border-box}
 .pustaka-doi-box input{flex:1;border:none!important;outline:none!important;background:transparent;font-size:12px;color:#202e42;padding:0;min-height:32px;box-shadow:none!important}
@@ -306,16 +306,18 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .pustaka-btn-cari-doi{background:#edf4ff;border-radius:9px;color:#125ab5;font-size:12px;font-weight:600;line-height:17.4px;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border:none;cursor:pointer;flex-shrink:0;transition:background-color .15s ease}
 .pustaka-btn-cari-doi:hover{background:#deecff}
 .pustaka-btn-cari-doi .ico{width:15px;height:15px;color:#125ab5;stroke:#125ab5}
-.pustaka-right-stack{display:flex;flex-direction:column;gap:15px}
+.pustaka-right-stack{display:flex;flex-direction:column;gap:16px;height:100%}
 .pustaka-styles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pustaka-style-btn{min-height:44px;height:44px;border-radius:9px;background:#fff;border:1px solid #dce4ef;color:#202e42;font-size:12px;font-weight:600;line-height:17.4px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s ease}
 .pustaka-style-btn:hover{background:#f7faff;border-color:#b4cde9}
-.pustaka-style-btn.active{background:#eff6ff;border-color:#347cea;color:#1765c2}
-.pustaka-preview-banner{background:#eef6ff;border:1px solid #dce8f8;border-top-left-radius:9px;border-top-right-radius:9px;border-bottom:none;padding:10px 15px;color:#2872ce;font-size:12px;font-weight:400;line-height:17.6px}
-.pustaka-preview-box{border:1px solid #dce8f8;border-bottom-left-radius:9px;border-bottom-right-radius:9px;background:#fff;min-height:142px;padding:14px 16px;font-size:13px;line-height:1.8;color:#202e42;box-sizing:border-box}
+.pustaka-style-btn.active{background:#eff6ff;border:1.5px solid #2563eb;color:#1765c2}
+.pustaka-preview-card{flex:1;display:flex;flex-direction:column}
+.pustaka-preview-banner{background:#eef6ff;border:1px solid #dce8f8;border-top-left-radius:10px;border-top-right-radius:10px;border-bottom:none;padding:11px 16px;color:#2872ce;font-size:12px;font-weight:400;line-height:18px}
+.pustaka-preview-box{flex:1;border:1px solid #dce8f8;border-bottom-left-radius:10px;border-bottom-right-radius:10px;background:#fff;min-height:165px;padding:14px 16px;font-size:13px;line-height:1.8;color:#202e42;box-sizing:border-box}
+@media(min-width:761px){.pustaka-preview-fallback,.pustaka-preview-placeholder{display:none}}
 .pustaka-preview-placeholder{color:#637087;font-size:13px}
 .pustaka-preview-text{font-size:13px;line-height:1.8;color:#202e42;word-break:break-word}
-.pustaka-preview-actions{display:flex;align-items:center;gap:9px;margin-top:15px}
+.pustaka-preview-actions{display:flex;align-items:center;gap:10px;margin-top:16px}
 .pustaka-btn-salin{background:#fff;border:1px solid #dce4ef;border-radius:9px;min-height:44px;padding:11px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#202e42;font-size:12px;font-weight:600;line-height:17.4px;cursor:pointer;transition:all .15s ease}
 .pustaka-btn-salin:hover{background:#f7faff;border-color:#b4cde9}
 .pustaka-btn-salin .ico{width:16px;height:16px;color:#202e42;stroke:#202e42}
@@ -415,7 +417,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .pustaka-top-grid{display:flex;flex-direction:column;gap:15px}
   .pustaka-right-stack{display:flex;flex-direction:column;gap:15px}
   .pustaka-card{padding:15px 20px 20px;border-radius:16px;border:1px solid #dce4ef;box-shadow:0 2px 4px rgba(35,58,87,.01);box-sizing:border-box}
-  .pustaka-source-card{min-height:auto}
+  .pustaka-source-card{min-height:auto;height:auto}
+  .pustaka-right-stack{height:auto}
+  .pustaka-preview-card{flex:none}
   .pustaka-saved-card{margin-top:0;padding:15px 20px 20px;border-radius:16px;border:1px solid #dce4ef;box-shadow:0 2px 4px rgba(35,58,87,.01)}
   .pustaka-card-header{margin-bottom:14px}
   .pustaka-card-header.between{flex-direction:column;align-items:flex-start;gap:12px}
@@ -443,7 +447,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .pustaka-style-btn.active{background:#eff6ff;border-color:#347cea;color:#1765c2}
   .pustaka-format-card .pustaka-card-header p,.pustaka-preview-card .pustaka-card-header p{font-size:12px;line-height:21px;color:#52647d}
   .pustaka-preview-banner{padding:10px 15px;border-radius:9px 9px 0 0;font-size:12px;line-height:15px;color:#2872ce;background:#eef6ff;border:1px solid #dce8f8;border-bottom:none}
-  .pustaka-preview-box{min-height:160px;padding:15px;border-radius:0 0 9px 9px;border:1px solid #dce8f8;border-top:none;box-sizing:border-box}
+  .pustaka-preview-box{flex:none;min-height:160px;padding:15px;border-radius:0 0 9px 9px;border:1px solid #dce8f8;border-top:none;box-sizing:border-box}
   .pustaka-preview-actions{display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
   .pustaka-btn-salin{min-height:44px;height:44px;padding:0 16px;border-radius:9px;border:1px solid #dce4ef;background:#fff;color:#202e42;font-size:12px;font-weight:600;width:auto}
   .pustaka-btn-simpan{min-height:44px;height:44px;padding:0 16px;border-radius:9px;background:#186dd8;box-shadow:0 2px 5px rgba(24,87,155,.08);color:#fff;font-size:12px;font-weight:600;border:none;width:auto}
