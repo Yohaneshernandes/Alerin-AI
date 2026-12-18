@@ -677,11 +677,33 @@ Object.assign(ACTIONS, {
   },
   'dp-delete': arg => {
     const it = S.biblio.items.find(x => x.id === arg);
-    modal(
-      'Hapus dari Daftar Pustaka?',
-      `<p><strong>${e(it?.title)}</strong> akan dihapus dari Daftar Pustaka Tersimpan. Kutipan di naskah yang memakai sumber ini akan ditandai belum ada di daftar.</p>`,
-      B('Batal', 'close-modal') + B('Hapus', 'dp-confirm-delete:' + arg, 'danger', 'trash'),
-    );
+    if (!it) return;
+    const typeLabel = ['Buku', 'Bab Buku'].includes(it.type) ? 'Buku' : (it.type || 'Jurnal');
+    const subMeta = `${it.authors || 'Penulis belum diisi'} • ${typeLabel}`;
+    const body = `
+      <div class="pdm-del-confirm-body">
+        <div class="pdm-del-file-chip">
+          <span class="pdm-uploaded-file-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </span>
+          <div class="pdm-del-file-meta">
+            <strong>${e(it.title || 'Sumber tanpa judul')}</strong>
+            <span>${e(subMeta)}</span>
+          </div>
+        </div>
+        <p class="pdm-del-confirm-desc">Apakah kamu yakin ingin menghapus sumber ini dari Daftar Pustaka Tersimpan? Kutipan di naskah yang memakai sumber ini akan ditandai belum ada di daftar dan tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="pdm-del-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="pdm-del-btn-confirm" data-action="dp-confirm-delete:${e(arg)}">Hapus</button>
+    `;
+    modal('Hapus Sumber?', body, foot, 'pdm-del-modal');
   },
   'dp-confirm-delete': arg => {
     const it = S.biblio.items.find(x => x.id === arg);
