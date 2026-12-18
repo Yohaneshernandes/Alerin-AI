@@ -66,11 +66,13 @@ const DESKTOP_BERANDA_CARDS = [
   {
     spanClass: 'bd-card-wide',
     icon: 'book',
-    title: 'Cari & Susun Referensi Penelitian',
-    desc: 'Butuh sumber pendukung atau bingung format sitasi? Temukan referensi relevan dan rapikan daftar pustakamu sesuai ketentuan yang berlaku.',
+    title: 'Kelola Referensi Penelitian',
+    desc: 'Butuh sumber pendukung atau bingung format sitasi? Temukan referensi relevan dan rapikan daftar pustakamu sesuai pedoman kampus.',
     advantages: [
-      'Bantuan penulisan sitasi daftar pustaka sesuai format yang <span class="bd-open-nowrap">berlaku<br class="bd-collapsed-only-br"> <span class="bd-nowrap">(APA 7, IEEE, dll)</span></span>',
-      'Dukungan fitur Cari Jurnal untuk lengkapi referensi penelitianmu',
+      'Bantuan penulisan sitasi sesuai format APA 7, IEEE, Harvard, dll.',
+      'Dukungan fitur Cari Jurnal untuk lengkapi referensi penelitianmu.',
+      'Kelola referensi penelitianmu dalam satu tempat.',
+      'Sinkronisasi daftar pustaka yang sudah ditulis di skripsi.',
     ],
     cta: 'Kelola Referensi',
     route: 'pustaka',
