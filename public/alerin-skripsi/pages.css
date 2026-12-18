@@ -465,7 +465,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .pustaka-folders-grid,.pustaka-folder-grid{grid-template-columns:1fr;gap:10px}
   .pustaka-folder-card{padding:14px 16px;gap:12px}
   .pustaka-folder-card.has-delete{padding-right:12px}
-  .pustaka-folder-delete-btn{width:36px;height:36px;border-radius:10px;background:#fff1f2;border-color:#ffe4e6;color:#e11d48}
+  .pustaka-folder-delete-btn{width:34px;height:34px;border-radius:9px;background:transparent;border-color:transparent;color:#94a3b8}
   .pustaka-item-row{flex-direction:column;align-items:stretch;gap:10px;padding:14px 2px}
   .pustaka-item-left{width:100%;padding-right:0;gap:12px}
   .pustaka-item-right{width:100%;box-sizing:border-box;padding-left:44px;display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:6px}
@@ -545,7 +545,6 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .dark .pustaka-folder-card:hover{background:#1a2a40;border-color:#4e6580;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .dark .pustaka-folder-delete-btn{color:#94a3b8}
 .dark .pustaka-folder-delete-btn:hover{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.32);color:#fda4af}
-@media(max-width:760px){.dark .pustaka-folder-delete-btn{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.3);color:#fda4af}}
 .dark .pustaka-folder-icon-box{background:#20354f}
 .dark .pustaka-folder-icon-box svg{stroke:#7cb2ff}
 .dark .pustaka-folder-icon-box.new svg{stroke:#92a4bd}
