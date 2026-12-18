@@ -6146,5 +6146,66 @@ body.dark .sidebar-brand-logo:hover .sidebar-logo-circle {
   border-color: #4B6382 !important;
 }
 
+/* Pastikan seluruh tombol dan teks yang dapat diklik menampilkan kursor pointer di desktop */
+button:not(:disabled):not(.locked):not([aria-disabled="true"]),
+[data-action]:not(:disabled):not(.locked):not([aria-disabled="true"]),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="radio"]:not([aria-disabled="true"]),
+[role="menuitem"]:not([aria-disabled="true"]),
+[role="option"]:not([aria-disabled="true"]),
+a[href],
+select:not(:disabled),
+summary,
+.upload-zone,
+.pdm-update-pill,
+.cs-option:not(.is-disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+label:has(input[type="checkbox"]:not(:disabled)),
+label:has(input[type="radio"]:not(:disabled)),
+label:has(input[type="file"]:not(:disabled)) {
+  cursor: pointer;
+}
+
+button:not(:disabled):not(.locked):not([aria-disabled="true"]) :not(input):not(textarea),
+[data-action]:not(:disabled):not(.locked):not([aria-disabled="true"]) :not(input):not(textarea),
+[role="button"]:not([aria-disabled="true"]) :not(input):not(textarea),
+[role="tab"]:not([aria-disabled="true"]) :not(input):not(textarea),
+[role="menuitem"]:not([aria-disabled="true"]) :not(input):not(textarea),
+a[href] :not(input):not(textarea),
+summary :not(input):not(textarea),
+.upload-zone :not(input):not(textarea) {
+  cursor: inherit;
+}
+
+button:disabled,
+[aria-disabled="true"],
+.btn.locked,
+.cs-option.is-disabled {
+  cursor: not-allowed;
+}
+
+@media (min-width: 769px) {
+  .sidebar .nav-btn:not(.active):hover {
+    background: #E8EEF6 !important;
+    color: #0F172A !important;
+  }
+  .sidebar .nav-btn:not(.active):hover > .ico {
+    color: #0F172A !important;
+    stroke: #0F172A !important;
+  }
+  body.dark .sidebar .nav-btn:not(.active):hover,
+  .dark .sidebar .nav-btn:not(.active):hover {
+    background: #233754 !important;
+    color: #FFFFFF !important;
+  }
+  body.dark .sidebar .nav-btn:not(.active):hover > .ico,
+  .dark .sidebar .nav-btn:not(.active):hover > .ico {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+  }
+}
+
 
 

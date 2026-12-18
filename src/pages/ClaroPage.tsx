@@ -6506,7 +6506,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
         } ${
           isActive
             ? (isDarkTheme ? "bg-slate-800 text-white" : "bg-slate-100/90 text-slate-900")
-            : (isDarkTheme ? "hover:bg-slate-800/70 text-slate-300" : "hover:bg-slate-50 text-neutral-800")
+            : (isDarkTheme ? "hover:bg-slate-800/70 md:hover:bg-slate-800 text-slate-300" : "hover:bg-slate-50 md:hover:bg-slate-200/75 text-neutral-800")
         }`}
       >
         {editingId === item.id ? (
@@ -6702,8 +6702,8 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                   nav.active
                     ? "bg-[#1A73E8] text-white font-bold shadow-xs shadow-[#1A73E8]/20"
                     : isDarkTheme
-                      ? "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 font-medium"
-                      : "text-slate-600 hover:bg-slate-100 font-medium"
+                      ? "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 md:hover:bg-slate-800 font-medium"
+                      : "text-slate-600 hover:bg-slate-100 md:hover:bg-slate-200/80 md:hover:text-slate-900 font-medium"
                 }`}
               >
                 {nav.icon}
@@ -7626,7 +7626,7 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                         ? "bg-[#1A73E8] text-white shadow-xs shadow-[#1A73E8]/20"
                         : isDarkTheme
                         ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-                        : "text-slate-600 hover:bg-slate-100"
+                        : "text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
                     }`}
                   >
                     {nav.icon}
@@ -8675,22 +8675,40 @@ function ChatInputBox({
                 : "border-slate-200/80 bg-slate-50/75 text-slate-700"
             }`}
           >
-            <div className="flex min-w-0 items-center justify-between gap-2 px-1 sm:px-0">
-              <p className={`text-[12px] font-medium leading-snug lg:whitespace-nowrap ${isDark ? "text-slate-300" : "text-slate-600"}`}>
-                {LIMIT_STATUS_LABEL_BY_MODE[limitBannerMode]}
-              </p>
-              <button
-                type="button"
-                onClick={() => setLimitBannerMode(null)}
-                aria-label="Tutup informasi batas penggunaan"
-                className={`shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:hidden ${
-                  isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
-                }`}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </button>
+            <div className="flex min-w-0 flex-col gap-1.5 px-1 sm:px-0 lg:items-start">
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <p className={`text-[12px] font-medium leading-snug lg:whitespace-nowrap ${isDark ? "text-slate-300" : "text-slate-600"}`}>
+                  {LIMIT_STATUS_LABEL_BY_MODE[limitBannerMode]}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setLimitBannerMode(null)}
+                  aria-label="Tutup informasi batas penggunaan"
+                  className={`shrink-0 cursor-pointer rounded-full p-1 transition-colors lg:hidden ${
+                    isDark ? "text-slate-400 hover:bg-slate-700 hover:text-slate-200" : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                  }`}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              {limitBannerMode !== "gratis" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLimitDurationMenu(null);
+                    window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: limitBannerMode } }));
+                  }}
+                  className={`hidden shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-[11.5px] font-semibold shadow-2xs transition-colors whitespace-nowrap lg:inline-flex ${
+                    isDark
+                      ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
+                      : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
+                  }`}
+                >
+                  Batas Penggunaan
+                </button>
+              )}
             </div>
 
             <div
@@ -8717,7 +8735,7 @@ function ChatInputBox({
                       setLimitDurationMenu(null);
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "pro" } }));
                     }}
-                    className={`shrink-0 cursor-pointer rounded-full border px-3 py-2 text-[11.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full border px-3 py-2 text-[11.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap lg:hidden ${
                       isDark
                         ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
                         : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
@@ -8743,7 +8761,7 @@ function ChatInputBox({
                       setLimitDurationMenu(null);
                       window.dispatchEvent(new CustomEvent("alerin-open-usage-modal", { detail: { featureKey: "chat", tier: "plus" } }));
                     }}
-                    className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 sm:py-2 text-[11.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap ${
+                    className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 sm:py-2 text-[11.5px] sm:text-[12px] font-semibold shadow-2xs transition-colors whitespace-nowrap lg:hidden ${
                       isDark
                         ? "border-slate-600 bg-slate-700/70 text-slate-100 hover:bg-slate-700"
                         : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
@@ -13324,6 +13342,11 @@ function PercakapanTab({
   const streamIntervalRef = useRef<any>(null);
   const touchStartYRef = useRef<number>(0);
   const userScrolledUpRef = useRef<boolean>(false);
+  const isAutoScrollingRef = useRef<boolean>(false);
+  const autoScrollLockTimerRef = useRef<number | null>(null);
+  const autoScrollFollowupTimerRef = useRef<number | null>(null);
+  const autoScrollLateTimerRef = useRef<number | null>(null);
+  const lastScrollTopRef = useRef<number>(0);
 
   // Action bar states (Copy, Muat lagi, Share, More)
   const [moreMenuIdx, setMoreMenuIdx] = useState<number | null>(null);
@@ -13475,10 +13498,29 @@ function PercakapanTab({
       if (streamIntervalRef.current) clearInterval(streamIntervalRef.current);
       if (scrollBottomHideTimerRef.current) clearTimeout(scrollBottomHideTimerRef.current);
       if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+      if (autoScrollLockTimerRef.current) clearTimeout(autoScrollLockTimerRef.current);
+      if (autoScrollFollowupTimerRef.current) clearTimeout(autoScrollFollowupTimerRef.current);
+      if (autoScrollLateTimerRef.current) clearTimeout(autoScrollLateTimerRef.current);
     };
   }, []);
 
   const isGenerating = typing || msgs.some((m) => m.generating);
+
+  const cancelAutoScrollGuard = useCallback(() => {
+    isAutoScrollingRef.current = false;
+    if (autoScrollLockTimerRef.current) {
+      clearTimeout(autoScrollLockTimerRef.current);
+      autoScrollLockTimerRef.current = null;
+    }
+    if (autoScrollFollowupTimerRef.current) {
+      clearTimeout(autoScrollFollowupTimerRef.current);
+      autoScrollFollowupTimerRef.current = null;
+    }
+    if (autoScrollLateTimerRef.current) {
+      clearTimeout(autoScrollLateTimerRef.current);
+      autoScrollLateTimerRef.current = null;
+    }
+  }, []);
 
   const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
     if (e.touches && e.touches.length > 0) {
@@ -13492,24 +13534,26 @@ function PercakapanTab({
       const diffY = currentY - touchStartYRef.current;
       // Pengguna menggeser ke bawah (melihat pesan di atas)
       if (diffY > 4) {
+        cancelAutoScrollGuard();
         userScrolledUpRef.current = true;
       }
     }
     const el = chatScrollRef.current;
-    if (el) {
+    if (el && !isAutoScrollingRef.current) {
       const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
       if (distanceFromBottom > 35) {
         userScrolledUpRef.current = true;
       }
     }
-  }, []);
+  }, [cancelAutoScrollGuard]);
 
   const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
     if (e.deltaY < 0) {
       // Pengguna scroll ke atas via mouse / trackpad
+      cancelAutoScrollGuard();
       userScrolledUpRef.current = true;
     }
-  }, []);
+  }, [cancelAutoScrollGuard]);
 
   const updateScrollMetrics = useCallback(() => {
     const el = chatScrollRef.current;
@@ -13553,10 +13597,19 @@ function PercakapanTab({
   const handleChatScroll = useCallback(() => {
     const el = chatScrollRef.current;
     if (!el) return;
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    // Tampilkan tombol scroll ke bawah jika pengguna scroll ke atas lebih dari 60px dari bawah,
-    // lalu sembunyikan otomatis setelah 3 detik diam dan tampilkan lagi saat pengguna scroll.
-    if (distanceFromBottom > 60) {
+    const currentScrollTop = el.scrollTop;
+    const movedUp = currentScrollTop < lastScrollTopRef.current - 2;
+    lastScrollTopRef.current = currentScrollTop;
+    const distanceFromBottom = el.scrollHeight - currentScrollTop - el.clientHeight;
+
+    if (isAutoScrollingRef.current && !movedUp) {
+      if (distanceFromBottom <= 20) {
+        isAutoScrollingRef.current = false;
+        userScrolledUpRef.current = false;
+        setShowScrollBottom(false);
+      }
+    } else if (distanceFromBottom > 60) {
+      isAutoScrollingRef.current = false;
       userScrolledUpRef.current = true;
       setShowScrollBottom(true);
       if (scrollBottomHideTimerRef.current) clearTimeout(scrollBottomHideTimerRef.current);
@@ -13569,6 +13622,7 @@ function PercakapanTab({
         clearTimeout(scrollBottomHideTimerRef.current);
         scrollBottomHideTimerRef.current = null;
       }
+      isAutoScrollingRef.current = false;
       userScrolledUpRef.current = false;
       setShowScrollBottom(false);
     }
@@ -13588,8 +13642,17 @@ function PercakapanTab({
       clearTimeout(scrollBottomHideTimerRef.current);
       scrollBottomHideTimerRef.current = null;
     }
+    if (autoScrollLockTimerRef.current) {
+      clearTimeout(autoScrollLockTimerRef.current);
+    }
     userScrolledUpRef.current = false;
+    isAutoScrollingRef.current = true;
     setShowScrollBottom(false);
+    autoScrollLockTimerRef.current = window.setTimeout(() => {
+      isAutoScrollingRef.current = false;
+      autoScrollLockTimerRef.current = null;
+    }, 750);
+
     const el = chatScrollRef.current;
     if (el) {
       el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
@@ -13597,6 +13660,35 @@ function PercakapanTab({
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, []);
+
+  const scrollChatToBottomOnSend = useCallback(() => {
+    cancelAutoScrollGuard();
+    userScrolledUpRef.current = false;
+    isAutoScrollingRef.current = true;
+    setShowScrollBottom(false);
+
+    const performScroll = () => {
+      if (userScrolledUpRef.current) return;
+      const el = chatScrollRef.current;
+      if (el) {
+        isAutoScrollingRef.current = true;
+        if (autoScrollLockTimerRef.current) clearTimeout(autoScrollLockTimerRef.current);
+        autoScrollLockTimerRef.current = window.setTimeout(() => {
+          isAutoScrollingRef.current = false;
+          autoScrollLockTimerRef.current = null;
+        }, 750);
+        el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      } else {
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(performScroll);
+    });
+    autoScrollFollowupTimerRef.current = window.setTimeout(performScroll, 120);
+    autoScrollLateTimerRef.current = window.setTimeout(performScroll, 320);
+  }, [cancelAutoScrollGuard]);
 
   const openFeature = useCallback((rec: FeatureRec) => {
     if (onFeatureRec) onFeatureRec(rec);
@@ -13763,7 +13855,7 @@ function PercakapanTab({
         streamResponse(getAIResponse(trimmed), {});
       }, 200);
     }
-  }, [msgs, showActionToast, streamResponse]);
+  }, [msgs, scrollChatToBottomOnSend, showActionToast, streamResponse]);
 
   const handleCancelEditBubble = useCallback(() => {
     setEditingBubbleIdx(null);
@@ -13780,9 +13872,7 @@ function PercakapanTab({
     const userMsg: ChatMsg = { role: "user", text: text.trim(), time: now(), fileCard: file, fileCards: files };
     setMsgs((m) => [...m, userMsg]);
     setInput("");
-    userScrolledUpRef.current = false;
-    setShowScrollBottom(false);
-    setTimeout(scrollToBottom, 40);
+    scrollChatToBottomOnSend();
 
     const photoFiles = files.filter((f) => Boolean(f.previewUrl) && (/\.(jpg|jpeg|png|webp|gif)$/i.test(f.name) || f.type.startsWith("image/") || f.type === "FOTO"));
     const isSinglePhoto = photoFiles.length === 1 && (/\.(jpg|jpeg|png|webp|gif)$/i.test(file.name) || file.type.startsWith("image/") || file.type === "FOTO");
@@ -13806,7 +13896,7 @@ function PercakapanTab({
       }
       streamResponse(reply, {});
     }, 4800);
-  }, [scrollToBottom, streamResponse]);
+  }, [scrollChatToBottomOnSend, streamResponse]);
 
   const send = useCallback((text: string) => {
     if (!text.trim()) return;
@@ -13818,9 +13908,7 @@ function PercakapanTab({
     const userMsg: ChatMsg = { role: "user", text: cleanText, time: now() };
     setMsgs((m) => [...m, userMsg]);
     setInput("");
-    userScrolledUpRef.current = false;
-    setShowScrollBottom(false);
-    setTimeout(scrollToBottom, 40);
+    scrollChatToBottomOnSend();
 
     const title = text.trim().length > 36 ? text.trim().slice(0, 36).trim() + "..." : text.trim();
     window.dispatchEvent(new CustomEvent("alerin-add-history", { detail: { title, query: text.trim(), lastMode: activeModeRef.current } }));
@@ -13895,7 +13983,7 @@ function PercakapanTab({
         });
       }, 5400);
     }
-  }, [scrollToBottom, streamResponse]);
+  }, [scrollChatToBottomOnSend, streamResponse]);
 
   const handleRegenerate = useCallback((msgIdx: number) => {
     let userQuery = "";
@@ -13930,7 +14018,7 @@ function PercakapanTab({
           imageOrientation: orientation,
         },
       ]);
-      userScrolledUpRef.current = false;
+      scrollChatToBottomOnSend();
       responseTimeoutRef.current = setTimeout(() => {
         const replyText = `Kalau Alerin memberikan **foto/gambar**, tampilannya seperti pratinjau visual di bawah ini. Kamu bisa klik foto untuk melihat dalam resolusi penuh!`;
         setMsgs((m) =>
@@ -13952,7 +14040,7 @@ function PercakapanTab({
     }
 
     setTyping(true);
-    userScrolledUpRef.current = false;
+    scrollChatToBottomOnSend();
     responseTimeoutRef.current = setTimeout(() => {
       setTyping(false);
       const replyText = getAIResponse(userQuery);
@@ -13962,7 +14050,7 @@ function PercakapanTab({
         featureRec: getFeatureRec(userQuery),
       });
     }, 5400);
-  }, [msgs, showActionToast, streamResponse]);
+  }, [msgs, scrollChatToBottomOnSend, showActionToast, streamResponse]);
 
   if (!chatMode) {
     return (
@@ -18246,6 +18334,7 @@ function ProyekTab({
     setSelectedProjectChat(updatedChat);
     setChatInputText("");
     updateChatInStateAndStorage(updatedChat);
+    requestAnimationFrame(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
 
     runProjectChatResponse(trimmed, updatedChat);
   }, [selectedProject, selectedProjectChat, updateChatInStateAndStorage, runProjectChatResponse]);
@@ -19862,11 +19951,15 @@ function MobileTimeColumn({
   mod,
   onPick,
   ariaLabel,
+  onSelectConfirm,
+  onColumnInteract,
 }: {
   value: number;
   mod: number;
   onPick: (v: number) => void;
   ariaLabel: string;
+  onSelectConfirm?: (isCenter: boolean) => void;
+  onColumnInteract?: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const valueRef = useRef(value);
@@ -19875,6 +19968,8 @@ function MobileTimeColumn({
   modRef.current = mod;
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
+  const onColumnInteractRef = useRef(onColumnInteract);
+  onColumnInteractRef.current = onColumnInteract;
 
   const dragStartYRef = useRef<number | null>(null);
   const dragAccumRef = useRef<number>(0);
@@ -19889,6 +19984,7 @@ function MobileTimeColumn({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       e.stopPropagation();
+      onColumnInteractRef.current?.();
       if (Math.abs(e.deltaY) >= 40) {
         onPickRef.current(valueRef.current + (e.deltaY > 0 ? 1 : -1));
       } else {
@@ -19906,6 +20002,7 @@ function MobileTimeColumn({
     let touchAccum = 0;
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 1) {
+        onColumnInteractRef.current?.();
         touchStartY = e.touches[0].clientY;
         touchAccum = 0;
         hasMovedRef.current = false;
@@ -19953,6 +20050,7 @@ function MobileTimeColumn({
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType === "touch") return; // Handled by native touch listeners
     if (e.button !== 0) return;
+    onColumnInteract?.();
     dragStartYRef.current = e.clientY;
     dragAccumRef.current = 0;
     hasMovedRef.current = false;
@@ -20002,6 +20100,7 @@ function MobileTimeColumn({
         onClick={(e) => {
           e.stopPropagation();
           if (hasMovedRef.current) return;
+          onColumnInteract?.();
           onPick(value - 1);
         }}
         className="w-9 h-5 rounded flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
@@ -20022,6 +20121,7 @@ function MobileTimeColumn({
               e.stopPropagation();
               if (hasMovedRef.current) return;
               onPick(val);
+              onSelectConfirm?.(isCenter);
             }}
             className={`w-9 flex items-center justify-center transition-colors cursor-pointer text-xs ${
               isCenter
@@ -20040,6 +20140,7 @@ function MobileTimeColumn({
         onClick={(e) => {
           e.stopPropagation();
           if (hasMovedRef.current) return;
+          onColumnInteract?.();
           onPick(value + 1);
         }}
         className="w-9 h-5 rounded flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
@@ -20099,6 +20200,25 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
   const [timePickerPos, setTimePickerPos] = useState<{ top: number; left: number } | null>(null);
   const [pickerHour, setPickerHour] = useState(10);
   const [pickerMinute, setPickerMinute] = useState(0);
+  const timePickerAutoCloseRef = useRef<number | null>(null);
+
+  const clearTimePickerAutoClose = () => {
+    if (timePickerAutoCloseRef.current !== null) {
+      window.clearTimeout(timePickerAutoCloseRef.current);
+      timePickerAutoCloseRef.current = null;
+    }
+  };
+
+  const scheduleTimePickerAutoClose = (target: "desktop" | "mobile", delayMs: number) => {
+    clearTimePickerAutoClose();
+    timePickerAutoCloseRef.current = window.setTimeout(() => {
+      timePickerAutoCloseRef.current = null;
+      if (target === "desktop") setTimePickerOpen(false);
+      else setMobileTimePickerOpen(false);
+    }, delayMs);
+  };
+
+  useEffect(() => () => clearTimePickerAutoClose(), []);
   const [editingAgenda, setEditingAgenda] = useState<{
     key: string;
     source: "preset" | "custom";
@@ -20329,9 +20449,15 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
     if (!Number.isNaN(parsedH)) setPickerHour(Math.min(23, parsedH));
     if (!Number.isNaN(parsedM)) setPickerMinute(Math.min(59, parsedM));
     setAgendaTime(`${hhStr} . ${mmStr}`);
+    if (digits.length === 4 && prevDigits.length < 4) {
+      clearTimePickerAutoClose();
+      setTimePickerOpen(false);
+      setMobileTimePickerOpen(false);
+    }
   };
 
   const openTimePicker = () => {
+    clearTimePickerAutoClose();
     setReminderMenuOpen(false);
     const parsed = agendaTime.trim().match(/^([01]?\d|2[0-3])(?:\s*[.:]\s*([0-5]\d))?$/);
     if (parsed) {
@@ -20361,6 +20487,7 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
   };
 
   const openMobileTimePicker = () => {
+    clearTimePickerAutoClose();
     setMobileReminderDropdown(false);
     const parsed = agendaTime.trim().match(/^([01]?\d|2[0-3])(?:\s*[.:]\s*([0-5]\d))?$/);
     if (parsed) {
@@ -20990,36 +21117,6 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                if (googleConnected) {
-                  setGoogleDisconnectModal(true);
-                  return;
-                }
-                setGoogleConnectModal(true);
-              }}
-              className="h-8 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 active:scale-[0.99] rounded-[10px] outline outline-1 outline-offset-[-1px] outline-slate-200 flex items-center gap-[5px] cursor-pointer transition-all"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
-                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
-              </svg>
-              <span className="text-slate-900 text-xs font-semibold leading-4">
-                {googleConnected ? "Google Kalender Terhubung" : "Hubungkan Google Kalender"}
-              </span>
-              {googleConnected ? (
-                <span className="size-1.5 bg-blue-600 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]" />
-              ) : (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-700 shrink-0">
-                  <path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-5v5h5" />
-                  <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 5v-5h-5" />
-                </svg>
-              )}
-            </button>
-
-            <button
-              type="button"
               onClick={onClose}
               aria-label="Tutup kalender"
               className="size-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-gray-700 cursor-pointer transition-colors"
@@ -21225,7 +21322,7 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
       )}
 
       {/* Bottom CTA Bar */}
-      <div className={`px-6 shrink-0 bg-white ${selected && selectedEvents.length > 0 ? "border-t border-slate-200 pt-2.5 pb-3.5 rounded-bl-3xl rounded-br-3xl" : "pb-5 pt-0"}`}>
+      <div className={`px-6 shrink-0 bg-white flex flex-col gap-2.5 ${selected && selectedEvents.length > 0 ? "border-t border-slate-200 pt-3 pb-4 rounded-bl-3xl rounded-br-3xl" : "pb-5 pt-0"}`}>
         <button
           type="button"
           onClick={openAddAgendaModal}
@@ -21237,6 +21334,36 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
             <line x1="8" y1="12" x2="16" y2="12" />
           </svg>
           <span>Tambah Agenda Baru</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (googleConnected) {
+              setGoogleDisconnectModal(true);
+              return;
+            }
+            setGoogleConnectModal(true);
+          }}
+          className="w-full px-4 py-2.5 sm:py-3 bg-slate-50 hover:bg-slate-100 active:scale-[0.99] rounded-2xl border border-slate-200 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] flex items-center justify-center gap-2 text-slate-900 text-sm sm:text-base font-semibold leading-6 cursor-pointer transition-all"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+          </svg>
+          <span>
+            {googleConnected ? "Google Kalender Terhubung" : "Hubungkan Google Kalender"}
+          </span>
+          {googleConnected ? (
+            <span className="size-2 bg-blue-600 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]" />
+          ) : (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="text-slate-700 shrink-0">
+              <path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-5v5h5" />
+              <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 5v-5h-5" />
+            </svg>
+          )}
         </button>
       </div>
     </div>
@@ -21755,8 +21882,10 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
                     <span className="text-slate-900 font-bold text-sm leading-none px-0.5 self-center">.</span>
                   )}
                   <div
+                    onMouseEnter={col.key === "minute" ? clearTimePickerAutoClose : undefined}
                     onWheel={(e) => {
                       e.preventDefault();
+                      clearTimePickerAutoClose();
                       col.onPick(col.value + (e.deltaY > 0 ? 1 : -1));
                     }}
                     className="flex flex-col items-center gap-0.5"
@@ -21764,7 +21893,10 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
                     <button
                       type="button"
                       aria-label={`Kurangi ${col.key}`}
-                      onClick={() => col.onPick(col.value - 1)}
+                      onClick={() => {
+                        clearTimePickerAutoClose();
+                        col.onPick(col.value - 1);
+                      }}
                       className="w-10 h-6 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center cursor-pointer transition-colors"
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
@@ -21779,7 +21911,14 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
                         <button
                           key={offset}
                           type="button"
-                          onClick={() => col.onPick(val)}
+                          onClick={() => {
+                            col.onPick(val);
+                            if (isCenter || col.key === "minute") {
+                              scheduleTimePickerAutoClose("desktop", 120);
+                            } else {
+                              scheduleTimePickerAutoClose("desktop", 850);
+                            }
+                          }}
                           className={`w-10 rounded-lg text-xs flex items-center justify-center cursor-pointer transition-colors ${
                             isCenter
                               ? "h-7 bg-blue-600 text-white font-bold shadow-xs"
@@ -21794,7 +21933,10 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
                     <button
                       type="button"
                       aria-label={`Tambah ${col.key}`}
-                      onClick={() => col.onPick(col.value + 1)}
+                      onClick={() => {
+                        clearTimePickerAutoClose();
+                        col.onPick(col.value + 1);
+                      }}
                       className="w-10 h-6 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center cursor-pointer transition-colors"
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
@@ -22083,6 +22225,10 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
                           value={pickerHour}
                           mod={24}
                           onPick={(v) => applyPickerTime(v, pickerMinute)}
+                          onColumnInteract={clearTimePickerAutoClose}
+                          onSelectConfirm={(isCenter) =>
+                            scheduleTimePickerAutoClose("mobile", isCenter ? 120 : 850)
+                          }
                           ariaLabel="jam"
                         />
                         <span className="text-slate-900 font-bold text-sm leading-none px-0.5 self-center">
@@ -22092,6 +22238,8 @@ function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m:
                           value={pickerMinute}
                           mod={60}
                           onPick={(v) => applyPickerTime(pickerHour, v)}
+                          onColumnInteract={clearTimePickerAutoClose}
+                          onSelectConfirm={() => scheduleTimePickerAutoClose("mobile", 120)}
                           ariaLabel="menit"
                         />
                       </div>
@@ -24036,7 +24184,16 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                 {/* Belum punya akun */}
                 <p className="text-[12px] text-[#71717a] text-center leading-[18px]">
                   Belum memiliki akun?{" "}
-                  <button onClick={() => setShowLogin(false)} className="font-bold text-[#2563eb]">Daftar sekarang</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(1);
+                      setShowLogin(false);
+                    }}
+                    className="font-bold text-[#2563eb]"
+                  >
+                    Daftar sekarang
+                  </button>
                 </p>
 
                 {/* Masuk button */}
@@ -24409,7 +24566,13 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                     <p className="mb-5 font-['Inter:Regular'] text-[15px] leading-[24.375px] text-[#71717a] sm:text-[18px]">
                       Temukan solusi dari seluruh kendala akademikmu di sini
                     </p>
-                    <button onClick={goNext}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClick();
+                        setStep(1);
+                        setShowLogin(true);
+                      }}
                       className="flex items-center justify-center gap-2 active:scale-[0.98] transition-transform w-full sm:w-auto"
                       style={{ background: "#2563eb", boxShadow: "0px 3.63px 3.17px rgba(37,99,235,0.38)", borderRadius: 14, paddingTop: 14, paddingBottom: 14, paddingLeft: 32, paddingRight: 32, color: "white", fontFamily: "Inter, sans-serif", fontWeight: 700, fontSize: 16 }}>
                       Mulai sekarang
@@ -25714,6 +25877,8 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
     umum: null,
   });
   const [subTabIndicator, setSubTabIndicator] = useState({ left: 0, top: 0, width: 0, height: 0 });
+  const [subTabIndicatorReady, setSubTabIndicatorReady] = useState(false);
+  const mottoRef = useRef<HTMLParagraphElement>(null);
   const [profileView, setProfileView] = useState<ProfileView>(() => {
     if (typeof window !== "undefined") {
       try {
@@ -26108,23 +26273,77 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
     if (!list || !activeButton) return;
 
     const updateIndicator = () => {
-      setSubTabIndicator({
+      const next = {
         left: activeButton.offsetLeft,
         top: activeButton.offsetTop,
         width: activeButton.offsetWidth,
         height: activeButton.offsetHeight,
-      });
+      };
+      setSubTabIndicator(prev =>
+        prev.left === next.left && prev.top === next.top && prev.width === next.width && prev.height === next.height
+          ? prev
+          : next
+      );
     };
 
     updateIndicator();
+    let rafId = 0;
+    if (!subTabIndicatorReady) {
+      rafId = window.requestAnimationFrame(() => setSubTabIndicatorReady(true));
+    }
+
     const observer = new ResizeObserver(updateIndicator);
     observer.observe(list);
     Object.values(subTabButtonRefs.current).forEach(button => {
       if (button) observer.observe(button);
     });
 
-    return () => observer.disconnect();
-  }, [subTab]);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [subTab, subTabIndicatorReady]);
+
+  useEffect(() => {
+    const element = mottoRef.current;
+    if (!element) return;
+    const messages = Array.from(new Set([
+      motto,
+      "Langkah kecil hari ini, hasil besar nanti.",
+      "Belajar konsisten, tumbuh tanpa batas.",
+    ]));
+    let activeIndex = 0;
+    let fadeTimer = 0;
+
+    const fitMessage = (message: string) => {
+      element.textContent = `"${message}"`;
+      element.title = message;
+      let fontSize = 16;
+      element.style.fontSize = `${fontSize}px`;
+      while (element.scrollWidth > element.clientWidth && fontSize > 10) {
+        fontSize -= 0.5;
+        element.style.fontSize = `${fontSize}px`;
+      }
+    };
+
+    fitMessage(messages[activeIndex]);
+    const rotationTimer = window.setInterval(() => {
+      element.style.opacity = "0";
+      fadeTimer = window.setTimeout(() => {
+        activeIndex = (activeIndex + 1) % messages.length;
+        fitMessage(messages[activeIndex]);
+        element.style.opacity = "1";
+      }, 200);
+    }, 20000);
+    const resizeObserver = new ResizeObserver(() => fitMessage(messages[activeIndex]));
+    resizeObserver.observe(element);
+
+    return () => {
+      window.clearInterval(rotationTimer);
+      window.clearTimeout(fadeTimer);
+      resizeObserver.disconnect();
+    };
+  }, [motto]);
 
   const profileViewTitle: Record<Exclude<ProfileView, "main">, string> = {
     "profile-photo": "Ubah Foto Profil",
@@ -26620,7 +26839,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-0">
+      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] p-0">
         <div className="mx-auto min-h-full max-w-5xl px-3 pt-20 pb-32 md:px-6 md:pt-16 md:pb-12">
           {/* Profile summary — follows the supplied Alerin profile layout */}
           <div className="relative -mt-1 h-[272px] rounded-2xl bg-white shadow-sm md:mb-3 md:mt-0 md:h-auto md:px-7 md:py-6">
@@ -26699,46 +26918,8 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
               </div>
 
               <p
-                ref={(element) => {
-                  if (!element) return;
-                  const messages = Array.from(new Set([
-                    motto,
-                    "Langkah kecil hari ini, hasil besar nanti.",
-                    "Belajar konsisten, tumbuh tanpa batas.",
-                  ]));
-                  let activeIndex = 0;
-                  let fadeTimer = 0;
-
-                  const fitMessage = (message: string) => {
-                    element.textContent = `"${message}"`;
-                    element.title = message;
-                    let fontSize = 16;
-                    element.style.fontSize = `${fontSize}px`;
-                    while (element.scrollWidth > element.clientWidth && fontSize > 10) {
-                      fontSize -= 0.5;
-                      element.style.fontSize = `${fontSize}px`;
-                    }
-                  };
-
-                  fitMessage(messages[activeIndex]);
-                  const rotationTimer = window.setInterval(() => {
-                    element.style.opacity = "0";
-                    fadeTimer = window.setTimeout(() => {
-                      activeIndex = (activeIndex + 1) % messages.length;
-                      fitMessage(messages[activeIndex]);
-                      element.style.opacity = "1";
-                    }, 200);
-                  }, 20000);
-                  const resizeObserver = new ResizeObserver(() => fitMessage(messages[activeIndex]));
-                  resizeObserver.observe(element);
-
-                  return () => {
-                    window.clearInterval(rotationTimer);
-                    window.clearTimeout(fadeTimer);
-                    resizeObserver.disconnect();
-                  };
-                }}
-                className="absolute bottom-[8px] left-0 right-0 overflow-hidden whitespace-nowrap px-3 py-5 text-center font-['Plus_Jakarta_Sans'] text-base font-extrabold not-italic text-profile-motto-ink transition-[opacity,font-size] duration-200 md:static md:max-w-64 md:px-0 md:py-0 md:text-right"
+                ref={mottoRef}
+                className="absolute bottom-[8px] left-0 right-0 overflow-hidden whitespace-nowrap px-3 py-5 text-center font-['Plus_Jakarta_Sans'] text-base font-extrabold not-italic text-profile-motto-ink transition-opacity duration-200 md:static md:max-w-64 md:px-0 md:py-0 md:text-right"
               >
                 "{motto}"
               </p>
@@ -26783,11 +26964,11 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
               <div ref={subTabListRef} className="relative mb-3 flex h-profile-tabs items-center justify-center gap-1 overflow-hidden rounded-2xl bg-white p-3 shadow-sm md:justify-start">
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute left-0 top-0 rounded-full border border-white/70 bg-[linear-gradient(135deg,rgba(52,124,234,0.88),rgba(85,143,223,0.62))] shadow-[0_3px_10px_rgba(52,124,234,0.18),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl transition-[transform,width,height,opacity] duration-300 ease-out motion-reduce:transition-none md:hidden ${subTabIndicator.width ? "opacity-100" : "opacity-0"}`}
+                  className={`pointer-events-none absolute left-0 top-0 rounded-full border border-white/70 bg-[linear-gradient(135deg,rgba(52,124,234,0.88),rgba(85,143,223,0.62))] shadow-[0_3px_10px_rgba(52,124,234,0.18),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl will-change-[transform,width] motion-reduce:transition-none ${subTabIndicatorReady ? "transition-[transform,width,height,opacity] duration-300 ease-out" : ""} ${subTabIndicator.width ? "opacity-100" : "opacity-0"}`}
                   style={{
                     width: subTabIndicator.width,
                     height: subTabIndicator.height,
-                    transform: `translate(${subTabIndicator.left}px, ${subTabIndicator.top}px)`,
+                    transform: `translate3d(${subTabIndicator.left}px, ${subTabIndicator.top}px, 0)`,
                   }}
                 />
                 {subTabs.map(t => (
@@ -26796,9 +26977,10 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                       subTabButtonRefs.current[t.id] = button;
                     }}
                     key={t.id}
+                    type="button"
                     onClick={() => { setSubTab(t.id); setProfileView("main"); }}
-                    className={`${t.id === "progres" ? "hidden" : "flex"} relative z-10 shrink-0 items-center justify-center rounded-full py-1.5 font-['Inter:Semi_Bold'] text-sm font-semibold transition-all duration-200 md:text-xs ${t.id === "umum" ? "gap-x-[5px] gap-y-1.5 px-[7px]" : "gap-1.5 px-3"} ${
-                      subTab === t.id ? "text-white md:border md:border-white/70 md:bg-[linear-gradient(135deg,rgba(52,124,234,0.88),rgba(85,143,223,0.62))] md:shadow-[0_3px_10px_rgba(52,124,234,0.18),inset_0_1px_0_rgba(255,255,255,0.45)] md:backdrop-blur-xl" : "text-slate-500"
+                    className={`${t.id === "progres" ? "hidden" : "flex"} relative z-10 shrink-0 items-center justify-center rounded-full py-1.5 font-['Inter:Semi_Bold'] text-sm font-semibold transition-colors duration-200 md:text-xs ${t.id === "umum" ? "gap-x-[5px] gap-y-1.5 px-[7px]" : "gap-1.5 px-3"} ${
+                      subTab === t.id ? "text-white" : "text-slate-500 hover:text-slate-700"
                     }`}
                   >
                     <img
@@ -27379,103 +27561,120 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     </div>
                   )}
 
-                  {profileView === "privacy-policy" && (
-                    <div className="mx-auto max-w-2xl">
-                      <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-                        <p className="text-base font-bold text-slate-900">Kebijakan Privasi Alerin</p>
-                        <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: {LEGAL_DOC_UPDATES.privacyPolicy.updatedAtLabel}</p>
-                        <p className="mt-3 text-sm leading-7 text-slate-600">
-                          Privasimu penting bagi kami. Kebijakan ini menjelaskan data yang Alerin simpan, cara penggunaannya, dan pilihan yang kamu miliki.
-                        </p>
-                      </div>
+                  {(profileView === "privacy-policy" || profileView === "terms") && (() => {
+                    const legalDoc =
+                      profileView === "privacy-policy"
+                        ? {
+                            heading: "Kebijakan Privasi Alerin",
+                            updatedAt: LEGAL_DOC_UPDATES.privacyPolicy.updatedAtLabel,
+                            intro:
+                              "Privasimu penting bagi kami. Kebijakan ini menjelaskan data yang Alerin simpan, cara penggunaannya, dan pilihan yang kamu miliki.",
+                            sections: [
+                              {
+                                title: "Data yang kami kumpulkan",
+                                description:
+                                  "Alerin menyimpan data akun, profil akademik, preferensi belajar, serta percakapan yang diperlukan untuk memberikan bantuan yang relevan.",
+                              },
+                              {
+                                title: "Cara kami menggunakan data",
+                                description:
+                                  "Data digunakan untuk mempersonalisasi jawaban, menampilkan progres akademik, menyimpan pengaturan, dan meningkatkan keamanan layanan.",
+                              },
+                              {
+                                title: "Penyimpanan dan keamanan",
+                                description:
+                                  "Kami menerapkan perlindungan teknis yang wajar untuk menjaga data dari akses, perubahan, atau penggunaan yang tidak sah.",
+                              },
+                              {
+                                title: "Kontrol pengguna",
+                                description:
+                                  "Kamu dapat mengubah data profil, menonaktifkan personalisasi, mengelola memori Alerin, atau menghapus riwayat melalui pengaturan Privasi & Data.",
+                              },
+                              {
+                                title: "Pembagian data",
+                                description:
+                                  "Alerin tidak menjual data pribadimu. Data hanya dibagikan jika diperlukan untuk menjalankan layanan atau memenuhi kewajiban hukum.",
+                              },
+                            ],
+                            footerTitle: "Pertanyaan tentang privasi?",
+                            footerDesc:
+                              "Hubungi tim Alerin melalui pusat bantuan jika kamu ingin menanyakan atau meminta penghapusan data.",
+                          }
+                        : {
+                            heading: "Syarat & Ketentuan Alerin",
+                            updatedAt: LEGAL_DOC_UPDATES.termsOfUse.updatedAtLabel,
+                            intro:
+                              "Dengan menggunakan Alerin, kamu menyetujui ketentuan berikut. Bacalah informasi ini agar kamu memahami hak dan tanggung jawab selama menggunakan layanan.",
+                            sections: [
+                              {
+                                title: "Penggunaan layanan",
+                                description:
+                                  "Alerin ditujukan sebagai asisten akademik untuk membantu proses belajar, riset, penulisan, dan pengelolaan progres mahasiswa.",
+                              },
+                              {
+                                title: "Tanggung jawab akun",
+                                description:
+                                  "Kamu bertanggung jawab menjaga kerahasiaan informasi masuk, memberikan data yang benar, serta memastikan seluruh aktivitas akun dilakukan dengan aman.",
+                              },
+                              {
+                                title: "Integritas akademik",
+                                description:
+                                  "Hasil dari Alerin harus digunakan secara bertanggung jawab. Kamu tetap wajib mengikuti aturan kampus, melakukan verifikasi, dan mencantumkan sumber bila diperlukan.",
+                              },
+                              {
+                                title: "Batasan penggunaan",
+                                description:
+                                  "Kamu tidak diperkenankan menggunakan Alerin untuk tindakan ilegal, merugikan pihak lain, mengganggu layanan, atau mencoba mengakses sistem tanpa izin.",
+                              },
+                              {
+                                title: "Konten dan jawaban AI",
+                                description:
+                                  "Jawaban AI dapat mengandung kekeliruan. Pengguna bertanggung jawab meninjau ketepatan informasi sebelum menggunakannya untuk keputusan akademik.",
+                              },
+                              {
+                                title: "Perubahan layanan",
+                                description:
+                                  "Alerin dapat memperbarui fitur dan ketentuan dari waktu ke waktu. Perubahan penting akan diinformasikan melalui aplikasi.",
+                              },
+                            ],
+                            footerTitle: "Butuh bantuan?",
+                            footerDesc:
+                              "Hubungi pusat bantuan Alerin jika ada bagian dari syarat dan ketentuan yang ingin kamu tanyakan.",
+                          };
 
-                      <div className="mt-5 divide-y divide-slate-100">
-                        {[
-                          {
-                            title: "Data yang kami kumpulkan",
-                            description: "Alerin menyimpan data akun, profil akademik, preferensi belajar, serta percakapan yang diperlukan untuk memberikan bantuan yang relevan.",
-                          },
-                          {
-                            title: "Cara kami menggunakan data",
-                            description: "Data digunakan untuk mempersonalisasi jawaban, menampilkan progres akademik, menyimpan pengaturan, dan meningkatkan keamanan layanan.",
-                          },
-                          {
-                            title: "Penyimpanan dan keamanan",
-                            description: "Kami menerapkan perlindungan teknis yang wajar untuk menjaga data dari akses, perubahan, atau penggunaan yang tidak sah.",
-                          },
-                          {
-                            title: "Kontrol pengguna",
-                            description: "Kamu dapat mengubah data profil, menonaktifkan personalisasi, mengelola memori Alerin, atau menghapus riwayat melalui pengaturan Privasi & Data.",
-                          },
-                          {
-                            title: "Pembagian data",
-                            description: "Alerin tidak menjual data pribadimu. Data hanya dibagikan jika diperlukan untuk menjalankan layanan atau memenuhi kewajiban hukum.",
-                          },
-                        ].map(section => (
-                          <section key={section.title} className="py-4 first:pt-0 last:pb-0">
-                            <h2 className="text-sm font-bold text-[#1D293D]">{section.title}</h2>
-                            <p className="mt-1.5 text-sm leading-6 text-slate-500">{section.description}</p>
-                          </section>
-                        ))}
-                      </div>
+                    return (
+                      <div className="mx-auto max-w-2xl md:mx-0 md:max-w-none">
+                        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 md:p-6">
+                          <p className="text-base font-bold text-slate-900">{legalDoc.heading}</p>
+                          <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: {legalDoc.updatedAt}</p>
+                          <p className="mt-3 text-sm leading-7 text-slate-600">{legalDoc.intro}</p>
+                        </div>
 
-                      <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                        <p className="text-sm font-bold text-slate-800">Pertanyaan tentang privasi?</p>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-500">Hubungi tim Alerin melalui pusat bantuan jika kamu ingin menanyakan atau meminta penghapusan data.</p>
-                      </div>
-                    </div>
-                  )}
+                        <div className="mt-5 divide-y divide-slate-100 md:mt-6 md:grid md:grid-cols-2 md:gap-4 md:divide-y-0">
+                          {legalDoc.sections.map((section, idx) => {
+                            const isOddLast =
+                              legalDoc.sections.length % 2 === 1 && idx === legalDoc.sections.length - 1;
+                            return (
+                              <section
+                                key={section.title}
+                                className={`py-4 first:pt-0 last:pb-0 md:rounded-2xl md:border md:border-slate-200 md:bg-slate-50 md:p-5 md:first:pt-5 md:last:pb-5 ${
+                                  isOddLast ? "md:col-span-2" : ""
+                                }`}
+                              >
+                                <h2 className="text-sm font-bold text-[#1D293D]">{section.title}</h2>
+                                <p className="mt-1.5 text-sm leading-6 text-slate-500">{section.description}</p>
+                              </section>
+                            );
+                          })}
+                        </div>
 
-                  {profileView === "terms" && (
-                    <div className="mx-auto max-w-2xl">
-                      <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-                        <p className="text-base font-bold text-slate-900">Syarat &amp; Ketentuan Alerin</p>
-                        <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: {LEGAL_DOC_UPDATES.termsOfUse.updatedAtLabel}</p>
-                        <p className="mt-3 text-sm leading-7 text-slate-600">
-                          Dengan menggunakan Alerin, kamu menyetujui ketentuan berikut. Bacalah informasi ini agar kamu memahami hak dan tanggung jawab selama menggunakan layanan.
-                        </p>
+                        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 md:p-5">
+                          <p className="text-sm font-bold text-slate-800">{legalDoc.footerTitle}</p>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-500">{legalDoc.footerDesc}</p>
+                        </div>
                       </div>
-
-                      <div className="mt-5 divide-y divide-slate-100">
-                        {[
-                          {
-                            title: "Penggunaan layanan",
-                            description: "Alerin ditujukan sebagai asisten akademik untuk membantu proses belajar, riset, penulisan, dan pengelolaan progres mahasiswa.",
-                          },
-                          {
-                            title: "Tanggung jawab akun",
-                            description: "Kamu bertanggung jawab menjaga kerahasiaan informasi masuk, memberikan data yang benar, serta memastikan seluruh aktivitas akun dilakukan dengan aman.",
-                          },
-                          {
-                            title: "Integritas akademik",
-                            description: "Hasil dari Alerin harus digunakan secara bertanggung jawab. Kamu tetap wajib mengikuti aturan kampus, melakukan verifikasi, dan mencantumkan sumber bila diperlukan.",
-                          },
-                          {
-                            title: "Batasan penggunaan",
-                            description: "Kamu tidak diperkenankan menggunakan Alerin untuk tindakan ilegal, merugikan pihak lain, mengganggu layanan, atau mencoba mengakses sistem tanpa izin.",
-                          },
-                          {
-                            title: "Konten dan jawaban AI",
-                            description: "Jawaban AI dapat mengandung kekeliruan. Pengguna bertanggung jawab meninjau ketepatan informasi sebelum menggunakannya untuk keputusan akademik.",
-                          },
-                          {
-                            title: "Perubahan layanan",
-                            description: "Alerin dapat memperbarui fitur dan ketentuan dari waktu ke waktu. Perubahan penting akan diinformasikan melalui aplikasi.",
-                          },
-                        ].map(section => (
-                          <section key={section.title} className="py-4 first:pt-0 last:pb-0">
-                            <h2 className="text-sm font-bold text-[#1D293D]">{section.title}</h2>
-                            <p className="mt-1.5 text-sm leading-6 text-slate-500">{section.description}</p>
-                          </section>
-                        ))}
-                      </div>
-
-                      <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                        <p className="text-sm font-bold text-slate-800">Butuh bantuan?</p>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-500">Hubungi pusat bantuan Alerin jika ada bagian dari syarat dan ketentuan yang ingin kamu tanyakan.</p>
-                      </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {profileView === "privacy" && (
                     <div className="mx-auto max-w-xl">
@@ -27501,7 +27700,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
 
               {/* Profil tab */}
               {profileView === "main" && subTab === "profil" && (
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 animate-[profile-tab-fade_0.18s_cubic-bezier(0.22,1,0.36,1)]">
                   {/* Data Akun */}
                   <div className="bg-white rounded-2xl p-5" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="flex items-center justify-between mb-4">
@@ -27730,11 +27929,11 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
 
               {/* Personalisasi tab */}
               {profileView === "main" && subTab === "personalisasi" && (
-                <div className="space-y-3">
+                <div className="space-y-3 animate-[profile-tab-fade_0.18s_cubic-bezier(0.22,1,0.36,1)]">
                   <div className="bg-white rounded-2xl p-5" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="mb-4">
                       <p className="text-base font-bold text-slate-900 md:text-[15px]">Gaya Bicara dan Karakteristik</p>
-                      <p className="mt-1 text-[13px] font-medium leading-relaxed text-[#1D293D] md:text-xs">Pilih cara Alerin menyampaikan jawaban agar lebih sesuai dengan keinginanmu</p>
+                      <p className="mt-1 text-[13px] font-medium leading-relaxed text-[#1D293D] md:text-xs">Pilih cara Alerin menyampaikan jawaban agar lebih sesuai dengan keinginanmu.</p>
                     </div>
                     <div className="grid max-h-[250px] gap-2.5 overflow-y-auto overscroll-contain pr-2 sm:max-h-none sm:grid-cols-2 sm:overflow-visible sm:pr-0">
                       {[
@@ -27856,18 +28055,16 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     <div className="flex items-center gap-2 mb-4">
                       <p className="text-base font-bold text-slate-900 md:text-[15px]">Tentang Kamu</p>
                     </div>
-                    <div className="grid sm:grid-cols-2 gap-3 mb-3">
-                      <div>
-                        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:text-[11px]">Nama panggilan</p>
-                        <input
-                          type="text"
-                          value={aboutNickname}
-                          onChange={(e) => setAboutNickname(e.target.value)}
-                          placeholder="Nama panggilan"
-                          aria-label="Nama panggilan"
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-medium text-slate-700 outline-none transition-colors focus:border-blue-400 focus:bg-white md:text-xs"
-                        />
-                      </div>
+                    <div className="mb-3">
+                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:text-[11px]">Nama panggilan</p>
+                      <input
+                        type="text"
+                        value={aboutNickname}
+                        onChange={(e) => setAboutNickname(e.target.value)}
+                        placeholder="Nama panggilan"
+                        aria-label="Nama panggilan"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-medium text-slate-700 outline-none transition-colors focus:border-blue-400 focus:bg-white md:text-xs"
+                      />
                     </div>
                     <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:text-[11px]">Deskripsi minat dan gaya riset</p>
                     <textarea
@@ -27911,14 +28108,14 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
 
               {/* Umum tab */}
               {profileView === "main" && subTab === "umum" && (
-                <div className="space-y-3">
+                <div className="space-y-3 animate-[profile-tab-fade_0.18s_cubic-bezier(0.22,1,0.36,1)]">
                   {/* Mode bahasa */}
                   <div className="bg-white rounded-2xl p-5" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                     <div className="mb-4 flex items-center justify-between gap-3">
                       <p className="font-['Inter:Bold'] text-base font-bold text-slate-900 md:text-[15px]">Mode Bahasa</p>
                       <p className="text-right font-['Plus_Jakarta_Sans'] text-[13px] font-semibold leading-relaxed text-[#414243] md:text-xs">Pilih satu dari 27 bahasa</p>
                     </div>
-                    <div className="grid max-h-80 gap-2.5 overflow-y-auto overscroll-contain pr-2 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid max-h-80 gap-2.5 overflow-y-auto overscroll-auto pr-2 sm:grid-cols-2 lg:grid-cols-3">
                       {[
                         { id: "id", label: "Bahasa Indonesia", description: "Indonesia" },
                         { id: "en", label: "English", description: "English" },

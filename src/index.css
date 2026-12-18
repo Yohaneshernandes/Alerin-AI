@@ -542,6 +542,17 @@ body.dark {
   }
 }
 
+@keyframes profile-tab-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes gemini-badge-pop {
   0% {
     opacity: 0;
@@ -1224,4 +1235,38 @@ select::picker-icon {
   width: 0 !important;
   height: 0 !important;
   visibility: hidden !important;
+}
+
+@layer base {
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label:has(input[type="checkbox"]:not(:disabled)),
+  label:has(input[type="radio"]:not(:disabled)),
+  label:has(input[type="file"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:not(:disabled):not([aria-disabled="true"]) :not(input):not(textarea),
+  [role="button"]:not([aria-disabled="true"]) :not(input):not(textarea),
+  [role="tab"]:not([aria-disabled="true"]) :not(input):not(textarea),
+  [role="menuitem"]:not([aria-disabled="true"]) :not(input):not(textarea),
+  a[href] :not(input):not(textarea),
+  summary :not(input):not(textarea) {
+    cursor: inherit;
+  }
+
+  button:disabled,
+  [aria-disabled="true"],
+  select:disabled {
+    cursor: not-allowed;
+  }
 }

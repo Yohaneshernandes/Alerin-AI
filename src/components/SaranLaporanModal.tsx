@@ -225,8 +225,22 @@ export default function SaranLaporanModal({
                   required
                   rows={5}
                   maxLength={500}
+                  autoCapitalize="sentences"
                   value={message}
-                  onChange={(e) => setMessage(e.target.value.slice(0, 500))}
+                  onChange={(e) => {
+                    const el = e.currentTarget;
+                    const start = el.selectionStart;
+                    const end = el.selectionEnd;
+                    const next = el.value
+                      .slice(0, 500)
+                      .replace(/^(\s*)([a-z])/, (_, space, ch) => space + ch.toUpperCase());
+                    setMessage(next);
+                    if (start !== null && end !== null && next !== el.value) {
+                      requestAnimationFrame(() => {
+                        el.setSelectionRange(start, end);
+                      });
+                    }
+                  }}
                   placeholder="Ceritakan ide, saran perbaikan, atau kendala yang kamu alami saat menggunakan Alerin..."
                   className={`w-full px-4 py-3.5 rounded-2xl border text-[15px] sm:text-base placeholder:text-[14px] sm:placeholder:text-[15px] outline-none transition-all resize-none leading-relaxed ${
                     isDark

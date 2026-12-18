@@ -1305,6 +1305,32 @@ export default function UpgradePage() {
     };
   }, [isAnyModalOpen]);
 
+  const capitalizeFirstLetter = (value: string) =>
+    value.replace(/^(\s*)([a-z])/, (_, space, ch) => space + ch.toUpperCase());
+
+  const handleBizTextChange = (
+    field: "name" | "institution" | "purpose",
+    maxLen: number,
+    maxMsg: string,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const el = e.currentTarget;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const val = capitalizeFirstLetter(el.value);
+    setBizForm((prev) => ({ ...prev, [field]: val }));
+    if (start !== null && end !== null && val !== el.value) {
+      requestAnimationFrame(() => {
+        el.setSelectionRange(start, end);
+      });
+    }
+    if (val.length > maxLen) {
+      setBizErrors((prev) => ({ ...prev, [field]: maxMsg }));
+    } else if (bizErrors[field]) {
+      setBizErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
+
   const toggleBizFeature = (featureName: string) => {
     setBizForm((prev) => {
       const exists = prev.features.includes(featureName);
@@ -1334,8 +1360,12 @@ export default function UpgradePage() {
       errors.name = "Nama maksimal 25 karakter";
     }
 
-    if (!bizForm.email.trim() || !bizForm.email.includes("@")) {
-      errors.email = "Email valid wajib diisi";
+    const trimmedEmail = bizForm.email.trim();
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!trimmedEmail) {
+      errors.email = "Email wajib diisi";
+    } else if (!emailRegex.test(trimmedEmail)) {
+      errors.email = "Format email belum sesuai (contoh: nama@instansi.ac.id)";
     }
 
     if (!bizForm.institution.trim()) {
@@ -1357,6 +1387,15 @@ export default function UpgradePage() {
     if (Object.keys(errors).length > 0) {
       setBizErrors(errors);
       showToast("Harap periksa kembali kolom formulir yang belum sesuai atau melebihi batas karakter", "warning");
+      const firstErrorField = (["name", "email", "institution", "purpose", "features"] as const).find(
+        (key) => errors[key]
+      );
+      if (firstErrorField) {
+        requestAnimationFrame(() => {
+          const el = document.querySelector(`[data-biz-field="${firstErrorField}"]`);
+          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
       return;
     }
 
@@ -1378,7 +1417,6 @@ export default function UpgradePage() {
         purpose: "",
         features: [],
       });
-      showToast("Berhasil mengirim formulir ke admin@alerin.id", "success");
     }, 700);
   };
 
@@ -1588,7 +1626,6 @@ export default function UpgradePage() {
         type: "fixed",
       });
       setIsVoucherSuccessModalOpen(true);
-      showToast(`Voucher ${code} berhasil diterapkan! (Hemat Rp25.000)`, "success");
     } else {
       showToast("Kode voucher tidak valid atau sudah kedaluwarsa.", "error");
     }
@@ -3207,31 +3244,17 @@ export default function UpgradePage() {
 
         {/* Desktop top header — persis header desktop chat Alerin */}
         <div className="hidden md:flex items-center justify-between h-[72px] px-6 lg:px-8 max-w-7xl mx-auto w-full">
-          {/* Left: Brand Alerin & Kembali ke Chat */}
-          <div className="flex items-center gap-3">
-            <Link to="/" className="flex items-center gap-2.5 group cursor-pointer">
-              <img
-                src="/assets/73c1a.png"
-                alt="Alerin"
-                className="size-9 rounded-full border border-white object-cover shadow-sm group-hover:scale-105 transition-transform"
-              />
-              <img
-                src={alerinWordmarkImg}
-                alt="ALERIN"
-                draggable={false}
-                className="h-[17px] w-auto shrink-0 object-contain select-none"
-              />
-            </Link>
-
+          {/* Left: Kembali ke Beranda */}
+          <div className="flex items-center">
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-1.5 ml-3 px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 hover:bg-blue-50/60 hover:border-blue-200 text-slate-700 hover:text-blue-600 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 hover:bg-blue-50/60 hover:border-blue-200 text-slate-700 hover:text-blue-600 text-xs font-semibold shadow-xs transition-all cursor-pointer"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
-              <span>Kembali ke Chat</span>
+              <span>Kembali ke Beranda</span>
             </button>
           </div>
 
@@ -3840,7 +3863,13 @@ export default function UpgradePage() {
                 "Alerin Business"
               )}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl mx-auto">
+            <p
+              className={`text-xs sm:text-sm text-slate-500 mt-1 mx-auto ${
+                planType === "individual"
+                  ? "max-w-3xl md:whitespace-nowrap"
+                  : "max-w-xl"
+              }`}
+            >
               {planType === "individual"
                 ? "Nikmati akses premium dan kapasitas penggunaan lebih besar untuk berbagai kebutuhan akademik."
                 : "Solusi AI terintegrasi dengan akses premium yang disesuaikan untuk kebutuhan perguruan tinggi, lembaga penelitian, dan perusahaan."}
@@ -4362,48 +4391,48 @@ export default function UpgradePage() {
       {/* MAIN CONTENT: 2-COLUMN LAYOUT (INDIVIDU) */}
       {planType === "individual" && (
         <main id="configurator" className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 lg:pb-16 flex-1 w-full animate-[gemini-fade-in_0.2s_ease-out] ${isCheckoutModalOpen ? "md:hidden" : ""}`}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: FEATURE SELECTION & PROMO */}
-          <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-            {/* BUNDLING PROMO BANNER */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 rounded-2xl p-4 sm:p-5 flex items-start sm:items-center justify-between gap-4 shadow-subtle transition-all">
-              <div className="flex items-start gap-3.5">
-                <div className="hidden sm:flex w-10 h-10 rounded-xl bg-[#1A73E8] text-white items-center justify-center shrink-0 shadow-sm">
-                  <svg
-                    className="w-5 h-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-                    <line x1="7" y1="7" x2="7.01" y2="7" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                      {bundlingInfo.title}
-                    </h3>
-                    <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${bundlingInfo.badgeClass}`}>
-                      {bundlingInfo.badge}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                    {bundlingInfo.desc}
-                  </p>
-                </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-8 gap-y-6 items-start">
+          {/* BUNDLING PROMO BANNER (Full width above 2 columns on Desktop) */}
+          <div className="lg:col-span-12 bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 rounded-2xl p-4 sm:p-5 flex items-start sm:items-center justify-between gap-4 shadow-subtle transition-all">
+            <div className="flex items-start gap-3.5">
+              <div className="hidden sm:flex w-10 h-10 rounded-xl bg-[#1A73E8] text-white items-center justify-center shrink-0 shadow-sm">
+                <svg
+                  className="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                  <line x1="7" y1="7" x2="7.01" y2="7" />
+                </svg>
               </div>
-              <div className="hidden sm:block text-right shrink-0">
-                <span className="text-xs text-slate-500 block">Status Hemat:</span>
-                <span className="text-sm font-extrabold text-brand-600">
-                  {formatRupiah(bundlingDiscount)}
-                </span>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                    {bundlingInfo.title}
+                  </h3>
+                  <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${bundlingInfo.badgeClass}`}>
+                    {bundlingInfo.badge}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  {bundlingInfo.desc}
+                </p>
               </div>
             </div>
+            <div className="hidden sm:block text-right shrink-0">
+              <span className="text-xs text-slate-500 block">Status Hemat:</span>
+              <span className="text-sm font-extrabold text-brand-600">
+                {formatRupiah(bundlingDiscount)}
+              </span>
+            </div>
+          </div>
 
+          {/* LEFT COLUMN: FEATURE SELECTION */}
+          <div className="lg:col-span-7 xl:col-span-8 space-y-6">
             {/* SECTION TITLE: FEATURE PICKER */}
-            <div className="pt-1">
+            <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Pilih Fitur Alerin
@@ -4874,25 +4903,18 @@ export default function UpgradePage() {
               </p>
             </div>
 
-            <form onSubmit={handleBizSubmit} className="p-6 sm:p-9 space-y-6 sm:space-y-7">
+            <form noValidate onSubmit={handleBizSubmit} className="p-6 sm:p-9 space-y-6 sm:space-y-7">
               {/* Nama */}
-              <div>
+              <div data-biz-field="name">
                 <label className="block text-sm sm:text-[15px] font-bold text-slate-800 mb-2">
                   Nama <span className="italic font-normal text-slate-500 text-xs sm:text-sm">(PIC)</span> <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
+                  autoCapitalize="sentences"
                   placeholder="Masukkan nama lengkap Anda"
                   value={bizForm.name}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setBizForm((prev) => ({ ...prev, name: val }));
-                    if (val.length > 25) {
-                      setBizErrors((prev) => ({ ...prev, name: "Nama maksimal 25 karakter" }));
-                    } else if (bizErrors.name) {
-                      setBizErrors((prev) => ({ ...prev, name: undefined }));
-                    }
-                  }}
+                  onChange={(e) => handleBizTextChange("name", 25, "Nama maksimal 25 karakter", e)}
                   className={`w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border transition-all placeholder:text-slate-400 ${
                     bizErrors.name
                       ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-4 focus:ring-red-100"
@@ -4905,7 +4927,7 @@ export default function UpgradePage() {
               </div>
 
               {/* Email */}
-              <div>
+              <div data-biz-field="email">
                 <label className="block text-sm sm:text-[15px] font-bold text-slate-800 mb-2">
                   Email <span className="text-red-500">*</span>
                 </label>
@@ -4936,33 +4958,29 @@ export default function UpgradePage() {
                 </label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   placeholder="Contoh: 081234567890"
                   value={bizForm.whatsapp}
                   onChange={(e) => {
-                    setBizForm((prev) => ({ ...prev, whatsapp: e.target.value }));
+                    const numericOnly = e.target.value.replace(/\D/g, "");
+                    setBizForm((prev) => ({ ...prev, whatsapp: numericOnly }));
                   }}
                   className="w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border border-slate-200 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all placeholder:text-slate-400"
                 />
               </div>
 
               {/* Instansi */}
-              <div>
+              <div data-biz-field="institution">
                 <label className="block text-sm sm:text-[15px] font-bold text-slate-800 mb-2">
                   Instansi <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
+                  autoCapitalize="sentences"
                   placeholder="Nama universitas, fakultas, sekolah, atau instansi"
                   value={bizForm.institution}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setBizForm((prev) => ({ ...prev, institution: val }));
-                    if (val.length > 30) {
-                      setBizErrors((prev) => ({ ...prev, institution: "Instansi maksimal 30 karakter" }));
-                    } else if (bizErrors.institution) {
-                      setBizErrors((prev) => ({ ...prev, institution: undefined }));
-                    }
-                  }}
+                  onChange={(e) => handleBizTextChange("institution", 30, "Instansi maksimal 30 karakter", e)}
                   className={`w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border transition-all placeholder:text-slate-400 ${
                     bizErrors.institution
                       ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-4 focus:ring-red-100"
@@ -4975,23 +4993,18 @@ export default function UpgradePage() {
               </div>
 
               {/* Tujuan Penggunaan Alerin */}
-              <div>
+              <div data-biz-field="purpose">
                 <label className="block text-sm sm:text-[15px] font-bold text-slate-800 mb-2">
                   Tujuan Penggunaan Alerin <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   rows={4}
+                  autoCapitalize="sentences"
                   placeholder="Jelaskan kebutuhan atau tujuan penggunaan Alerin di instansi Anda..."
                   value={bizForm.purpose}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setBizForm((prev) => ({ ...prev, purpose: val }));
-                    if (val.length > 300) {
-                      setBizErrors((prev) => ({ ...prev, purpose: "Tujuan penggunaan Alerin maksimal 300 karakter" }));
-                    } else if (bizErrors.purpose) {
-                      setBizErrors((prev) => ({ ...prev, purpose: undefined }));
-                    }
-                  }}
+                  onChange={(e) =>
+                    handleBizTextChange("purpose", 300, "Tujuan penggunaan Alerin maksimal 300 karakter", e)
+                  }
                   className={`w-full px-4.5 py-3.5 sm:py-4 text-sm sm:text-base rounded-2xl border transition-all resize-y placeholder:text-slate-400 ${
                     bizErrors.purpose
                       ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-4 focus:ring-red-100"
@@ -5004,7 +5017,7 @@ export default function UpgradePage() {
               </div>
 
               {/* Pilihan Fitur yang Ingin Digunakan */}
-              <div>
+              <div data-biz-field="features">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2.5">
                   <label className="block text-sm sm:text-[15px] font-bold text-slate-800">
                     Pilihan Fitur yang Ingin Digunakan <span className="text-red-500">*</span>
@@ -5586,7 +5599,7 @@ export default function UpgradePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white rounded-[26px] max-w-[380px] w-full p-6 sm:p-7 text-center shadow-2xl border border-slate-100 animate-[gemini-zoom-in_0.18s_ease-out]"
+            className="relative bg-white rounded-[26px] max-w-[380px] md:max-w-[400px] w-full p-6 sm:p-7 md:px-8 md:pt-11 md:pb-9 text-center shadow-2xl border border-slate-100 animate-[gemini-zoom-in_0.18s_ease-out]"
           >
             {/* Close Button X */}
             <button
@@ -5602,20 +5615,20 @@ export default function UpgradePage() {
             </button>
 
             {/* Icon Voucher / Badge Diskon */}
-            <div className="size-16 sm:size-20 rounded-2xl bg-gradient-to-tr from-[#1A73E8] to-sky-400 text-white mx-auto flex items-center justify-center shadow-lg shadow-blue-500/25 mb-4">
-              <svg className="w-8 h-8 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="size-16 sm:size-20 md:size-[84px] rounded-2xl bg-gradient-to-tr from-[#1A73E8] to-sky-400 text-white mx-auto flex items-center justify-center shadow-lg shadow-blue-500/25 mb-4 md:mb-6">
+              <svg className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M2.586 16.726A2 2 0 0 1 2 15.312V9c0-.55.45-1 1-1h1.5a1.5 1.5 0 0 0 0-3H3c-.55 0-1-.45-1-1V3a1 1 0 0 1 1-1h6.312a2 2 0 0 1 1.414.586l10.688 10.688a2 2 0 0 1 0 2.828l-6.312 6.312a2 2 0 0 1-2.828 0L2.586 16.726Z" />
                 <circle cx="8" cy="8" r="1.5" fill="currentColor" />
               </svg>
             </div>
 
             {/* Title */}
-            <h3 className="text-xl sm:text-[22px] font-extrabold text-slate-900 mt-1 leading-snug">
+            <h3 className="text-xl sm:text-[22px] md:text-2xl font-extrabold text-slate-900 mt-1 leading-snug">
               Hemat {formatRupiah(appliedVoucher?.amount || 25000)}!
             </h3>
 
             {/* Description */}
-            <p className="text-xs sm:text-[13px] text-slate-600 mt-2 leading-relaxed">
+            <p className="text-xs sm:text-[13px] md:text-sm text-slate-600 mt-2 md:mt-3 leading-relaxed">
               Kode promo <strong className="font-bold text-[#1A73E8] tracking-wider">{appliedVoucher?.code || "ALLERIHEMAT"}</strong> berhasil dipasang. Potongan harga otomatis diterapkan ke total pesananmu.
             </p>
 
@@ -5623,7 +5636,7 @@ export default function UpgradePage() {
             <button
               type="button"
               onClick={() => setIsVoucherSuccessModalOpen(false)}
-              className="w-full mt-6 py-3.5 px-5 bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm rounded-xl shadow-md shadow-[#1A73E8]/20 transition-all cursor-pointer"
+              className="w-full mt-6 md:mt-8 py-3.5 md:py-4 px-5 bg-[#1A73E8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-sm rounded-xl shadow-md shadow-[#1A73E8]/20 transition-all cursor-pointer"
             >
               Gunakan Sekarang
             </button>
