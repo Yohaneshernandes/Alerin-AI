@@ -4081,31 +4081,41 @@ body.dark .pustaka-journal-banner-text p {
 @media (max-width: 760px) {
   .pustaka-journal-banner {
     flex-direction: column !important;
-    align-items: flex-start !important;
-    padding: 16px !important;
+    align-items: stretch !important;
+    padding: 16px 18px !important;
+    margin-bottom: 15px !important;
+    border-color: #dce4ef !important;
+    box-shadow: 0 2px 4px rgba(35, 58, 87, 0.01) !important;
     gap: 14px !important;
   }
   .pustaka-journal-banner-left {
-    align-items: flex-start !important;
-    gap: 12px !important;
+    align-items: center !important;
+    gap: 14px !important;
     width: 100% !important;
   }
   .pustaka-journal-banner-icon {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    border-radius: 10px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 11px !important;
   }
   .pustaka-journal-banner-text strong {
-    font-size: 14px !important;
-    line-height: 20px !important;
+    font-size: 15px !important;
+    line-height: 21px !important;
+    font-weight: 700 !important;
+    color: #142238 !important;
+  }
+  body.dark .pustaka-journal-banner-text strong {
+    color: #f1f5f9 !important;
   }
   .pustaka-journal-banner-text p {
-    font-size: 12px !important;
-    line-height: 16px !important;
+    display: none !important;
   }
   .pustaka-btn-cari-jurnal-main {
     width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    border-radius: 10px !important;
     justify-content: center !important;
   }
 }
