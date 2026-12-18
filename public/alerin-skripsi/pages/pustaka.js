@@ -102,8 +102,18 @@ function dpListHtml() {
           .map(fd => {
             const n = b.items.filter(it => (it.folder || '') === fd).length;
             const title = fd || 'Belum masuk folder';
+            const trashBtn = fd
+              ? `<button type="button" class="pustaka-folder-delete-btn" data-action="dp-folder-del-confirm:${e(encodeURIComponent(fd))}" aria-label="Hapus folder ${e(title)}" title="Hapus folder ${e(title)}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+                  </svg>
+                </button>`
+              : '';
             return `
-              <button type="button" class="pustaka-folder-card" data-action="dp-folder:${e(fd || '__none')}" aria-label="Buka folder ${e(title)} (${n} sumber)">
+              <div role="button" tabindex="0" class="pustaka-folder-card${fd ? ' has-delete' : ''}" data-action="dp-folder:${e(fd || '__none')}" aria-label="Buka folder ${e(title)} (${n} sumber)">
                 <div class="pustaka-folder-icon-box">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#125AB5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
@@ -114,7 +124,8 @@ function dpListHtml() {
                   <span class="pustaka-folder-title">${e(title)}</span>
                   <span class="pustaka-folder-count">${n} sumber</span>
                 </div>
-              </button>
+                ${trashBtn}
+              </div>
             `;
           })
           .join('')}
@@ -731,6 +742,56 @@ Object.assign(ACTIONS, {
     render();
     toast(`Folder "${n}" berhasil dibuat.`);
   },
+  'dp-folder-del-confirm': arg => {
+    let folderName = arg;
+    try {
+      folderName = decodeURIComponent(arg);
+    } catch {}
+    if (!folderName || !(S.biblio?.folders || []).includes(folderName)) return;
+    const count = (S.biblio?.items || []).filter(it => (it.folder || '') === folderName).length;
+    const desc =
+      count > 0
+        ? `Apakah kamu yakin ingin menghapus folder <strong>${e(folderName)}</strong>? Sebanyak ${count} sumber di dalamnya akan dipindahkan ke <strong>Belum masuk folder</strong> dan tindakan ini tidak dapat dibatalkan.`
+        : `Apakah kamu yakin ingin menghapus folder <strong>${e(folderName)}</strong>? Tindakan ini tidak dapat dibatalkan.`;
+    const body = `
+      <div class="pdm-del-confirm-body">
+        <div class="pdm-del-file-chip">
+          <span class="pdm-uploaded-file-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </span>
+          <div class="pdm-del-file-meta">
+            <strong>${e(folderName)}</strong>
+            <span>${count} sumber</span>
+          </div>
+        </div>
+        <p class="pdm-del-confirm-desc">${desc}</p>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="pdm-del-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="pdm-del-btn-confirm" data-action="dp-folder-del-exec:${e(encodeURIComponent(folderName))}">Hapus</button>
+    `;
+    modal('Hapus Folder?', body, foot, 'pdm-del-modal');
+  },
+  'dp-folder-del-exec': arg => {
+    let folderName = arg;
+    try {
+      folderName = decodeURIComponent(arg);
+    } catch {}
+    if (!folderName) return;
+    S.biblio.folders = (S.biblio.folders || []).filter(fd => fd !== folderName);
+    (S.biblio.items || []).forEach(it => {
+      if ((it.folder || '') === folderName) it.folder = '';
+    });
+    if (S.biblio.folder === folderName) S.biblio.folder = '';
+    record('Folder Daftar Pustaka dihapus', folderName);
+    persist();
+    closeModal(true);
+    render();
+    toast(`Folder "${folderName}" berhasil dihapus.`);
+  },
   'dp-folder-toggle': (arg, btn) => {
     const wrapper = btn?.closest('.pustaka-item-folder-wrapper');
     if (!wrapper) {
@@ -1042,6 +1103,12 @@ document.addEventListener('keydown', ev => {
       ev.preventDefault();
       const submitBtn = document.querySelector('.folder-modal-btn-submit');
       if (submitBtn) submitBtn.click();
+    } else if (ev.target?.matches?.('.pustaka-folder-card[role="button"]')) {
+      ev.preventDefault();
+      ev.target.click();
     }
+  } else if (ev.key === ' ' && ev.target?.matches?.('.pustaka-folder-card[role="button"]')) {
+    ev.preventDefault();
+    ev.target.click();
   }
 });

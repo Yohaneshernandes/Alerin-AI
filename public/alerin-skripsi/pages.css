@@ -338,12 +338,16 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .pustaka-saved-list{display:flex;flex-direction:column;width:100%}
 .pustaka-folders-grid,.pustaka-folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;margin-top:14px;box-sizing:border-box}
 .pustaka-folder-card{display:flex;align-items:center;gap:14px;padding:20px;background:#f8fbff;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;transition:all .18s ease;width:100%;box-sizing:border-box;outline:none}
+.pustaka-folder-card.has-delete{padding-right:14px}
 .pustaka-folder-card:hover{background:#f0f6ff;border-color:#cbd5e1;transform:translateY(-1px);box-shadow:0 4px 12px rgba(25,55,86,.05)}
 .pustaka-folder-card:active{transform:translateY(0)}
 .pustaka-folder-icon-box{width:36px;height:36px;background:#edf4ff;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pustaka-folder-icon-box svg{width:18px;height:18px;stroke:#125ab5}
 .pustaka-folder-icon-box.new svg{stroke:#64748b}
-.pustaka-folder-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pustaka-folder-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pustaka-folder-delete-btn{margin-left:auto;flex-shrink:0;width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.pustaka-folder-delete-btn:hover{background:#fff1f2;border-color:#fecdd3;color:#e11d48}
+.pustaka-folder-delete-btn:active{transform:scale(.95)}
 .pustaka-folder-title{color:#0f172a;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pustaka-folder-count{color:#94a3b8;font-size:12px;font-weight:400;line-height:16px}
 .pustaka-folder-detail-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 4px 16px;margin-bottom:8px;border-bottom:1px solid #eef2f6;width:100%;box-sizing:border-box}
@@ -454,6 +458,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .pustaka-search-wrap{width:100%;max-width:100%;height:40px;min-height:40px;padding:0 12px;background:#fff;border:1px solid #dce4ef;border-radius:8px;box-sizing:border-box;display:flex;align-items:center;gap:8px}
   .pustaka-empty-msg{color:#52647d;font-size:13px;font-weight:400;line-height:19px;margin-top:8px}
   .pustaka-folders-grid,.pustaka-folder-grid{grid-template-columns:1fr;gap:10px}
+  .pustaka-folder-card{padding:14px 16px;gap:12px}
+  .pustaka-folder-card.has-delete{padding-right:12px}
+  .pustaka-folder-delete-btn{width:36px;height:36px;border-radius:10px;background:#fff1f2;border-color:#ffe4e6;color:#e11d48}
   .pustaka-item-row{flex-direction:column;align-items:flex-start;gap:12px;padding:14px 4px}
   .pustaka-item-left{width:100%;padding-right:0}
   .pustaka-item-right{width:100%;display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:10px}
@@ -527,6 +534,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .dark .pustaka-folder-new-btn svg{stroke:#7cb2ff}
 .dark .pustaka-folder-card{background:#132033;border-color:#34465d}
 .dark .pustaka-folder-card:hover{background:#1a2a40;border-color:#4e6580;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.dark .pustaka-folder-delete-btn{color:#94a3b8}
+.dark .pustaka-folder-delete-btn:hover{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.32);color:#fda4af}
+@media(max-width:760px){.dark .pustaka-folder-delete-btn{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.3);color:#fda4af}}
 .dark .pustaka-folder-icon-box{background:#20354f}
 .dark .pustaka-folder-icon-box svg{stroke:#7cb2ff}
 .dark .pustaka-folder-icon-box.new svg{stroke:#92a4bd}
