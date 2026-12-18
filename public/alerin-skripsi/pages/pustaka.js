@@ -952,7 +952,6 @@ Object.assign(ACTIONS, {
           <div class="dpd-hero-badges">
             <span class="dpd-type-pill">${e(it.type || 'Jurnal')}</span>
             <span class="dpd-folder-pill">${folderIcon}<span>${e(it.folder || 'Belum masuk folder')}</span></span>
-            <span class="dpd-verify-pill ${it.verified ? 'is-verified' : 'is-user'}">${it.verified ? 'Metadata terverifikasi' : 'Ditambahkan pengguna'}</span>
           </div>
           <h3 class="dpd-hero-title">${e(it.title || 'Sumber tanpa judul')}</h3>
         </div>
