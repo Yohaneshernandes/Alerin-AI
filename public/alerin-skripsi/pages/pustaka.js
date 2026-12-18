@@ -668,6 +668,7 @@ Object.assign(ACTIONS, {
   'dp-edit': arg => {
     const it = S.biblio.items.find(x => x.id === arg);
     if (!it) return;
+    closeModal(true);
     const { id, folder, verified, addedAt, sample, ...src } = it;
     S.biblio.form = { ...blankSource(), ...src };
     S.biblio.editing = arg;
@@ -917,25 +918,62 @@ Object.assign(ACTIONS, {
     const c = formatCitation(it, S.biblio.style, citeNo(it.id)),
       rep = syncReport(),
       cited = rep?.rows.filter(r => r.item?.id === it.id).map(r => r.c.loc) || [];
-    modal(
-      'Informasi sumber',
-      `<div class="candidate-context"><span class="eyebrow">${e(it.type)} · ${e(it.folder || 'Belum masuk folder')}</span><h3>${e(it.title)}</h3>${badge(it.verified ? 'Metadata terverifikasi' : 'Ditambahkan pengguna · belum terverifikasi', it.verified ? 'green' : 'amber')}</div>${outputRows(
-        [
-          ['Penulis', it.authors],
-          ['Tahun', it.year],
-          [it.type === 'Jurnal' ? 'Jurnal' : 'Penerbit', it.container],
-          ...(it.city ? [['Kota terbit', it.city]] : []),
-          ['Volume / Nomor / Halaman', [it.volume, it.issue, it.pages].filter(Boolean).join(' / ') || 'Belum diisi'],
-          ['DOI atau tautan', it.doi || it.url || 'Belum diisi'],
-          ['Dikutip di naskah', cited.length ? cited.join('; ') : 'Belum ditemukan pada naskah yang dimuat'],
-        ],
-        false,
-      )}<div class="v6-preview-caption mt">Preview (${e(S.biblio.style)})</div><div class="v6-citation-preview">${c.html}</div>`,
-      B('Tutup', 'close-modal') +
-        B('Salin', 'dp-copy-item:' + arg, '', 'copy') +
-        B('Edit', 'dp-edit:' + arg, 'primary', 'edit'),
-      true,
-    );
+    const containerTitle =
+      it.type === 'Jurnal'
+        ? 'Jurnal'
+        : it.type === 'Prosiding'
+          ? 'Prosiding'
+          : it.type === 'Situs Web'
+            ? 'Nama Situs'
+            : 'Penerbit';
+    const doiLabel = it.type === 'Situs Web' ? 'Tautan Sumber' : 'DOI / Tautan';
+    const volIssuePage = [it.volume, it.issue, it.pages].filter(Boolean).join(' / ');
+    const metaCell = (label, value, span2 = false) => `
+      <div class="dpd-meta-item${span2 ? ' span2' : ''}">
+        <span class="dpd-meta-label">${e(label)}</span>
+        <div class="dpd-meta-value${value ? '' : ' is-empty'}">${e(value || 'Belum diisi')}</div>
+      </div>
+    `;
+    const metaRows = [
+      metaCell('Penulis', it.authors, true),
+      metaCell('Tahun', it.year),
+      metaCell(containerTitle, it.container),
+      ...(it.city ? [metaCell('Kota Terbit', it.city)] : []),
+      metaCell('Volume / Nomor / Halaman', volIssuePage),
+      metaCell(doiLabel, it.doi || it.url),
+      metaCell('Dikutip di Naskah', cited.length ? cited.join('; ') : 'Belum ditemukan pada naskah yang dimuat', !it.city),
+    ].join('');
+
+    const folderIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+
+    const body = `
+      <div class="dpd-body-wrap">
+        <div class="dpd-hero-card">
+          <div class="dpd-hero-badges">
+            <span class="dpd-type-pill">${e(it.type || 'Jurnal')}</span>
+            <span class="dpd-folder-pill">${folderIcon}<span>${e(it.folder || 'Belum masuk folder')}</span></span>
+            <span class="dpd-verify-pill ${it.verified ? 'is-verified' : 'is-user'}">${it.verified ? 'Metadata terverifikasi' : 'Ditambahkan pengguna'}</span>
+          </div>
+          <h3 class="dpd-hero-title">${e(it.title || 'Sumber tanpa judul')}</h3>
+        </div>
+        <div class="dpd-meta-grid">
+          ${metaRows}
+        </div>
+        <div class="dpd-preview-card">
+          <div class="dpd-preview-head">
+            <span>Pratinjau Sitasi</span>
+            <span class="dpd-style-pill">${e(S.biblio.style)}</span>
+          </div>
+          <div class="dpd-preview-body">${c.html}</div>
+        </div>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="dpd-btn-close" data-action="close-modal">Tutup</button>
+      <button type="button" class="dpd-btn-copy" data-action="dp-copy-item:${e(arg)}">${I('copy')}<span>Salin</span></button>
+      <button type="button" class="dpd-btn-edit" data-action="dp-edit:${e(arg)}">${I('edit')}<span>Edit</span></button>
+    `;
+    modal('Informasi Sumber', body, foot, 'dp-detail-modal');
   },
   'dp-copy-item': async arg => {
     const it = S.biblio.items.find(x => x.id === arg);
