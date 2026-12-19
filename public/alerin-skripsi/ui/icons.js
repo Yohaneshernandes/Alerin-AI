@@ -45,7 +45,7 @@ const iconPaths = {
   warning: '<path d="m12 3 10 18H2ZM12 9v5M12 17h.01"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   refresh: '<path d="M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-16-5M3 14a9 9 0 0 0 16 5"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 1 1 4 3c-1 .5-1 1-1 3M12 17h.01"/>',
+  help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.1a2.85 2.85 0 0 1 5.6.9c0 1.85-2.8 2.55-2.8 3.9"/><circle cx="12" cy="17.1" r=".95" fill="currentColor" stroke="none"/>',
   menu: '<path d="M4 9h16M4 15h16"/>',
   bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',

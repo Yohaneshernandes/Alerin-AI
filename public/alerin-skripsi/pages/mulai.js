@@ -707,28 +707,49 @@ Object.assign(ACTIONS, {
   },
   'mulai-cara-pakai': () => {
     const steps = [
-      'Pilih kondisimu (<strong>belum punya judul</strong> atau <strong>sudah punya judul/draf</strong>).',
-      'Alerin menyiapkan kerangka dan contoh paragraf sesuai judul untuk kamu kembangkan sendiri. Hasil tersimpan otomatis di <strong>Progres Aktif</strong>.',
-      'Semua hasil dapat ditinjau ulang dan diunduh dalam format Word (<strong>.docx</strong>) setelah selesai dan dicek.',
+      {
+        title: 'Pilih kondisi skripsimu',
+        desc: 'Tentukan kondisimu (<strong>belum punya judul</strong> atau <strong>sudah punya judul/draf</strong>) dan unggah pedoman kampus bila diperlukan.',
+      },
+      {
+        title: 'Susun kerangka & contoh awal',
+        desc: 'Alerin menyiapkan kerangka dan contoh paragraf sesuai judul untuk kamu kembangkan sendiri. Hasil tersimpan otomatis di <strong>Progres Aktif</strong>.',
+      },
+      {
+        title: 'Tinjau ulang & unduh (.docx)',
+        desc: 'Semua hasil dapat ditinjau ulang dan diunduh dalam format Word (<strong>.docx</strong>) setelah selesai dan dicek.',
+      },
     ];
+    const titleHtml = `
+      <span class="ml-help-title-wrap">
+        <span class="ml-help-title-ico" aria-hidden="true">${I('help')}</span>
+        <span class="ml-help-title-text">Cara Pakai Mulai Skripsi</span>
+      </span>
+    `;
     const body = `
-      <div class="ml-help-list">
-        ${steps
-          .map(
-            (text, idx) => `
-              <div class="ml-help-item">
-                <span class="ml-help-num">${idx + 1}</span>
-                <p class="ml-help-text">${text}</p>
-              </div>
-            `,
-          )
-          .join('')}
+      <div class="ml-help-body">
+        <p class="ml-help-lead">Ikuti 3 langkah ringkas ini untuk memulai atau melanjutkan penyusunan skripsimu.</p>
+        <div class="ml-help-list">
+          ${steps
+            .map(
+              (s, idx) => `
+                <div class="ml-help-item">
+                  <span class="ml-help-num">${idx + 1}</span>
+                  <div class="ml-help-copy">
+                    <strong>${e(s.title)}</strong>
+                    <p>${s.desc}</p>
+                  </div>
+                </div>
+              `,
+            )
+            .join('')}
+        </div>
       </div>
     `;
     const foot = `
       <button type="button" class="ml-help-ok-btn" data-action="close-modal">Mengerti</button>
     `;
-    modal('Cara Pakai Mulai Skripsi', body, foot, 'ml-help-modal');
+    modal(titleHtml, body, foot, 'ml-help-modal');
   },
   'mulai-pick-bab': arg => {
     const c = ensureKonteks();

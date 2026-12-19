@@ -5766,56 +5766,126 @@ body.dark .ml-prodi-tag {
 
 /* Modal Cara Pakai Mulai Skripsi */
 .modal.ml-help-modal {
-  max-width: 520px !important;
+  max-width: 488px !important;
   width: 100% !important;
   background: #ffffff !important;
   border-radius: 20px !important;
   border: 1px solid #DCE4EF !important;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06) !important;
   overflow: hidden !important;
 }
 
 .modal.ml-help-modal .modal-head {
-  padding: 20px 24px 16px !important;
-  border-bottom: 1px solid #EDF2F7 !important;
+  padding: 20px 22px 0 !important;
+  border-bottom: none !important;
   background: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
 }
 
 .modal.ml-help-modal .modal-head h2 {
   margin: 0 !important;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-  font-size: 18px !important;
-  font-weight: 700 !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.modal.ml-help-modal .modal-head .icon-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 9px !important;
+  color: #64748B !important;
+  flex-shrink: 0 !important;
+}
+
+.modal.ml-help-modal .modal-head .icon-btn:hover {
+  background: #F1F5F9 !important;
   color: #0F172A !important;
-  line-height: 25px !important;
+}
+
+.ml-help-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ml-help-title-ico {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 11px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ml-help-title-ico .ico {
+  width: 19px;
+  height: 19px;
+  stroke: #186DD8;
+}
+
+.ml-help-title-text {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #0F172A;
+  line-height: 1.3;
 }
 
 .modal.ml-help-modal .modal-body {
-  padding: 20px 24px !important;
+  padding: 12px 22px 20px !important;
   background: #ffffff !important;
+}
+
+.ml-help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ml-help-lead {
+  margin: 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #64748B;
 }
 
 .ml-help-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .ml-help-item {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  box-sizing: border-box;
 }
 
 .ml-help-num {
   width: 28px;
   height: 28px;
   min-width: 28px;
-  border-radius: 9999px;
+  border-radius: 9px;
   background: #EFF6FF;
+  border: 1px solid #DBEAFE;
   color: #186DD8;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -5824,24 +5894,40 @@ body.dark .ml-prodi-tag {
   flex-shrink: 0;
 }
 
-.ml-help-text {
-  margin: 0 !important;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: #334155;
+.ml-help-copy {
+  min-width: 0;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.ml-help-text strong {
-  color: #0F172A;
+.ml-help-copy strong {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13.5px;
   font-weight: 700;
+  color: #0F172A;
+  line-height: 1.35;
+}
+
+.ml-help-copy p {
+  margin: 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.ml-help-copy p strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1E293B;
 }
 
 .modal.ml-help-modal .modal-footer {
-  padding: 4px 24px 20px !important;
-  background: #ffffff !important;
-  border-top: none !important;
+  padding: 14px 22px 16px !important;
+  background: #F8FAFC !important;
+  border-top: 1px solid #EDF2F7 !important;
   display: flex !important;
   justify-content: flex-end !important;
 }
@@ -5853,7 +5939,7 @@ body.dark .ml-prodi-tag {
   height: 40px;
   min-height: 40px;
   padding: 0 24px;
-  border-radius: 11px;
+  border-radius: 10px;
   background: #186DD8;
   border: 1px solid #186DD8;
   color: #ffffff;
@@ -5861,7 +5947,7 @@ body.dark .ml-prodi-tag {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(24, 109, 216, 0.22);
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.22);
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -5878,40 +5964,71 @@ body.dark .ml-prodi-tag {
   }
 
   .modal.ml-help-modal .modal-head {
-    padding: 17px 18px 14px !important;
+    padding: 18px 18px 0 !important;
   }
 
-  .modal.ml-help-modal .modal-head h2 {
-    font-size: 16.5px !important;
-    line-height: 23px !important;
+  .ml-help-title-wrap {
+    gap: 10px;
+  }
+
+  .ml-help-title-ico {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 10px;
+  }
+
+  .ml-help-title-ico .ico {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ml-help-title-text {
+    font-size: 16px;
   }
 
   .modal.ml-help-modal .modal-body {
-    padding: 16px 18px !important;
+    padding: 12px 18px 16px !important;
+  }
+
+  .ml-help-body {
+    gap: 12px;
+  }
+
+  .ml-help-lead {
+    font-size: 12.5px;
   }
 
   .ml-help-list {
-    gap: 13px;
+    gap: 9px;
   }
 
   .ml-help-item {
-    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    gap: 10px;
   }
 
   .ml-help-num {
     width: 26px;
     height: 26px;
     min-width: 26px;
+    border-radius: 8px;
     font-size: 12px;
   }
 
-  .ml-help-text {
+  .ml-help-copy strong {
     font-size: 13px;
-    line-height: 1.55;
+  }
+
+  .ml-help-copy p,
+  .ml-help-copy p strong {
+    font-size: 12px;
+    line-height: 1.5;
   }
 
   .modal.ml-help-modal .modal-footer {
-    padding: 4px 18px 18px !important;
+    padding: 12px 18px 16px !important;
   }
 
   .ml-help-ok-btn {
@@ -5943,8 +6060,7 @@ body.dark .ml-cara-pakai-btn:hover {
 
 body.dark .modal.ml-help-modal,
 body.dark .modal.ml-help-modal .modal-head,
-body.dark .modal.ml-help-modal .modal-body,
-body.dark .modal.ml-help-modal .modal-footer {
+body.dark .modal.ml-help-modal .modal-body {
   background: #182538 !important;
 }
 
@@ -5952,22 +6068,52 @@ body.dark .modal.ml-help-modal {
   border-color: #34465d !important;
 }
 
-body.dark .modal.ml-help-modal .modal-head {
-  border-bottom-color: #273a52 !important;
+body.dark .modal.ml-help-modal .modal-head .icon-btn {
+  color: #94a3b8 !important;
 }
 
-body.dark .modal.ml-help-modal .modal-head h2,
-body.dark .ml-help-text strong {
+body.dark .modal.ml-help-modal .modal-head .icon-btn:hover {
+  background: #22334c !important;
   color: #f1f5f9 !important;
+}
+
+body.dark .ml-help-title-ico {
+  background: #1c365d;
+  border-color: #2b4f82;
+  color: #7cb2ff;
+}
+
+body.dark .ml-help-title-ico .ico {
+  stroke: #7cb2ff;
+}
+
+body.dark .ml-help-title-text,
+body.dark .ml-help-copy strong {
+  color: #f1f5f9 !important;
+}
+
+body.dark .ml-help-lead {
+  color: #94a3b8;
+}
+
+body.dark .ml-help-item,
+body.dark .modal.ml-help-modal .modal-footer {
+  background: #132033 !important;
+  border-color: #273a52 !important;
 }
 
 body.dark .ml-help-num {
   background: #1c365d;
+  border-color: #2b4f82;
   color: #7cb2ff;
 }
 
-body.dark .ml-help-text {
+body.dark .ml-help-copy p {
   color: #cbd5e1;
+}
+
+body.dark .ml-help-copy p strong {
+  color: #f1f5f9;
 }
 
 /* ========================================================
