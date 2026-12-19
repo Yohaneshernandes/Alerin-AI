@@ -769,12 +769,46 @@ function hasilAwalPage() {
     ? 'Pengaruh algoritma konten video pendek (TikTok/Reels) terhadap fenomena social media fatigue dan pola konsumsi informasi audiens muda.'
     : S.draft.topic;
 
-  const lastRow = rows.length ? rows[rows.length - 1] : null;
-  const designRowsHtml =
-    rows.length > 1
-      ? `${outputRows(rows.slice(0, -1), false)}<div class="component ha-last-component"><div class="ha-last-copy"><h4>${e(lastRow[0])}</h4><p>${e(lastRow[1])}</p></div><button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles"><span>Bandingkan Opsi Judul (${opts.length})</span>${I('arrow')}</button></div>`
-      : `${outputRows(rows, false)}${rows.length ? `<div class="ha-compare-fallback"><button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles"><span>Bandingkan Opsi Judul (${opts.length})</span>${I('arrow')}</button></div>` : ''}`;
-  const design = `<section class="output-section"><div class="section-head"><div><h3>Rancangan Penelitian</h3><p class="small">${active ? 'Mengikuti judul yang kamu pilih.' : 'Arah awal dari isianmu. Pilih satu judul di tab Opsi Judul.'}</p></div></div><div data-output="design">${designRowsHtml}</div></section>`;
+  const mainRows = rows.length > 1 ? rows.slice(0, -1) : rows;
+  const lastRow = rows.length > 1 ? rows[rows.length - 1] : null;
+  const specRowsHtml = mainRows
+    .map(
+      ([label, text]) => `
+        <div class="ha-spec-row">
+          <div class="ha-spec-label">${e(label)}</div>
+          <div class="ha-spec-value">${e(text)}</div>
+        </div>
+      `,
+    )
+    .join('');
+  const footerHtml = lastRow
+    ? `
+      <div class="ha-design-footer">
+        <div class="ha-design-footer-copy">
+          <h4>${e(lastRow[0])}</h4>
+          <p>${e(lastRow[1])}</p>
+        </div>
+        <button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles">
+          <span>Bandingkan Opsi Judul (${opts.length})</span>
+          ${I('arrow')}
+        </button>
+      </div>
+    `
+    : rows.length
+      ? `<div class="ha-design-footer ha-design-footer-only"><button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles"><span>Bandingkan Opsi Judul (${opts.length})</span>${I('arrow')}</button></div>`
+      : '';
+  const design = `
+    <section class="output-section ha-design-card">
+      <div class="ha-design-head">
+        <div>
+          <h3>Rancangan Penelitian</h3>
+          <p class="small">${active ? 'Mengikuti judul yang kamu pilih.' : 'Arah awal dari isianmu. Pilih satu judul di tab Opsi Judul.'}</p>
+        </div>
+      </div>
+      <div class="ha-spec-list" data-output="design">${specRowsHtml}</div>
+      ${footerHtml}
+    </section>
+  `;
 
   const titles = opts
     .map((t, i) => {
@@ -859,6 +893,7 @@ function hasilAwalPage() {
           <p class="hasil-awal-subtitle">Tinjau rancangan, bandingkan judul, lalu pilih arah yang akan dikembangkan.</p>
         </div>
         <button type="button" class="hasil-awal-btn-edit" data-action="guide-view:idea">
+          ${I('edit')}
           <span>Edit isian</span>
         </button>
       </div>
@@ -876,7 +911,8 @@ function hasilAwalPage() {
           <span>Rancangan</span>
         </button>
         <button type="button" role="tab" aria-selected="${outputTab === 'titles'}" class="hasil-awal-tab-item ${outputTab === 'titles' ? 'active' : ''}" data-action="output-tab:titles">
-          <span>Opsi Judul (${opts.length})</span>
+          <span>Opsi Judul</span>
+          <span class="ha-tab-count">${opts.length}</span>
         </button>
       </div>
 
