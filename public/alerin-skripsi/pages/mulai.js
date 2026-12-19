@@ -118,6 +118,8 @@ function refreshSusunanField() {
 function konteksView() {
   const c = ensureKonteks();
   const curTitle = c.title !== undefined && c.title !== '' ? c.title : (S.title || '');
+  const prodiVal = S.profile?.major || 'Manajemen';
+  const topicVal = S.draftSample ? '' : (S.draft?.topic || '');
   const pedomanFiles = (S.files || []).filter(f => f.context === 'pedoman');
   const activePedoman = pedomanFiles.at(-1) || null;
   const draftFiles = (S.files || []).filter(f => f.context === 'home-draft');
@@ -213,15 +215,39 @@ function konteksView() {
       ${
         mulaiMode === 'belum'
           ? `
-            <section class="ml-card ml-belum-card">
-              <div class="ml-belum-copy">
-                <h2 class="ml-card-title">Temukan topik dan opsi judul penelitian</h2>
-                <p>Lengkapi beberapa informasi singkat agar Alerin menyiapkan rekomendasi judul beserta rancangan awal penelitianmu.</p>
+            <section class="ml-card ml-belum-form-card">
+              <div class="ml-field-group">
+                <label for="mulai-prodi-input" class="ml-card-title">Program Studi</label>
+                <input
+                  id="mulai-prodi-input"
+                  type="text"
+                  class="ml-readonly-input"
+                  value="${e(prodiVal)}"
+                  readonly
+                  aria-readonly="true"
+                >
               </div>
-              <button type="button" class="ml-btn-primary" data-action="mulai-next">
-                <span>Lanjut Cari Topik &amp; Judul</span>
-                ${I('chevronRight')}
-              </button>
+
+              <div class="ml-field-group">
+                <label for="mulai-topic-input" class="ml-card-title">Topik Penelitian</label>
+                <input
+                  id="mulai-topic-input"
+                  type="text"
+                  class="ml-title-input"
+                  data-bind="draft.topic"
+                  maxlength="150"
+                  value="${e(topicVal)}"
+                  placeholder="Contoh: konten video pendek, UMKM lokal, literasi keuangan..."
+                >
+              </div>
+
+              <div class="ml-bab-footer">
+                <p class="ml-bab-note">Rekomendasi Judul dari Alerin disesuaikan dengan Topik Penelitian.</p>
+                <button type="button" class="ml-btn-primary" data-action="mulai-next">
+                  <span>Mulai Penyusunan Judul</span>
+                  ${I('chevronRight')}
+                </button>
+              </div>
             </section>
           `
           : `
@@ -700,6 +726,13 @@ Object.assign(ACTIONS, {
   'mulai-next': () => {
     ensureGuide();
     if (mulaiMode === 'belum') {
+      const topicEl = $('#mulai-topic-input');
+      const topicTxt = (topicEl?.value || '').trim();
+      if (topicTxt) {
+        S.draft ??= {};
+        S.draft.topic = topicTxt;
+        S.draftSample = false;
+      }
       S.guide.view = 'idea';
       persist();
       render();

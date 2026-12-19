@@ -5459,6 +5459,49 @@ body.dark .ml-uploaded-chip {
   color: #93c5fd;
 }
 
+/* Mulai Skripsi - Belum Punya Topik Form */
+.ml-belum-form-card {
+  gap: 18px;
+}
+
+.ml-readonly-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #DCE4EF;
+  background: #F3F5F8;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1E293B;
+  box-sizing: border-box;
+  cursor: default;
+}
+
+.ml-readonly-input:focus {
+  outline: none;
+}
+
+@media (max-width: 760px) {
+  .ml-belum-form-card {
+    gap: 14px;
+  }
+
+  .ml-readonly-input {
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 11px;
+    font-size: 13.5px;
+  }
+}
+
+body.dark .ml-readonly-input {
+  background: #132033;
+  border-color: #273a52;
+  color: #cbd5e1;
+}
+
 /* ========================================================
    Beranda Redesign Updates (Desktop & Mobile)
    ======================================================== */
