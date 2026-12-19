@@ -350,10 +350,6 @@ function ideaPageView() {
   return `
     <div class="idea-page">
       <div class="idea-head">
-        <button type="button" class="idea-back-link" data-action="guide-view:konteks">
-          ${I('back')}
-          <span>Kembali ke Mulai Skripsi</span>
-        </button>
         <h1>Mulai Skripsi</h1>
         <p>Panduan pengerjaan dari Bab I hingga selesai.</p>
       </div>
@@ -547,10 +543,6 @@ function workspaceView() {
 
   return `
     <div class="mulai-page-head">
-      <button type="button" class="idea-back-link" data-action="guide-view:konteks">
-        ${I('back')}
-        <span>Kembali ke Mulai Skripsi</span>
-      </button>
       <h1>Mulai Skripsi</h1>
       <p class="mulai-sub-desktop">Panduan pengerjaan dari Bab I hingga selesai.</p>
       <p class="mulai-sub-mobile">Panduan penyusunan dan penentuan<br/>arah skripsi Bab I sampai selesai</p>
