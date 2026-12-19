@@ -4592,15 +4592,53 @@ body.dark .cfg-m-btn-cancel:hover {
 
 .ml-page-head {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 4px;
+}
+
+.ml-page-head-copy {
+  min-width: 0;
+  flex: 1;
 }
 
 @media (min-width: 761px) {
   .ml-page-head {
     padding-right: 340px;
   }
+}
+
+.ml-cara-pakai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid #DCE4EF;
+  color: #0F172A;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 2px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+
+.ml-cara-pakai-btn:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
 .ml-page-head h1 {
@@ -5176,9 +5214,20 @@ body.dark .cfg-m-btn-cancel:hover {
   }
 
   .ml-page-head {
+    flex-direction: column;
     align-items: center;
     text-align: center;
+    gap: 10px;
     margin-bottom: 2px;
+  }
+
+  .ml-cara-pakai-btn {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    margin-top: 0;
   }
 
   .ml-page-head h1 {
@@ -5499,6 +5548,203 @@ body.dark .ml-uploaded-chip {
 body.dark .ml-readonly-input {
   background: #132033;
   border-color: #273a52;
+  color: #cbd5e1;
+}
+
+/* Modal Cara Pakai Mulai Skripsi */
+.modal.ml-help-modal {
+  max-width: 520px !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  border-radius: 20px !important;
+  border: 1px solid #DCE4EF !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18) !important;
+  overflow: hidden !important;
+}
+
+.modal.ml-help-modal .modal-head {
+  padding: 20px 24px 16px !important;
+  border-bottom: 1px solid #EDF2F7 !important;
+  background: #ffffff !important;
+}
+
+.modal.ml-help-modal .modal-head h2 {
+  margin: 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  line-height: 25px !important;
+}
+
+.modal.ml-help-modal .modal-body {
+  padding: 20px 24px !important;
+  background: #ffffff !important;
+}
+
+.ml-help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ml-help-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ml-help-num {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 9999px;
+  background: #EFF6FF;
+  color: #186DD8;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.ml-help-text {
+  margin: 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #334155;
+  flex: 1;
+}
+
+.ml-help-text strong {
+  color: #0F172A;
+  font-weight: 700;
+}
+
+.modal.ml-help-modal .modal-footer {
+  padding: 4px 24px 20px !important;
+  background: #ffffff !important;
+  border-top: none !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+}
+
+.ml-help-ok-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 24px;
+  border-radius: 11px;
+  background: #186DD8;
+  border: 1px solid #186DD8;
+  color: #ffffff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(24, 109, 216, 0.22);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ml-help-ok-btn:hover {
+  background: #125AB5;
+  border-color: #125AB5;
+}
+
+@media (max-width: 760px) {
+  .modal.ml-help-modal {
+    width: calc(100vw - 32px) !important;
+    max-width: 390px !important;
+    border-radius: 18px !important;
+  }
+
+  .modal.ml-help-modal .modal-head {
+    padding: 17px 18px 14px !important;
+  }
+
+  .modal.ml-help-modal .modal-head h2 {
+    font-size: 16.5px !important;
+    line-height: 23px !important;
+  }
+
+  .modal.ml-help-modal .modal-body {
+    padding: 16px 18px !important;
+  }
+
+  .ml-help-list {
+    gap: 13px;
+  }
+
+  .ml-help-item {
+    gap: 11px;
+  }
+
+  .ml-help-num {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    font-size: 12px;
+  }
+
+  .ml-help-text {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .modal.ml-help-modal .modal-footer {
+    padding: 4px 18px 18px !important;
+  }
+
+  .ml-help-ok-btn {
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
+  }
+}
+
+body.dark .ml-cara-pakai-btn {
+  background: #182538;
+  border-color: #34465d;
+  color: #f1f5f9;
+}
+
+body.dark .ml-cara-pakai-btn:hover {
+  background: #1e2f47;
+  border-color: #475569;
+}
+
+body.dark .modal.ml-help-modal,
+body.dark .modal.ml-help-modal .modal-head,
+body.dark .modal.ml-help-modal .modal-body,
+body.dark .modal.ml-help-modal .modal-footer {
+  background: #182538 !important;
+}
+
+body.dark .modal.ml-help-modal {
+  border-color: #34465d !important;
+}
+
+body.dark .modal.ml-help-modal .modal-head {
+  border-bottom-color: #273a52 !important;
+}
+
+body.dark .modal.ml-help-modal .modal-head h2,
+body.dark .ml-help-text strong {
+  color: #f1f5f9 !important;
+}
+
+body.dark .ml-help-num {
+  background: #1c365d;
+  color: #7cb2ff;
+}
+
+body.dark .ml-help-text {
   color: #cbd5e1;
 }
 

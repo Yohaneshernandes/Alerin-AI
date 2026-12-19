@@ -134,8 +134,13 @@ function konteksView() {
   return `
     <div class="ml-page">
       <div class="ml-page-head">
-        <h1>Mulai Skripsi</h1>
-        <p>Pilih dari mana kamu ingin mulai. Alerin akan membantu mengarahkan langkahmu di setiap tahap.</p>
+        <div class="ml-page-head-copy">
+          <h1>Mulai Skripsi</h1>
+          <p>Pilih dari mana kamu ingin mulai. Alerin akan membantu mengarahkan langkahmu di setiap tahap.</p>
+        </div>
+        <button type="button" class="ml-cara-pakai-btn" data-action="mulai-cara-pakai">
+          <span>Cara Pakai</span>
+        </button>
       </div>
 
       <!-- 1. Kartu Pedoman Skripsi (Opsional) -->
@@ -703,6 +708,31 @@ Object.assign(ACTIONS, {
   'mulai-pick-mode': arg => {
     mulaiMode = arg === 'belum' ? 'belum' : 'sudah';
     render();
+  },
+  'mulai-cara-pakai': () => {
+    const steps = [
+      'Pilih kondisimu (<strong>belum punya judul</strong> atau <strong>sudah punya judul/draf</strong>).',
+      'Alerin menyiapkan kerangka dan contoh paragraf sesuai judul untuk kamu kembangkan sendiri. Hasil tersimpan otomatis di <strong>Progres Aktif</strong>.',
+      'Semua hasil dapat ditinjau ulang dan diunduh dalam format Word (<strong>.docx</strong>) setelah selesai dan dicek.',
+    ];
+    const body = `
+      <div class="ml-help-list">
+        ${steps
+          .map(
+            (text, idx) => `
+              <div class="ml-help-item">
+                <span class="ml-help-num">${idx + 1}</span>
+                <p class="ml-help-text">${text}</p>
+              </div>
+            `,
+          )
+          .join('')}
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="ml-help-ok-btn" data-action="close-modal">Mengerti</button>
+    `;
+    modal('Cara Pakai Mulai Skripsi', body, foot, 'ml-help-modal');
   },
   'mulai-pick-bab': arg => {
     const c = ensureKonteks();
