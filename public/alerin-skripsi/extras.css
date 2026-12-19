@@ -4679,20 +4679,51 @@ body.dark .cfg-m-btn-cancel:hover {
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 }
 
+.ml-pedoman-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ml-pedoman-head-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ml-pedoman-head-row h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 21px;
+}
+
 .ml-pedoman-ico {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
 }
 
 .ml-pedoman-ico .ico {
-  width: 19px;
-  height: 19px;
+  width: 17px;
+  height: 17px;
+}
+
+.ml-pedoman-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748B;
+  line-height: 1.5;
 }
 
 .ml-pedoman-file-pill {
-  margin-top: 4px;
+  margin-top: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -5351,22 +5382,45 @@ body.dark .cfg-m-btn-cancel:hover {
   .ml-pedoman-banner {
     flex-direction: column;
     align-items: stretch;
-    gap: 13px;
+    gap: 12px;
     padding: 15px;
     border-radius: 16px;
   }
 
+  .ml-pedoman-main {
+    gap: 9px;
+  }
+
+  .ml-pedoman-head-row {
+    gap: 10px;
+  }
+
+  .ml-pedoman-head-row h2 {
+    font-size: 14.5px;
+    line-height: 20px;
+  }
+
   .ml-pedoman-ico {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    border-radius: 11px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 9px;
+  }
+
+  .ml-pedoman-ico .ico {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ml-pedoman-desc {
+    font-size: 12px;
   }
 
   .ml-pedoman-file-pill {
     padding: 6px 10px;
     gap: 6px;
     border-radius: 9px;
+    width: 100%;
   }
 
   .ml-pedoman-file-name {
@@ -5522,6 +5576,7 @@ body.dark .cfg-m-btn-cancel:hover {
 /* Dark Mode (Mulai Skripsi) */
 body.dark .ml-page-head h1,
 body.dark .ml-pedoman-copy h2,
+body.dark .ml-pedoman-head-row h2,
 body.dark .ml-sub-label,
 body.dark .ml-card-title,
 body.dark .ml-mode-text strong,
@@ -5532,6 +5587,7 @@ body.dark .ml-bab-num {
 
 body.dark .ml-page-head p,
 body.dark .ml-pedoman-copy p,
+body.dark .ml-pedoman-desc,
 body.dark .ml-mode-text span,
 body.dark .ml-belum-copy p,
 body.dark .ml-upload-copy span,
