@@ -4168,6 +4168,44 @@ body.dark .cfg-files-empty-ico {
   color: #94a3b8;
 }
 
+@media (min-width: 761px) {
+  .cfg-row-ctrl .cfg-btn {
+    width: 132px;
+    min-width: 132px;
+    justify-content: center;
+  }
+
+  .cfg-page .cfg-btn-danger {
+    background: #ffffff;
+    border-color: #DCE4EF;
+    color: #1e293b;
+  }
+
+  .cfg-page .cfg-btn-danger .ico {
+    stroke: #475569;
+  }
+
+  .cfg-page .cfg-btn-danger:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  body.dark .cfg-page .cfg-btn-danger {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+
+  body.dark .cfg-page .cfg-btn-danger .ico {
+    stroke: #cbd5e1;
+  }
+
+  body.dark .cfg-page .cfg-btn-danger:hover {
+    background: #273549;
+    border-color: #475569;
+  }
+}
+
 /* ========================================================
    Beranda Redesign Updates (Desktop & Mobile)
    ======================================================== */
