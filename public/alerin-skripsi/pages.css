@@ -705,8 +705,10 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .bts-step-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;background:#e8f1ff;color:#125ab5;font-size:10.5px;font-weight:700;line-height:1.4;white-space:nowrap}
 .bts-step-body p{margin:4px 0 0;font-size:12.5px;line-height:1.55;color:#64748b}
 .bts-callout{margin-top:auto;display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:#eef6ff;border:1px solid #d8e6fa}
-.bts-callout-ico{color:#186dd8;display:inline-flex;align-items:center;justify-content:center;margin-top:1px;flex-shrink:0}
+.bts-callout-ico{color:#186dd8;display:inline-flex;align-items:center;justify-content:center;margin-top:2px;flex-shrink:0}
 .bts-callout-ico .ico{width:16px;height:16px}
+.bts-callout-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.bts-callout-title{display:block;font-size:12px;font-weight:700;letter-spacing:.03em;color:#125ab5;line-height:1.35}
 .bts-callout p{margin:0;font-size:12px;line-height:1.55;color:#23579e}
 .bts-principles-list{display:flex;flex-direction:column;gap:10px}
 .bts-principle-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:13px;background:#f8fafc;border:1px solid #e2e8f0;box-sizing:border-box}
@@ -753,6 +755,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .dark .bts-step-badge{background:#1c365d;color:#93c5fd}
 .dark .bts-callout{background:#172b47;border-color:#2c4a73}
 .dark .bts-callout-ico{color:#7cb2ff}
+.dark .bts-callout-title{color:#93c5fd}
 .dark .bts-callout p{color:#bdd6fb}
 
 /* Dukungan Mentor Page Redesign 2026-12-18 */

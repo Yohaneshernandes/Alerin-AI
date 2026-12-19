@@ -13,7 +13,7 @@ const pageNames = {
   riwayat: 'Riwayat penelitian',
   pengaturan: 'Data Penggunaan',
   paket: 'Paket Alerin Skripsi',
-  batasan: 'Batasan Alerin',
+  batasan: 'Ketentuan Penggunaan',
   'hasil-awal': 'Arah penelitian awal',
   'hasil-periksa': 'Hasil Pemeriksaan',
   ditunda: 'Pekerjaan ditunda',

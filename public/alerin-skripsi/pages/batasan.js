@@ -1,46 +1,62 @@
 'use strict';
-/* Halaman batasan. */
+/* Halaman Ketentuan Penggunaan. */
 function batasanPage() {
-  const priorities = [
-    ['Pedoman kampus terbaru', 'Menentukan ketentuan formal yang berlaku pada program studi.'],
-    ['Arahan pembimbing', 'Menentukan keputusan sesuai konteks, selaras dengan pedoman dan integritas akademik.'],
-    ['Referensi ilmiah tepercaya', 'Menjadi rujukan untuk menilai ketepatan teori, metode, dan analisis penelitian.'],
-    ['Rekomendasi Alerin', 'Memberi pilihan dan pertanyaan untuk ditinjau. Tidak menjadi keputusan resmi kampus.'],
+  const capabilities = [
+    [
+      'Menyusun kerangka & contoh awal skripsi',
+      'Mencari arah topik, memberikan gambaran opsi judul dan kerangka penelitian, serta memberikan contoh paragraf awal sebagai titik awal penelitian untuk kamu kembangkan sendiri.',
+    ],
+    [
+      'Memeriksa draf & merapikan revisi dosen',
+      'Mengecek keselarasan antar bab, kejelasan bahasa akademik, dan menerjemahkan catatan atau rekaman arahan dosen menjadi saran perbaikan yang terstruktur.',
+    ],
+    [
+      'Menyesuaikan acuan dengan pedoman kampus',
+      'Membaca pedoman penulisan resmi dari kampusmu agar saran struktur bab dan hasil pemeriksaan Alerin lebih selaras dengan ketentuan yang berlaku.',
+    ],
+    [
+      'Memantau progres & menyiapkan rujukan',
+      'Merekap hasil penyusunan di Progres Aktif, memetakan tahapan penelitian di Peta Skripsi, serta mencatat referensi untuk kamu verifikasi kembali.',
+    ],
+    [
+      'Memberikan gambaran perjalanan penyusunan skripsi dari awal hingga selesai.',
+      'Merekap perjalanan penyusunan skripsi pengguna dari awal hingga selesai.',
+    ],
   ];
 
-  const principles = [
+  const restrictions = [
     [
       'people',
-      'Pendamping, bukan pengganti pembimbing',
-      'Alerin membantu memahami, merancang, dan meninjau pekerjaanmu sendiri. Rancangan, outline, dan kerangka berpikir merupakan usulan yang perlu kamu kembangkan.',
+      'Alerin tidak bisa menjamin ACC dosen atau kelulusan sidang',
+      'Alerin adalah pendamping penyusunan, bukan pengganti dosen pembimbing maupun penentu keputusan akademik. Kelengkapan progres atau hasil pemeriksaan di Alerin bukan berarti dapat persetujuan (ACC) pembimbing maupun kelulusan sidang.',
     ],
     [
       'document',
-      'Setiap klaim memiliki dasar',
-      'Dokumen diunggah tidak otomatis berarti seluruh isinya sudah terbaca. Informasi pengguna, cuplikan sumber, dan hasil pemeriksaan harus dibedakan.',
+      'Bukan layanan pembuat skripsi jadi',
+      'Seluruh rancangan, outline, contoh paragraf, dan saran perbaikan yang diberikan Alerin merupakan contoh dan gambaran awal, bukan naskah jadi yang siap kumpul. Kamu wajib mengolah, mengembangkan, dan mempertanggungjawabkannya dengan pikiran serta tulisan sesuai bahasamu sendiri.',
     ],
     [
       'checklist',
-      'Bukti dan keputusan dicatat terpisah',
-      'Kelengkapan hasil pemeriksaan tidak sama dengan persetujuan pembimbing, bukti izin, atau kelulusan.',
+      'Tidak membuat data, hasil statistik, atau referensi fiktif',
+      'Alerin tidak menghasilkan data lapangan, responden, hasil pengolahan data mentah, maupun kutipan fiktif. Setiap angka, temuan, dan sumber pustaka wajib kamu cek ulang ke sumber aslinya.',
+    ],
+    [
+      'file',
+      'Tidak menjamin pembacaan dokumen dan format 100% presisi',
+      'Dokumen pindaian (scan), tabel rumit, atau rekaman audio yang kurang jelas mungkin saja hanya terbaca sebagian (Alerin akan memberi konfirmasi). Tata letak akhir (margin, nomor halaman, daftar isi, dan sitasi) tetap perlu kamu periksa dan sesuaikan di Microsoft Word/platform sejenis.',
     ],
     [
       'shield',
-      'Integritas penelitian',
-      'Alerin tidak membuat data, responden, kutipan, hasil statistik, atau referensi fiktif. Pemeriksaan hasil analisis berbeda dari mengolah ulang data mentah.',
-    ],
-    [
-      'info',
-      'Data pada referensi ini',
-      'Interaksi dan berkas disimpan pada peramban perangkatmu. Analisis AI, sinkronisasi akun, pembayaran, dan pengiriman kepada mentor belum terhubung.',
+      'Tanggung jawab privasi & integritas akademik',
+      'Hindari mengunggah data pribadi sensitif milik responden atau pihak lain tanpa izin. Keputusan akhir penggunaan materi sepenuhnya menjadi tanggung jawab pengguna sesuai aturan integritas akademik kampus masing-masing.',
     ],
   ];
 
   return `
     <div class="bts-page">
       <div class="bts-head">
-        <h1 class="bts-title">Batasan Alerin</h1>
-        <p class="bts-desc">Kenali ruang bantuan Alerin agar keputusan akademik tetap dapat dipertanggungjawabkan.</p>
+        <h1 class="bts-title">Ketentuan Penggunaan</h1>
+        <p class="bts-desc">Pahami apa yang dapat kamu lakukan di Alerin Skripsi, batasan layanan, serta tanggung jawab akademikmu sebagai penulis.</p>
       </div>
 
       <div class="bts-layout">
@@ -48,21 +64,20 @@ function batasanPage() {
           <div class="bts-card-head">
             <div class="bts-card-ico" aria-hidden="true">${I('layers')}</div>
             <div class="bts-card-head-text">
-              <h2>Urutan Acuan Keputusan Akademik</h2>
-              <p>Prioritas rujukan saat menyusun dan memeriksa skripsi.</p>
+              <h2>Yang Dapat Kamu Lakukan di Alerin</h2>
+              <p>Ruang lingkup bantuan Alerin dalam proses penyusunan skripsimu.</p>
             </div>
           </div>
 
           <div class="bts-steps">
-            ${priorities
+            ${capabilities
               .map(
                 ([title, desc], i) => `
-                  <div class="bts-step-item${i === 0 ? ' is-primary' : ''}">
+                  <div class="bts-step-item">
                     <span class="bts-step-num">${i + 1}</span>
                     <div class="bts-step-body">
                       <div class="bts-step-top">
                         <h3>${e(title)}</h3>
-                        ${i === 0 ? '<span class="bts-step-badge">Prioritas Utama</span>' : ''}
                       </div>
                       <p>${e(desc)}</p>
                     </div>
@@ -74,7 +89,10 @@ function batasanPage() {
 
           <div class="bts-callout">
             <span class="bts-callout-ico" aria-hidden="true">${I('info')}</span>
-            <p>Rekomendasi Alerin menjadi bahan pertimbangan awal; keputusan akhir tetap mengikuti pedoman kampus dan arahan pembimbing.</p>
+            <div class="bts-callout-body">
+              <strong class="bts-callout-title">DISCLAIMER!</strong>
+              <p>Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman kampus yang berlaku.</p>
+            </div>
           </div>
         </section>
 
@@ -82,13 +100,13 @@ function batasanPage() {
           <div class="bts-card-head">
             <div class="bts-card-ico" aria-hidden="true">${I('shield')}</div>
             <div class="bts-card-head-text">
-              <h2>Prinsip Penggunaan &amp; Batasan</h2>
-              <p>Hal penting yang perlu diperhatikan saat memakai Alerin.</p>
+              <h2>Yang Tidak Bisa Kamu Lakukan di Alerin</h2>
+              <p>Hal penting yang perlu kamu pahami sebelum menggunakan hasil dari Alerin.</p>
             </div>
           </div>
 
           <div class="bts-principles-list">
-            ${principles
+            ${restrictions
               .map(
                 ([ico, title, desc]) => `
                   <article class="bts-principle-item">
