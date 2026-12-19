@@ -121,9 +121,6 @@ function pedomanPage() {
         <!-- Kartu Kanan: Gunakan pedoman skripsi yang sesuai -->
         <aside class="pdm-card-side">
           <div class="pdm-side-header">
-            <div class="pdm-side-icon-square" aria-hidden="true">
-              ${I('book')}
-            </div>
             <h3 class="pdm-side-title">Gunakan pedoman skripsi yang sesuai</h3>
           </div>
 

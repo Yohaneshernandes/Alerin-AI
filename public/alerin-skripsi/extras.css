@@ -2037,11 +2037,13 @@ body.dark .pz-footnote {
 
 .pdm-side-title {
   color: #0F172A;
-  font-size: 16.5px;
+  font-size: clamp(13px, 1.12vw, 15px);
   font-family: 'Inter', sans-serif;
   font-weight: 700;
-  line-height: 23px;
+  line-height: 21px;
   margin: 0;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
 }
 
 .pdm-bullets {
@@ -2252,8 +2254,10 @@ body.dark .pz-footnote {
     gap: 16px;
   }
   .pdm-side-title {
-    font-size: 15.5px;
-    line-height: 21px;
+    font-size: clamp(13px, 3.85vw, 15.5px);
+    line-height: 20px;
+    white-space: nowrap;
+    letter-spacing: -0.015em;
   }
   .pdm-bullet-text {
     font-size: 13px;
