@@ -270,11 +270,38 @@ Object.assign(ACTIONS, {
     toast('Salinan data siap diunduh; berkas asli diunduh terpisah.');
   },
   'reset-empty': () => {
-    modal(
-      'Mulai baru?',
-      `<p>Data sekarang diarsipkan dulu. Setelah itu kamu mulai lagi tanpa judul dan pekerjaan.</p><p class="small muted">Arsip bisa dikembalikan lewat Pulihkan data sebelumnya.</p>`,
-      B('Batal', 'close-modal') + B('Arsipkan dan Mulai Baru', 'confirm-reset', 'primary'),
-    );
+    const taskCount = Array.isArray(S.tasks) ? S.tasks.length : 0;
+    const biblioCount = Array.isArray(S.biblio?.items) ? S.biblio.items.length : 0;
+    const metaParts = [];
+    if (taskCount > 0) metaParts.push(`${taskCount} progres`);
+    if (biblioCount > 0) metaParts.push(`${biblioCount} referensi`);
+    const metaText = metaParts.length ? metaParts.join(' · ') : 'Ruang penelitian aktif';
+
+    const titleHtml = `
+      <span class="cfg-m-title-wrap">
+        <span class="cfg-m-title-ico is-slate" aria-hidden="true">${I('refresh')}</span>
+        <span class="cfg-m-title-text">Mulai penelitian baru?</span>
+      </span>
+    `;
+    const bodyHtml = `
+      <div class="cfg-m-body">
+        <p class="cfg-m-lead">Kondisi penelitianmu saat ini akan diarsipkan secara otomatis sebelum ruang kerja baru dibuka dari awal.</p>
+        <div class="cfg-m-summary">
+          <div class="cfg-m-summary-kicker">Disimpan ke Arsip</div>
+          <div class="cfg-m-summary-title">${e(S.title || 'Penelitian tanpa judul')}</div>
+          <div class="cfg-m-summary-meta">${e(metaText)}</div>
+        </div>
+        <div class="cfg-m-note">
+          ${I('info')}
+          <span>Kamu tetap bisa mengembalikan penelitian ini kapan saja lewat menu <strong>Pulihkan Data</strong>.</span>
+        </div>
+      </div>
+    `;
+    const footHtml = `
+      <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-primary" data-action="confirm-reset">Arsipkan &amp; Mulai Baru</button>
+    `;
+    modal(titleHtml, bodyHtml, footHtml, 'cfg-confirm-modal');
   },
   'restore-backup': () => {
     let backup;
@@ -285,11 +312,38 @@ Object.assign(ACTIONS, {
       toast('Belum ada arsip. Arsip dibuat saat kamu menekan Mulai Baru atau Isi Contoh.', 'error');
       return;
     }
-    modal(
-      'Pulihkan data sebelumnya?',
-      `<p>Data berjudul <strong>${e(backup.title || 'Tanpa judul')}</strong> akan dikembalikan. Data yang sekarang tampil disimpan sebagai arsip.</p>`,
-      B('Batal', 'close-modal') + B('Pulihkan', 'confirm-backup', 'primary'),
-    );
+    const taskCount = Array.isArray(backup.tasks) ? backup.tasks.length : 0;
+    const biblioCount = Array.isArray(backup.biblio?.items) ? backup.biblio.items.length : 0;
+    const metaParts = [];
+    if (taskCount > 0) metaParts.push(`${taskCount} progres`);
+    if (biblioCount > 0) metaParts.push(`${biblioCount} referensi`);
+    const metaText = metaParts.length ? metaParts.join(' · ') : 'Tersimpan di perangkat ini';
+
+    const titleHtml = `
+      <span class="cfg-m-title-wrap">
+        <span class="cfg-m-title-ico is-blue" aria-hidden="true">${I('history')}</span>
+        <span class="cfg-m-title-text">Pulihkan data dari arsip?</span>
+      </span>
+    `;
+    const bodyHtml = `
+      <div class="cfg-m-body">
+        <p class="cfg-m-lead">Penelitian dari arsip akan dibuka kembali sebagai ruang kerjamu yang aktif sekarang.</p>
+        <div class="cfg-m-summary">
+          <div class="cfg-m-summary-kicker">Arsip yang Dipulihkan</div>
+          <div class="cfg-m-summary-title">${e(backup.title || 'Penelitian tanpa judul')}</div>
+          <div class="cfg-m-summary-meta">${e(metaText)}</div>
+        </div>
+        <div class="cfg-m-note">
+          ${I('info')}
+          <span>Penelitian yang sedang tampil saat ini akan otomatis diamankan sebagai arsip pengganti.</span>
+        </div>
+      </div>
+    `;
+    const footHtml = `
+      <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-primary" data-action="confirm-backup">Pulihkan Data</button>
+    `;
+    modal(titleHtml, bodyHtml, footHtml, 'cfg-confirm-modal');
   },
   'confirm-backup': () => {
     const old = readStored(ARSIP);

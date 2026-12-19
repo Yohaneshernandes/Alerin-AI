@@ -4210,6 +4210,376 @@ body.dark .cfg-files-empty-ico {
   }
 }
 
+/* Modal Konfirmasi Data Penggunaan (Mulai Baru & Pulihkan Data) */
+.modal.cfg-confirm-modal {
+  max-width: 444px !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  border-radius: 20px !important;
+  border: 1px solid #DCE4EF !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  overflow: hidden !important;
+}
+
+.modal.cfg-confirm-modal .modal-head {
+  padding: 20px 22px 0 !important;
+  border-bottom: none !important;
+  background: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+
+.modal.cfg-confirm-modal .modal-head h2 {
+  margin: 0 !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.modal.cfg-confirm-modal .modal-head .icon-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 9px !important;
+  color: #64748B !important;
+  flex-shrink: 0 !important;
+}
+
+.modal.cfg-confirm-modal .modal-head .icon-btn:hover {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+}
+
+.cfg-m-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cfg-m-title-ico {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cfg-m-title-ico .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.cfg-m-title-ico.is-slate {
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #334155;
+}
+
+.cfg-m-title-ico.is-slate .ico {
+  stroke: #334155;
+}
+
+.cfg-m-title-ico.is-blue {
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+}
+
+.cfg-m-title-ico.is-blue .ico {
+  stroke: #186DD8;
+}
+
+.cfg-m-title-text {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #0F172A;
+  line-height: 1.3;
+}
+
+.modal.cfg-confirm-modal .modal-body {
+  padding: 14px 22px 20px !important;
+  background: #ffffff !important;
+}
+
+.cfg-m-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cfg-m-lead {
+  margin: 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.cfg-m-summary {
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cfg-m-summary-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+
+.cfg-m-summary-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cfg-m-summary-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748B;
+  line-height: 1.4;
+}
+
+.cfg-m-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #64748B;
+}
+
+.cfg-m-note .ico {
+  width: 15px;
+  height: 15px;
+  stroke: #94A3B8;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.cfg-m-note strong {
+  color: #334155;
+  font-weight: 600;
+}
+
+.modal.cfg-confirm-modal .modal-footer {
+  padding: 14px 22px 16px !important;
+  background: #F8FAFC !important;
+  border-top: 1px solid #EDF2F7 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.cfg-m-btn {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.cfg-m-btn-cancel {
+  background: #ffffff;
+  border: 1px solid #DCE4EF;
+  color: #334155;
+}
+
+.cfg-m-btn-cancel:hover {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.cfg-m-btn-primary {
+  background: #186DD8;
+  border: 1px solid #186DD8;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(24, 109, 216, 0.22);
+}
+
+.cfg-m-btn-primary:hover {
+  background: #125AB5;
+  border-color: #125AB5;
+  box-shadow: 0 4px 10px rgba(24, 109, 216, 0.28);
+}
+
+@media (max-width: 760px) {
+  .modal.cfg-confirm-modal {
+    width: calc(100vw - 32px) !important;
+    max-width: 390px !important;
+    border-radius: 18px !important;
+  }
+
+  .modal.cfg-confirm-modal .modal-head {
+    padding: 18px 18px 0 !important;
+  }
+
+  .cfg-m-title-wrap {
+    gap: 10px;
+  }
+
+  .cfg-m-title-ico {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 10px;
+  }
+
+  .cfg-m-title-ico .ico {
+    width: 16px;
+    height: 16px;
+  }
+
+  .cfg-m-title-text {
+    font-size: 16px;
+  }
+
+  .modal.cfg-confirm-modal .modal-body {
+    padding: 12px 18px 16px !important;
+  }
+
+  .cfg-m-body {
+    gap: 12px;
+  }
+
+  .cfg-m-lead {
+    font-size: 13px;
+  }
+
+  .cfg-m-summary {
+    padding: 12px 13px;
+    border-radius: 12px;
+  }
+
+  .cfg-m-summary-title {
+    font-size: 13.5px;
+  }
+
+  .cfg-m-note {
+    font-size: 12px;
+  }
+
+  .modal.cfg-confirm-modal .modal-footer {
+    padding: 12px 18px 16px !important;
+    gap: 10px !important;
+  }
+
+  .cfg-m-btn-cancel {
+    flex: 0 0 auto;
+    min-width: 96px;
+    height: 42px;
+    min-height: 42px;
+  }
+
+  .cfg-m-btn-primary {
+    flex: 1 1 0;
+    height: 42px;
+    min-height: 42px;
+  }
+}
+
+body.dark .modal.cfg-confirm-modal,
+body.dark .modal.cfg-confirm-modal .modal-head,
+body.dark .modal.cfg-confirm-modal .modal-body {
+  background: #182538 !important;
+}
+
+body.dark .modal.cfg-confirm-modal {
+  border-color: #34465d !important;
+}
+
+body.dark .modal.cfg-confirm-modal .modal-head .icon-btn {
+  color: #94a3b8 !important;
+}
+
+body.dark .modal.cfg-confirm-modal .modal-head .icon-btn:hover {
+  background: #22334c !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .cfg-m-title-ico.is-slate {
+  background: #1e2f47;
+  border-color: #34465d;
+  color: #cbd5e1;
+}
+
+body.dark .cfg-m-title-ico.is-slate .ico {
+  stroke: #cbd5e1;
+}
+
+body.dark .cfg-m-title-ico.is-blue {
+  background: #1c365d;
+  border-color: #2b4f82;
+  color: #7cb2ff;
+}
+
+body.dark .cfg-m-title-ico.is-blue .ico {
+  stroke: #7cb2ff;
+}
+
+body.dark .cfg-m-title-text,
+body.dark .cfg-m-summary-title {
+  color: #f1f5f9;
+}
+
+body.dark .cfg-m-lead,
+body.dark .cfg-m-note strong {
+  color: #cbd5e1;
+}
+
+body.dark .cfg-m-summary {
+  background: #132033;
+  border-color: #273a52;
+}
+
+body.dark .cfg-m-summary-kicker,
+body.dark .cfg-m-summary-meta,
+body.dark .cfg-m-note {
+  color: #94a3b8;
+}
+
+body.dark .modal.cfg-confirm-modal .modal-footer {
+  background: #132033 !important;
+  border-top-color: #273a52 !important;
+}
+
+body.dark .cfg-m-btn-cancel {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+body.dark .cfg-m-btn-cancel:hover {
+  background: #273549;
+  border-color: #475569;
+}
+
 /* ========================================================
    Beranda Redesign Updates (Desktop & Mobile)
    ======================================================== */
