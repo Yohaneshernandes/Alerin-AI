@@ -143,31 +143,31 @@ function konteksView() {
         </button>
       </div>
 
-      <!-- 1. Kartu Pedoman Skripsi (Opsional) -->
-      <section class="ml-pedoman-banner">
+      <!-- 1. Kartu Pedoman Skripsi -->
+      <section class="ml-pedoman-banner${activePedoman ? ' is-uploaded' : ''}">
         <div class="ml-pedoman-left">
-          <div class="ml-ico-box is-blue" aria-hidden="true">${I('document')}</div>
+          <div class="ml-ico-box is-blue ml-pedoman-ico" aria-hidden="true">${I('book')}</div>
           <div class="ml-pedoman-copy">
             <div class="ml-title-row">
               <h2>Pedoman Skripsi</h2>
-              <span class="ml-opt-pill">Opsional</span>
+              ${
+                activePedoman
+                  ? '<span class="ml-status-ok">Pedoman terunggah</span>'
+                  : '<span class="ml-opt-pill">Opsional</span>'
+              }
             </div>
-            <p>Unggah pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>
             ${
               activePedoman
-                ? `<div class="ml-uploaded-chip">
-                    ${I('check')}
-                    <span class="ml-uploaded-name">${e(activePedoman.name)}</span>
-                    <span class="ml-uploaded-size">${e(fileSize(activePedoman.size))}</span>
-                    <button type="button" class="ml-chip-remove" data-action="mulai-remove-file:${e(activePedoman.id)}" aria-label="Hapus pedoman">&times;</button>
-                  </div>`
-                : ''
+                ? `<p class="ml-pedoman-file-line"><strong>${e(activePedoman.name)}</strong> <span class="ml-pedoman-file-dot">•</span> <span>${e(fileSize(activePedoman.size))}</span></p>`
+                : '<p>Unggah pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>'
             }
           </div>
         </div>
         <div class="ml-pedoman-ctrl">
-          <input id="mulai-pedoman-input" class="native-input" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
-          <label for="mulai-pedoman-input" class="ml-btn-secondary">Unggah pedoman</label>
+          <button type="button" class="ml-pedoman-nav-btn" data-action="nav:pedoman">
+            <span>${activePedoman ? 'Lihat pedoman' : 'Unggah pedoman'}</span>
+            ${I('arrow')}
+          </button>
         </div>
       </section>
 
@@ -222,15 +222,14 @@ function konteksView() {
           ? `
             <section class="ml-card ml-belum-form-card">
               <div class="ml-field-group">
-                <label for="mulai-prodi-input" class="ml-card-title">Program Studi</label>
-                <input
-                  id="mulai-prodi-input"
-                  type="text"
-                  class="ml-readonly-input"
-                  value="${e(prodiVal)}"
-                  readonly
-                  aria-readonly="true"
-                >
+                <div class="ml-card-title">Program Studi</div>
+                <div class="ml-prodi-preview" aria-label="Program Studi dari Profil: ${e(prodiVal)}">
+                  <div class="ml-prodi-left">
+                    <span class="ml-prodi-ico" aria-hidden="true">${I('toga')}</span>
+                    <span class="ml-prodi-val">${e(prodiVal)}</span>
+                  </div>
+                  <span class="ml-prodi-tag">Dari Profil Beranda</span>
+                </div>
               </div>
 
               <div class="ml-field-group">
