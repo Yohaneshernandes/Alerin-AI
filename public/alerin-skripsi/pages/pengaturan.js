@@ -1,88 +1,90 @@
 'use strict';
-/* Halaman pengaturan. */
+/* Halaman Data Penggunaan. */
 function pengaturanPage() {
-  const dark = S.settings.theme === 'dark';
+  const archived = hasArchive();
+  const archiveData = archived ? readStored(ARSIP) : null;
+  const tasks = Array.isArray(S.tasks) ? S.tasks : [];
+  const refs = Array.isArray(S.biblio?.items) ? S.biblio.items : [];
+  const files = Array.isArray(S.files) ? S.files : [];
+  const totalBytes = files.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+
   return `
     <div class="cfg-page">
       <div class="cfg-head">
-        <h1 class="cfg-title">Pengaturan</h1>
-        <p class="cfg-desc">Atur kenyamanan membaca dan kelola salinan data penelitian.</p>
+        <span class="cfg-eyebrow">PERANGKAT LOKAL</span>
+        <h1 class="cfg-title">Data Penggunaan</h1>
+        <p class="cfg-desc">Kelola salinan data penelitian, berkas lokal, dan cadangan arsip pada perangkat ini.</p>
       </div>
 
-      <!-- Kartu 1: Kenyamanan tampilan -->
+      <!-- Ringkasan Data Lokal -->
+      <div class="cfg-stats-grid">
+        <div class="cfg-stat-card">
+          <div class="cfg-stat-main">
+            <span class="cfg-stat-ico is-blue" aria-hidden="true">${I('document')}</span>
+            <div class="cfg-stat-copy">
+              <span class="cfg-stat-label">Penelitian Aktif</span>
+              <span class="cfg-stat-sub">${tasks.length} progres · ${refs.length} referensi</span>
+            </div>
+          </div>
+          <strong class="cfg-stat-val" title="${e(S.title || 'Belum ada judul aktif')}">${e(S.title || 'Belum ada judul')}</strong>
+        </div>
+
+        <div class="cfg-stat-card">
+          <div class="cfg-stat-main">
+            <span class="cfg-stat-ico is-slate" aria-hidden="true">${I('file')}</span>
+            <div class="cfg-stat-copy">
+              <span class="cfg-stat-label">Berkas Tersimpan</span>
+              <span class="cfg-stat-sub">${files.length ? fileSize(totalBytes) : 'Belum ada unggahan'}</span>
+            </div>
+          </div>
+          <strong class="cfg-stat-val">${files.length} berkas</strong>
+        </div>
+
+        <div class="cfg-stat-card">
+          <div class="cfg-stat-main">
+            <span class="cfg-stat-ico ${archived ? 'is-green' : 'is-slate'}" aria-hidden="true">${I('history')}</span>
+            <div class="cfg-stat-copy">
+              <span class="cfg-stat-label">Cadangan Arsip</span>
+              <span class="cfg-stat-sub">${archived && archiveData?.title ? e(archiveData.title) : 'Belum ada arsip'}</span>
+            </div>
+          </div>
+          <span class="cfg-stat-badge ${archived ? 'is-ready' : ''}">${archived ? 'Tersedia' : 'Kosong'}</span>
+        </div>
+      </div>
+
+      <!-- Kartu Utama: Data di perangkat ini -->
       <section class="cfg-card">
-        <h2 class="cfg-card-title">Kenyamanan tampilan</h2>
-        <div class="cfg-rows">
-          <!-- Mode tampilan -->
-          <div class="cfg-row">
-            <div class="cfg-row-info">
-              <div class="cfg-row-label">Mode tampilan</div>
-              <div class="cfg-row-desc">${dark ? 'Mode gelap' : 'Mode terang'}</div>
-            </div>
-            <div class="cfg-row-ctrl">
-              <input type="checkbox" class="cfg-switch" role="switch" aria-label="Mode gelap" data-theme-toggle="1" ${dark ? 'checked' : ''}>
-            </div>
-          </div>
+        <div class="cfg-card-head">
+          <h2 class="cfg-card-title">Data di perangkat ini</h2>
+          <p class="cfg-card-sub">Perubahan penelitianmu tersimpan otomatis pada penyimpanan peramban perangkat ini.</p>
+        </div>
 
-          <div class="cfg-divider"></div>
-
-          <!-- Animasi antarmuka -->
-          <div class="cfg-row">
-            <div class="cfg-row-info">
-              <div class="cfg-row-label">Animasi antarmuka</div>
-              <div class="cfg-row-desc">Matikan gerakan peralihan jika kamu lebih nyaman dengan tampilan yang tenang.</div>
-            </div>
-            <div class="cfg-row-ctrl">
-              <input type="checkbox" class="cfg-switch" role="switch" aria-label="Animasi antarmuka" data-setting="motion" ${S.settings.motion ? 'checked' : ''}>
-            </div>
-          </div>
-
-          <div class="cfg-divider"></div>
-
-          <!-- Ukuran tulisan -->
-          <div class="cfg-row">
-            <div class="cfg-row-info">
-              <div class="cfg-row-label">Ukuran tulisan</div>
-              <div class="cfg-row-desc cfg-reading-desc-desktop">Perbesar teks isi agar lebih nyaman dibaca.</div>
-              <div class="cfg-row-desc cfg-reading-desc-mobile">Perbesar agar lebih nyaman dibaca.</div>
-            </div>
-            <div class="cfg-row-ctrl">
-              <div class="cfg-select-wrap">
-                <select class="cfg-select" aria-label="Ukuran tulisan" data-setting="reading">
-                  <option value="normal" ${S.settings.reading !== 'large' ? 'selected' : ''}>Standar</option>
-                  <option value="large" ${S.settings.reading === 'large' ? 'selected' : ''}>Lebih besar</option>
-                </select>
+        <div class="cfg-action-list">
+          <!-- Unduh salinan data -->
+          <div class="cfg-action-item">
+            <div class="cfg-action-left">
+              <span class="cfg-row-ico is-blue" aria-hidden="true">${I('download')}</span>
+              <div class="cfg-row-info">
+                <div class="cfg-row-label">Unduh salinan data</div>
+                <div class="cfg-row-desc">Mencakup isian, pekerjaan, arahan dosen, dan daftar lampiran. Isi berkas asli diunduh terpisah.</div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Kartu 2: Data di perangkat ini -->
-      <section class="cfg-card">
-        <h2 class="cfg-card-title">Data di perangkat ini</h2>
-        <div class="cfg-rows">
-          <!-- Unduh salinan data -->
-          <div class="cfg-row cfg-row-stack-mobile">
-            <div class="cfg-row-info">
-              <div class="cfg-row-label">Unduh salinan data</div>
-              <div class="cfg-row-desc">Mencakup isian, pekerjaan, arahan dosen, dan daftar lampiran. Isi berkas asli diunduh terpisah.</div>
-            </div>
             <div class="cfg-row-ctrl">
-              <button type="button" class="cfg-btn cfg-btn-default" data-action="export-all">
+              <button type="button" class="cfg-btn cfg-btn-primary-soft" data-action="export-all">
                 ${I('download')}
                 <span>Unduh data</span>
               </button>
             </div>
           </div>
 
-          <div class="cfg-divider"></div>
-
           <!-- Mulai dengan ruang kosong -->
-          <div class="cfg-row cfg-row-stack-mobile">
-            <div class="cfg-row-info">
-              <div class="cfg-row-label">Mulai dengan ruang kosong</div>
-              <div class="cfg-row-desc">Arsipkan kondisi saat ini lalu mulai penelitian baru. Salinan lokal dapat dipulihkan.</div>
+          <div class="cfg-action-item">
+            <div class="cfg-action-left">
+              <span class="cfg-row-ico is-danger" aria-hidden="true">${I('refresh')}</span>
+              <div class="cfg-row-info">
+                <div class="cfg-row-label">Mulai dengan ruang kosong</div>
+                <div class="cfg-row-desc">Arsipkan kondisi saat ini lalu mulai penelitian baru. Salinan lokal dapat dipulihkan.</div>
+              </div>
             </div>
             <div class="cfg-row-ctrl">
               <button type="button" class="cfg-btn cfg-btn-danger" data-action="reset-empty">
@@ -92,23 +94,27 @@ function pengaturanPage() {
             </div>
           </div>
 
-          <div class="cfg-divider"></div>
-
           <!-- Pulihkan data sebelumnya -->
-          <div class="cfg-row cfg-row-stack-mobile">
-            <div class="cfg-row-info">
-              <div class="cfg-row-label">Pulihkan data sebelumnya</div>
-              <div class="cfg-row-desc ${hasArchive() ? '' : 'cfg-desc-muted'}">
-                ${
-                  hasArchive()
-                    ? 'Kembalikan arsip yang dibuat saat memilih mulai baru atau mengisi contoh.'
-                    : 'Belum ada arsip. Arsip dibuat saat kamu memilih mulai baru atau mengisi contoh.'
-                }
+          <div class="cfg-action-item">
+            <div class="cfg-action-left">
+              <span class="cfg-row-ico is-slate" aria-hidden="true">${I('history')}</span>
+              <div class="cfg-row-info">
+                <div class="cfg-row-label-row">
+                  <span class="cfg-row-label">Pulihkan data sebelumnya</span>
+                  <span class="cfg-status-pill ${archived ? 'is-ready' : ''}">${archived ? 'Arsip tersedia' : 'Belum ada arsip'}</span>
+                </div>
+                <div class="cfg-row-desc ${archived ? '' : 'cfg-desc-muted'}">
+                  ${
+                    archived
+                      ? 'Kembalikan arsip yang dibuat saat memilih mulai baru atau mengisi contoh.'
+                      : 'Belum ada arsip. Arsip dibuat saat kamu memilih mulai baru atau mengisi contoh.'
+                  }
+                </div>
               </div>
             </div>
             <div class="cfg-row-ctrl">
               ${
-                hasArchive()
+                archived
                   ? `<button type="button" class="cfg-btn cfg-btn-default" data-action="restore-backup">
                       ${I('history')}
                       <span>Pulihkan</span>
@@ -156,7 +162,7 @@ Object.assign(ACTIONS, {
       return;
     }
     replaceState(initialState(false));
-    toast('Contoh penelitian dimuat. Data sebelumnya bisa dipulihkan di Pengaturan.', '', 6000);
+    toast('Contoh penelitian dimuat. Data sebelumnya bisa dipulihkan di Data Penggunaan.', '', 6000);
   },
   'export-all': () => {
     download('Data_Penelitian_Alerin.json', JSON.stringify(S, null, 2), 'application/json');

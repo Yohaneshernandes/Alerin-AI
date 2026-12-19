@@ -1127,7 +1127,7 @@ Object.assign(ACTIONS, {
     ujiProgresGagal = false;
     render();
     if (Array.isArray(S.tasks)) toast(was ? 'Progres Aktif berhasil dimuat ulang.' : 'Progres Aktif dimuat ulang.');
-    else toast('Progres Aktif masih belum dapat dimuat. Unduh salinan data di Pengaturan, lalu hubungi Admin.', 'error', 6500);
+    else toast('Progres Aktif masih belum dapat dimuat. Unduh salinan data di Data Penggunaan, lalu hubungi Admin.', 'error', 6500);
   },
   'toggle-bd-card': (routeName, btn) => {
     if (!window.matchMedia('(max-width: 760px)').matches) return;

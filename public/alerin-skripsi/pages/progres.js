@@ -542,7 +542,7 @@ function progresPage() {
       ? activeSlots(list)
       : `<div class="task-grid b18-task-list">${list.map(t => taskCard(t)).join('')}</div>`;
   const sim = S.sample
-    ? `<div class="b19-simbar">${badge('Mode Simulasi', 'amber')}<span>Contoh penelitian Naya. Arahan reliabilitas, tiga kartu aktif, dan antrean adalah skenario contoh, bukan data penelitianmu. Mulai ruang kosong lewat Pengaturan.</span></div>`
+    ? `<div class="b19-simbar">${badge('Mode Simulasi', 'amber')}<span>Contoh penelitian Naya. Arahan reliabilitas, tiga kartu aktif, dan antrean adalah skenario contoh, bukan data penelitianmu. Mulai ruang kosong lewat Data Penggunaan.</span></div>`
     : '';
   const guide = !S.settings.hideProgresGuide ? progresGuideCard() : '';
   return `
@@ -1183,7 +1183,7 @@ Object.assign(ACTIONS, {
     S.settings.hideProgresGuide = true;
     persist();
     render();
-    toast('Panduan Progres Aktif disembunyikan. Kamu bisa melihatnya kembali lewat Pengaturan.');
+    toast('Panduan Progres Aktif disembunyikan. Kamu bisa melihatnya kembali lewat Data Penggunaan.');
   },
   'show-progres-guide': () => {
     S.settings.hideProgresGuide = false;

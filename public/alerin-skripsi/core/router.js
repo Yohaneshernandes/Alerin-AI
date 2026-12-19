@@ -11,7 +11,7 @@ const pageNames = {
   profil: 'Data akun & personalisasi',
   pedoman: 'Pedoman kampus',
   riwayat: 'Riwayat penelitian',
-  pengaturan: 'Pengaturan',
+  pengaturan: 'Data Penggunaan',
   paket: 'Paket Alerin Skripsi',
   batasan: 'Batasan Alerin',
   'hasil-awal': 'Arah penelitian awal',

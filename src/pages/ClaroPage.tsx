@@ -25949,7 +25949,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
     isDeleteTextConfirmed && deletePassword.trim().length > 0;
 
   useEffect(() => {
-    if (!deleteAccountModalOpen) {
+    if (!deleteAccountModalOpen || isDeleteTextConfirmed) {
       setShowDeleteScrollCue(false);
       return;
     }
@@ -25968,6 +25968,19 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
       window.removeEventListener("resize", updateDeleteScrollCue);
     };
   }, [deleteAccountModalOpen, isDeleteTextConfirmed, updateDeleteScrollCue]);
+
+  useEffect(() => {
+    if (!deleteAccountModalOpen || !isDeleteTextConfirmed) return;
+    const scrollToPassword = () => {
+      const el = deleteModalBodyRef.current;
+      if (el) {
+        el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      }
+    };
+    scrollToPassword();
+    const timer = setTimeout(scrollToPassword, 80);
+    return () => clearTimeout(timer);
+  }, [deleteAccountModalOpen, isDeleteTextConfirmed]);
   const [packageModalOpen, setPackageModalOpen] = useState(false);
   type ProfilePackageCardTier = "pro+" | "pro" | "plus" | "gratis";
   const [packageCardTier, setPackageCardTier] = useState<ProfilePackageCardTier>("pro+");
@@ -26448,7 +26461,9 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
             <div className="relative flex flex-1 min-h-0 flex-col">
               <div
                 ref={deleteModalBodyRef}
-                onScroll={updateDeleteScrollCue}
+                onScroll={() => {
+                  if (!isDeleteTextConfirmed) updateDeleteScrollCue();
+                }}
                 className="flex-1 space-y-4 overflow-y-auto px-6 py-5"
               >
                 <ol className="space-y-3 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">
@@ -26554,7 +26569,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                 )}
               </div>
 
-              {showDeleteScrollCue && (
+              {showDeleteScrollCue && !isDeleteTextConfirmed && (
                 <>
                   <div
                     aria-hidden="true"
