@@ -143,7 +143,7 @@ function konteksView() {
       <!-- 1. Kartu Pedoman Skripsi -->
       <section class="ml-pedoman-banner${activePedoman ? ' is-uploaded' : ''}">
         <div class="ml-pedoman-left">
-          <div class="ml-ico-box is-blue ml-pedoman-ico" aria-hidden="true">${I('book')}</div>
+          <div class="ml-ico-box is-blue ml-pedoman-ico" aria-hidden="true">${I('shield')}</div>
           <div class="ml-pedoman-copy">
             <div class="ml-title-row">
               <h2>Pedoman Skripsi</h2>
