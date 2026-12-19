@@ -13094,7 +13094,7 @@ function SharedChatPreviewView({
               })}
           </div>
         ) : (
-        <div className="max-w-3xl mx-auto w-full space-y-6 pb-4 md:pb-24">
+        <div className="max-w-3xl mx-auto w-full space-y-6 pb-6 md:pb-10">
           {displayedMsgs.map((m, idx) => {
             if (m.role === "user") {
               return (
@@ -13199,8 +13199,8 @@ function SharedChatPreviewView({
         )}
       </div>
 
-      {/* Bottom CTA: tampil saat pratinjau obrolan terbuka */}
-      {!isShowingFolderList && (
+      {/* Bottom CTA: disembunyikan sementara saat pratinjau obrolan terbuka */}
+      {false && !isShowingFolderList && (
         <div className="shrink-0 bg-white/95 md:bg-transparent backdrop-blur-md md:backdrop-blur-none relative md:absolute md:inset-x-0 md:bottom-0 z-20 md:z-30 border-t border-slate-200/80 md:border-t-0 px-4 py-3.5 md:pt-0 md:pb-6 md:pointer-events-none">
           <div className="max-w-3xl mx-auto w-full flex justify-center">
             <button

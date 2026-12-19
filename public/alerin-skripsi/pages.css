@@ -586,7 +586,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .pustaka-empty-ico{width:46px;height:46px;border-radius:13px;background:#eff6ff;border:1px solid #dbeafe;color:#186dd8;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px;flex-shrink:0}
 .pustaka-empty-ico .ico{width:21px;height:21px}
 .pustaka-empty-title{margin:0;font-size:15.5px;font-weight:700;line-height:1.4;color:#0f172a}
-.pustaka-empty-desc{margin:0;max-width:390px;font-size:13px;font-weight:400;line-height:1.55;color:#64748b}
+.pustaka-empty-desc{margin:0;max-width:560px;font-size:13px;font-weight:400;line-height:1.55;color:#64748b}
 .pustaka-empty-btn{margin-top:8px;height:38px;min-height:38px;padding:0 16px;border-radius:9px;background:#edf4ff;border:1px solid #d4e4fb;color:#125ab5;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
 .pustaka-empty-btn:hover{background:#dbeafe;border-color:#bfd6f8}
 .pustaka-empty-btn .ico{width:14px;height:14px;flex-shrink:0}
