@@ -147,15 +147,16 @@ function konteksView() {
           <div class="ml-pedoman-copy">
             <div class="ml-title-row">
               <h2>Pedoman Skripsi</h2>
-              ${
-                activePedoman
-                  ? '<span class="ml-status-ok">Pedoman terunggah</span>'
-                  : '<span class="ml-opt-pill">Opsional</span>'
-              }
+              ${activePedoman ? '' : '<span class="ml-opt-pill">Opsional</span>'}
             </div>
             ${
               activePedoman
-                ? `<p class="ml-pedoman-file-line"><strong>${e(activePedoman.name)}</strong> <span class="ml-pedoman-file-dot">•</span> <span>${e(fileSize(activePedoman.size))}</span></p>`
+                ? `<div class="ml-pedoman-file-pill" title="${e(activePedoman.name)}">
+                    ${I('file')}
+                    <span class="ml-pedoman-file-name">${e(activePedoman.name)}</span>
+                    <span class="ml-pedoman-file-dot" aria-hidden="true">•</span>
+                    <span class="ml-pedoman-file-size">${e(fileSize(activePedoman.size))}</span>
+                  </div>`
                 : '<p>Unggah pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>'
             }
           </div>
