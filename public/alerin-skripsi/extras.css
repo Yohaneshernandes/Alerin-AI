@@ -3481,6 +3481,304 @@ body.dark .rw-btn-open:hover {
   stroke: #94A3B8;
 }
 
+/* Berkas Tersimpan & Storage Bar */
+.cfg-files-block {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.cfg-files-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+}
+
+.cfg-files-toggle-btn.is-open {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #186DD8;
+}
+
+.cfg-files-toggle-btn.is-open .ico {
+  stroke: #186DD8;
+}
+
+.cfg-files-drawer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cfg-storage-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cfg-storage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cfg-storage-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.cfg-storage-count {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.cfg-storage-count strong {
+  color: #186DD8;
+  font-weight: 700;
+}
+
+.cfg-storage-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.cfg-storage-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #186DD8 0%, #3b82f6 100%);
+  transition: width 0.25s ease;
+}
+
+.cfg-storage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.cfg-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cfg-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cfg-file-row:hover {
+  border-color: #cbd5e1;
+}
+
+.cfg-file-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cfg-file-ico {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cfg-file-ico .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.cfg-file-ico.is-doc {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #186DD8;
+}
+
+.cfg-file-ico.is-doc .ico {
+  stroke: #186DD8;
+}
+
+.cfg-file-ico.is-photo {
+  background: #ecfdf5;
+  border: 1px solid #d1fae5;
+  color: #059669;
+}
+
+.cfg-file-ico.is-photo .ico {
+  stroke: #059669;
+}
+
+.cfg-file-ico.is-audio {
+  background: #f5f3ff;
+  border: 1px solid #ede9fe;
+  color: #7c3aed;
+}
+
+.cfg-file-ico.is-audio .ico {
+  stroke: #7c3aed;
+}
+
+.cfg-file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cfg-file-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-file-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.cfg-file-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cfg-file-cat.is-doc {
+  background: #eff6ff;
+  color: #186DD8;
+}
+
+.cfg-file-cat.is-photo {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.cfg-file-cat.is-audio {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+.cfg-file-sep {
+  color: #cbd5e1;
+}
+
+.cfg-file-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.cfg-file-del-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.cfg-file-del-btn .ico {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+}
+
+.cfg-file-del-btn:hover {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #e11d48;
+}
+
+.cfg-files-empty {
+  padding: 26px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.cfg-files-empty-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.cfg-files-empty-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cfg-files-empty-sub {
+  font-size: 12px;
+  color: #64748b;
+  max-width: 340px;
+  line-height: 1.5;
+}
+
 /* Mobile Styling */
 @media (max-width: 960px) {
   .cfg-stats-grid {
@@ -3590,6 +3888,76 @@ body.dark .rw-btn-open:hover {
     height: 42px;
     min-height: 42px;
     font-size: 13px;
+  }
+
+  .cfg-files-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .cfg-files-drawer {
+    margin-top: 14px;
+    padding-top: 14px;
+    gap: 12px;
+  }
+
+  .cfg-storage-box {
+    padding: 12px 13px;
+    gap: 8px;
+  }
+
+  .cfg-storage-label {
+    font-size: 12.5px;
+  }
+
+  .cfg-storage-count {
+    font-size: 12px;
+  }
+
+  .cfg-storage-foot {
+    font-size: 11px;
+  }
+
+  .cfg-file-row {
+    padding: 11px 12px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .cfg-file-left {
+    gap: 10px;
+  }
+
+  .cfg-file-ico {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 9px;
+  }
+
+  .cfg-file-ico .ico {
+    width: 16px;
+    height: 16px;
+  }
+
+  .cfg-file-name {
+    font-size: 13px;
+  }
+
+  .cfg-file-meta {
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .cfg-file-del-btn {
+    height: 34px;
+    width: 34px;
+    padding: 0;
+  }
+
+  .cfg-file-del-btn span {
+    display: none;
   }
 }
 
@@ -3702,6 +4070,102 @@ body.dark .cfg-btn-disabled {
 
 body.dark .cfg-btn-disabled .ico {
   stroke: #64748b;
+}
+
+body.dark .cfg-files-toggle-btn.is-open {
+  background: #1c365d;
+  border-color: #2b4f82;
+  color: #93c5fd;
+}
+
+body.dark .cfg-files-toggle-btn.is-open .ico {
+  stroke: #93c5fd;
+}
+
+body.dark .cfg-files-drawer {
+  border-top-color: #273a52;
+}
+
+body.dark .cfg-storage-box,
+body.dark .cfg-file-row,
+body.dark .cfg-files-empty {
+  background: #182538;
+  border-color: #34465d;
+}
+
+body.dark .cfg-storage-label,
+body.dark .cfg-file-name,
+body.dark .cfg-files-empty-title {
+  color: #f1f5f9;
+}
+
+body.dark .cfg-storage-count,
+body.dark .cfg-storage-foot,
+body.dark .cfg-file-meta,
+body.dark .cfg-files-empty-sub {
+  color: #94a3b8;
+}
+
+body.dark .cfg-storage-count strong {
+  color: #7cb2ff;
+}
+
+body.dark .cfg-storage-bar {
+  background: #273a52;
+}
+
+body.dark .cfg-file-sep {
+  color: #475569;
+}
+
+body.dark .cfg-file-ico.is-doc,
+body.dark .cfg-file-cat.is-doc {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #7cb2ff;
+}
+
+body.dark .cfg-file-ico.is-doc .ico {
+  stroke: #7cb2ff;
+}
+
+body.dark .cfg-file-ico.is-photo,
+body.dark .cfg-file-cat.is-photo {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+}
+
+body.dark .cfg-file-ico.is-photo .ico {
+  stroke: #6ee7b7;
+}
+
+body.dark .cfg-file-ico.is-audio,
+body.dark .cfg-file-cat.is-audio {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(139, 92, 246, 0.32);
+  color: #c4b5fd;
+}
+
+body.dark .cfg-file-ico.is-audio .ico {
+  stroke: #c4b5fd;
+}
+
+body.dark .cfg-file-del-btn {
+  background: #132033;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+body.dark .cfg-file-del-btn:hover {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+}
+
+body.dark .cfg-files-empty-ico {
+  background: #1e2f47;
+  color: #94a3b8;
 }
 
 /* ========================================================
