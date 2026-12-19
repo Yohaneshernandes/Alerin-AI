@@ -6304,7 +6304,8 @@ body.dark .ml-help-copy p strong {
   line-height: 20.5px;
 }
 
-.idea-page .idea-card {
+.idea-page .idea-card,
+.hasil-awal-container .idea-card {
   background: #ffffff;
   border: 1px solid #DCE4EF;
   outline: none;
@@ -6315,7 +6316,8 @@ body.dark .ml-help-copy p strong {
   gap: 16px;
 }
 
-.idea-page .idea-card-title {
+.idea-page .idea-card-title,
+.hasil-awal-container .idea-card-title {
   font-size: 16.5px;
   font-weight: 700;
   line-height: 23px;
@@ -6541,7 +6543,8 @@ body.dark .ml-help-copy p strong {
     max-width: 340px;
   }
 
-  .idea-page .idea-card {
+  .idea-page .idea-card,
+  .hasil-awal-container .idea-card {
     padding: 16px !important;
     border-radius: 16px !important;
     outline: none !important;
@@ -6551,7 +6554,8 @@ body.dark .ml-help-copy p strong {
     margin-bottom: 0 !important;
   }
 
-  .idea-page .idea-card-title {
+  .idea-page .idea-card-title,
+  .hasil-awal-container .idea-card-title {
     font-size: 15.5px !important;
     line-height: 22px !important;
   }
@@ -6654,6 +6658,7 @@ body.dark .idea-back-link {
 
 body.dark .idea-head h1,
 body.dark .idea-page .idea-card-title,
+body.dark .hasil-awal-container .idea-card-title,
 body.dark .idea-page .idea-label {
   color: #f1f5f9 !important;
 }
@@ -6663,7 +6668,8 @@ body.dark .idea-topics-label {
   color: #94a3b8;
 }
 
-body.dark .idea-page .idea-card {
+body.dark .idea-page .idea-card,
+body.dark .hasil-awal-container .idea-card {
   background: #182538 !important;
   border-color: #34465d !important;
 }
@@ -8638,7 +8644,7 @@ body.dark span[class*="star"] {
   .rw-head,
   .cfg-head,
   .page-head,
-  .hasil-awal-head {
+  .hasil-awal-container .idea-head {
     padding-right: 340px !important;
   }
 
@@ -9436,6 +9442,224 @@ button:disabled,
     color: #FFFFFF !important;
     stroke: #FFFFFF !important;
   }
+}
+
+/* Arah Penelitian Awal Layout Polish (Desktop, Mobile & Dark Mode) */
+.hasil-awal-container {
+  gap: 16px;
+  padding-bottom: 72px;
+}
+
+.hasil-awal-container .hasil-awal-head {
+  padding-right: 0 !important;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hasil-awal-container .hasil-awal-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+  color: #0F172A;
+}
+
+.hasil-awal-container .hasil-awal-subtitle {
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 4px 0 0;
+  color: #64748B;
+}
+
+.hasil-awal-container .hasil-awal-btn-edit {
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: #186DD8;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  border: 0;
+  transition: background 0.15s ease;
+}
+
+.hasil-awal-container .hasil-awal-btn-edit:hover {
+  background: #145ec0;
+}
+
+.hasil-awal-container .output-section {
+  border-radius: 16px;
+  border: 1px solid #DCE4EF;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.ha-last-component {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ha-last-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.ha-compare-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: #186DD8;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 0;
+  transition: background 0.15s ease;
+}
+
+.ha-compare-btn:hover {
+  background: #145ec0;
+}
+
+.ha-compare-btn .ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+}
+
+.ha-compare-fallback {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .hasil-awal-container {
+    gap: 12px;
+    padding-bottom: 84px;
+  }
+
+  .hasil-awal-container .hasil-awal-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .hasil-awal-container .hasil-awal-title {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .hasil-awal-container .hasil-awal-subtitle {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .hasil-awal-container .hasil-awal-btn-edit {
+    align-self: flex-start;
+    min-height: 36px;
+    padding: 7px 15px;
+    font-size: 12.5px;
+  }
+
+  .hasil-awal-container .hasil-awal-banner {
+    padding: 16px !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+  }
+
+  .hasil-awal-container .hasil-awal-banner-title {
+    font-size: 16px !important;
+    line-height: 1.45 !important;
+  }
+
+  .hasil-awal-container .hasil-awal-tabs {
+    gap: 20px;
+  }
+
+  .hasil-awal-container .output-section {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .ha-last-component {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .ha-compare-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+body.dark .hasil-awal-container .hasil-awal-title,
+.dark .hasil-awal-container .hasil-awal-title {
+  color: #f1f5f9;
+}
+
+body.dark .hasil-awal-container .hasil-awal-subtitle,
+.dark .hasil-awal-container .hasil-awal-subtitle {
+  color: #94a3b8;
+}
+
+body.dark .hasil-awal-container .hasil-awal-banner,
+.dark .hasil-awal-container .hasil-awal-banner {
+  background: #13233a !important;
+  outline-color: #274060 !important;
+}
+
+body.dark .hasil-awal-container .hasil-awal-banner-tag,
+.dark .hasil-awal-container .hasil-awal-banner-tag {
+  color: #60a5fa;
+}
+
+body.dark .hasil-awal-container .hasil-awal-banner-title,
+.dark .hasil-awal-container .hasil-awal-banner-title {
+  color: #f1f5f9 !important;
+}
+
+body.dark .hasil-awal-container .hasil-awal-banner-desc,
+.dark .hasil-awal-container .hasil-awal-banner-desc {
+  color: #94a3b8 !important;
+}
+
+body.dark .hasil-awal-container .hasil-awal-tabs,
+.dark .hasil-awal-container .hasil-awal-tabs {
+  border-bottom-color: #34465d !important;
+}
+
+body.dark .hasil-awal-container .hasil-awal-tab-item,
+.dark .hasil-awal-container .hasil-awal-tab-item {
+  color: #94a3b8;
+}
+
+body.dark .hasil-awal-container .hasil-awal-tab-item.active,
+.dark .hasil-awal-container .hasil-awal-tab-item.active {
+  color: #60a5fa;
+  border-bottom-color: #60a5fa;
+}
+
+body.dark .hasil-awal-container .output-section,
+.dark .hasil-awal-container .output-section {
+  background: #182538 !important;
+  border-color: #34465d !important;
 }
 
 

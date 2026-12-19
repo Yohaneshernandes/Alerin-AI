@@ -769,7 +769,12 @@ function hasilAwalPage() {
     ? 'Pengaruh algoritma konten video pendek (TikTok/Reels) terhadap fenomena social media fatigue dan pola konsumsi informasi audiens muda.'
     : S.draft.topic;
 
-  const design = `<section class="output-section"><div class="section-head"><div><h3>Rancangan Penelitian</h3><p class="small">${active ? 'Mengikuti judul yang kamu pilih.' : 'Arah awal dari isianmu. Pilih satu judul di tab Opsi Judul.'} Disusun dari isianmu, belum analisis AI.</p></div></div><div data-output="design">${outputRows(rows, false)}</div></section>`;
+  const lastRow = rows.length ? rows[rows.length - 1] : null;
+  const designRowsHtml =
+    rows.length > 1
+      ? `${outputRows(rows.slice(0, -1), false)}<div class="component ha-last-component"><div class="ha-last-copy"><h4>${e(lastRow[0])}</h4><p>${e(lastRow[1])}</p></div><button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles"><span>Bandingkan Opsi Judul (${opts.length})</span>${I('arrow')}</button></div>`
+      : `${outputRows(rows, false)}${rows.length ? `<div class="ha-compare-fallback"><button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles"><span>Bandingkan Opsi Judul (${opts.length})</span>${I('arrow')}</button></div>` : ''}`;
+  const design = `<section class="output-section"><div class="section-head"><div><h3>Rancangan Penelitian</h3><p class="small">${active ? 'Mengikuti judul yang kamu pilih.' : 'Arah awal dari isianmu. Pilih satu judul di tab Opsi Judul.'}</p></div></div><div data-output="design">${designRowsHtml}</div></section>`;
 
   const titles = opts
     .map((t, i) => {
@@ -815,14 +820,45 @@ function hasilAwalPage() {
 
   return `
     <div class="hasil-awal-container">
+      <div class="idea-head">
+        <h1>Mulai Skripsi</h1>
+        <p>Panduan pengerjaan dari Bab I hingga selesai.</p>
+      </div>
+
+      ${typeof mulaiPedomanBannerHtml === 'function' ? mulaiPedomanBannerHtml() : ''}
+
+      <!-- CARD: PETA SKRIPSI (STEPPER) -->
+      <div class="idea-card idea-stepper-card">
+        <div class="idea-card-header">
+          <h2 class="idea-card-title">Peta Skripsi</h2>
+        </div>
+        <div class="idea-stepper-wrap">
+          <div class="idea-stepper-list">
+            <div class="idea-step-item active" data-action="guide-view:idea" role="button" tabindex="0" aria-label="Tahap 0: Penyusunan Judul Penelitian">
+              <div class="idea-step-circle active">
+                <span>0</span>
+              </div>
+              <div class="idea-step-label active"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
+            </div>
+            ${CHAPTERS.map((ch, idx) => `
+              <div class="idea-step-item" data-action="guide-bab:${idx + 1}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${idx + 1}: ${e(ch[1])}">
+                <div class="idea-step-circle">
+                  <span>${idx + 1}</span>
+                </div>
+                <div class="idea-step-label">Bab ${idx + 1}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
       <!-- HEADER ROW -->
       <div class="hasil-awal-head">
         <div class="hasil-awal-head-left">
-          <h1 class="hasil-awal-title">Arah penelitian awal</h1>
+          <h2 class="hasil-awal-title">Arah penelitian awal</h2>
           <p class="hasil-awal-subtitle">Tinjau rancangan, bandingkan judul, lalu pilih arah yang akan dikembangkan.</p>
         </div>
         <button type="button" class="hasil-awal-btn-edit" data-action="guide-view:idea">
-          ${I('edit')}
           <span>Edit isian</span>
         </button>
       </div>
