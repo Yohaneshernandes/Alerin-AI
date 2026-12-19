@@ -6161,6 +6161,498 @@ body.dark .ml-help-copy p strong {
 }
 
 /* ========================================================
+   Mulai Skripsi - Penyusunan Judul & Stepper Polish
+   ======================================================== */
+.idea-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 8px;
+  border: none;
+  background: transparent;
+  color: #186DD8;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.idea-back-link .ico {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+.idea-back-link:hover {
+  color: #125AB5;
+}
+
+.idea-back-link:hover .ico {
+  transform: translateX(-2px);
+}
+
+.idea-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.idea-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 2px;
+}
+
+@media (min-width: 761px) {
+  .idea-head {
+    padding-right: 340px;
+  }
+}
+
+.idea-head h1 {
+  margin: 0;
+  color: #0F172A;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 37px;
+  letter-spacing: -0.02em;
+}
+
+.idea-head p {
+  margin: 6px 0 0;
+  color: #64748B;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 20.5px;
+}
+
+.idea-page .idea-card {
+  background: #ffffff;
+  border: 1px solid #DCE4EF;
+  outline: none;
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  padding: 20px 22px;
+  margin-bottom: 0;
+  gap: 16px;
+}
+
+.idea-page .idea-card-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 23px;
+  color: #0F172A;
+}
+
+/* Stepper fix across idea & bab workspace */
+.idea-stepper-track {
+  display: none !important;
+}
+
+.idea-stepper-wrap {
+  padding: 4px 0 4px !important;
+}
+
+.idea-stepper-list {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+}
+
+.idea-step-item {
+  position: relative !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+}
+
+.idea-step-item:first-child {
+  flex: 1.45 1 0 !important;
+}
+
+.idea-step-item:not(:first-child)::before,
+.idea-step-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  height: 2px;
+  background: #E2E8F0;
+  z-index: 1;
+}
+
+.idea-step-item:not(:first-child)::before {
+  left: 0;
+  right: 50%;
+}
+
+.idea-step-item:not(:last-child)::after {
+  left: 50%;
+  right: 0;
+}
+
+.idea-step-circle {
+  position: relative;
+  z-index: 2;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  outline: none !important;
+  border: 1.5px solid #CBD5E1 !important;
+  color: #334155 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  box-sizing: border-box !important;
+}
+
+.idea-step-circle.active {
+  background: #186DD8 !important;
+  border-color: #186DD8 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 0 4px #EFF6FF !important;
+}
+
+.idea-step-item:hover .idea-step-circle:not(.active) {
+  border-color: #186DD8 !important;
+  color: #186DD8 !important;
+}
+
+.idea-step-label {
+  margin-top: 8px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #475569 !important;
+}
+
+.idea-step-label.active {
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+
+/* Form Card Polish */
+.idea-topics-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.idea-topics-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.idea-page .idea-topics-row {
+  gap: 8px;
+  margin-top: 0;
+}
+
+.idea-page .idea-topic-pill {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #334155;
+  box-shadow: none;
+}
+
+.idea-page .idea-topic-pill:hover {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+.idea-page .idea-topic-pill.active,
+.idea-page .idea-topic-pill.active:hover {
+  background: #EFF6FF;
+  border: 1.5px solid #186DD8;
+  color: #186DD8;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.idea-page .idea-fields-group {
+  gap: 16px;
+  margin-top: 2px;
+}
+
+.idea-page .idea-field {
+  gap: 7px;
+  margin-bottom: 0;
+}
+
+.idea-page .idea-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.idea-page .idea-label-left {
+  gap: 6px;
+}
+
+.idea-page .idea-textarea {
+  min-height: 76px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #DCE4EF;
+  outline: none !important;
+  background: #FCFDFE;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #0F172A;
+  resize: none;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.idea-page .idea-textarea.is-tall {
+  min-height: 88px;
+}
+
+.idea-page .idea-textarea::placeholder {
+  color: #64748B;
+}
+
+.idea-page .idea-textarea:focus {
+  background: #ffffff;
+  border-color: #186DD8;
+  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.1);
+}
+
+.idea-v2-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .idea-page {
+    gap: 12px;
+  }
+
+  .idea-head {
+    align-items: center;
+    text-align: center;
+    margin-bottom: 2px;
+  }
+
+  .idea-back-link {
+    margin-bottom: 6px;
+  }
+
+  .idea-head h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .idea-head p {
+    font-size: 13px;
+    line-height: 19px;
+    max-width: 340px;
+  }
+
+  .idea-page .idea-card {
+    padding: 16px !important;
+    border-radius: 16px !important;
+    outline: none !important;
+    border: 1px solid #DCE4EF !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+    gap: 13px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .idea-page .idea-card-title {
+    font-size: 15.5px !important;
+    line-height: 22px !important;
+  }
+
+  .idea-step-item {
+    padding: 0 2px !important;
+    max-width: none !important;
+  }
+
+  .idea-step-item:first-child {
+    flex: 1.55 1 0 !important;
+    max-width: none !important;
+  }
+
+  .idea-step-item:not(:first-child)::before,
+  .idea-step-item:not(:last-child)::after {
+    top: 16px;
+  }
+
+  .idea-step-circle {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    font-size: 12.5px !important;
+  }
+
+  .idea-step-circle.active {
+    box-shadow: 0 0 0 3px #EFF6FF !important;
+  }
+
+  .idea-step-label {
+    margin-top: 6px !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  .idea-page .idea-topics-row {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+  }
+
+  .idea-page .idea-topic-pill {
+    width: auto !important;
+    min-height: 34px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+    border-radius: 9999px !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+  }
+
+  .idea-page .idea-topic-pill.active,
+  .idea-page .idea-topic-pill.active:hover {
+    background: #EFF6FF !important;
+    border: 1.5px solid #186DD8 !important;
+    color: #186DD8 !important;
+    box-shadow: none !important;
+  }
+
+  .idea-page .idea-fields-group {
+    gap: 14px !important;
+    margin-top: 0 !important;
+  }
+
+  .idea-page .idea-label-left {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .idea-page .idea-textarea {
+    min-height: 76px !important;
+    padding: 10px 12px !important;
+    border-radius: 11px !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+  }
+
+  .idea-page .idea-textarea.is-tall {
+    min-height: 88px !important;
+  }
+
+  .idea-v2-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 2px;
+  }
+}
+
+/* Dark Mode - Idea Page & Stepper */
+body.dark .idea-back-link {
+  color: #7cb2ff;
+}
+
+body.dark .idea-head h1,
+body.dark .idea-page .idea-card-title,
+body.dark .idea-page .idea-label {
+  color: #f1f5f9 !important;
+}
+
+body.dark .idea-head p,
+body.dark .idea-topics-label {
+  color: #94a3b8;
+}
+
+body.dark .idea-page .idea-card {
+  background: #182538 !important;
+  border-color: #34465d !important;
+}
+
+body.dark .idea-step-item:not(:first-child)::before,
+body.dark .idea-step-item:not(:last-child)::after {
+  background: #34465d;
+}
+
+body.dark .idea-step-circle {
+  background: #132033 !important;
+  border-color: #34465d !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark .idea-step-circle.active {
+  background: #186DD8 !important;
+  border-color: #186DD8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2) !important;
+}
+
+body.dark .idea-step-label {
+  color: #94a3b8 !important;
+}
+
+body.dark .idea-step-label.active {
+  color: #f1f5f9 !important;
+}
+
+body.dark .idea-page .idea-topic-pill {
+  background: #132033 !important;
+  border-color: #273a52 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark .idea-page .idea-topic-pill:hover {
+  background: #182940 !important;
+  border-color: #3b5984 !important;
+}
+
+body.dark .idea-page .idea-topic-pill.active,
+body.dark .idea-page .idea-topic-pill.active:hover {
+  background: #172c4a !important;
+  border-color: #3b82f6 !important;
+  color: #93c5fd !important;
+}
+
+body.dark .idea-page .idea-textarea {
+  background: #132033 !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .idea-page .idea-textarea:focus {
+  background: #0f172a !important;
+  border-color: #3b82f6 !important;
+}
+
+/* ========================================================
    Beranda Redesign Updates (Desktop & Mobile)
    ======================================================== */
 .b18-home-head {

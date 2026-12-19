@@ -348,105 +348,113 @@ function ideaPageView() {
   const curTopic = String(d.topic || '').trim();
 
   return `
-    <div class="mulai-page-head">
-      <h1>Mulai Skripsi</h1>
-      <p class="mulai-sub-desktop">Panduan pengerjaan dari Bab I hingga selesai.</p>
-      <p class="mulai-sub-mobile">Panduan penyusunan dan penentuan<br/>arah skripsi Bab I sampai selesai</p>
-    </div>
-
-    <!-- CARD 1: PETA SKRIPSI (STEPPER) -->
-    <div class="idea-card idea-stepper-card">
-      <div class="idea-card-header">
-        <h2 class="idea-card-title">Peta Skripsi</h2>
+    <div class="idea-page">
+      <div class="idea-head">
+        <button type="button" class="idea-back-link" data-action="guide-view:konteks">
+          ${I('back')}
+          <span>Kembali ke Mulai Skripsi</span>
+        </button>
+        <h1>Mulai Skripsi</h1>
+        <p>Panduan pengerjaan dari Bab I hingga selesai.</p>
       </div>
-      <div class="idea-stepper-wrap">
-        <div class="idea-stepper-track"></div>
-        <div class="idea-stepper-list">
-          <div class="idea-step-item active" data-action="guide-view:idea" role="button" tabindex="0" aria-label="Tahap 0: Penyusunan Judul Penelitian">
-            <div class="idea-step-circle active">
-              <div class="idea-step-glow"></div>
-              <span>0</span>
-            </div>
-            <div class="idea-step-label active"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
-          </div>
-          ${CHAPTERS.map((ch, idx) => `
-            <div class="idea-step-item" data-action="guide-bab:${idx + 1}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${idx + 1}: ${e(ch[1])}">
-              <div class="idea-step-circle">
-                <span>${idx + 1}</span>
+
+      <!-- CARD 1: PETA SKRIPSI (STEPPER) -->
+      <div class="idea-card idea-stepper-card">
+        <div class="idea-card-header">
+          <h2 class="idea-card-title">Peta Skripsi</h2>
+        </div>
+        <div class="idea-stepper-wrap">
+          <div class="idea-stepper-list">
+            <div class="idea-step-item active" data-action="guide-view:idea" role="button" tabindex="0" aria-label="Tahap 0: Penyusunan Judul Penelitian">
+              <div class="idea-step-circle active">
+                <span>0</span>
               </div>
-              <div class="idea-step-label">Bab ${idx + 1}</div>
+              <div class="idea-step-label active"><span class="step-lbl-full">Penyusunan Judul</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
             </div>
-          `).join('')}
+            ${CHAPTERS.map((ch, idx) => `
+              <div class="idea-step-item" data-action="guide-bab:${idx + 1}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${idx + 1}: ${e(ch[1])}">
+                <div class="idea-step-circle">
+                  <span>${idx + 1}</span>
+                </div>
+                <div class="idea-step-label">Bab ${idx + 1}</div>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- CARD 2: PENYUSUNAN JUDUL PENELITIAN FORM -->
-    <div class="idea-card idea-form-card">
-      <div class="idea-card-header">
-        <h2 class="idea-card-title">Penyusunan Judul Penelitian</h2>
-      </div>
-
-      <div class="idea-topics-row">
-        ${topics.map(t => {
-          const isSel = curTopic === t;
-          return `
-          <button type="button" class="idea-topic-pill ${isSel ? 'active' : ''}" aria-pressed="${isSel ? 'true' : 'false'}" data-action="use-topic:${e(t)}">
-            <span>${e(t)}</span>
-          </button>
-        `;
-        }).join('')}
-      </div>
-
-      <div class="idea-fields-group">
-        <div class="field idea-field">
-          <div class="idea-label-row">
-            <div class="idea-label-left">
-              <label for="draft-topic" class="idea-label">Topik atau bidang yang ingin diteliti</label>
-              <span class="idea-req">*</span>
-            </div>
-            <span class="idea-count" data-count="draft-topic">${String(d.topic || '').length}/150</span>
-          </div>
-          <textarea id="draft-topic" maxlength="150" data-bind="draft.topic" placeholder="Topik yang ingin dipahami" class="idea-textarea" rows="2" aria-required="true">${e(d.topic || '')}</textarea>
+      <!-- CARD 2: PENYUSUNAN JUDUL PENELITIAN FORM -->
+      <div class="idea-card idea-form-card">
+        <div class="idea-card-header">
+          <h2 class="idea-card-title">Penyusunan Judul Penelitian</h2>
         </div>
 
-        <div class="field idea-field">
-          <div class="idea-label-row">
-            <div class="idea-label-left">
-              <label for="draft-phenomenon" class="idea-label">Fenomena atau masalah yang kamu lihat</label>
-              <span class="idea-req">*</span>
-            </div>
-            <span class="idea-count" data-count="draft-phenomenon">${String(d.phenomenon || '').length}/600</span>
+        <div class="idea-topics-wrap">
+          <div class="idea-topics-label">Contoh topik penelitian:</div>
+          <div class="idea-topics-row">
+            ${topics.map(t => {
+              const isSel = curTopic === t;
+              return `
+              <button type="button" class="idea-topic-pill ${isSel ? 'active' : ''}" aria-pressed="${isSel ? 'true' : 'false'}" data-action="use-topic:${e(t)}">
+                <span>${e(t)}</span>
+              </button>
+            `;
+            }).join('')}
           </div>
-          <textarea id="draft-phenomenon" maxlength="600" data-bind="draft.phenomenon" placeholder="Kondisi atau masalah yang kamu amati" class="idea-textarea" rows="2" aria-required="true">${e(d.phenomenon || '')}</textarea>
         </div>
 
-        <div class="field idea-field">
-          <div class="idea-label-row">
-            <div class="idea-label-left">
-              <label for="draft-location" class="idea-label">Objek, subjek, atau lokasi penelitian</label>
-              <span class="idea-opt">Opsional</span>
+        <div class="idea-fields-group">
+          <div class="field idea-field">
+            <div class="idea-label-row">
+              <div class="idea-label-left">
+                <label for="draft-topic" class="idea-label">Topik atau bidang yang ingin diteliti</label>
+                <span class="idea-req">*</span>
+              </div>
+              <span class="idea-count" data-count="draft-topic">${String(d.topic || '').length}/150</span>
             </div>
-            <span class="idea-count" data-count="draft-location">${String(d.location || '').length}/150</span>
+            <textarea id="draft-topic" maxlength="150" data-bind="draft.topic" placeholder="Contoh: Pengaruh konten pendek terhadap minat beli UMKM" class="idea-textarea" rows="2" aria-required="true">${e(d.topic || '')}</textarea>
           </div>
-          <textarea id="draft-location" maxlength="150" data-bind="draft.location" placeholder="Siapa atau apa yang ingin diteliti?" class="idea-textarea" rows="2">${e(d.location || '')}</textarea>
-        </div>
 
-        <div class="field idea-field">
-          <div class="idea-label-row">
-            <div class="idea-label-left">
-              <label for="draft-idea" class="idea-label">Teori, jurnal, atau metode yang terpikir</label>
-              <span class="idea-opt">Opsional</span>
+          <div class="field idea-field">
+            <div class="idea-label-row">
+              <div class="idea-label-left">
+                <label for="draft-phenomenon" class="idea-label">Fenomena atau masalah yang kamu lihat</label>
+                <span class="idea-req">*</span>
+              </div>
+              <span class="idea-count" data-count="draft-phenomenon">${String(d.phenomenon || '').length}/600</span>
             </div>
-            <span class="idea-count" data-count="draft-idea">${String(d.idea || '').length}/500</span>
+            <textarea id="draft-phenomenon" maxlength="600" data-bind="draft.phenomenon" placeholder="Jelaskan kondisi atau masalah yang kamu amati di lapangan" class="idea-textarea is-tall" rows="3" aria-required="true">${e(d.phenomenon || '')}</textarea>
           </div>
-          <textarea id="draft-idea" maxlength="500" data-bind="draft.idea" placeholder="Boleh dikosongkan jika belum ada gambaran." class="idea-textarea" rows="2">${e(d.idea || '')}</textarea>
-        </div>
 
-        <div class="idea-submit-row">
-          <button type="button" class="idea-btn-submit" data-action="build-draft">
-            <span>Kerjakan</span>
-          </button>
+          <div class="field idea-field">
+            <div class="idea-label-row">
+              <div class="idea-label-left">
+                <label for="draft-location" class="idea-label">Objek, subjek, atau lokasi penelitian</label>
+                <span class="ml-opt-pill">Opsional</span>
+              </div>
+              <span class="idea-count" data-count="draft-location">${String(d.location || '').length}/150</span>
+            </div>
+            <textarea id="draft-location" maxlength="150" data-bind="draft.location" placeholder="Siapa atau apa yang ingin diteliti?" class="idea-textarea" rows="2">${e(d.location || '')}</textarea>
+          </div>
+
+          <div class="field idea-field">
+            <div class="idea-label-row">
+              <div class="idea-label-left">
+                <label for="draft-idea" class="idea-label">Teori, jurnal, atau metode yang terpikir</label>
+                <span class="ml-opt-pill">Opsional</span>
+              </div>
+              <span class="idea-count" data-count="draft-idea">${String(d.idea || '').length}/500</span>
+            </div>
+            <textarea id="draft-idea" maxlength="500" data-bind="draft.idea" placeholder="Boleh dikosongkan jika belum ada gambaran." class="idea-textarea is-tall" rows="3">${e(d.idea || '')}</textarea>
+          </div>
+
+          <div class="idea-v2-footer">
+            <p class="ml-bab-note">Isi minimal topik dan fenomena agar Alerin dapat menyusun opsi judul.</p>
+            <button type="button" class="ml-btn-primary" data-action="build-draft">
+              <span>Kerjakan</span>
+              ${I('chevronRight')}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -539,6 +547,10 @@ function workspaceView() {
 
   return `
     <div class="mulai-page-head">
+      <button type="button" class="idea-back-link" data-action="guide-view:konteks">
+        ${I('back')}
+        <span>Kembali ke Mulai Skripsi</span>
+      </button>
       <h1>Mulai Skripsi</h1>
       <p class="mulai-sub-desktop">Panduan pengerjaan dari Bab I hingga selesai.</p>
       <p class="mulai-sub-mobile">Panduan penyusunan dan penentuan<br/>arah skripsi Bab I sampai selesai</p>
