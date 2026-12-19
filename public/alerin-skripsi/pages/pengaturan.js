@@ -2,54 +2,12 @@
 /* Halaman Data Penggunaan. */
 function pengaturanPage() {
   const archived = hasArchive();
-  const archiveData = archived ? readStored(ARSIP) : null;
-  const tasks = Array.isArray(S.tasks) ? S.tasks : [];
-  const refs = Array.isArray(S.biblio?.items) ? S.biblio.items : [];
-  const files = Array.isArray(S.files) ? S.files : [];
-  const totalBytes = files.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
 
   return `
     <div class="cfg-page">
       <div class="cfg-head">
-        <span class="cfg-eyebrow">PERANGKAT LOKAL</span>
         <h1 class="cfg-title">Data Penggunaan</h1>
         <p class="cfg-desc">Kelola salinan data penelitian, berkas lokal, dan cadangan arsip pada perangkat ini.</p>
-      </div>
-
-      <!-- Ringkasan Data Lokal -->
-      <div class="cfg-stats-grid">
-        <div class="cfg-stat-card">
-          <div class="cfg-stat-main">
-            <span class="cfg-stat-ico is-blue" aria-hidden="true">${I('document')}</span>
-            <div class="cfg-stat-copy">
-              <span class="cfg-stat-label">Penelitian Aktif</span>
-              <span class="cfg-stat-sub">${tasks.length} progres · ${refs.length} referensi</span>
-            </div>
-          </div>
-          <strong class="cfg-stat-val" title="${e(S.title || 'Belum ada judul aktif')}">${e(S.title || 'Belum ada judul')}</strong>
-        </div>
-
-        <div class="cfg-stat-card">
-          <div class="cfg-stat-main">
-            <span class="cfg-stat-ico is-slate" aria-hidden="true">${I('file')}</span>
-            <div class="cfg-stat-copy">
-              <span class="cfg-stat-label">Berkas Tersimpan</span>
-              <span class="cfg-stat-sub">${files.length ? fileSize(totalBytes) : 'Belum ada unggahan'}</span>
-            </div>
-          </div>
-          <strong class="cfg-stat-val">${files.length} berkas</strong>
-        </div>
-
-        <div class="cfg-stat-card">
-          <div class="cfg-stat-main">
-            <span class="cfg-stat-ico ${archived ? 'is-green' : 'is-slate'}" aria-hidden="true">${I('history')}</span>
-            <div class="cfg-stat-copy">
-              <span class="cfg-stat-label">Cadangan Arsip</span>
-              <span class="cfg-stat-sub">${archived && archiveData?.title ? e(archiveData.title) : 'Belum ada arsip'}</span>
-            </div>
-          </div>
-          <span class="cfg-stat-badge ${archived ? 'is-ready' : ''}">${archived ? 'Tersedia' : 'Kosong'}</span>
-        </div>
       </div>
 
       <!-- Kartu Utama: Data di perangkat ini -->
@@ -99,10 +57,7 @@ function pengaturanPage() {
             <div class="cfg-action-left">
               <span class="cfg-row-ico is-slate" aria-hidden="true">${I('history')}</span>
               <div class="cfg-row-info">
-                <div class="cfg-row-label-row">
-                  <span class="cfg-row-label">Pulihkan data sebelumnya</span>
-                  <span class="cfg-status-pill ${archived ? 'is-ready' : ''}">${archived ? 'Arsip tersedia' : 'Belum ada arsip'}</span>
-                </div>
+                <div class="cfg-row-label">Pulihkan data sebelumnya</div>
                 <div class="cfg-row-desc ${archived ? '' : 'cfg-desc-muted'}">
                   ${
                     archived

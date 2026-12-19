@@ -39,7 +39,6 @@ function batasanPage() {
   return `
     <div class="bts-page">
       <div class="bts-head">
-        <span class="bts-eyebrow">PROFIL</span>
         <h1 class="bts-title">Batasan Alerin</h1>
         <p class="bts-desc">Kenali ruang bantuan Alerin agar keputusan akademik tetap dapat dipertanggungjawabkan.</p>
       </div>
