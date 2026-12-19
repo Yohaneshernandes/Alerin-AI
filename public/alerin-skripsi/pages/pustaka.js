@@ -220,7 +220,24 @@ function dpListHtml() {
               </div>`,
           )
           .join('')}</div>`
-      : `<p class="pustaka-empty-msg">${q ? 'Tidak ada sumber yang cocok. Coba kata lain, misalnya nama penulis atau tahun.' : b.folder ? 'Folder ini belum berisi sumber.' : 'Belum ada sumber pada daftar ini. Isi Input Sumber lalu simpan ke daftar.'}</p>`)
+      : `<div class="pustaka-empty-card">
+          <div class="pustaka-empty-ico" aria-hidden="true">${q ? I('search') : I('book')}</div>
+          <h3 class="pustaka-empty-title">${q ? 'Tidak ada referensi yang cocok' : b.folder ? 'Folder ini masih kosong' : 'Belum ada referensi tersimpan.'}</h3>
+          <p class="pustaka-empty-desc">${
+            q
+              ? 'Coba kata lain, misalnya judul sumber, nama penulis, atau tahun terbit.'
+              : b.folder
+                ? 'Pindahkan sumber dari Semua Daftar Pustaka atau simpan sumber baru ke folder ini.'
+                : 'Tambahkan kelola referensi sesuai yang kamu gunakan di skripsi.'
+          }</p>
+          ${
+            q
+              ? `<button type="button" class="pustaka-empty-btn" data-action="dp-search-clear">${I('close')}<span>Hapus Pencarian</span></button>`
+              : b.folder
+                ? `<button type="button" class="pustaka-empty-btn" data-action="dp-tab:all">${I('book')}<span>Lihat Semua Daftar Pustaka</span></button>`
+                : `<button type="button" class="pustaka-empty-btn" data-action="dp-focus-input">${I('plus')}<span>Tambah Referensi</span></button>`
+          }
+        </div>`)
   );
 }
 async function readNaskah(file) {
@@ -620,6 +637,13 @@ Object.assign(ACTIONS, {
     render();
     $('#dp-title')?.focus();
     toast('Judul diubah ke huruf kalimat. Kembalikan huruf kapital pada nama diri bila ada.', '', 6500);
+  },
+  'dp-focus-input': () => {
+    const target = $('#dp-title') || document.querySelector('.pustaka-source-card');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => $('#dp-title')?.focus(), 250);
+    }
   },
   'dp-search-clear': () => {
     S.biblio.query = '';

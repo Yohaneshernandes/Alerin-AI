@@ -581,6 +581,30 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .dark .folder-modal-btn-submit:hover{background:#125ab5!important}
 .dark .pustaka-empty-msg{color:#92a4bd}
 
+/* Daftar Pustaka Empty State Card (Desktop & Mobile) */
+.pustaka-empty-card{margin-top:8px;padding:34px 24px;border:1.5px dashed #cbd8eb;border-radius:14px;background:#f8fbff;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;box-sizing:border-box}
+.pustaka-empty-ico{width:46px;height:46px;border-radius:13px;background:#eff6ff;border:1px solid #dbeafe;color:#186dd8;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px;flex-shrink:0}
+.pustaka-empty-ico .ico{width:21px;height:21px}
+.pustaka-empty-title{margin:0;font-size:15.5px;font-weight:700;line-height:1.4;color:#0f172a}
+.pustaka-empty-desc{margin:0;max-width:390px;font-size:13px;font-weight:400;line-height:1.55;color:#64748b}
+.pustaka-empty-btn{margin-top:8px;height:38px;min-height:38px;padding:0 16px;border-radius:9px;background:#edf4ff;border:1px solid #d4e4fb;color:#125ab5;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.pustaka-empty-btn:hover{background:#dbeafe;border-color:#bfd6f8}
+.pustaka-empty-btn .ico{width:14px;height:14px;flex-shrink:0}
+@media(max-width:760px){
+  .pustaka-empty-card{margin-top:6px;padding:24px 16px;border-radius:13px;gap:7px}
+  .pustaka-empty-ico{width:42px;height:42px;border-radius:12px;margin-bottom:2px}
+  .pustaka-empty-ico .ico{width:19px;height:19px}
+  .pustaka-empty-title{font-size:14.5px}
+  .pustaka-empty-desc{font-size:12.5px;line-height:1.5;max-width:280px}
+  .pustaka-empty-btn{margin-top:8px;height:40px;min-height:40px;width:100%;max-width:240px;font-size:12.5px}
+}
+.dark .pustaka-empty-card{background:#132033;border-color:#34465d}
+.dark .pustaka-empty-ico{background:#1c365d;border-color:#2b4f82;color:#7cb2ff}
+.dark .pustaka-empty-title{color:#f1f5f9}
+.dark .pustaka-empty-desc{color:#94a3b8}
+.dark .pustaka-empty-btn{background:#1c365d;border-color:#2b4f82;color:#93c5fd}
+.dark .pustaka-empty-btn:hover{background:#234270}
+
 /* Informasi Sumber Detail Modal (Desktop & Mobile) */
 .modal.dp-detail-modal{max-width:620px;border-radius:20px;border:1px solid #e2e8f0;box-shadow:0 24px 56px -12px rgba(15,23,42,.24)}
 .modal.dp-detail-modal .modal-head{padding:18px 24px;border-bottom:1px solid #eef2f6;background:#fff}
