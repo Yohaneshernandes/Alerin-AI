@@ -541,10 +541,16 @@ function workspaceView() {
 
   const bannerHtml = hasActiveTitle
     ? `
-      <div class="hasil-awal-banner mulai-chapter-banner">
-        <div class="hasil-awal-banner-tag">Judul Penelitian Aktif</div>
-        <div class="hasil-awal-banner-title">${e(currentDisplayTitle)}</div>
-        <div class="hasil-awal-banner-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap opsi judul.</div>
+      <div class="mulai-chapter-banner" role="region" aria-label="Judul Penelitian Aktif">
+        <div class="mcb-icon" aria-hidden="true">${I('document')}</div>
+        <div class="mcb-body">
+          <div class="mcb-tag-row">
+            <span class="mcb-icon-inline" aria-hidden="true">${I('document')}</span>
+            <span class="mcb-tag">Judul Penelitian Aktif</span>
+          </div>
+          <div class="mcb-title">${e(currentDisplayTitle)}</div>
+          <div class="mcb-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap opsi judul.</div>
+        </div>
       </div>
     `
     : '';
