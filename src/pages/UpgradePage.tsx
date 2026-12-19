@@ -198,33 +198,36 @@ const FEATURE_DETAILS: Record<
   skripsi: {
     name: "Alerin Skripsi",
     tag: "Bimbingan Bab 1 - 5",
-    desc: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
+    desc: "Bingung mulai dari mana? Alerin siap mendampingi langkah awal hingga proposal skripsimu.",
     capabilities: [
-      "Kuota pemeriksaan dan penyusunan skripsi lebih besar",
+      "Kuota penyusunan dan pemeriksaan skripsi lebih besar",
       "Rekomendasi hingga 4 opsi judul penelitian",
-      "Pemeriksaan teks lebih panjang hingga 40 ribu karakter",
-      "Unggah rekaman audio hingga 15 MB",
-      "Kapasitas penyimpanan hingga 20 berkas dan 20 sumber referensi",
+      "Pemeriksaan teks lebih panjang, mulai dari per bab hingga draf proposal",
+      "Unggah rekaman audio bimbingan hingga 15 MB",
+      "Kapasitas penyimpanan hingga 20 file dan 20 sumber referensi",
+      "Analisis dan gambaran penyusunan skripsi lebih mendalam",
     ],
     tierDetails: {
       plus: {
-        desc: "Bingung mulai dari mana? Alerin bakal membimbing perjalanan skripsimu.",
+        desc: "Bingung mulai dari mana? Alerin siap mendampingi langkah awal hingga proposal skripsimu.",
         capabilities: [
-          "Kuota pemeriksaan dan penyusunan skripsi lebih besar",
+          "Kuota penyusunan dan pemeriksaan skripsi lebih besar",
           "Rekomendasi hingga 4 opsi judul penelitian",
-          "Pemeriksaan teks lebih panjang hingga 40 ribu karakter",
-          "Unggah rekaman audio hingga 15 MB",
-          "Kapasitas penyimpanan hingga 20 berkas dan 20 sumber referensi",
+          "Pemeriksaan teks lebih panjang, mulai dari per bab hingga draf proposal",
+          "Unggah rekaman audio bimbingan hingga 15 MB",
+          "Kapasitas penyimpanan hingga 20 file dan 20 sumber referensi",
+          "Analisis dan gambaran penyusunan skripsi lebih mendalam",
         ],
       },
       pro: {
-        desc: "Pendampingan skripsi lebih intens buat kamu yang kejar target sidang.",
+        desc: "Pendampingan skripsi lebih intens untuk kamu yang mengejar target sidang.",
         capabilities: [
-          "Akses penyusunan dan revisi skripsi paling maksimal",
+          "Akses penyusunan, pemeriksaan, dan revisi skripsi paling leluasa hingga tahap persiapan sidang",
           "Rekomendasi hingga 5 opsi judul penelitian",
-          "Pemeriksaan teks terpanjang hingga 60 ribu karakter",
-          "Unggah rekaman audio hingga 30 MB",
-          "Kapasitas penyimpanan terbesar hingga 50 berkas dan 50 sumber referensi",
+          "Pemeriksaan teks paling panjang hingga keseluruhan naskah skripsi (Bab I–selesai)",
+          "Unggah rekaman audio bimbingan hingga 30 MB",
+          "Kapasitas penyimpanan terbesar hingga 50 file dan 50 sumber referensi",
+          "Analisis setiap bab dan gambaran penyusunan skripsi lebih menyeluruh sesuai kebutuhan",
         ],
       },
     },
@@ -1161,6 +1164,7 @@ export default function UpgradePage() {
 
 
   const [activeModalFeatureKey, setActiveModalFeatureKey] = useState<string | null>(null);
+  const [modalPreviewTier, setModalPreviewTier] = useState<"plus" | "pro">("plus");
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState<boolean>(() => shouldAutoCheckout);
   const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
   const [mobilePaymentType, setMobilePaymentType] = useState<"qris" | "va_bca" | "shopeepay" | "card" | "gopay" | "akulaku">("qris");
@@ -4571,6 +4575,7 @@ export default function UpgradePage() {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
+                          setModalPreviewTier(currentTier);
                           setActiveModalFeatureKey(key);
                         }}
                         className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-[#1A73E8] hover:bg-[#1557b0] px-3 py-1.5 rounded-lg shadow-sm shadow-[#1A73E8]/20 transition-all shrink-0 active:scale-95 cursor-pointer"
@@ -5304,7 +5309,7 @@ export default function UpgradePage() {
 
               <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-[#EFF6FF] via-white to-white p-5 shadow-2xs space-y-2.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1A73E8] text-white shadow-2xs">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-black border border-slate-200/80 shadow-2xs">
                     <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                       <polyline points="9 12 11 14 15 10" />
@@ -5709,12 +5714,38 @@ export default function UpgradePage() {
             const savedTier = featureTiers[activeModalFeatureKey] || "plus";
             const savedDuration = featureDurations[activeModalFeatureKey] || currentDuration;
             const isSelected = !isOwned && selectedFeatures.has(activeModalFeatureKey);
+            const modalFeatureTier = modalPreviewTier;
             const isSelectedExact =
-              isSelected && savedTier === currentTier && savedDuration === currentDuration;
+              isSelected && savedTier === modalFeatureTier && savedDuration === currentDuration;
             const isSelectedElsewhere = isSelected && !isSelectedExact;
-            const modalFeatureTier = currentTier;
             if (!detail || !pricing) return null;
             const modalDetail = detail.tierDetails?.[modalFeatureTier] ?? detail;
+            const renderTierToggle = (visibilityClass: string) => (
+              <div className={`${visibilityClass} items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200`}>
+                <button
+                  type="button"
+                  onClick={() => setModalPreviewTier("plus")}
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
+                    modalFeatureTier === "plus"
+                      ? "bg-white text-[#1A73E8] shadow-xs"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  Plus
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalPreviewTier("pro")}
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
+                    modalFeatureTier === "pro"
+                      ? "bg-slate-900 text-white shadow-xs"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  Pro
+                </button>
+              </div>
+            );
 
             return (
               <div
@@ -5751,10 +5782,16 @@ export default function UpgradePage() {
                       )}
                     </span>
                     <div>
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">{detail.name}</h3>
-                      <p className="mt-0.5 text-xs font-bold text-[#1A73E8]">
-                        {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier, currentDuration))}{durationLabel}
-                      </p>
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">{detail.name}</h3>
+                        {renderTierToggle("hidden md:inline-flex")}
+                      </div>
+                      <div className="flex items-center gap-2 mt-1">
+                        {renderTierToggle("inline-flex md:hidden")}
+                        <p className="text-xs font-bold text-[#1A73E8]">
+                          {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier, currentDuration))}{durationLabel}
+                        </p>
+                      </div>
                     </div>
                   </div>
                   <button
