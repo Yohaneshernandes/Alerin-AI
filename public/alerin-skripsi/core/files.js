@@ -136,7 +136,12 @@ const UPLOAD_RULES = {
 const uploadAllowed = ctx =>
   UPLOAD_RULES[ctx] || (ctx.startsWith('task-') ? ['pdf', 'docx', 'jpg', 'jpeg', 'png'] : ['pdf', 'docx']);
 function refreshFileLists(ctx) {
-  if (ctx === 'pedoman' && typeof route !== 'undefined' && route === 'pedoman' && typeof render === 'function') {
+  if (
+    (ctx === 'pedoman' || ctx === 'home-draft') &&
+    typeof route !== 'undefined' &&
+    (route === 'pedoman' || route === 'mulai') &&
+    typeof render === 'function'
+  ) {
     render();
     return;
   }

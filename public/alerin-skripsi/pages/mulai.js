@@ -52,6 +52,7 @@ function chapterNav(view) {
 }
 /* Susunan bab kampus di Konteks Skripsi: aturan dan pratinjau babnya. */
 let openSusunanKey = '';
+let mulaiMode = 'sudah';
 const SUSUNAN_NOTE = {
   umum: 'Bawaan. Hasil dan Pembahasan dalam satu bab.',
   hasil6: 'Hasil Penelitian dan Pembahasan menjadi dua bab.',
@@ -116,169 +117,193 @@ function refreshSusunanField() {
 }
 function konteksView() {
   const c = ensureKonteks();
-  const opsi = (list, val, kosong) =>
-    (kosong !== null ? `<option value="">${kosong}</option>` : '') +
-    list.map(([v, l]) => `<option value="${e(v)}" ${String(val) === String(v) ? 'selected' : ''}>${e(l)}</option>`).join('');
-  const titleVal = c.title || S.title || '';
-  const campus = S.profile.campus || 'Universitas Indonesia';
-  const major = S.profile.major || 'Ilmu Komunikasi';
-  const semester = semesterValid() ? S.profile.semester : '7';
+  const curTitle = c.title !== undefined && c.title !== '' ? c.title : (S.title || '');
+  const pedomanFiles = (S.files || []).filter(f => f.context === 'pedoman');
+  const activePedoman = pedomanFiles.at(-1) || null;
+  const draftFiles = (S.files || []).filter(f => f.context === 'home-draft');
+  const activeDraft = draftFiles.at(-1) || null;
+
+  const chapters = susunanChapters(susunanId());
+  const selectedIdx = Math.min(Math.max((+c.chapter || 1) - 1, 0), chapters.length - 1);
+  const selectedRomawi = chapters[selectedIdx]?.[0] || 'I';
+
+  const formatBabName = name => (name === 'Hasil dan Pembahasan' ? 'Hasil & Pembahasan' : name);
 
   return `
-    <div class="mulai-page-head">
-      <h1>Mulai Skripsi</h1>
-      <p class="mulai-sub-desktop">Panduan pengerjaan dari Bab I hingga selesai.</p>
-      <p class="mulai-sub-mobile">Panduan penyusunan dan penentuan<br/>arah skripsi Bab I sampai selesai</p>
-    </div>
-    <div class="mulai-main-card">
-      <div class="mulai-card-head">
-        <h2 class="mulai-card-title">Konteks Skripsi</h2>
+    <div class="ml-page">
+      <div class="ml-page-head">
+        <h1>Mulai Skripsi</h1>
+        <p>Pilih dari mana kamu ingin mulai. Alerin akan membantu mengarahkan langkahmu di setiap tahap.</p>
       </div>
 
-      <div class="mulai-identity-box">
-        <div class="mulai-identity-icon-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 21h18"></path>
-            <path d="M5 21V7l7-4 7 4v14"></path>
-            <path d="M9 10h1"></path>
-            <path d="M14 10h1"></path>
-            <path d="M9 14h1"></path>
-            <path d="M14 14h1"></path>
-          </svg>
+      <!-- 1. Kartu Pedoman Skripsi (Opsional) -->
+      <section class="ml-pedoman-banner">
+        <div class="ml-pedoman-left">
+          <div class="ml-ico-box is-blue" aria-hidden="true">${I('document')}</div>
+          <div class="ml-pedoman-copy">
+            <div class="ml-title-row">
+              <h2>Pedoman Skripsi</h2>
+              <span class="ml-opt-pill">Opsional</span>
+            </div>
+            <p>Unggah pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>
+            ${
+              activePedoman
+                ? `<div class="ml-uploaded-chip">
+                    ${I('check')}
+                    <span class="ml-uploaded-name">${e(activePedoman.name)}</span>
+                    <span class="ml-uploaded-size">${e(fileSize(activePedoman.size))}</span>
+                    <button type="button" class="ml-chip-remove" data-action="mulai-remove-file:${e(activePedoman.id)}" aria-label="Hapus pedoman">&times;</button>
+                  </div>`
+                : ''
+            }
+          </div>
         </div>
-        <div class="mulai-identity-info">
-          <div class="mulai-identity-campus">${e(campus)}</div>
-          <div class="mulai-identity-major">${e(major)}</div>
-          <div class="mulai-identity-note">Identitas mengikuti Profil di Alerin Induk.</div>
+        <div class="ml-pedoman-ctrl">
+          <input id="mulai-pedoman-input" class="native-input" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
+          <label for="mulai-pedoman-input" class="ml-btn-secondary">Unggah pedoman</label>
         </div>
-      </div>
+      </section>
 
-      <div class="mulai-pedoman-box">
-        <div class="mulai-pedoman-title">Pilih sesuai Pedoman Kampus</div>
-        <div class="mulai-pedoman-options">
-          ${Object.entries(SUSUNAN)
-            .map(([k, v]) => {
-              const isSel = susunanId() === k;
-              const isOpen = openSusunanKey === k;
-              const info = SUSUNAN_LABELS[k] || { badge: `${(v.chapters || []).length} Bab`, title: v.label };
-              return `
-                <div class="mulai-pedoman-item ${isSel ? 'selected' : ''} ${isOpen ? 'expanded' : ''}" data-susunan-item="${k}">
-                  <button type="button" class="mulai-pedoman-card ${isSel ? 'selected' : ''}" data-action="pick-susunan:${k}" aria-pressed="${isSel}" aria-expanded="${isOpen}">
-                    <div class="mulai-radio-indicator">
-                      <div class="mulai-radio-dot"></div>
-                    </div>
-                    <div class="mulai-pedoman-content">
-                      <div class="mulai-pedoman-head">
-                        <div class="mulai-pedoman-name">${e(info.title)}</div>
-                        <div class="mulai-pedoman-meta">
-                          <span class="mulai-pedoman-badge">${e(info.badge)}</span>
-                          <span class="mulai-pedoman-chevron" aria-hidden="true">${I('down')}</span>
-                        </div>
-                      </div>
-                      <div class="mulai-pedoman-desc">${e(SUSUNAN_NOTE[k])}</div>
-                    </div>
-                  </button>
-                  <div class="mulai-pedoman-dropdown"${isOpen ? '' : ' hidden'}>
-                    ${isOpen ? susunanListHtml(k) : ''}
+      <!-- 2. Sudah sampai mana skripsimu? -->
+      <section class="ml-card">
+        <h2 class="ml-card-title">Sudah sampai mana skripsimu?</h2>
+        <div class="ml-mode-grid" role="radiogroup" aria-label="Tahap skripsimu saat ini">
+          <button
+            type="button"
+            class="ml-mode-card${mulaiMode === 'belum' ? ' is-selected' : ''}"
+            data-action="mulai-pick-mode:belum"
+            role="radio"
+            aria-checked="${mulaiMode === 'belum' ? 'true' : 'false'}"
+          >
+            <div class="ml-mode-left">
+              <div class="ml-ico-box is-blue" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 18h6" />
+                  <path d="M10 21h4" />
+                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                </svg>
+              </div>
+              <div class="ml-mode-text">
+                <strong>Belum punya topik atau judul</strong>
+                <span>Cari ide penelitian dan dapatkan opsi judul.</span>
+              </div>
+            </div>
+            <span class="ml-radio" aria-hidden="true"><span class="ml-radio-dot"></span></span>
+          </button>
+
+          <button
+            type="button"
+            class="ml-mode-card${mulaiMode === 'sudah' ? ' is-selected' : ''}"
+            data-action="mulai-pick-mode:sudah"
+            role="radio"
+            aria-checked="${mulaiMode === 'sudah' ? 'true' : 'false'}"
+          >
+            <div class="ml-mode-left">
+              <div class="ml-ico-box is-blue" aria-hidden="true">${I('document')}</div>
+              <div class="ml-mode-text">
+                <strong>Sudah punya judul atau draf</strong>
+                <span>Pilih bab yang ingin kamu susun dari penelitianmu.</span>
+              </div>
+            </div>
+            <span class="ml-radio" aria-hidden="true"><span class="ml-radio-dot"></span></span>
+          </button>
+        </div>
+      </section>
+
+      ${
+        mulaiMode === 'belum'
+          ? `
+            <section class="ml-card ml-belum-card">
+              <div class="ml-belum-copy">
+                <h2 class="ml-card-title">Temukan topik dan opsi judul penelitian</h2>
+                <p>Lengkapi beberapa informasi singkat agar Alerin menyiapkan rekomendasi judul beserta rancangan awal penelitianmu.</p>
+              </div>
+              <button type="button" class="ml-btn-primary" data-action="mulai-next">
+                <span>Lanjut Cari Topik &amp; Judul</span>
+                ${I('chevronRight')}
+              </button>
+            </section>
+          `
+          : `
+            <!-- 3. Judul Skripsi & Draf skripsi -->
+            <section class="ml-card ml-draft-card">
+              <div class="ml-field-group">
+                <label for="mulai-title-input" class="ml-card-title">Judul Skripsi</label>
+                <input
+                  id="mulai-title-input"
+                  type="text"
+                  class="ml-title-input"
+                  data-bind="konteks.title"
+                  maxlength="350"
+                  value="${e(curTitle)}"
+                  placeholder="Pengaruh Strategi Konten Pendek terhadap Minat Beli Mahasiswa pada UMKM Kopi Lokal"
+                >
+              </div>
+
+              <div class="ml-field-group">
+                <div class="ml-title-row">
+                  <span class="ml-sub-label">Draf skripsi</span>
+                  <span class="ml-opt-pill">Opsional</span>
+                </div>
+                <div class="ml-upload-box upload-zone">
+                  <div class="ml-upload-copy">
+                    <strong>Unggah PDF atau DOCX</strong>
+                    <span>Agar Alerin memahami isi drafmu.</span>
+                    ${
+                      activeDraft
+                        ? `<div class="ml-uploaded-chip">
+                            ${I('file')}
+                            <span class="ml-uploaded-name">${e(activeDraft.name)}</span>
+                            <span class="ml-uploaded-size">${e(fileSize(activeDraft.size))}</span>
+                            <button type="button" class="ml-chip-remove" data-action="mulai-remove-file:${e(activeDraft.id)}" aria-label="Hapus draf">&times;</button>
+                          </div>`
+                        : ''
+                    }
+                  </div>
+                  <div class="ml-upload-ctrl">
+                    <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
+                    <label for="mulai-draft-input" class="ml-btn-secondary">Pilih berkas</label>
                   </div>
                 </div>
-              `;
-            })
-            .join('')}
-        </div>
-      </div>
+              </div>
+            </section>
 
-      <div class="mulai-form-grid">
-        <div class="field mulai-field">
-          <label for="ctx-semester" class="mulai-label">Semester<span class="mulai-req">*</span></label>
-          <div class="mulai-select-wrap">
-            <select id="ctx-semester" class="mulai-select" aria-required="true">
-              ${opsi(
-                Array.from({ length: 14 }, (_, i) => [String(i + 1), String(i + 1)]),
-                semester,
-                'Pilih semester',
-              )}
-            </select>
-            <div class="mulai-select-arrow" aria-hidden="true">
-              <svg class="mulai-select-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </div>
-        </div>
+            <!-- 4. Bab yang ingin disusun -->
+            <section class="ml-card ml-bab-section">
+              <h2 class="ml-card-title">Bab yang ingin disusun</h2>
+              <div class="ml-bab-grid${chapters.length > 5 ? ' is-six' : ''}" role="group" aria-label="Pilih bab yang ingin disusun">
+                ${chapters
+                  .map(([rom, name], idx) => {
+                    const num = idx + 1;
+                    const isSel = selectedIdx === idx;
+                    return `
+                      <button
+                        type="button"
+                        class="ml-bab-card${isSel ? ' is-selected' : ''}"
+                        data-action="mulai-pick-bab:${num}"
+                        aria-pressed="${isSel ? 'true' : 'false'}"
+                      >
+                        <div class="ml-bab-top">
+                          <span class="ml-bab-num">Bab ${e(rom)}</span>
+                          ${isSel ? `<span class="ml-bab-check" aria-hidden="true">${I('check')}</span>` : ''}
+                        </div>
+                        <span class="ml-bab-name">${e(formatBabName(name))}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
 
-        <div class="field mulai-field">
-          <label for="ctx-chapter" class="mulai-label">Bagian yang ingin dikerjakan</label>
-          <div class="mulai-select-wrap">
-            <select id="ctx-chapter" class="mulai-select" data-bind="konteks.chapter">
-              ${chapterOptions(c.chapter)}
-            </select>
-            <div class="mulai-select-arrow" aria-hidden="true">
-              <svg class="mulai-select-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="field mulai-field">
-          <div class="mulai-label-row">
-            <label for="ctx-deadline" class="mulai-label">Target penyelesaian skripsi</label>
-            <span class="mulai-opt">Opsional</span>
-          </div>
-          <div class="mulai-date-wrap">
-            <input id="ctx-deadline" type="date" class="mulai-input mulai-date-input" max="${DATE_MAX}" min="${isoToday()}" data-bind="konteks.deadline" value="${e(c.deadline || '')}">
-            <svg class="mulai-date-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#202E42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-          </div>
-        </div>
-
-        <div class="field mulai-field">
-          <label for="ctx-method" class="mulai-label">Metode<span class="mulai-req">*</span></label>
-          <div class="mulai-select-wrap">
-            <select id="ctx-method" class="mulai-select" data-bind="konteks.method" aria-required="true">
-              ${opsi(
-                METODE.map(m => [m, m]),
-                c.method,
-                'Pilih metode',
-              )}
-            </select>
-            <div class="mulai-select-arrow" aria-hidden="true">
-              <svg class="mulai-select-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="field mulai-field-full">
-        <div class="mulai-label-row">
-          <label for="ctx-kendala" class="mulai-label">Kendala</label>
-          <span class="mulai-opt">Opsional</span>
-          <span class="mulai-count" data-count="ctx-kendala">${String(c.kendala || '').length}/350</span>
-        </div>
-        <textarea id="ctx-kendala" maxlength="350" data-bind="konteks.kendala" placeholder="Bagian yang masih membingungkan" class="mulai-textarea" rows="3">${e(c.kendala || '')}</textarea>
-      </div>
-
-      <div class="field mulai-field-full">
-        <div class="mulai-label-row">
-          <label for="ctx-title" class="mulai-label">Judul yang sudah dimiliki</label>
-          <span class="mulai-opt">Opsional</span>
-          <span class="mulai-count" data-count="ctx-title">${titleVal.length}/350</span>
-        </div>
-        <textarea id="ctx-title" maxlength="350" data-bind="konteks.title" placeholder="Kosongkan jika masih mencari judul." class="mulai-textarea" rows="3">${e(titleVal)}</textarea>
-      </div>
-
-      <div class="mulai-submit-row">
-        <button type="button" class="mulai-btn-submit" data-action="konteks-save">
-          <span>Simpan dan Lanjutkan</span>
-        </button>
-      </div>
+              <div class="ml-bab-footer">
+                <p class="ml-bab-note">Pembagian Bab Skripsi disesuaikan dengan Pedoman Skripsi.</p>
+                <button type="button" class="ml-btn-primary" data-action="mulai-next">
+                  <span>Lanjut ke Bab ${e(selectedRomawi)}</span>
+                  ${I('chevronRight')}
+                </button>
+              </div>
+            </section>
+          `
+      }
     </div>
   `;
 }
@@ -649,6 +674,72 @@ function validatePart(id) {
 }
 
 Object.assign(ACTIONS, {
+  'mulai-pick-mode': arg => {
+    mulaiMode = arg === 'belum' ? 'belum' : 'sudah';
+    render();
+  },
+  'mulai-pick-bab': arg => {
+    const c = ensureKonteks();
+    c.chapter = String(+arg || 1);
+    persist();
+    render();
+  },
+  'mulai-remove-file': id => {
+    if (!id) return;
+    S.files = (S.files || []).filter(f => f.id !== id);
+    if (S.pedoman?.fileId === id) {
+      S.pedoman = { name: '', size: 0, text: '', savedAt: '', fileId: '' };
+    }
+    try {
+      fileStore('delete', id).catch(() => {});
+    } catch {}
+    persist();
+    render();
+    toast('Berkas dihapus.');
+  },
+  'mulai-next': () => {
+    ensureGuide();
+    if (mulaiMode === 'belum') {
+      S.guide.view = 'idea';
+      persist();
+      render();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    const c = ensureKonteks();
+    const rawTitle = ($('#mulai-title-input')?.value || c.title || '').trim();
+    if (rawTitle) {
+      const nt = titleCase(rawTitle);
+      if (nt !== S.title) {
+        const old = S.title;
+        if (old) {
+          (S.titleVersions ??= []).push({ title: old, time: new Date().toISOString() });
+          S.needsReview = true;
+        }
+        S.title = nt;
+        S.review.title = S.title;
+        S.sample = false;
+        S.stageLog = [
+          { stage: 0, text: 'Judul dipilih', by: 'menurut pengguna', date: isoToday() },
+          ...(S.stageLog || []).filter(x => x.stage !== 0),
+        ];
+        record(old ? 'Judul aktif diganti dari Mulai Skripsi' : 'Judul dicatat dari Mulai Skripsi', S.title);
+      }
+      c.title = '';
+    }
+    const chapters = susunanChapters(susunanId());
+    const chNum = Math.min(Math.max(+c.chapter || 1, 1), chapters.length);
+    c.chapter = String(chNum);
+    c.savedAt = c.savedAt || new Date().toISOString();
+    const firstPart = CHAPTERS[chNum - 1]?.[2]?.map(x => x[0]).find(partApplies);
+    if (firstPart) S.guide.part = firstPart;
+    S.guide.view = 'guide';
+    syncTasksForChapter(chNum);
+    synchronizeResearch();
+    persist();
+    render();
+    window.scrollTo({ top: 0 });
+  },
   'use-topic': arg => {
     S.draft.topic = arg;
     S.draftSample = false;
