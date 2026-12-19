@@ -321,7 +321,7 @@ Object.assign(ACTIONS, {
 
     const titleHtml = `
       <span class="cfg-m-title-wrap">
-        <span class="cfg-m-title-ico is-blue" aria-hidden="true">${I('history')}</span>
+        <span class="cfg-m-title-ico is-slate" aria-hidden="true">${I('history')}</span>
         <span class="cfg-m-title-text">Pulihkan data dari arsip?</span>
       </span>
     `;
