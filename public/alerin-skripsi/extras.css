@@ -4590,6 +4590,17 @@ body.dark .cfg-m-btn-cancel:hover {
   gap: 16px;
 }
 
+.ml-subview-pedoman {
+  margin-bottom: 16px;
+}
+
+@media (min-width: 761px) {
+  .ml-page,
+  .idea-page {
+    padding-bottom: 64px;
+  }
+}
+
 .ml-page-head {
   display: flex;
   flex-direction: row;
@@ -5349,6 +5360,10 @@ body.dark .cfg-m-btn-cancel:hover {
 @media (max-width: 760px) {
   .ml-page {
     gap: 12px;
+  }
+
+  .ml-subview-pedoman {
+    margin-bottom: 12px;
   }
 
   .ml-page-head {

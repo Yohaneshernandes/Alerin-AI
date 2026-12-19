@@ -115,13 +115,46 @@ function refreshSusunanField() {
   const subDesk = $('.mulai-page-head .mulai-sub-desktop') || $('#main .page-head p');
   if (subDesk) subDesk.textContent = 'Panduan pengerjaan dari Bab I hingga selesai.';
 }
+function mulaiPedomanBannerHtml() {
+  const pedomanFiles = (S.files || []).filter(f => f.context === 'pedoman');
+  const activePedoman = pedomanFiles.at(-1) || null;
+  return `
+    <!-- Kartu Pedoman Skripsi -->
+    <section class="ml-pedoman-banner${activePedoman ? ' is-uploaded' : ''}">
+      <div class="ml-pedoman-main">
+        <div class="ml-pedoman-head-row">
+          <div class="ml-ico-box is-blue ml-pedoman-ico" aria-hidden="true">${I('shield')}</div>
+          <div class="ml-title-row">
+            <h2>Pedoman Skripsi</h2>
+            ${activePedoman ? '' : '<span class="ml-opt-pill">Opsional</span>'}
+          </div>
+        </div>
+        ${
+          activePedoman
+            ? `<div class="ml-pedoman-file-pill" title="${e(activePedoman.name)}">
+                ${I('file')}
+                <span class="ml-pedoman-file-name">${e(activePedoman.name)}</span>
+                <span class="ml-pedoman-file-dot" aria-hidden="true">•</span>
+                <span class="ml-pedoman-file-size">${e(fileSize(activePedoman.size))}</span>
+              </div>`
+            : '<p class="ml-pedoman-desc">Unggah pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>'
+        }
+      </div>
+      <div class="ml-pedoman-ctrl">
+        <button type="button" class="ml-pedoman-nav-btn" data-action="nav:pedoman">
+          <span>${activePedoman ? 'Lihat pedoman' : 'Unggah pedoman'}</span>
+          ${I('arrow')}
+        </button>
+      </div>
+    </section>
+  `;
+}
+
 function konteksView() {
   const c = ensureKonteks();
   const curTitle = c.title !== undefined && c.title !== '' ? c.title : (S.title || '');
   const prodiVal = S.profile?.major || 'Manajemen';
   const topicVal = S.draftSample ? '' : (S.draft?.topic || '');
-  const pedomanFiles = (S.files || []).filter(f => f.context === 'pedoman');
-  const activePedoman = pedomanFiles.at(-1) || null;
   const draftFiles = (S.files || []).filter(f => f.context === 'home-draft');
   const activeDraft = draftFiles.at(-1) || null;
 
@@ -140,34 +173,7 @@ function konteksView() {
         </div>
       </div>
 
-      <!-- 1. Kartu Pedoman Skripsi -->
-      <section class="ml-pedoman-banner${activePedoman ? ' is-uploaded' : ''}">
-        <div class="ml-pedoman-main">
-          <div class="ml-pedoman-head-row">
-            <div class="ml-ico-box is-blue ml-pedoman-ico" aria-hidden="true">${I('shield')}</div>
-            <div class="ml-title-row">
-              <h2>Pedoman Skripsi</h2>
-              ${activePedoman ? '' : '<span class="ml-opt-pill">Opsional</span>'}
-            </div>
-          </div>
-          ${
-            activePedoman
-              ? `<div class="ml-pedoman-file-pill" title="${e(activePedoman.name)}">
-                  ${I('file')}
-                  <span class="ml-pedoman-file-name">${e(activePedoman.name)}</span>
-                  <span class="ml-pedoman-file-dot" aria-hidden="true">•</span>
-                  <span class="ml-pedoman-file-size">${e(fileSize(activePedoman.size))}</span>
-                </div>`
-              : '<p class="ml-pedoman-desc">Unggah pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>'
-          }
-        </div>
-        <div class="ml-pedoman-ctrl">
-          <button type="button" class="ml-pedoman-nav-btn" data-action="nav:pedoman">
-            <span>${activePedoman ? 'Lihat pedoman' : 'Unggah pedoman'}</span>
-            ${I('arrow')}
-          </button>
-        </div>
-      </section>
+      ${mulaiPedomanBannerHtml()}
 
       <!-- 2. Sudah sampai mana skripsimu? -->
       <section class="ml-card">
@@ -353,6 +359,8 @@ function ideaPageView() {
         <h1>Mulai Skripsi</h1>
         <p>Panduan pengerjaan dari Bab I hingga selesai.</p>
       </div>
+
+      ${mulaiPedomanBannerHtml()}
 
       <!-- CARD 1: PETA SKRIPSI (STEPPER) -->
       <div class="idea-card idea-stepper-card">
@@ -547,6 +555,8 @@ function workspaceView() {
       <p class="mulai-sub-desktop">Panduan pengerjaan dari Bab I hingga selesai.</p>
       <p class="mulai-sub-mobile">Panduan penyusunan dan penentuan<br/>arah skripsi Bab I sampai selesai</p>
     </div>
+
+    <div class="ml-subview-pedoman">${mulaiPedomanBannerHtml()}</div>
 
     ${bannerHtml}
 
