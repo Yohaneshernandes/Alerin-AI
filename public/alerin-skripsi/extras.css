@@ -5921,6 +5921,15 @@ body.dark .ml-prodi-tag {
   }
 }
 
+@media (max-width: 400px) {
+  .topbar .topbar-riwayat-btn {
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    gap: 5px !important;
+    margin-left: 8px !important;
+  }
+}
+
 body.dark .ml-cara-pakai-btn {
   background: #182538;
   border-color: #34465d;

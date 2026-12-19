@@ -138,9 +138,6 @@ function konteksView() {
           <h1>Mulai Skripsi</h1>
           <p>Pilih dari mana kamu ingin mulai. Alerin akan membantu mengarahkan langkahmu di setiap tahap.</p>
         </div>
-        <button type="button" class="ml-cara-pakai-btn" data-action="mulai-cara-pakai">
-          <span>Cara Pakai</span>
-        </button>
       </div>
 
       <!-- 1. Kartu Pedoman Skripsi -->
