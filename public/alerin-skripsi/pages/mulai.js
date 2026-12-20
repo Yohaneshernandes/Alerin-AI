@@ -730,26 +730,26 @@ Object.assign(ACTIONS, {
     const steps = [
       {
         title: 'Pilih kondisi skripsimu',
-        desc: 'Tentukan kondisimu (<strong>belum punya judul</strong> atau <strong>sudah punya judul/draf</strong>) dan unggah pedoman kampus bila diperlukan.',
+        desc: 'Pilih belum punya judul atau sudah punya judul dan unggah pedoman skripsi jika ada.',
       },
       {
-        title: 'Susun kerangka & contoh awal',
-        desc: 'Alerin menyiapkan kerangka dan contoh paragraf sesuai judul untuk kamu kembangkan sendiri. Hasil tersimpan otomatis di <strong>Progres Aktif</strong>.',
+        title: 'Susun kerangka skripsi',
+        desc: 'Alerin membantu menyusun kerangka pembahasan yang bisa kamu sesuaikan lagi.',
       },
       {
-        title: 'Tinjau ulang & unduh (.docx)',
-        desc: 'Semua hasil dapat ditinjau ulang dan diunduh dalam format Word (<strong>.docx</strong>) setelah selesai dan dicek.',
+        title: 'Gunakan Hasil Alerin',
+        desc: 'Semua hasil dapat ditinjau ulang dan diunduh dalam format file sesuai kebutuhanmu.',
       },
     ];
     const titleHtml = `
       <span class="ml-help-title-wrap">
         <span class="ml-help-title-ico" aria-hidden="true">${I('help')}</span>
-        <span class="ml-help-title-text">Cara Pakai Mulai Skripsi</span>
+        <span class="ml-help-title-text">Cara Kerja Mulai Skripsi</span>
       </span>
     `;
     const body = `
       <div class="ml-help-body">
-        <p class="ml-help-lead">Ikuti 3 langkah ringkas ini untuk memulai atau melanjutkan penyusunan skripsimu.</p>
+        <p class="ml-help-lead">3 Tahapan Mulai Skripsi untuk mendapatkan hasil Rekomendasi Alerin yang sesuai kebutuhanmu.</p>
         <div class="ml-help-list">
           ${steps
             .map(

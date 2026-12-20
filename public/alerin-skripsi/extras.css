@@ -6342,10 +6342,12 @@ body.dark .ml-prodi-tag {
 }
 
 .ml-help-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding: 13px 14px;
   border-radius: 13px;
   background: #F8FAFC;
   border: 1px solid #E2E8F0;
@@ -6366,16 +6368,25 @@ body.dark .ml-prodi-tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 1px;
+  margin-top: 0;
   flex-shrink: 0;
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .ml-help-copy {
+  display: contents;
+}
+
+.ml-help-copy strong {
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+}
+
+.ml-help-copy p {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .ml-help-copy strong {
@@ -6480,9 +6491,10 @@ body.dark .ml-prodi-tag {
   }
 
   .ml-help-item {
-    padding: 11px 12px;
+    padding: 12px;
     border-radius: 12px;
-    gap: 10px;
+    column-gap: 10px;
+    row-gap: 7px;
   }
 
   .ml-help-num {
