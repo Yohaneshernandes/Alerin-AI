@@ -129,11 +129,11 @@ function riwayatPage() {
               <span class="rw-tab-count">${totalCount}</span>
             </button>
             <button type="button" role="tab" aria-selected="${rwFilterTab === 'mulai'}" class="rw-tab ${rwFilterTab === 'mulai' ? 'is-active' : ''}" data-action="rw-filter:mulai">
-              <span>Riwayat Mulai Skripsi</span>
+              <span><span class="rw-tab-prefix">Riwayat </span>Mulai Skripsi</span>
               <span class="rw-tab-count">${mulaiCount}</span>
             </button>
             <button type="button" role="tab" aria-selected="${rwFilterTab === 'periksa'}" class="rw-tab ${rwFilterTab === 'periksa' ? 'is-active' : ''}" data-action="rw-filter:periksa">
-              <span>Riwayat Periksa Skripsi</span>
+              <span><span class="rw-tab-prefix">Riwayat </span>Periksa Skripsi</span>
               <span class="rw-tab-count">${periksaCount}</span>
             </button>
           </div>
