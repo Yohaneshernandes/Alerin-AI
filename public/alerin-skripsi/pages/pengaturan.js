@@ -151,16 +151,11 @@ function pengaturanPage() {
     <div class="cfg-page">
       <div class="cfg-head">
         <h1 class="cfg-title">Data Penggunaan</h1>
-        <p class="cfg-desc">Kelola salinan data penelitian, berkas lokal, dan cadangan arsip pada perangkat ini.</p>
+        <p class="cfg-desc">Mulai ulang penelitian, pulihkan data dari cadangan, dan lihat berkas tersimpan.</p>
       </div>
 
       <!-- Kartu Utama: Data di perangkat ini -->
       <section class="cfg-card">
-        <div class="cfg-card-head">
-          <h2 class="cfg-card-title">Data di perangkat ini</h2>
-          <p class="cfg-card-sub">Perubahan penelitianmu tersimpan otomatis pada penyimpanan peramban perangkat ini.</p>
-        </div>
-
         <div class="cfg-action-list">
           <!-- Mulai Penelitian Baru -->
           <div class="cfg-action-item">
@@ -168,7 +163,7 @@ function pengaturanPage() {
               <span class="cfg-row-ico is-slate" aria-hidden="true">${I('refresh')}</span>
               <div class="cfg-row-info">
                 <div class="cfg-row-label">Mulai Penelitian Baru</div>
-                <div class="cfg-row-desc">Alerin mengarsipkan isian, progres, dan catatan bimbingan dari penelitian saat ini. Setelah itu, ruang penelitian baru dibuka dari awal. Penelitian sebelumnya dapat dibuka kembali melalui Pulihkan data.</div>
+                <div class="cfg-row-desc">Mulai dari awal skripsimu. Untuk melanjutkan progres sebelumnya, buka kembali arsipnya lewat Pulihkan Data.</div>
               </div>
             </div>
             <div class="cfg-row-ctrl">
@@ -185,7 +180,7 @@ function pengaturanPage() {
               <span class="cfg-row-ico is-slate" aria-hidden="true">${I('history')}</span>
               <div class="cfg-row-info">
                 <div class="cfg-row-label">Pulihkan Data</div>
-                <div class="cfg-row-desc">Alerin membuka kembali penelitian dari arsip beserta isian, dan progres. Data dari arsip akan tampil sebagai penelitian yang sedang dikerjakan.</div>
+                <div class="cfg-row-desc">Lanjutkan penelitian sebelumnya dari cadangan. Setiap progres yang tersimpan akan dimuat kembali.</div>
               </div>
             </div>
             <div class="cfg-row-ctrl">
@@ -210,7 +205,7 @@ function pengaturanPage() {
                 <span class="cfg-row-ico is-slate" aria-hidden="true">${I('file')}</span>
                 <div class="cfg-row-info">
                   <div class="cfg-row-label">Berkas Tersimpan</div>
-                  <div class="cfg-row-desc">Dokumen dan foto yang disimpan sebagai lampiran di Alerin Skripsi muncul dalam satu daftar. Jika berkas dihapus, lampiran di fitur asal ikut terhapus dan catatan terkait tetap tersedia.</div>
+                  <div class="cfg-row-desc">Kelola berkas yang pernah diunggah. Jika penyimpanan penuh, hapus berkas yang sudah tidak diperlukan.</div>
                 </div>
               </div>
               <div class="cfg-row-ctrl">
