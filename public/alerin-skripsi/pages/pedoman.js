@@ -60,7 +60,7 @@ function pedomanPage() {
     <div class="pdm-page">
       <div class="pdm-head">
         <h1 class="pdm-title">Pedoman Skripsi</h1>
-        <p class="pdm-desc">Unggah pedoman agar hasil rekomendasi skripsi lebih sesuai.</p>
+        <p class="pdm-desc">Unggah pedoman agar hasil rekomendasi <br class="pdm-mobile-br">skripsi lebih sesuai.</p>
       </div>
 
       <div class="pdm-layout">

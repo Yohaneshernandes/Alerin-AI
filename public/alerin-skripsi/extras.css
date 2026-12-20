@@ -1382,6 +1382,10 @@ body.dark .pz-footnote {
   max-width: 650px;
 }
 
+.pdm-mobile-br {
+  display: none;
+}
+
 .pdm-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -2134,6 +2138,9 @@ body.dark .pz-footnote {
     line-height: 19px;
     text-align: center;
     max-width: 340px;
+  }
+  .pdm-mobile-br {
+    display: inline;
   }
   .pdm-layout {
     grid-template-columns: minmax(0, 1fr);
