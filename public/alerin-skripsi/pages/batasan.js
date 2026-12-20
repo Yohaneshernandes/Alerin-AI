@@ -62,11 +62,11 @@ function batasanPage() {
       <div class="bts-layout">
         <section class="bts-card bts-card-priority">
           <div class="bts-card-head">
-            <div class="bts-card-ico" aria-hidden="true">${I('layers')}</div>
-            <div class="bts-card-head-text">
+            <div class="bts-card-head-top">
+              <div class="bts-card-ico" aria-hidden="true">${I('layers')}</div>
               <h2>Yang Dapat Kamu Lakukan di Alerin</h2>
-              <p>Ruang lingkup bantuan Alerin dalam proses penyusunan skripsimu.</p>
             </div>
+            <p class="bts-card-head-sub">Ruang lingkup bantuan Alerin dalam proses penyusunan skripsimu.</p>
           </div>
 
           <div class="bts-steps">
@@ -74,13 +74,11 @@ function batasanPage() {
               .map(
                 ([title, desc], i) => `
                   <div class="bts-step-item">
-                    <span class="bts-step-num">${i + 1}</span>
-                    <div class="bts-step-body">
-                      <div class="bts-step-top">
-                        <h3>${e(title)}</h3>
-                      </div>
-                      <p>${e(desc)}</p>
+                    <div class="bts-step-top">
+                      <span class="bts-step-num">${i + 1}</span>
+                      <h3>${e(title)}</h3>
                     </div>
+                    <p>${e(desc)}</p>
                   </div>
                 `,
               )
@@ -88,21 +86,21 @@ function batasanPage() {
           </div>
 
           <div class="bts-callout">
-            <span class="bts-callout-ico" aria-hidden="true">${I('info')}</span>
-            <div class="bts-callout-body">
+            <div class="bts-callout-top">
+              <span class="bts-callout-ico" aria-hidden="true">${I('info')}</span>
               <strong class="bts-callout-title">DISCLAIMER!</strong>
-              <p>Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman kampus yang berlaku.</p>
             </div>
+            <p>Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman kampus yang berlaku.</p>
           </div>
         </section>
 
         <section class="bts-card bts-card-principles">
           <div class="bts-card-head">
-            <div class="bts-card-ico" aria-hidden="true">${I('shield')}</div>
-            <div class="bts-card-head-text">
+            <div class="bts-card-head-top">
+              <div class="bts-card-ico" aria-hidden="true">${I('shield')}</div>
               <h2>Yang Tidak Bisa Kamu Lakukan di Alerin</h2>
-              <p>Hal penting yang perlu kamu pahami sebelum menggunakan hasil dari Alerin.</p>
             </div>
+            <p class="bts-card-head-sub">Hal penting yang perlu kamu pahami sebelum menggunakan hasil dari Alerin.</p>
           </div>
 
           <div class="bts-principles-list">
@@ -110,11 +108,11 @@ function batasanPage() {
               .map(
                 ([ico, title, desc]) => `
                   <article class="bts-principle-item">
-                    <div class="bts-principle-ico" aria-hidden="true">${I(ico)}</div>
-                    <div class="bts-principle-body">
+                    <div class="bts-principle-top">
+                      <div class="bts-principle-ico" aria-hidden="true">${I(ico)}</div>
                       <h3>${e(title)}</h3>
-                      <p>${e(desc)}</p>
                     </div>
+                    <p>${e(desc)}</p>
                   </article>
                 `,
               )
