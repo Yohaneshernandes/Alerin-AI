@@ -4170,7 +4170,35 @@ body.dark .rw-btn-open:hover {
   }
 
   .cfg-action-left {
-    gap: 11px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 11px;
+    row-gap: 8px;
+    align-items: center;
+  }
+
+  .cfg-action-left .cfg-row-info {
+    display: contents;
+  }
+
+  .cfg-action-left .cfg-row-ico {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .cfg-action-left .cfg-row-label {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .cfg-action-left .cfg-row-desc {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 12.5px;
+    line-height: 1.55;
   }
 
   .cfg-row-ico {
