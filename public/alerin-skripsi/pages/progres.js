@@ -440,7 +440,7 @@ function buildProgresRecapItems() {
         ? `Lanjutkan melengkapi bagian ${nextPending[1]} agar kerangka Bab ${ch[0]} utuh sebelum masuk ke tahap bimbingan atau pemeriksaan.`
         : `Seluruh subbagian utama Bab ${ch[0]} sudah tersusun. Tinjau ulang kesesuaian antarparagraf sebelum berlanjut ke bab berikutnya.`,
       applyLabel: `Terapkan ke Bab ${ch[0]}`,
-      viewAction: `guide-bab:${chIdx}`,
+      viewAction: `pa-draft-preview:${id}`,
       compareBefore: `Isian Bab ${ch[0]} (${Math.max(1, doneCount)}/${chParts.length} subbagian tersimpan di Mulai Skripsi).`,
       compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n') + `\n\nSaran: ${nextPending ? `Lengkapi ${nextPending[1]}.` : 'Siap ditinjau pembimbing.'}`,
       isDone: Boolean(meta.applied) || (chParts.length > 0 && chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done'))),
@@ -995,6 +995,306 @@ async function downloadCoverOutlineDocx(item) {
 
   const fallbackText = `${cover.docType}\n${cover.title.toUpperCase()}\n\nDisusun oleh:\n${cover.name} (${cover.nim})\n${cover.major}\n${cover.faculty}\n${cover.year}\n\n---\n${item.compareAfter || ''}`;
   download(filename.replace(/\.docx$/, '.txt'), fallbackText);
+}
+
+function buildMulaiManuscriptData(focusChIdx = 1) {
+  const cover = paCoverData(null);
+  const metaMap = ensureProgresMeta();
+  const coverMeta = metaMap['mulai-judul'] || {};
+  const d = !S.draftSample && S.draft ? S.draft : {};
+  const method = String(S.konteks?.method || '').trim();
+
+  const chapterStates = CHAPTERS.map((ch, idx) => {
+    const chIdx = idx + 1;
+    const chParts = ch[2].filter(x => partApplies(x[0]));
+    const hasProgress = chParts.some(([pid]) => {
+      const f = S.guide?.fields?.[pid];
+      const hasFieldVal = f && (String(f.draft || '').trim() || Object.entries(f).some(([k, v]) => k !== 'draft' && String(v || '').trim()));
+      const hasSaved = Boolean(S.guide?.saved?.[pid]);
+      const hasTask = (S.tasks || []).some(t => t.source === 'mulai' && t.part === pid);
+      return hasFieldVal || hasSaved || hasTask;
+    });
+    return { chIdx, roman: ch[0], title: ch[1], chParts, hasProgress };
+  });
+
+  const highestProgressed = chapterStates.reduce((acc, c) => (c.hasProgress ? Math.max(acc, c.chIdx) : acc), 1);
+  const maxChIdx = Math.max(focusChIdx || 1, highestProgressed);
+
+  let composedSubCount = 0;
+  let totalSubCount = 0;
+  let wordCount = 0;
+
+  const chapters = chapterStates
+    .filter(c => c.chIdx <= maxChIdx && c.chParts.length > 0)
+    .map(c => {
+      let chComposedCount = 0;
+      const subs = c.chParts.map(([pid, pName, fieldDefs], subIdx) => {
+        totalSubCount += 1;
+        const fields = S.guide?.fields?.[pid] || {};
+        const isSaved = Boolean(S.guide?.saved?.[pid]);
+        const draftText = String(fields.draft || '').trim();
+        const fieldPoints = (fieldDefs || [])
+          .map((fDef, fi) => {
+            const label = String(fDef || '').split('|')[0];
+            const val = String(fields['f' + fi] || '').trim();
+            return val ? { label, value: val } : null;
+          })
+          .filter(Boolean);
+        const isComposed = isSaved || Boolean(draftText) || fieldPoints.length > 0;
+        if (isComposed) {
+          chComposedCount += 1;
+          composedSubCount += 1;
+        }
+        const subText = [draftText, ...fieldPoints.map(pt => pt.value)].filter(Boolean).join(' ');
+        if (subText) wordCount += subText.trim().split(/\s+/).filter(Boolean).length;
+        return {
+          id: pid,
+          num: `${c.chIdx}.${subIdx + 1}`,
+          name: PARTS[pid]?.name || pName,
+          isSaved,
+          isComposed,
+          draftText,
+          fieldPoints,
+        };
+      });
+
+      return {
+        chIdx: c.chIdx,
+        roman: c.roman,
+        title: c.title,
+        isFocused: c.chIdx === (focusChIdx || 1),
+        chComposedCount,
+        totalParts: subs.length,
+        subs,
+      };
+    });
+
+  return {
+    focusChIdx: focusChIdx || 1,
+    cover,
+    coverLogo: coverMeta.coverLogo || '',
+    topic: String(d.topic || '').trim(),
+    phenomenon: String(d.phenomenon || '').trim(),
+    location: String(d.location || '').trim(),
+    idea: String(d.idea || '').trim(),
+    method,
+    chapters,
+    composedSubCount,
+    totalSubCount,
+    wordCount,
+  };
+}
+
+function renderMulaiDraftPreviewModalBody(ms) {
+  const jumpPills = [
+    `<button type="button" class="pa-draft-jump-pill${ms.focusChIdx <= 0 ? ' is-active' : ''}" data-action="pa-draft-jump:cover">Judul &amp; Awal</button>`,
+    ...ms.chapters.map(
+      ch =>
+        `<button type="button" class="pa-draft-jump-pill${ch.isFocused ? ' is-active' : ''}" data-action="pa-draft-jump:bab-${ch.chIdx}">Bab ${e(ch.roman)}</button>`,
+    ),
+  ].join('');
+
+  const metaParts = [ms.cover.name, ms.cover.nim, ms.cover.major, ms.cover.faculty, ms.cover.year].filter(Boolean);
+  const contextItems = [
+    ms.topic ? `<div><strong>Topik Penelitian:</strong> ${e(ms.topic)}</div>` : '',
+    ms.phenomenon ? `<div><strong>Fenomena / Masalah:</strong> ${e(ms.phenomenon)}</div>` : '',
+    ms.location ? `<div><strong>Subjek &amp; Lokasi:</strong> ${e(ms.location)}</div>` : '',
+    ms.method ? `<div><strong>Pendekatan:</strong> ${e(ms.method)}</div>` : '',
+  ]
+    .filter(Boolean)
+    .join('');
+
+  const chaptersHtml = ms.chapters
+    .map(
+      ch => `
+      <section id="pa-draft-sec-bab-${ch.chIdx}" class="pa-draft-chapter${ch.isFocused ? ' is-focused' : ''}">
+        <div class="pa-draft-ch-head">
+          <div class="pa-draft-ch-roman">BAB ${e(ch.roman)}</div>
+          <div class="pa-draft-ch-name">${e(String(ch.title || '').toUpperCase())}</div>
+          <span class="pa-draft-ch-progress">${ch.chComposedCount}/${ch.totalParts} subbab tersusun</span>
+        </div>
+        ${ch.subs
+          .map(
+            sub => `
+          <div class="pa-draft-sub">
+            <div class="pa-draft-sub-head">
+              <h4 class="pa-draft-sub-title">${e(sub.num)} ${e(sub.name)}</h4>
+              <span class="pa-draft-sub-tag ${sub.isComposed ? 'is-ok' : 'is-empty'}">${sub.isSaved ? 'Tersimpan' : sub.isComposed ? 'Sedang disusun' : 'Belum disusun'}</span>
+            </div>
+            ${
+              sub.isComposed
+                ? `
+                  ${sub.draftText ? `<p class="pa-draft-prose">${e(sub.draftText)}</p>` : ''}
+                  ${
+                    sub.fieldPoints.length
+                      ? `<div class="pa-draft-points">${sub.fieldPoints
+                          .map(
+                            pt =>
+                              `<div class="pa-draft-point-item"><strong>${e(pt.label)}:</strong> ${e(pt.value)}</div>`,
+                          )
+                          .join('')}</div>`
+                      : ''
+                  }
+                `
+                : `<div class="pa-draft-sub-empty">Bagian ${e(sub.name)} belum disusun di Mulai Skripsi. Lengkapi bagian ini agar naskah Bab ${e(ch.roman)} tersusun utuh.</div>`
+            }
+          </div>
+        `,
+          )
+          .join('')}
+      </section>
+    `,
+    )
+    .join('');
+
+  return `
+    <div class="pa-draft-topbar">
+      <div class="pa-draft-stats">
+        <span class="pa-draft-stats-badge">${ms.composedSubCount}/${ms.totalSubCount} subbab tersusun</span>
+        <span>${ms.wordCount.toLocaleString('id-ID')} kata draf</span>
+      </div>
+      <div class="pa-draft-jump-bar" role="navigation" aria-label="Navigasi bab pratinjau draf">
+        ${jumpPills}
+      </div>
+    </div>
+    <div class="pa-draft-scroll">
+      <article class="pa-draft-paper" aria-label="Pratinjau naskah skripsi">
+        <header id="pa-draft-sec-cover" class="pa-draft-cover-block">
+          <div class="pa-draft-doctype">${e(ms.cover.docType)}</div>
+          <h3 class="pa-draft-main-title">${e(ms.cover.title)}</h3>
+          <div class="pa-draft-meta-line">${e(metaParts.join(' · '))}</div>
+          ${contextItems ? `<div class="pa-draft-context-box">${contextItems}</div>` : ''}
+        </header>
+        ${chaptersHtml}
+      </article>
+    </div>
+  `;
+}
+
+function paDraftPreviewPlainText(ms) {
+  const lines = [
+    ms.cover.docType,
+    String(ms.cover.title || '').toUpperCase(),
+    `${ms.cover.name} (${ms.cover.nim}) · ${ms.cover.major} · ${ms.cover.faculty} · ${ms.cover.year}`,
+  ];
+  if (ms.topic) lines.push(`Topik Penelitian: ${ms.topic}`);
+  if (ms.method) lines.push(`Pendekatan: ${ms.method}`);
+  lines.push('');
+
+  for (const ch of ms.chapters) {
+    lines.push(`BAB ${ch.roman}`);
+    lines.push(String(ch.title || '').toUpperCase());
+    lines.push('');
+    for (const sub of ch.subs) {
+      lines.push(`${sub.num} ${sub.name}`);
+      if (sub.draftText) lines.push(sub.draftText);
+      for (const pt of sub.fieldPoints) {
+        lines.push(`- ${pt.label}: ${pt.value}`);
+      }
+      if (!sub.isComposed) {
+        lines.push(`[Belum disusun di Mulai Skripsi]`);
+      }
+      lines.push('');
+    }
+  }
+  return lines.join('\n').trim();
+}
+
+async function downloadMulaiDraftDocx(ms) {
+  const safeName = (ms.cover.title || 'Draf_Skripsi').slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
+  const filename = `Draf_Skripsi_${safeName}.docx`;
+  if (typeof window !== 'undefined' && window.docx) {
+    const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = window.docx;
+    const children = [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 200, after: 220 },
+        children: [new TextRun({ text: ms.cover.docType, font: 'Times New Roman', size: 28, bold: true })],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 360 },
+        children: [new TextRun({ text: String(ms.cover.title || '').toUpperCase(), font: 'Times New Roman', size: 28, bold: true })],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 200 },
+        children: [new TextRun({ text: `${ms.cover.name} (${ms.cover.nim})`, font: 'Times New Roman', size: 24 })],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 400 },
+        children: [new TextRun({ text: `${ms.cover.major} · ${ms.cover.faculty} · ${ms.cover.year}`, font: 'Times New Roman', size: 24, bold: true })],
+      }),
+    ];
+
+    for (const ch of ms.chapters) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          heading: HeadingLevel.HEADING_1,
+          spacing: { after: 80 },
+          children: [new TextRun({ text: `BAB ${ch.roman}`, font: 'Times New Roman', size: 28, bold: true })],
+        }),
+      );
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 260 },
+          children: [new TextRun({ text: String(ch.title || '').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+        }),
+      );
+      for (const sub of ch.subs) {
+        children.push(
+          new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 180, after: 100 },
+            children: [new TextRun({ text: `${sub.num} ${sub.name}`, font: 'Times New Roman', size: 24, bold: true })],
+          }),
+        );
+        if (sub.draftText) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { after: 140, line: 360 },
+              children: [new TextRun({ text: sub.draftText, font: 'Times New Roman', size: 24 })],
+            }),
+          );
+        }
+        for (const pt of sub.fieldPoints) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 100, line: 320 },
+              children: [
+                new TextRun({ text: `${pt.label}: `, font: 'Times New Roman', size: 22, bold: true }),
+                new TextRun({ text: pt.value, font: 'Times New Roman', size: 22 }),
+              ],
+            }),
+          );
+        }
+        if (!sub.isComposed) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 120 },
+              children: [new TextRun({ text: `[Bagian ${sub.name} belum disusun di Mulai Skripsi]`, font: 'Times New Roman', size: 22, italics: true, color: '64748B' })],
+            }),
+          );
+        }
+      }
+    }
+
+    const blob = await Packer.toBlob(
+      new Document({
+        creator: 'Alerin Skripsi',
+        title: `Draf Skripsi - ${ms.cover.title}`,
+        sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children }],
+      }),
+    );
+    saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    return;
+  }
+  download(filename.replace(/\.docx$/, '.txt'), paDraftPreviewPlainText(ms));
 }
 
 function paCoverDetailPanel(item) {
@@ -1958,6 +2258,53 @@ Object.assign(ACTIONS, {
       <button type="button" class="btn tg-btn-save" data-action="pa-download-cover-modal:${e(item.id)}">Unduh Sampul &amp; Outline (.docx)</button>
     `;
     modal('Pratinjau Halaman Sampul', body, foot, 'pa-cover-preview-modal');
+  },
+  'pa-draft-preview': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    const focusChIdx = item?.chapterNum || +String(arg || '').replace('mulai-bab:', '') || 1;
+    const ms = buildMulaiManuscriptData(focusChIdx);
+    const body = renderMulaiDraftPreviewModalBody(ms);
+    const foot = `
+      <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Tutup</button>
+      <button type="button" class="btn pa-draft-foot-btn" data-action="pa-draft-copy:${e(arg)}">Salin Draf</button>
+      <button type="button" class="btn pa-draft-foot-btn" data-action="pa-draft-goto-mulai:${focusChIdx}">Edit di Mulai Skripsi</button>
+      <button type="button" class="btn tg-btn-save" data-action="pa-draft-docx:${e(arg)}">Unduh Draf (.docx)</button>
+    `;
+    modal('Pratinjau Draf Skripsi', body, foot, 'wide pa-draft-preview-modal');
+    if (focusChIdx > 1) {
+      requestAnimationFrame(() => {
+        const scroller = document.querySelector('.pa-draft-scroll');
+        const target = document.getElementById(`pa-draft-sec-bab-${focusChIdx}`);
+        if (scroller && target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+  },
+  'pa-draft-jump': arg => {
+    const target = document.getElementById(`pa-draft-sec-${arg}`);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.pa-draft-jump-pill').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.action === `pa-draft-jump:${arg}`);
+    });
+  },
+  'pa-draft-copy': arg => {
+    const focusChIdx = +String(arg || '').replace('mulai-bab:', '') || 1;
+    const ms = buildMulaiManuscriptData(focusChIdx);
+    copyText(paDraftPreviewPlainText(ms));
+    toast('Seluruh pratinjau draf skripsi disalin ke papan klip.');
+  },
+  'pa-draft-docx': async arg => {
+    const focusChIdx = +String(arg || '').replace('mulai-bab:', '') || 1;
+    const ms = buildMulaiManuscriptData(focusChIdx);
+    await downloadMulaiDraftDocx(ms);
+    toast('Draf Skripsi (.docx) berhasil diunduh.');
+  },
+  'pa-draft-goto-mulai': arg => {
+    const chNum = +arg || 1;
+    closeModal(true);
+    ACTIONS['guide-bab']?.(String(chNum));
   },
   'pa-download-cover-modal': async arg => {
     const all = buildProgresRecapItems();
