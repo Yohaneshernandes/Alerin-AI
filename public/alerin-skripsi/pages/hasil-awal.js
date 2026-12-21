@@ -942,7 +942,7 @@ function hasilAwalPage() {
               <span class="hasil-awal-banner-tag">Berdasarkan isian pengguna</span>
             </div>
             <div class="hasil-awal-banner-title">${e(displayTopic)}</div>
-            <div class="hasil-awal-banner-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap opsi judul.</div>
+            <div class="hasil-awal-banner-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap <br class="ha-desc-mobile-break" />opsi judul.</div>
           </div>
         </div>
         <div class="ha-banner-action">

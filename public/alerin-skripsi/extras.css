@@ -10272,6 +10272,10 @@ button:disabled,
   text-overflow: ellipsis;
 }
 
+.ha-desc-mobile-break {
+  display: none;
+}
+
 .ha-banner-action {
   flex-shrink: 0;
   display: flex;
@@ -10591,6 +10595,10 @@ button:disabled,
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
+  }
+
+  .ha-desc-mobile-break {
+    display: inline;
   }
 
   .hasil-awal-container .hasil-awal-tabs {
