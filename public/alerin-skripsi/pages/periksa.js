@@ -11,6 +11,7 @@ const chapterOpts = () => [
   ['3', 'Bab III · Metodologi'],
   ['4', 'Bab IV · Hasil & Pembahasan'],
   ['5', 'Bab V · Penutup'],
+  ['proposal', 'Keseluruhan Proposal'],
   ['all', 'Keseluruhan naskah'],
 ];
 const BAB1_PERIKSA_PARTS = new Set(['background', 'questions', 'objectives']);
@@ -417,7 +418,7 @@ async function runPeriksa() {
   p.text = ($('#periksa-text')?.value ?? p.text ?? '').trim();
   if ($('#periksa-output')) p.outputFormat = $('#periksa-output').value || p.outputFormat || 'docx';
   const titleOnly = p.chapter === 'title',
-    whole = p.chapter === 'all' || p.mode === 'prep',
+    whole = p.chapter === 'all' || p.chapter === 'proposal' || p.mode === 'prep',
     hasFile = S.files.some(f => f.context === 'periksa');
   let ok = true;
   /* Semua cakupan selain Judul butuh bahan, termasuk kesiapan seminar dan sidang. */
@@ -450,7 +451,7 @@ async function runPeriksa() {
     }
     const prep = p.mode === 'prep' ? p.prep : '';
     const chapters =
-      prep === 'sempro'
+      prep === 'sempro' || p.chapter === 'proposal'
         ? proposalChapters()
         : prep === 'sidang' || p.chapter === 'all'
           ? CHAPTERS.map((c, i) => i + 1)
@@ -465,9 +466,11 @@ async function runPeriksa() {
           ? 'Kesiapan sidang skripsi'
           : titleOnly
             ? 'Judul penelitian'
-            : p.chapter === 'all'
-              ? 'Keseluruhan naskah'
-              : (chapterOpts().find(x => x[0] === p.chapter) || ['', 'Bab ' + p.chapter])[1] + (partName ? ' · ' + partName : '');
+            : p.chapter === 'proposal'
+              ? 'Keseluruhan Proposal'
+              : p.chapter === 'all'
+                ? 'Keseluruhan naskah'
+                : (chapterOpts().find(x => x[0] === p.chapter) || ['', 'Bab ' + p.chapter])[1] + (partName ? ' · ' + partName : '');
     const findings = placeFindings(
       findIssues(text, {
         chapters: p.part && p.mode === 'bab' ? [] : chapters,

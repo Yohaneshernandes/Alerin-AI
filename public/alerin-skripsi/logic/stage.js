@@ -109,7 +109,7 @@ function reviewStage(r) {
   if (r.mode === 'prep') return r.prep === 'sidang' ? 9 : 3;
   if (r.chapter === 'title') return 0;
   const n = +String(r.chapter).replace('bab', '');
-  if (r.chapter === 'all') return null;
+  if (r.chapter === 'all' || r.chapter === 'proposal') return null;
   return proposalChapters().includes(n) ? 1 : 7;
 }
 /* Posisi penelitian (Revisi 18 November): tahap yang dikonfirmasi pengguna dan tersimpan.
