@@ -324,6 +324,82 @@ function petaChapterState(chDef, idx, tg) {
     chNum,
     rom,
     title,
+    cardTitle: `Bab ${rom} · ${title}`,
+    isComplete,
+    isCurrent,
+    statusText,
+    statusKind,
+    workingText,
+    doneSummary,
+    needSummary,
+    targetText,
+  };
+}
+function petaTopicTitleState(tg) {
+  const chosenTitle = String(
+    S.activeResearch?.title || (!S.sample ? S.title : '') || S.konteks?.title || '',
+  ).trim();
+  const topicText = String(!S.draftSample && S.draft?.topic ? S.draft.topic : '').trim();
+  const phenomText = String(
+    !S.draftSample && (S.draft?.phenomenon || S.draft?.fenomena)
+      ? S.draft.phenomenon || S.draft.fenomena
+      : '',
+  ).trim();
+  const locText = String(!S.draftSample && S.draft?.location ? S.draft.location : '').trim();
+
+  const hasChosenTitle = Boolean(chosenTitle || S.titleChosenAt);
+  const hasDraftTopicWork = Boolean(
+    topicText || phenomText || locText || S.guide?.view === 'idea' || S.konteks?.entryMode === 'belum',
+  );
+
+  const isComplete = hasChosenTitle;
+  const isCurrent = !isComplete && hasDraftTopicWork;
+  const statusText = isComplete ? 'Selesai' : isCurrent ? 'Sedang dikerjakan' : 'Belum dimulai';
+  const statusKind = isComplete ? 'done' : isCurrent ? 'active' : 'idle';
+
+  const workingText = isComplete
+    ? chosenTitle || 'Judul penelitian telah ditetapkan'
+    : topicText
+      ? `Menyusun topik: ${topicText}`
+      : 'Penentuan topik, fenomena, dan rumusan judul penelitian';
+
+  const doneItems = [];
+  if (topicText) doneItems.push('Topik');
+  if (phenomText) doneItems.push('Fenomena');
+  if (chosenTitle || S.titleChosenAt) doneItems.push('Judul penelitian');
+
+  const doneSummary = isComplete
+    ? chosenTitle
+      ? `Judul dipilih: “${chosenTitle}”`
+      : 'Judul penelitian sudah ditetapkan'
+    : doneItems.length
+      ? `${doneItems.join(', ')} (${doneItems.length}/3 tahap)`
+      : 'Belum ada topik atau judul yang ditetapkan';
+
+  const missingItems = [];
+  if (!topicText && !isComplete) missingItems.push('Topik penelitian');
+  if (!phenomText && !isComplete) missingItems.push('Fenomena / masalah');
+  if (!isComplete) missingItems.push('Penetapan judul penelitian');
+
+  const needSummary = isComplete
+    ? 'Judul siap digunakan sebagai acuan penyusunan Bab I–V'
+    : missingItems.join(', ');
+
+  const upcomingTargets = typeof targetsUpcoming === 'function' ? targetsUpcoming(8) : [];
+  const titleTarget =
+    upcomingTargets.find(t => {
+      const low = String(t.text || '').toLowerCase();
+      return low.includes('judul') || low.includes('topik') || t.phase === 0;
+    }) || tg;
+  const targetText = titleTarget?.text
+    ? `${titleTarget.text} (${titleTarget.date})`
+    : 'Belum ada target terdekat';
+
+  return {
+    chNum: 0,
+    rom: '0',
+    title: 'Topik atau Judul Penelitian',
+    cardTitle: 'Topik atau Judul Penelitian',
     isComplete,
     isCurrent,
     statusText,
@@ -342,10 +418,15 @@ function petaPage() {
 
   let rows = '';
   if (mapActive) {
-    const states = CHAPTERS.map((ch, idx) => petaChapterState(ch, idx, tg));
+    const states = [
+      petaTopicTitleState(tg),
+      ...CHAPTERS.map((ch, idx) => petaChapterState(ch, idx, tg)),
+    ];
     if (petaOpen === null || petaOpenFor !== 'active-bab') {
-      const curState = states.find(s => s.isCurrent) || states.find(s => !s.isComplete) || states[0];
-      petaOpen = new Set(curState ? [curState.chNum - 1] : [0]);
+      const curIdx = states.findIndex(s => s.isCurrent);
+      const firstIncIdx = states.findIndex(s => !s.isComplete);
+      const defaultIdx = curIdx >= 0 ? curIdx : firstIncIdx >= 0 ? firstIncIdx : 0;
+      petaOpen = new Set([defaultIdx]);
       petaOpenFor = 'active-bab';
     }
     rows = states
@@ -370,7 +451,7 @@ function petaPage() {
             <button type="button" class="peta-bab-trigger" id="map-head-${idx}" data-action="peta-toggle:${idx}" aria-expanded="${open}" aria-controls="map-panel-${idx}">
               <div class="peta-bab-left">
                 <div class="peta-bab-num">${item.chNum}</div>
-                <h3 class="peta-bab-title">Bab ${e(item.rom)} · ${e(item.title)}</h3>
+                <h3 class="peta-bab-title">${e(item.cardTitle)}</h3>
               </div>
               <div class="peta-bab-right">
                 <span class="peta-status-badge ${pillCls}">${e(item.statusText)}</span>

@@ -40,7 +40,7 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat, renderCalendarM
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [calToast, setCalToast] = useState<string | null>(null);
-  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p71`);
+  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p72`);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
