@@ -12230,5 +12230,21 @@ body.dark .vl-btn-back:hover,
   color: #ffffff;
 }
 
+/* Desktop — Tahap Bab dengan 6 item (mis. Bab 3) menjadi 2 baris (3 atas, 3 bawah) */
+@media (min-width: 769px) {
+  .bab-substeps-list:has(> .bab-substep-btn:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .bab-substeps-list:has(> .bab-substep-btn:nth-child(6)) .bab-substep-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+}
+
 
 
