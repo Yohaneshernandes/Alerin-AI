@@ -11211,5 +11211,329 @@ body.dark .bab-editor-footer .bab-autosave-note,
   color: #94a3b8;
 }
 
+/* Mulai Skripsi — Modern Judul & Upload Draf Skripsi */
+.ml-draft-card {
+  gap: 20px;
+}
+
+.ml-draft-card .ml-field-group {
+  gap: 10px;
+}
+
+.ml-draft-card .ml-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #0F172A;
+  margin: 0;
+}
+
+.ml-draft-card .ml-title-input {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid #D5E0EE;
+  background: #F8FAFC;
+  font-size: 13.5px;
+  color: #0F172A;
+}
+
+.ml-draft-card .ml-title-input:hover {
+  border-color: #B6C7DD;
+}
+
+.ml-draft-card .ml-title-input:focus {
+  background: #ffffff;
+  border-color: #186DD8;
+  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.12);
+}
+
+.ml-upload-box.ml-upload-modern {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1.5px dashed #C7D7EC;
+  background: #F8FAFD;
+  box-shadow: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ml-upload-box.ml-upload-modern:hover {
+  border-color: #186DD8;
+  background: #F1F6FF;
+  box-shadow: 0 2px 10px rgba(24, 109, 216, 0.06);
+}
+
+.ml-upload-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ml-upload-ico-box {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ml-upload-ico-box .ico {
+  width: 20px;
+  height: 20px;
+  stroke: #186DD8;
+  stroke-width: 1.9;
+}
+
+.ml-upload-modern .ml-upload-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ml-upload-modern .ml-upload-copy strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0F172A;
+}
+
+.ml-upload-modern .ml-upload-copy span {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #64748B;
+}
+
+.ml-upload-formats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.ml-format-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #DCE4EF;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.ml-upload-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #BFD5F4;
+  color: #186DD8;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ml-upload-trigger .ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+}
+
+.ml-upload-trigger:hover {
+  background: #186DD8;
+  border-color: #186DD8;
+  color: #ffffff;
+}
+
+.ml-uploaded-chip.ml-uploaded-modern {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #F8FAFC;
+  border: 1px solid #DCE4EF;
+}
+
+.ml-uploaded-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  background: #EFF6FF;
+  color: #186DD8;
+  flex-shrink: 0;
+}
+
+.ml-uploaded-ico .ico {
+  width: 14px;
+  height: 14px;
+  stroke: #186DD8;
+}
+
+@media (max-width: 760px) {
+  .ml-draft-card {
+    gap: 16px;
+  }
+
+  .ml-draft-card .ml-card-title {
+    font-size: 15.5px;
+    line-height: 21px;
+  }
+
+  .ml-draft-card .ml-title-input {
+    height: 44px;
+    padding: 0 13px;
+    font-size: 13.5px;
+  }
+
+  .ml-upload-box.ml-upload-modern {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 15px 14px;
+    border-radius: 13px;
+  }
+
+  .ml-upload-main {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ml-upload-ico-box {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 10px;
+  }
+
+  .ml-upload-ico-box .ico {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ml-upload-modern .ml-upload-copy strong {
+    font-size: 13.5px;
+  }
+
+  .ml-upload-modern .ml-upload-copy span {
+    font-size: 12px;
+  }
+
+  .ml-upload-trigger {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+  }
+}
+
+body.dark .ml-draft-card .ml-card-title,
+.dark .ml-draft-card .ml-card-title {
+  color: #f1f5f9;
+}
+
+body.dark .ml-draft-card .ml-title-input,
+.dark .ml-draft-card .ml-title-input {
+  background: #132033;
+  border-color: #34465d;
+  color: #f1f5f9;
+}
+
+body.dark .ml-draft-card .ml-title-input:focus,
+.dark .ml-draft-card .ml-title-input:focus {
+  background: #0f172a;
+  border-color: #3b82f6;
+}
+
+body.dark .ml-upload-box.ml-upload-modern,
+.dark .ml-upload-box.ml-upload-modern {
+  background: #132033;
+  border-color: #34465d;
+}
+
+body.dark .ml-upload-box.ml-upload-modern:hover,
+.dark .ml-upload-box.ml-upload-modern:hover {
+  background: #172740;
+  border-color: #3b82f6;
+}
+
+body.dark .ml-upload-ico-box,
+.dark .ml-upload-ico-box {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
+}
+
+body.dark .ml-upload-ico-box .ico,
+.dark .ml-upload-ico-box .ico {
+  stroke: #60a5fa;
+}
+
+body.dark .ml-upload-modern .ml-upload-copy strong,
+.dark .ml-upload-modern .ml-upload-copy strong {
+  color: #f1f5f9;
+}
+
+body.dark .ml-upload-modern .ml-upload-copy span,
+.dark .ml-upload-modern .ml-upload-copy span {
+  color: #94a3b8;
+}
+
+body.dark .ml-format-chip,
+.dark .ml-format-chip {
+  background: #1e293b;
+  border-color: #34465d;
+  color: #cbd5e1;
+}
+
+body.dark .ml-upload-trigger,
+.dark .ml-upload-trigger {
+  background: #1e293b;
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
+body.dark .ml-upload-trigger:hover,
+.dark .ml-upload-trigger:hover {
+  background: #186DD8;
+  border-color: #186DD8;
+  color: #ffffff;
+}
+
+body.dark .ml-uploaded-chip.ml-uploaded-modern,
+.dark .ml-uploaded-chip.ml-uploaded-modern {
+  background: #132033;
+  border-color: #34465d;
+}
+
 
 

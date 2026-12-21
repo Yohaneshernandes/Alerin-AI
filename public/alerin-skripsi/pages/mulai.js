@@ -276,29 +276,39 @@ function konteksView() {
 
               <div class="ml-field-group">
                 <div class="ml-title-row">
-                  <span class="ml-sub-label">Draf skripsi</span>
+                  <span class="ml-card-title">Draf skripsi</span>
                   <span class="ml-opt-pill">Opsional</span>
                 </div>
-                <div class="ml-upload-box upload-zone">
-                  <div class="ml-upload-copy">
-                    <strong>Unggah PDF atau DOCX</strong>
-                    <span>Agar Alerin memahami isi drafmu.</span>
-                    ${
-                      activeDraft
-                        ? `<div class="ml-uploaded-chip">
-                            ${I('file')}
-                            <span class="ml-uploaded-name">${e(activeDraft.name)}</span>
-                            <span class="ml-uploaded-size">${e(fileSize(activeDraft.size))}</span>
-                            <button type="button" class="ml-chip-remove" data-action="mulai-remove-file:${e(activeDraft.id)}" aria-label="Hapus draf">&times;</button>
-                          </div>`
-                        : ''
-                    }
+                <div class="ml-upload-box upload-zone ml-upload-modern">
+                  <div class="ml-upload-main">
+                    <div class="ml-upload-ico-box" aria-hidden="true">${I('upload')}</div>
+                    <div class="ml-upload-copy">
+                      <strong>Unggah PDF atau DOCX</strong>
+                      <span>Agar Alerin memahami isi drafmu.</span>
+                      <div class="ml-upload-formats" aria-hidden="true">
+                        <span class="ml-format-chip">PDF</span>
+                        <span class="ml-format-chip">DOCX</span>
+                      </div>
+                    </div>
                   </div>
                   <div class="ml-upload-ctrl">
                     <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
-                    <label for="mulai-draft-input" class="ml-btn-secondary">Pilih berkas</label>
+                    <label for="mulai-draft-input" class="ml-upload-trigger">
+                      ${I('upload')}
+                      <span>Pilih berkas</span>
+                    </label>
                   </div>
                 </div>
+                ${
+                  activeDraft
+                    ? `<div class="ml-uploaded-chip ml-uploaded-modern">
+                        <span class="ml-uploaded-ico" aria-hidden="true">${I('file')}</span>
+                        <span class="ml-uploaded-name">${e(activeDraft.name)}</span>
+                        <span class="ml-uploaded-size">${e(fileSize(activeDraft.size))}</span>
+                        <button type="button" class="ml-chip-remove" data-action="mulai-remove-file:${e(activeDraft.id)}" aria-label="Hapus draf">&times;</button>
+                      </div>`
+                    : ''
+                }
               </div>
             </section>
 
