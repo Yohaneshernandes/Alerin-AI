@@ -11607,5 +11607,628 @@ body.dark .ml-uploaded-chip.ml-uploaded-modern,
   border-color: #34465d;
 }
 
+/* ==========================================================================
+   Pop-up Validasi Literatur & Outline Judul (Desktop, Mobile & Dark Mode)
+   ========================================================================== */
+.modal.vl-modal,
+.modal.oj-modal {
+  width: min(760px, calc(100vw - 32px)) !important;
+  max-width: 760px !important;
+  max-height: min(88dvh, 840px) !important;
+  border-radius: 20px !important;
+  border: 1px solid #DCE4EF !important;
+  background: #ffffff !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.modal.vl-modal .modal-head,
+.modal.oj-modal .modal-head {
+  padding: 18px 22px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #EEF2F7 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.modal.vl-modal .modal-head h2,
+.modal.oj-modal .modal-head h2 {
+  margin: 0 !important;
+  min-width: 0;
+}
+
+.oj-modal-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.oj-modal-title-ico {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.oj-modal-title-ico .ico {
+  width: 17px;
+  height: 17px;
+  stroke: #186DD8;
+}
+
+.oj-modal-title-text {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0F172A;
+}
+
+.modal.vl-modal .modal-body,
+.modal.oj-modal .modal-body {
+  padding: 20px 22px !important;
+  overflow-y: auto !important;
+  flex: 1 1 auto !important;
+  background: #FAFBFD !important;
+}
+
+.modal.vl-modal .modal-footer,
+.modal.oj-modal .modal-footer {
+  padding: 14px 22px !important;
+  background: #ffffff !important;
+  border-top: 1px solid #EEF2F7 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  flex-shrink: 0 !important;
+}
+
+.vl-wrap,
+.oj-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vl-context-card,
+.oj-context-card {
+  background: #F3F7FD;
+  border: 1px solid #D7E5F8;
+  border-radius: 14px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.vl-context-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 9px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid #C7DBF6;
+  color: #186DD8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.vl-context-card h3,
+.oj-context-card h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #0F172A;
+}
+
+.oj-context-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.vl-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.vl-list,
+.oj-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-card {
+  background: #ffffff;
+  border: 1px solid #DCE4EF;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.vl-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vl-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 9px;
+  border-radius: 9999px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.vl-card-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #0F172A;
+}
+
+.vl-card-meta {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #64748B;
+}
+
+.vl-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.vl-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #CBD5E1;
+  color: #1E293B;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.vl-copy-btn .ico {
+  width: 13.5px;
+  height: 13.5px;
+  stroke: currentColor;
+}
+
+.vl-copy-btn:hover {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #186DD8;
+}
+
+.vl-card-mobile-act {
+  display: none;
+}
+
+.vl-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #F4F8FF;
+  border: 1px solid #D7E5F8;
+}
+
+.vl-note-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #186DD8;
+}
+
+.vl-note-ico .ico {
+  width: 16px;
+  height: 16px;
+  stroke: #186DD8;
+}
+
+.vl-note p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+/* Outline Judul Chapter Cards */
+.oj-ch-card {
+  background: #ffffff;
+  border: 1px solid #DCE4EF;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.oj-ch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #F8FAFC;
+  border-bottom: 1px solid #EEF2F7;
+}
+
+.oj-ch-head h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0F172A;
+}
+
+.oj-ch-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #E8EEF6;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.oj-sub-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.oj-sub-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 185px) minmax(0, 1fr);
+  gap: 18px;
+  padding: 13px 18px;
+  border-bottom: 1px solid #EEF2F7;
+  align-items: start;
+}
+
+.oj-sub-row:last-child {
+  border-bottom: 0;
+}
+
+.oj-sub-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #0F172A;
+}
+
+.oj-sub-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.oj-foot-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #64748B;
+}
+
+/* Modal Footer Buttons */
+.vl-btn-back,
+.vl-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.vl-btn-back {
+  background: #ffffff;
+  border: 1px solid #CBD5E1;
+  color: #1E293B;
+}
+
+.vl-btn-back:hover {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  color: #0F172A;
+}
+
+.vl-btn-primary {
+  background: #186DD8;
+  border: 1px solid #186DD8;
+  color: #ffffff;
+}
+
+.vl-btn-primary .ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+}
+
+.vl-btn-primary:hover {
+  background: #125AB5;
+  border-color: #125AB5;
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .modal.vl-modal,
+  .modal.oj-modal {
+    width: calc(100vw - 24px) !important;
+    max-height: 88dvh !important;
+    border-radius: 18px !important;
+  }
+
+  .modal.vl-modal .modal-head,
+  .modal.oj-modal .modal-head {
+    padding: 15px 16px !important;
+  }
+
+  .oj-modal-title-ico {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 9px;
+  }
+
+  .oj-modal-title-text {
+    font-size: 15.5px;
+  }
+
+  .modal.vl-modal .modal-body,
+  .modal.oj-modal .modal-body {
+    padding: 15px 16px !important;
+  }
+
+  .vl-context-card,
+  .oj-context-card {
+    padding: 13px 14px;
+    border-radius: 12px;
+  }
+
+  .vl-context-card h3,
+  .oj-context-card h3 {
+    font-size: 14.5px;
+  }
+
+  .vl-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .vl-card-top .vl-copy-btn {
+    display: none;
+  }
+
+  .vl-card-mobile-act {
+    display: block;
+    margin-top: 4px;
+  }
+
+  .vl-card-mobile-act .vl-copy-btn {
+    width: 100%;
+    min-height: 38px;
+    font-size: 12.5px;
+  }
+
+  .oj-ch-head {
+    padding: 11px 14px;
+  }
+
+  .oj-sub-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 11px 14px;
+  }
+
+  .oj-sub-label,
+  .oj-sub-desc {
+    font-size: 12.5px;
+  }
+
+  .modal.vl-modal .modal-footer,
+  .modal.oj-modal .modal-footer {
+    padding: 12px 16px !important;
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .vl-btn-back,
+  .vl-btn-primary {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+  }
+}
+
+/* Dark Mode — Validasi Literatur & Outline Judul */
+body.dark .modal.vl-modal,
+.dark .modal.vl-modal,
+body.dark .modal.oj-modal,
+.dark .modal.oj-modal {
+  background: #182538 !important;
+  border-color: #34465d !important;
+}
+
+body.dark .modal.vl-modal .modal-head,
+.dark .modal.vl-modal .modal-head,
+body.dark .modal.oj-modal .modal-head,
+.dark .modal.oj-modal .modal-head,
+body.dark .modal.vl-modal .modal-footer,
+.dark .modal.vl-modal .modal-footer,
+body.dark .modal.oj-modal .modal-footer,
+.dark .modal.oj-modal .modal-footer {
+  background: #182538 !important;
+  border-color: #273a52 !important;
+}
+
+body.dark .modal.vl-modal .modal-body,
+.dark .modal.vl-modal .modal-body,
+body.dark .modal.oj-modal .modal-body,
+.dark .modal.oj-modal .modal-body {
+  background: #132033 !important;
+}
+
+body.dark .oj-modal-title-ico,
+.dark .oj-modal-title-ico {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
+}
+
+body.dark .oj-modal-title-ico .ico,
+.dark .oj-modal-title-ico .ico {
+  stroke: #60a5fa;
+}
+
+body.dark .oj-modal-title-text,
+.dark .oj-modal-title-text,
+body.dark .vl-context-card h3,
+.dark .vl-context-card h3,
+body.dark .oj-context-card h3,
+.dark .oj-context-card h3,
+body.dark .vl-card-title,
+.dark .vl-card-title,
+body.dark .oj-ch-head h4,
+.dark .oj-ch-head h4,
+body.dark .oj-sub-label,
+.dark .oj-sub-label {
+  color: #f1f5f9;
+}
+
+body.dark .vl-context-card,
+.dark .vl-context-card,
+body.dark .oj-context-card,
+.dark .oj-context-card,
+body.dark .vl-note,
+.dark .vl-note {
+  background: #172740;
+  border-color: #2b4668;
+}
+
+body.dark .vl-context-pill,
+.dark .vl-context-pill,
+body.dark .vl-badge,
+.dark .vl-badge {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+body.dark .vl-card,
+.dark .vl-card,
+body.dark .oj-ch-card,
+.dark .oj-ch-card {
+  background: #182538;
+  border-color: #34465d;
+}
+
+body.dark .oj-ch-head,
+.dark .oj-ch-head {
+  background: #142134;
+  border-bottom-color: #273a52;
+}
+
+body.dark .oj-sub-row,
+.dark .oj-sub-row {
+  border-bottom-color: #273a52;
+}
+
+body.dark .oj-ch-count,
+.dark .oj-ch-count {
+  background: #233854;
+  color: #cbd5e1;
+}
+
+body.dark .vl-lead,
+.dark .vl-lead,
+body.dark .vl-card-desc,
+.dark .vl-card-desc,
+body.dark .oj-context-card p,
+.dark .oj-context-card p,
+body.dark .oj-sub-desc,
+.dark .oj-sub-desc,
+body.dark .vl-note p,
+.dark .vl-note p {
+  color: #cbd5e1;
+}
+
+body.dark .vl-card-meta,
+.dark .vl-card-meta,
+body.dark .oj-foot-note,
+.dark .oj-foot-note {
+  color: #94a3b8;
+}
+
+body.dark .vl-copy-btn,
+.dark .vl-copy-btn,
+body.dark .vl-btn-back,
+.dark .vl-btn-back {
+  background: #1e293b;
+  border-color: #34465d;
+  color: #e2e8f0;
+}
+
+body.dark .vl-copy-btn:hover,
+.dark .vl-copy-btn:hover,
+body.dark .vl-btn-back:hover,
+.dark .vl-btn-back:hover {
+  background: #253651;
+  border-color: #475569;
+  color: #ffffff;
+}
+
 
 

@@ -739,12 +739,51 @@ function candidateModal(index, type) {
     return;
   }
   const text = outlineText(b.outline);
-  modal(
-    'Outline Judul',
-    `<div class="candidate-context">${badge(isActive ? 'Judul dipilih' : 'Pratinjau kandidat', 'blue')}<h3>${e(b.title)}</h3><p>${b.alternative ? 'Penyesuaian kandidat merupakan usulan berdasarkan konteks dokumen fitur; kebutuhan metode dan data perlu ditinjau kembali.' : S.draftSample ? 'Disusun mengikuti fokus, metode, dan sumber penelitian pada dokumen fitur.' : 'Disusun dari ide penelitian yang kamu isi; bagian yang belum diisi ditandai untuk dilengkapi.'}</p></div><div data-output="outline" data-character-count="${text.length}">${outlineHtml(b.outline)}</div><p class="small muted">Arahan isi setiap subbab disusun dari ide penelitian dan perlu dikembangkan bersama pembimbing.</p>`,
-    B('Kembali', 'close-modal'),
-    true,
-  );
+  const outlineCardsHtml = (b.outline || [])
+    .map(
+      ([ch, subs]) => `
+        <section class="oj-ch-card">
+          <div class="oj-ch-head">
+            <h4>${e(ch)}</h4>
+            <span class="oj-ch-count">${subs.length} subbab</span>
+          </div>
+          <div class="oj-sub-list">
+            ${subs
+              .map(
+                ([h, p]) => `
+                  <div class="oj-sub-row">
+                    <div class="oj-sub-label">${e(h)}</div>
+                    <div class="oj-sub-desc">${e(p)}</div>
+                  </div>
+                `,
+              )
+              .join('')}
+          </div>
+        </section>
+      `,
+    )
+    .join('');
+  const titleHtml = `
+    <span class="oj-modal-title-wrap">
+      <span class="oj-modal-title-ico" aria-hidden="true">${I('document')}</span>
+      <span class="oj-modal-title-text">Outline Judul</span>
+    </span>
+  `;
+  const contentHtml = `
+    <div class="oj-wrap">
+      <div class="oj-context-card">
+        <span class="vl-context-pill">${isActive ? 'Judul dipilih' : 'Pratinjau kandidat'}</span>
+        <h3>${e(b.title)}</h3>
+        <p>${b.alternative ? 'Penyesuaian kandidat merupakan usulan berdasarkan konteks dokumen fitur; kebutuhan metode dan data perlu ditinjau kembali.' : S.draftSample ? 'Disusun mengikuti fokus, metode, dan sumber penelitian pada dokumen fitur.' : 'Disusun dari ide penelitian yang kamu isi; bagian yang belum diisi ditandai untuk dilengkapi.'}</p>
+      </div>
+      <div class="oj-chapters" data-output="outline" data-character-count="${text.length}">
+        ${outlineCardsHtml}
+      </div>
+      <p class="oj-foot-note">Arahan isi setiap subbab disusun dari ide penelitian dan perlu dikembangkan bersama pembimbing.</p>
+    </div>
+  `;
+  const footHtml = `<button type="button" class="vl-btn-back" data-action="close-modal">Kembali</button>`;
+  modal(titleHtml, contentHtml, footHtml, 'oj-modal');
 }
 function selectedBundle() {
   const a = S.activeResearch;

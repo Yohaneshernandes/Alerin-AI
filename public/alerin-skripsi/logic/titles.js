@@ -22,22 +22,85 @@ function relevantLiterature(index) {
   const list = isFilm ? ALERIN.literature.slice() : [];
   if ([1, 3].includes(+index)) list.sort((a, c) => (a.kind === 'film' ? -1 : c.kind === 'film' ? 1 : 0));
   const body = list.length
-    ? `<p>Tiga judul artikel yang relevan dengan judul penelitianmu. Salin judulnya untuk dicari di Alerin Jurnal.</p>${list.map((a, i) => `<article class="literature-item"><span class="eyebrow">ARTIKEL ${i + 1}</span><h3>${e(a.title)}</h3><p>${e(a.authors)} · ${e(a.year)} · ${e(a.journal)}</p><p class="small">${e(a.relevance)}</p><div class="actions">${B('Salin Judul Artikel', 'copy-literature:' + a.id, '', 'copy')}</div></article>`).join('')}`
-    : `<p>Belum ada judul artikel terverifikasi untuk konteks ini, sehingga Alerin tidak menampilkan judul yang dibuat-buat. Gunakan kata kunci berikut untuk mencari artikel pendukung di Alerin Jurnal.</p>${literatureKeywords(
-        b,
-      )
-        .map(
-          (k, i) =>
-            `<article class="literature-item"><span class="eyebrow">KATA KUNCI ${i + 1}</span><h3>${e(k)}</h3><div class="actions">${B('Salin Kata Kunci', 'copy-keyword:' + i + ':' + index, '', 'copy')}</div></article>`,
-        )
-        .join('')}`;
-  modal(
-    'Validasi Literatur',
-    `<div class="candidate-context"><span class="eyebrow">JUDUL YANG DITINJAU</span><h3>${e(b.title)}</h3></div>${body}<div class="mt">${note('Artikel rekomendasi belum otomatis menjadi sitasi atau daftar pustaka penelitianmu. Tinjau relevansi dan isinya sebelum digunakan.')}</div>`,
-    B('Kembali', 'close-modal') +
-      `<a class="btn primary" href="https://alerin.id/features/journal" target="_blank" rel="noopener noreferrer">${I('external')}Buka Alerin Jurnal</a>`,
-    true,
-  );
+    ? `<p class="vl-lead">Tiga judul artikel yang relevan dengan judul penelitianmu. Salin judulnya untuk dicari di Alerin Jurnal.</p>
+       <div class="vl-list">
+         ${list
+           .map(
+             (a, i) => `
+               <article class="vl-card">
+                 <div class="vl-card-top">
+                   <span class="vl-badge">Artikel ${i + 1}</span>
+                   <button type="button" class="vl-copy-btn" data-action="copy-literature:${e(a.id)}">
+                     ${I('copy')}
+                     <span>Salin Judul Artikel</span>
+                   </button>
+                 </div>
+                 <h3 class="vl-card-title">${e(a.title)}</h3>
+                 <div class="vl-card-meta">${e(a.authors)} &middot; ${e(a.year)} &middot; ${e(a.journal)}</div>
+                 <p class="vl-card-desc">${e(a.relevance)}</p>
+                 <div class="vl-card-mobile-act">
+                   <button type="button" class="vl-copy-btn" data-action="copy-literature:${e(a.id)}">
+                     ${I('copy')}
+                     <span>Salin Judul Artikel</span>
+                   </button>
+                 </div>
+               </article>
+             `,
+           )
+           .join('')}
+       </div>`
+    : `<p class="vl-lead">Belum ada judul artikel terverifikasi untuk konteks ini, sehingga Alerin tidak menampilkan judul yang dibuat-buat. Gunakan kata kunci berikut untuk mencari artikel pendukung di Alerin Jurnal.</p>
+       <div class="vl-list">
+         ${literatureKeywords(b)
+           .map(
+             (k, i) => `
+               <article class="vl-card">
+                 <div class="vl-card-top">
+                   <span class="vl-badge">Kata Kunci ${i + 1}</span>
+                   <button type="button" class="vl-copy-btn" data-action="copy-keyword:${i}:${index}">
+                     ${I('copy')}
+                     <span>Salin Kata Kunci</span>
+                   </button>
+                 </div>
+                 <h3 class="vl-card-title">${e(k)}</h3>
+                 <div class="vl-card-mobile-act">
+                   <button type="button" class="vl-copy-btn" data-action="copy-keyword:${i}:${index}">
+                     ${I('copy')}
+                     <span>Salin Kata Kunci</span>
+                   </button>
+                 </div>
+               </article>
+             `,
+           )
+           .join('')}
+       </div>`;
+  const titleHtml = `
+    <span class="oj-modal-title-wrap">
+      <span class="oj-modal-title-ico" aria-hidden="true">${I('book')}</span>
+      <span class="oj-modal-title-text">Validasi Literatur</span>
+    </span>
+  `;
+  const contentHtml = `
+    <div class="vl-wrap">
+      <div class="vl-context-card">
+        <span class="vl-context-pill">Judul yang ditinjau</span>
+        <h3>${e(b.title)}</h3>
+      </div>
+      ${body}
+      <div class="vl-note">
+        <span class="vl-note-ico" aria-hidden="true">${I('info')}</span>
+        <p>Artikel rekomendasi belum otomatis menjadi sitasi atau daftar pustaka penelitianmu. Tinjau relevansi dan isinya sebelum digunakan.</p>
+      </div>
+    </div>
+  `;
+  const footHtml = `
+    <button type="button" class="vl-btn-back" data-action="close-modal">Kembali</button>
+    <a class="vl-btn-primary" href="https://alerin.id/features/journal" target="_blank" rel="noopener noreferrer">
+      ${I('external')}
+      <span>Buka Alerin Jurnal</span>
+    </a>
+  `;
+  modal(titleHtml, contentHtml, footHtml, 'vl-modal');
 }
 const LOWER_WORDS = new Set([
   'dan',
