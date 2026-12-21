@@ -517,12 +517,8 @@ function konteksView() {
 }
 function bantuanBannerHtml(action, descHtml) {
   return `
-    <div class="idea-hint-banner" role="note" aria-label="Petunjuk Tombol Bantuan Alerin">
+    <div class="idea-hint-banner" role="note" aria-label="Bantuan Alerin">
       <div class="idea-hint-body">
-        <div class="idea-hint-top">
-          <span class="idea-hint-ico" aria-hidden="true">${I('info')}</span>
-          <strong class="idea-hint-title">Petunjuk Tombol "Bantuan Alerin"</strong>
-        </div>
         <p class="idea-hint-desc">${descHtml}</p>
       </div>
       <div class="idea-hint-action">
@@ -587,7 +583,7 @@ function ideaPageView() {
 
         ${bantuanBannerHtml(
           'idea-bantuan-alerin',
-          'Masih bingung cara mengisi kolom topik, fenomena, atau objek penelitian? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, <br class="idea-hint-break" />lalu sesuaikan kembali dengan ide skripsimu sendiri.',
+          'Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun rancangan topik dan opsi judul penelitianmu.',
         )}
 
         <div class="idea-topics-wrap">
@@ -851,7 +847,7 @@ function workspaceView() {
 
       ${bantuanBannerHtml(
         'bab-bantuan-alerin',
-        `Masih bingung cara mengisi kolom <strong>${e(p.name)}</strong>? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, <br class="idea-hint-break" />lalu sesuaikan kembali dengan penelitianmu sendiri.`,
+        `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(p.name)}</strong> berdasarkan judul penelitianmu.`,
       )}
 
       <div class="idea-fields-group">
