@@ -4933,11 +4933,22 @@ body.dark .cfg-m-summary {
   border-color: #273a52;
 }
 
-.ml-editor-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.ml-editor-card-head,
+.bab-editor-card .idea-card-header.ml-editor-card-head {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
   gap: 12px;
+  text-align: left !important;
+  width: 100%;
+}
+
+.ml-editor-card-head .idea-card-title,
+.bab-editor-card .idea-card-header.ml-editor-card-head .idea-card-title {
+  text-align: left !important;
+  margin: 0 !important;
+  margin-right: auto !important;
 }
 
 .ml-skip-restore-btn {

@@ -130,7 +130,11 @@ function isChapterPopulatedInAlerin(chNum) {
   );
 }
 function getSkipDraftFile(chNum) {
-  const files = (S.files || []).filter(f => f.context === `skip-draft-${chNum}`);
+  const files = (S.files || []).filter(
+    f =>
+      f.context === `skip-draft-${chNum}` ||
+      (f.context === 'skip-draft-group' && Array.isArray(f.chapters) && f.chapters.includes(chNum)),
+  );
   return files.length ? files[files.length - 1] : null;
 }
 function formatBabListRoman(chNums) {
@@ -196,17 +200,27 @@ function skipGuidanceCardHtml(curChapter) {
   const curRoman = CHAPTERS[curChapter - 1]?.[0] || String(curChapter);
 
   if (!info.unfulfilled.length) {
-    const label = formatBabListRoman(info.uploaded);
-    const chipsHtml = info.uploaded
-      .map(ch => {
-        const f = getSkipDraftFile(ch);
-        const rom = CHAPTERS[ch - 1]?.[0] || String(ch);
-        if (!f) return '';
+    const label = formatBabListCompact(info.uploaded);
+    const seenIds = new Set();
+    const uniqueFiles = [];
+    for (const ch of info.uploaded) {
+      const f = getSkipDraftFile(ch);
+      if (f && !seenIds.has(f.id)) {
+        seenIds.add(f.id);
+        uniqueFiles.push({ ch, f });
+      }
+    }
+    const chipsHtml = uniqueFiles
+      .map(({ ch, f }) => {
+        const chLabel =
+          f.context === 'skip-draft-group' && Array.isArray(f.chapters)
+            ? formatBabListCompact(f.chapters)
+            : `Bab ${CHAPTERS[ch - 1]?.[0] || ch}`;
         return `
           <span class="ml-skip-file-chip">
             ${I('file')}
-            <span class="ml-skip-file-name">Bab ${e(rom)}: ${e(f.name)}</span>
-            <button type="button" class="ml-skip-file-del" data-action="skip-draft-remove:${ch}" aria-label="Hapus draf Bab ${e(rom)}">${I('close')}</button>
+            <span class="ml-skip-file-name">${e(chLabel)}: ${e(f.name)}</span>
+            <button type="button" class="ml-skip-file-del" data-action="skip-draft-remove:${e(f.id)}" aria-label="Hapus draf ${e(chLabel)}">${I('close')}</button>
           </span>
         `;
       })
@@ -228,37 +242,7 @@ function skipGuidanceCardHtml(curChapter) {
 
   const titleLabel = formatBabListCompact(info.unfulfilled);
   const bodyText = skipGuidanceBodyText(info.unfulfilled, curChapter);
-  const uploadedChips = info.uploaded
-    .map(ch => {
-      const f = getSkipDraftFile(ch);
-      const rom = CHAPTERS[ch - 1]?.[0] || String(ch);
-      if (!f) return '';
-      return `
-        <span class="ml-skip-file-chip is-done">
-          ${I('check')}
-          <span class="ml-skip-file-name">Bab ${e(rom)}: ${e(f.name)}</span>
-          <button type="button" class="ml-skip-file-del" data-action="skip-draft-remove:${ch}" aria-label="Hapus draf Bab ${e(rom)}">${I('close')}</button>
-        </span>
-      `;
-    })
-    .join('');
-
-  const uploadButtons = info.unfulfilled
-    .map(ch => {
-      const rom = CHAPTERS[ch - 1]?.[0] || String(ch);
-      return `
-        <label class="ml-skip-upload-btn" for="ml-skip-upload-${ch}">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <span>Unggah Draf Bab ${e(rom)} (Opsional)</span>
-          <input id="ml-skip-upload-${ch}" class="native-input" type="file" data-skip-draft-ch="${ch}" accept=".pdf,.docx">
-        </label>
-      `;
-    })
-    .join('');
+  const uploadChaptersArg = info.unfulfilled.join(',');
 
   return `
     <div class="ml-skip-card" role="region" aria-label="Catatan Konteks ${e(titleLabel)}">
@@ -266,7 +250,6 @@ function skipGuidanceCardHtml(curChapter) {
         <div class="ml-skip-head-left">
           <span class="ml-skip-ico" aria-hidden="true">${I('info')}</span>
           <span class="ml-skip-title">Catatan Konteks ${e(titleLabel)}</span>
-          <span class="ml-skip-badge">Saran Konteks</span>
         </div>
         <button type="button" class="ml-skip-close" data-action="skip-guidance-dismiss:${curChapter}" aria-label="Tutup catatan konteks" title="Tutup">
           ${I('close')}
@@ -274,14 +257,28 @@ function skipGuidanceCardHtml(curChapter) {
       </div>
       <div class="ml-skip-body">
         <p class="ml-skip-desc">${e(bodyText)}</p>
-        ${uploadedChips ? `<div class="ml-skip-strip-chips">${uploadedChips}</div>` : ''}
-        <div class="ml-skip-actions">${uploadButtons}</div>
+        <div class="ml-skip-actions">
+          <label class="ml-skip-upload-btn" for="ml-skip-upload-${curChapter}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Unggah Draf ${e(titleLabel)} (Opsional)</span>
+            <input id="ml-skip-upload-${curChapter}" class="native-input" type="file" data-skip-draft-ch="${e(uploadChaptersArg)}" accept=".pdf,.docx">
+          </label>
+        </div>
       </div>
     </div>
   `;
 }
-async function handleSkipDraftUpload(chNum, file) {
+async function handleSkipDraftUpload(chSpec, file) {
   if (!file) return;
+  const chNums = String(chSpec || '')
+    .split(',')
+    .map(n => +n)
+    .filter(n => n >= 1 && n <= CHAPTERS.length);
+  if (!chNums.length) return;
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   const maxMb = typeof limit === 'function' ? limit().mb : 30;
   if (!['pdf', 'docx'].includes(ext) || !file.size) {
@@ -312,9 +309,18 @@ async function handleSkipDraftUpload(chNum, file) {
       toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
       return;
     }
-    const ctxKey = `skip-draft-${chNum}`;
-    const oldFiles = (S.files || []).filter(f => f.context === ctxKey);
-    S.files = (S.files || []).filter(f => f.context !== ctxKey);
+    const isSingle = chNums.length === 1;
+    const ctxKey = isSingle ? `skip-draft-${chNums[0]}` : 'skip-draft-group';
+    const oldFiles = (S.files || []).filter(
+      f =>
+        f.context === 'skip-draft-group' ||
+        chNums.some(n => f.context === `skip-draft-${n}`),
+    );
+    S.files = (S.files || []).filter(
+      f =>
+        f.context !== 'skip-draft-group' &&
+        !chNums.some(n => f.context === `skip-draft-${n}`),
+    );
     for (const old of oldFiles) {
       try {
         fileStore('delete', old.id).catch(() => {});
@@ -323,6 +329,7 @@ async function handleSkipDraftUpload(chNum, file) {
     const meta = {
       id: uid(),
       context: ctxKey,
+      ...(isSingle ? {} : { chapters: chNums }),
       name: file.name,
       size: file.size,
       type: file.type,
@@ -330,11 +337,11 @@ async function handleSkipDraftUpload(chNum, file) {
     };
     await fileStore('put', meta.id, file);
     S.files.push(meta);
-    const rom = CHAPTERS[chNum - 1]?.[0] || String(chNum);
-    record('Draf konteks diunggah', `Bab ${rom} · ${file.name}`);
+    const label = formatBabListCompact(chNums);
+    record('Draf konteks diunggah', `${label} · ${file.name}`);
     persist();
     render();
-    toast(`Draf Bab ${rom} tersimpan sebagai konteks.`);
+    toast(`Draf ${label} tersimpan sebagai konteks.`);
   } catch {
     toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
   }
@@ -1252,11 +1259,11 @@ document.addEventListener('input', ev => {
 });
 
 document.addEventListener('change', async ev => {
-  const ch = ev.target?.dataset?.skipDraftCh;
-  if (!ch || !ev.target.files?.length) return;
+  const chSpec = ev.target?.dataset?.skipDraftCh;
+  if (!chSpec || !ev.target.files?.length) return;
   const file = ev.target.files[0];
   ev.target.value = '';
-  await handleSkipDraftUpload(+ch, file);
+  await handleSkipDraftUpload(chSpec, file);
 });
 
 Object.assign(ACTIONS, {
@@ -1274,10 +1281,12 @@ Object.assign(ACTIONS, {
     persist();
     render();
   },
-  'skip-draft-remove': ch => {
-    const ctxKey = `skip-draft-${ch}`;
-    const removed = (S.files || []).filter(f => f.context === ctxKey);
-    S.files = (S.files || []).filter(f => f.context !== ctxKey);
+  'skip-draft-remove': idOrCh => {
+    const removed = (S.files || []).filter(
+      f => f.id === idOrCh || f.context === `skip-draft-${idOrCh}`,
+    );
+    const removedIds = new Set(removed.map(x => x.id));
+    S.files = (S.files || []).filter(f => !removedIds.has(f.id));
     for (const old of removed) {
       try {
         fileStore('delete', old.id).catch(() => {});
@@ -1285,7 +1294,7 @@ Object.assign(ACTIONS, {
     }
     persist();
     render();
-    toast(`Draf Bab ${CHAPTERS[+ch - 1]?.[0] || ch} dihapus.`);
+    toast('Draf konteks dihapus.');
   },
   'mulai-pick-mode': arg => {
     mulaiMode = arg === 'belum' ? 'belum' : 'sudah';
