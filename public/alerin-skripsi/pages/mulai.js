@@ -279,26 +279,16 @@ function konteksView() {
                   <span class="ml-card-title">Draf skripsi</span>
                   <span class="ml-opt-pill">Opsional</span>
                 </div>
-                <div class="ml-upload-box upload-zone ml-upload-modern">
-                  <div class="ml-upload-main">
-                    <div class="ml-upload-ico-box" aria-hidden="true">${I('upload')}</div>
-                    <div class="ml-upload-copy">
-                      <strong>Unggah PDF atau DOCX</strong>
-                      <span>Agar Alerin memahami isi drafmu.</span>
-                      <div class="ml-upload-formats" aria-hidden="true">
-                        <span class="ml-format-chip">PDF</span>
-                        <span class="ml-format-chip">DOCX</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="ml-upload-ctrl">
-                    <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
-                    <label for="mulai-draft-input" class="ml-upload-trigger">
-                      ${I('upload')}
-                      <span>Pilih berkas</span>
-                    </label>
-                  </div>
-                </div>
+                <label class="ml-upload-box upload-zone ml-upload-modern ml-upload-centered" for="mulai-draft-input">
+                  <svg class="ml-upload-cloud-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+                    <path d="M12 12v9"/>
+                    <path d="m16 16-4-4-4 4"/>
+                  </svg>
+                  <span class="ml-upload-centered-title">Unggah PDF atau DOCX di sini</span>
+                  <span class="ml-upload-centered-sub">Agar Alerin memahami isi drafmu &middot; PDF, DOCX</span>
+                  <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
+                </label>
                 ${
                   activeDraft
                     ? `<div class="ml-uploaded-chip ml-uploaded-modern">
