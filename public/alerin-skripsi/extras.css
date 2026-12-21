@@ -11258,9 +11258,13 @@ body.dark .idea-hint-desc strong,
   color: #f1f5f9;
 }
 
-/* Mulai Skripsi (Bab 1-5) — Stepper Margin, Editor Form, Input, & Footer */
+/* Mulai Skripsi (Bab 1-5) — Stepper Margin, Mobile Substep Pop-up Select, Editor Form, Input, & Footer */
 .bab-stepper-card {
   margin-bottom: 16px;
+}
+
+.bab-substeps-select-mobile {
+  display: none;
 }
 
 .bab-editor-card {
@@ -11488,6 +11492,49 @@ body.dark .idea-hint-desc strong,
     margin-bottom: 12px !important;
   }
 
+  .bab-substeps-wrap {
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .bab-substeps-list {
+    display: none !important;
+  }
+
+  .bab-substeps-select-mobile {
+    display: block;
+    position: relative;
+    width: 100%;
+  }
+
+  .bab-substep-select {
+    width: 100%;
+    height: 44px;
+    padding: 0 38px 0 13px;
+    background: #F8FAFC;
+    border: 1px solid #DCE4EF;
+    outline: none;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #0F172A;
+    box-shadow: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  .bab-substep-select:focus {
+    background: #FFFFFF;
+    border-color: #186DD8;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.10);
+  }
+
+  .bab-substeps-select-mobile .bab-select-arrow {
+    right: 13px;
+    color: #64748B;
+  }
+
   .bab-editor-card {
     padding: 18px 16px !important;
     border-radius: 16px !important;
@@ -11626,6 +11673,20 @@ body.dark .idea-hint-desc strong,
     white-space: normal;
     text-align: center;
   }
+}
+
+body.dark .bab-substep-select,
+.dark .bab-substep-select {
+  background: #132033 !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .bab-substep-select:focus,
+.dark .bab-substep-select:focus {
+  background: #0f172a !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
 }
 
 body.dark .bab-editor-card,

@@ -613,7 +613,7 @@ function workspaceView() {
       </div>
 
       <div class="bab-substeps-wrap">
-        <div class="bab-substeps-title">Tahap Bab ${p.chapter}</div>
+        <label for="bab-substep-select" class="bab-substeps-title">Tahap Bab ${p.chapter}</label>
         <div class="bab-substeps-list">
           ${curChapterParts.map(cp => {
             const isPartActive = cp[0] === id;
@@ -623,6 +623,19 @@ function workspaceView() {
               </button>
             `;
           }).join('')}
+        </div>
+        <div class="bab-substeps-select-mobile bab-select-wrap">
+          <select id="bab-substep-select" class="bab-select bab-substep-select" data-part-select="1" aria-label="Tahap Bab ${p.chapter}">
+            ${curChapterParts.map(cp => {
+              const isPartActive = cp[0] === id;
+              return `<option value="${cp[0]}" ${isPartActive ? 'selected' : ''}>${e(cp[1])}</option>`;
+            }).join('')}
+          </select>
+          <div class="bab-select-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
         </div>
       </div>
     </div>

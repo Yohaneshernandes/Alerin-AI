@@ -23548,7 +23548,7 @@ function QuizlabTab({ onTab }: { onTab: (t: NavTab) => void }) {
 // ─── Register / Onboarding Modal (Pintarly-inspired full-screen) ─────────────
 type FinishDest = { prompt?: string; tab?: NavTab; featureKey?: FeatureKey | string };
 
-const PintarlyMascotBubble = React.memo(function PintarlyMascotBubble({ pre, bold, sub }: { pre?: string; bold: string; sub?: string }) {
+const PintarlyMascotBubble = React.memo(function PintarlyMascotBubble({ pre, bold, sub }: { pre?: string; bold: React.ReactNode; sub?: string }) {
   return (
     <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8 w-full" style={{ animation: "bubbleEnter 0.45s cubic-bezier(0.34,1.56,0.64,1) both" }}>
       <div className="relative shrink-0" style={{ animation: "mascotBob 3s ease-in-out infinite" }}>
@@ -23631,11 +23631,13 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
   const [uniOpen, setUniOpen] = useState(false);
   const [bantuPilihan, setBantuPilihan] = useState("");
   const [faseLainnya, setFaseLainnya] = useState("");
+  const [tujuanLainnya, setTujuanLainnya] = useState("");
+  const [fiturLainnya, setFiturLainnya] = useState<string[]>([]);
   const [featureLoading, setFeatureLoading] = useState(false);
   const [featureLoadingDone, setFeatureLoadingDone] = useState(false);
   const [featureLoadingStatus, setFeatureLoadingStatus] = useState(0);
   const [selectedFitur, setSelectedFitur] = useState("");
-  const TOTAL = bantuPilihan === "tugas" ? 11 : 10;
+  const TOTAL = bantuPilihan === "tugas" ? 11 : bantuPilihan === "lainnya" ? 9 : 10;
   const loadingTimers = useRef<number[]>([]);
   const featureTimers = useRef<number[]>([]);
 
@@ -23719,8 +23721,21 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
   };
   // Step map: 0=welcome 1=akun 2=jenjang 3=jurusan 4=semester 5=kampus 6=bantu 7=fase | tugas: 8=dibingungkan 9=target 10=kendala 11=fitur | others: 8=target 9=kendala 10=fitur
   const AUTO_STEPS = [2, 5, 6, 8];
+  const isAutoStep = AUTO_STEPS.includes(step) && !(step === 8 && bantuPilihan === "lainnya");
+  const LAINNYA_FITUR_KEYS: Record<string, string> = {
+    "Alerin Chat": "chat",
+    "Alerin Jurnal": "jurnal",
+    "Alerin Skripsi": "skripsi",
+    "Alerin Tesis": "tesis",
+    "Alerin Disertasi": "disertasi",
+    "Alerin Mata Kuliah": "matakuliah",
+    "Alerin Tugas Kuliah": "tugas",
+    "Alerin Parafrase": "parafrase",
+    "Alerin Cek Naskah": "cek_naskah",
+  };
   const goNext = () => {
-    if (step === 9 && bantuPilihan !== "tugas") handleFinish();
+    if (step === 8 && bantuPilihan === "lainnya") handleFinish();
+    else if (step === 9 && bantuPilihan !== "tugas" && bantuPilihan !== "lainnya") handleFinish();
     else if (step === 10 && bantuPilihan === "tugas") handleFinish();
     else transition(step + 1);
   };
@@ -23737,8 +23752,18 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
   const handleFinish = () => {
     loadingTimers.current.forEach(id => { clearTimeout(id); clearInterval(id); });
     loadingTimers.current = [];
-    const jl = jenjang === "S1" ? "Skripsi S1" : jenjang === "S2" ? "Tesis S2" : jenjang === "S3" ? "Disertasi S3" : jenjang;
-    const prompt = `Halo Alerin! Saya ${namaPanggilan || "kamu"}, mahasiswa ${prodi || "berbagai jurusan"} di ${universitas || "kampus"}, ${semester || ""}. Saya mengerjakan ${jl} dengan fase: ${fase || "belum ditentukan"}. Target selesai: ${target || "belum ditentukan"}. Tolong bantu saya mulai dan beri arahan yang relevan!`;
+    const jl = bantuPilihan === "lainnya"
+      ? (tujuanLainnya.trim() || "kebutuhan akademik lainnya")
+      : jenjang === "S1"
+      ? "Skripsi S1"
+      : jenjang === "S2"
+      ? "Tesis S2"
+      : jenjang === "S3"
+      ? "Disertasi S3"
+      : jenjang;
+    const semesterText = semester === "Sudah Lulus" ? "sudah lulus" : (semester || "");
+    const faseText = bantuPilihan === "lainnya" ? (tujuanLainnya.trim() || "belum ditentukan") : (fase === "Lainnya" ? faseLainnya.trim() || "Lainnya" : fase || "belum ditentukan");
+    const prompt = `Halo Alerin! Saya ${namaPanggilan || "kamu"}, mahasiswa ${prodi || "berbagai jurusan"} di ${universitas || "kampus"}${semesterText ? `, ${semesterText}` : ""}. Saya mengerjakan ${jl} dengan fase: ${faseText}. Target selesai: ${target || "belum ditentukan"}. Tolong bantu saya mulai dan beri arahan yang relevan!`;
     setLoadingPrompt(prompt);
     setLoading(true);
     let idx = 0;
@@ -23763,6 +23788,8 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
       ? "Mata Kuliah"
       : bantuPilihan === "tugas"
       ? "Tugas Kuliah"
+      : bantuPilihan === "lainnya"
+      ? "Lainnya"
       : jenjang === "S2"
       ? "Tesis"
       : jenjang === "S3"
@@ -23775,7 +23802,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
       prodi,
       semester,
       bantuan: bantuanLabel,
-      fase: fase === "Lainnya" ? faseLainnya : fase,
+      fase: bantuPilihan === "lainnya" ? tujuanLainnya.trim() : (fase === "Lainnya" ? faseLainnya : fase),
     }));
     featureTimers.current.forEach(id => { clearTimeout(id); clearInterval(id); });
     featureTimers.current = [];
@@ -23798,10 +23825,15 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
       setFeatureLoading(false);
       setFeatureLoadingDone(false);
       const FITUR_DEST: Record<string, FinishDest> = {
-        matakuliah:{ tab: "fitur", featureKey: "matakuliah" },
-        jurnal:    { tab: "fitur", featureKey: "jurnal" },
-        parafrase: { tab: "fitur", featureKey: "parafrase" },
-        skripsi:   { tab: "fitur", featureKey: "skripsi" },
+        chat:       { prompt: loadingPrompt },
+        matakuliah: { tab: "fitur", featureKey: "matakuliah" },
+        tugas:      { tab: "fitur", featureKey: "matakuliah" },
+        jurnal:     { tab: "fitur", featureKey: "jurnal" },
+        parafrase:  { tab: "fitur", featureKey: "parafrase" },
+        cek_naskah: { tab: "fitur", featureKey: "plagiasi" },
+        skripsi:    { tab: "fitur", featureKey: "skripsi" },
+        tesis:      { tab: "fitur", featureKey: "skripsi" },
+        disertasi:  { tab: "fitur", featureKey: "skripsi" },
       };
       onFinish(FITUR_DEST[selectedFitur] ?? { prompt: loadingPrompt });
     }, 900);
@@ -23855,9 +23887,21 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
     !!prodi.trim(),          // 4: jurusan
     !!semester,              // 5: semester
     !!bantuPilihan,          // 6: bantu
-    fase === "Lainnya" ? !!faseLainnya.trim() : !!fase, // 7: fase
-    bantuPilihan === "tugas" ? true : !!target,                     // 8: dibingungkan(tugas) or target
-    bantuPilihan === "tugas" ? !!target : kendala.length > 0,      // 9: target(tugas) or kendala
+    bantuPilihan === "lainnya"
+      ? tujuanLainnya.trim().length >= 5
+      : fase === "Lainnya"
+      ? !!faseLainnya.trim()
+      : !!fase, // 7: fase / tujuanLainnya
+    bantuPilihan === "tugas"
+      ? true
+      : bantuPilihan === "lainnya"
+      ? (fiturLainnya.length >= 1 && fiturLainnya.length <= 2)
+      : !!target, // 8: dibingungkan(tugas) | fiturLainnya(lainnya) | target
+    bantuPilihan === "tugas"
+      ? !!target
+      : bantuPilihan === "lainnya"
+      ? !!selectedFitur
+      : kendala.length > 0, // 9: target(tugas) | fitur(lainnya) | kendala
     bantuPilihan === "tugas" ? kendala.length > 0 : !!selectedFitur, // 10: kendala(tugas) or fitur
     !!selectedFitur,         // 11: fitur (tugas only)
   ][step];
@@ -24365,7 +24409,17 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
         {/* CTA button */}
         <div style={{ opacity: loadingDone ? 1 : 0, transform: loadingDone ? "translateY(0)" : "translateY(12px)", transition: "opacity 0.5s ease, transform 0.5s ease", pointerEvents: loadingDone ? "auto" : "none" }}>
           <button
-            onClick={() => { setLoading(false); setLoadingDone(false); setSelectedFitur(""); transition(TOTAL); }}
+            onClick={() => {
+              setLoading(false);
+              setLoadingDone(false);
+              if (bantuPilihan === "lainnya") {
+                const firstKey = LAINNYA_FITUR_KEYS[fiturLainnya[0]] || "";
+                setSelectedFitur(fiturLainnya.length === 1 ? firstKey : "");
+              } else {
+                setSelectedFitur("");
+              }
+              transition(TOTAL);
+            }}
             className="px-10 py-4 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
             style={{ background: "#2563eb", boxShadow: "0 6px 24px rgba(37,99,235,0.3)" }}>
             Lihat Rekomendasi Fitur
@@ -24872,7 +24926,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
 
           {/* Step 5: Semester */}
           {step === 5 && (() => {
-            const semNums: string[] = ["Semester 1","Semester 2","Semester 3","Semester 4","Semester 5","Semester 6","Semester 7","Semester 8","Semester 8+"];
+            const semNums: string[] = ["Semester 1","Semester 2","Semester 3","Semester 4","Semester 5","Semester 6","Semester 7","Semester 8","Semester 8+","Sudah Lulus"];
             return (
               <>
                 <PintarlyMascotBubble
@@ -24887,7 +24941,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                     const on = semester === key;
                     return (
                       <button key={key} onClick={() => pickAndAdvance(setSemester, key)}
-                        className="relative flex items-center justify-center rounded-[12px] sm:rounded-[16px] transition-all active:scale-[0.95] reg-grid-card h-[56px] sm:h-[72px]"
+                        className={`${key === "Sudah Lulus" ? "col-span-3 " : ""}relative flex items-center justify-center rounded-[12px] sm:rounded-[16px] transition-all active:scale-[0.95] reg-grid-card h-[56px] sm:h-[72px]`}
                         style={{
                           background: on ? "#eff6ff" : "#ffffff",
                           border: on ? "2px solid #2563eb" : "1.5px solid #e2e8f0",
@@ -25084,6 +25138,15 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                 desc: "Judul, Bab 1-5, olah data, revisi, sidang",
                 tags: ["Review Metodologi Riset", "Olah Data (SPSS/Python)", "Simulasi Tanya Jawab Sidang"],
               },
+              {
+                id: "lainnya",
+                icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>,
+                label: "Lainnya",
+                badge: undefined,
+                badgeColor: undefined,
+                desc: "Topik atau kebutuhan akademik lainnya",
+                tags: ["Riset & Karya Tulis", "Analisis Materi", "Konsultasi Akademik"],
+              },
             ];
             return (
               <>
@@ -25182,6 +25245,44 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
             </>
           )}
 
+          {step === 7 && bantuPilihan === "lainnya" && (
+            <>
+              <PintarlyMascotBubble
+                pre=""
+                bold={
+                  <>
+                    Apa yang ingin kamu capai
+                    <br />
+                    bersama Alerin?
+                  </>
+                }
+                sub="Tuliskan tujuan atau kebutuhanmu saat ini."
+              />
+              <div
+                className="bg-white rounded-[20px] w-full p-4 sm:p-5"
+                style={{ border: "1.5px solid #e2e8f0", boxShadow: "0 2px 10px rgba(15,23,42,0.04)" }}
+              >
+                <textarea
+                  value={tujuanLainnya}
+                  onChange={e => setTujuanLainnya(e.target.value.slice(0, 100))}
+                  maxLength={100}
+                  rows={4}
+                  placeholder="Mendapatkan artikel yang sesuai"
+                  className="w-full px-3.5 py-3 rounded-[12px] text-[14px] leading-[1.55] text-[#0f172a] bg-[#f8fafc] border border-[#dce4ef] outline-none resize-none transition-all placeholder:text-[#94a3b8] focus:bg-white focus:border-[#2563eb] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.10)]"
+                  autoFocus
+                />
+                <div className="mt-2 flex items-center justify-end px-0.5">
+                  <span
+                    className="text-[12px] font-medium tabular-nums"
+                    style={{ color: tujuanLainnya.length >= 100 ? "#dc2626" : "#64748b" }}
+                  >
+                    {tujuanLainnya.length}/100
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+
           {step === 7 && bantuPilihan === "skripsi" && (() => {
             const SKRIPSI_OPTS_S1 = [
               { id: "Belum mulai", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>, desc: "Memahami alur dan persiapan skripsi" },
@@ -25257,7 +25358,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
           {/* Step 8: Dibingungkan (tugas) | Target (matakuliah/skripsi) — combined with step 8 Target block below */}
 
           {/* Step 9: Target (tugas) | Kendala chips (matakuliah/skripsi) */}
-           {step === 9 && (() => {
+           {step === 9 && bantuPilihan !== "lainnya" && (() => {
             // Tugas kuliah at step 9: show Target (Kapan deadline?)
             if (bantuPilihan === "tugas") {
               const tugasTargetOpts = [
@@ -25323,6 +25424,12 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                 { label: "Kurang yakin dengan draft final Disertasi", fitur: "Skripsi/Tesis/Disertasi", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> },
                 { label: "Target penyelesaian terasa berat", fitur: "Skripsi/Tesis/Disertasi", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> },
               ],
+              lainnya: [
+                { label: "Bingung menentukan langkah awal", fitur: "Mata Kuliah", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> },
+                { label: "Sulit menemukan referensi yang relevan", fitur: "Cari Jurnal", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> },
+                { label: "Kesulitan menyusun atau merapikan tulisan", fitur: "Parafrase", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> },
+                { label: "Butuh penjelasan materi yang lebih sederhana", fitur: "Mata Kuliah", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> },
+              ],
             };
             const opts = bantuPilihan === "skripsi" && jenjang === "S3"
               ? OPTS_BY_BANTU.disertasi
@@ -25375,8 +25482,140 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
             );
           })()}
 
-          {/* Step 8: Dibingungkan 2x2 (tugas) | Target (matakuliah/skripsi) */}
+          {/* Step 8: Dibingungkan 2x2 (tugas) | Pemilihan Fitur Alerin (lainnya) | Target (matakuliah/skripsi) */}
           {step === 8 && (() => {
+            if (bantuPilihan === "lainnya") {
+              const MAX_FITUR = 2;
+              const getFiturIcon = (id: string, size = 19) => {
+                if (id === "Alerin Chat") return <img src="/assets/fitur-design/17983.svg" alt="" style={{ width: size, height: size, objectFit: "contain" }} />;
+                if (id === "Alerin Jurnal") {
+                  return <img src="/assets/fitur-design/0a094.svg" alt="" style={{ width: size * 1.9, height: size * 1.9, objectFit: "contain", maxWidth: "none" }} />;
+                }
+                if (id === "Alerin Skripsi") return <img src="/assets/fitur-design/52023.svg" alt="" style={{ width: size, height: size, objectFit: "contain" }} />;
+                if (id === "Alerin Parafrase") return <img src="/assets/fitur-design/bff8f.svg" alt="" style={{ width: size, height: size, objectFit: "contain" }} />;
+                if (id === "Alerin Tesis") {
+                  return (
+                    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                  );
+                }
+                if (id === "Alerin Disertasi") {
+                  return (
+                    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 2l2.6 5.3L20.5 8l-4.2 4.1 1 5.9L12 15.2 6.7 18l1-5.9L3.5 8l5.9-.7L12 2z" />
+                    </svg>
+                  );
+                }
+                if (id === "Alerin Mata Kuliah") {
+                  return (
+                    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                  );
+                }
+                if (id === "Alerin Tugas Kuliah") {
+                  return (
+                    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                  );
+                }
+                return (
+                  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                );
+              };
+              const FITUR_LIST = [
+                { id: "Alerin Chat", desc: "Tanya jawab & diskusi cepat" },
+                { id: "Alerin Jurnal", desc: "Cari jurnal & referensi ilmiah" },
+                { id: "Alerin Skripsi", desc: "Pendampingan skripsi S1" },
+                { id: "Alerin Tesis", desc: "Pendampingan tesis S2" },
+                { id: "Alerin Disertasi", desc: "Pendampingan disertasi S3" },
+                { id: "Alerin Mata Kuliah", desc: "Pahami materi & persiapan ujian" },
+                { id: "Alerin Tugas Kuliah", desc: "Bantu makalah, esai, & paper" },
+                { id: "Alerin Parafrase", desc: "Rapikan kalimat & gaya ilmiah" },
+                { id: "Alerin Cek Naskah", desc: "Cek kemiripan & kualitas naskah" },
+              ];
+              const toggleFitur = (label: string) => {
+                setFiturLainnya(prev =>
+                  prev.includes(label)
+                    ? prev.filter(item => item !== label)
+                    : prev.length < MAX_FITUR
+                    ? [...prev, label]
+                    : prev
+                );
+              };
+              return (
+                <>
+                  <PintarlyMascotBubble
+                    pre=""
+                    bold="Fitur Alerin mana yang dapat membantumu mencapai tujuan?"
+                    sub="Pilih minimal 1 hingga maksimal 2 fitur."
+                  />
+                  <div
+                    className="w-full rounded-[20px] bg-white p-3.5 sm:p-5"
+                    style={{ border: "1.5px solid #e2e8f0", boxShadow: "0 2px 10px rgba(15,23,42,0.04)" }}
+                  >
+                    <div className="flex flex-col gap-2.5">
+                      {FITUR_LIST.map((item) => {
+                        const on = fiturLainnya.includes(item.id);
+                        const maxed = fiturLainnya.length >= MAX_FITUR && !on;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => !maxed && toggleFitur(item.id)}
+                            className="w-full flex items-center justify-between gap-3 rounded-[14px] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-all active:scale-[0.98]"
+                            style={{
+                              border: on ? "2px solid #2563eb" : "1.5px solid #e2e8f0",
+                              background: on ? "#eff6ff" : "#ffffff",
+                              opacity: maxed ? 0.45 : 1,
+                              boxShadow: on ? "0 3px 12px rgba(37,99,235,0.12)" : "0 1px 3px rgba(0,0,0,0.03)",
+                              cursor: maxed ? "not-allowed" : "pointer",
+                            }}
+                          >
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] overflow-hidden"
+                                style={{ background: on ? "#dbeafe" : "#eff6ff", border: "1px solid #dbeafe" }}
+                              >
+                                {getFiturIcon(item.id, 18)}
+                              </div>
+                              <p
+                                className="min-w-0 flex-1 text-[13.5px] sm:text-[14px] font-bold leading-snug"
+                                style={{ color: on ? "#1d4ed8" : "#0f172a" }}
+                              >
+                                {item.id}
+                              </p>
+                            </div>
+                            <span
+                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all"
+                              style={on ? { borderColor: "#2563eb", background: "#2563eb" } : { borderColor: "#cbd5e1", background: "#ffffff" }}
+                            >
+                              {on && (
+                                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                                  <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <p className="mt-3 text-center text-[12.5px] font-medium text-[#64748b]">
+                    Dipilih {fiturLainnya.length} dari {MAX_FITUR} fitur (minimal 1)
+                  </p>
+                </>
+              );
+            }
             // Tugas kuliah: show "Bagian yang dibingungkan" 2x2 grid
             if (bantuPilihan === "tugas") {
               const TUGAS_OPTS = [
@@ -25434,6 +25673,15 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                   { id: "Belum yakin", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>, label: "Belum yakin", sublabel: "Belum tahu kapan targetnya" },
                 ],
               },
+              lainnya: {
+                pre: "Kapan target", bold: "kebutuhanmu selesai?", sub: "",
+                opts: [
+                  { id: "Bulan ini", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>, label: "Bulan ini", sublabel: "Butuh bantuan segera" },
+                  { id: "1–3 bulan", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>, label: "1-3 Bulan", sublabel: "Maksimalkan waktu pengerjaan" },
+                  { id: "Lebih dari 3 bulan", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22c4.97 0 9-4.03 9-9s-4.03-9-9-9-9 4.03-9 9 4.03 9 9 9z"/><path d="M6.4 6.4L17.6 17.6"/><path d="M6 12s0-4 6-4 6 4 6 4"/></svg>, label: "Lebih dari 3 Bulan", sublabel: "Persiapan bertahap lebih matang" },
+                  { id: "Belum yakin", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>, label: "Belum yakin", sublabel: "Belum tahu kapan targetnya" },
+                ],
+              },
             };
             const cfg = cfgByBantu[bantuPilihan] ?? cfgByBantu.skripsi;
             return (
@@ -25484,8 +25732,8 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
             );
           })()}
 
-          {/* Step 10 (non-tugas) or Step 11 (tugas): Rekomendasi Fitur */}
-          {(step === 10 && bantuPilihan !== "tugas" || step === 11 && bantuPilihan === "tugas") && (
+          {/* Step 9/10/11: Rekomendasi Fitur (final step === TOTAL) */}
+          {step === TOTAL && (
             <>
               <PintarlyMascotBubble
                 pre=""
@@ -25501,6 +25749,182 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
 
               {/* Feature cards — two vertically stacked, matching Figma */}
               <div className="flex flex-col gap-3 w-full">
+                {bantuPilihan === "lainnya" && fiturLainnya.map(fiturName => {
+                  const fiturKey = LAINNYA_FITUR_KEYS[fiturName] || "chat";
+                  const metaByName: Record<string, { desc: string; ctaLabel: string; accent: string; panelBg: string; icon: React.ReactNode }> = {
+                    "Alerin Chat": {
+                      desc: "Diskusi cepat dan tanya jawab fleksibel untuk berbagai kebutuhan akademikmu.",
+                      ctaLabel: "Mulai Chat",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: <img src="/assets/fitur-design/17983.svg" alt="" style={{ width: 28, height: 28, objectFit: "contain" }} />,
+                    },
+                    "Alerin Jurnal": {
+                      desc: "Membantu menemukan referensi akademik terpercaya dari berbagai sumber jurnal yang relevan.",
+                      ctaLabel: "Cari Jurnal",
+                      accent: "#d34442",
+                      panelBg: "rgba(211,68,66,0.45)",
+                      icon: <img src="/assets/fitur-design/0a094.svg" alt="" style={{ width: 42, height: 42, objectFit: "contain", maxWidth: "none" }} />,
+                    },
+                    "Alerin Skripsi": {
+                      desc: "Pendampingan penyusunan skripsi secara bertahap dari ide hingga persiapan sidang.",
+                      ctaLabel: "Mulai Skripsi",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: <img src="/assets/fitur-design/52023.svg" alt="" style={{ width: 28, height: 28, objectFit: "contain" }} />,
+                    },
+                    "Alerin Tesis": {
+                      desc: "Pendampingan penyusunan tesis yang terstruktur untuk mahasiswa magister.",
+                      ctaLabel: "Mulai Tesis",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: (
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                      ),
+                    },
+                    "Alerin Disertasi": {
+                      desc: "Pendampingan riset dan penulisan disertasi untuk kandidat doktoral.",
+                      ctaLabel: "Mulai Disertasi",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: (
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 2l2.6 5.3L20.5 8l-4.2 4.1 1 5.9L12 15.2 6.7 18l1-5.9L3.5 8l5.9-.7L12 2z" />
+                        </svg>
+                      ),
+                    },
+                    "Alerin Mata Kuliah": {
+                      desc: "Membantu memahami materi perkuliahan, mempersiapkan ujian, serta mencapai target akademikmu.",
+                      ctaLabel: "Pelajari",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: (
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                        </svg>
+                      ),
+                    },
+                    "Alerin Tugas Kuliah": {
+                      desc: "Membantu menyusun makalah, esai, paper, dan tugas kuliah dengan lebih rapi.",
+                      ctaLabel: "Kerjakan",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: (
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                      ),
+                    },
+                    "Alerin Parafrase": {
+                      desc: "Merapikan susunan kalimat dan meningkatkan kualitas tulisan akademik tanpa mengubah makna.",
+                      ctaLabel: "Perbaiki",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: <img src="/assets/fitur-design/bff8f.svg" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
+                    },
+                    "Alerin Cek Naskah": {
+                      desc: "Memeriksa kemiripan tulisan dan menunjukkan bagian yang perlu ditinjau atau diberi sitasi.",
+                      ctaLabel: "Periksa",
+                      accent: "#2563eb",
+                      panelBg: "rgba(55,127,233,0.34)",
+                      icon: (
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                          <path d="m9 15 2 2 4-4" />
+                        </svg>
+                      ),
+                    },
+                  };
+                  const meta = metaByName[fiturName] || metaByName["Alerin Chat"];
+                  const sel = selectedFitur === fiturKey;
+                  return (
+                    <div
+                      key={fiturName}
+                      onClick={() => setSelectedFitur(sel ? "" : fiturKey)}
+                      className="w-full relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
+                      style={{
+                        borderRadius: 14,
+                        backgroundImage: "linear-gradient(-66.07deg, rgba(230,247,250,0.35) 5.77%, rgb(235,245,255) 36.07%, rgb(255,255,255) 66.37%, rgb(255,255,255) 92.35%)",
+                        boxShadow: sel ? `0 0 0 2px ${meta.accent}, 0px 4px 10px rgba(37,99,235,0.16)` : "0px 4px 6px rgba(0,0,0,0.10)",
+                        minHeight: 140,
+                      }}
+                    >
+                      <div className="flex items-stretch" style={{ minHeight: 140 }}>
+                        {/* LEFT — title + desc + button */}
+                        <div className="flex flex-col justify-between min-w-0 flex-1 px-[18px] py-5">
+                          <div>
+                            <p style={{ fontFamily: "Inter", fontWeight: 700, fontSize: 18, lineHeight: "23px", color: "#000", letterSpacing: "-0.35px", marginBottom: 6 }}>
+                              {fiturName}
+                            </p>
+                            <p style={{ fontFamily: "Inter", fontWeight: 400, fontSize: 11, lineHeight: "15.5px", color: "rgba(84,84,84,0.95)" }}>
+                              {meta.desc}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={e => { e.stopPropagation(); setSelectedFitur(sel ? "" : fiturKey); }}
+                            className="transition-all active:opacity-80"
+                            style={{
+                              marginTop: 12,
+                              alignSelf: "flex-start",
+                              padding: "8px 16px",
+                              borderRadius: 11,
+                              border: "none",
+                              cursor: "pointer",
+                              background: meta.accent,
+                              boxShadow: "0px 5.5px 13.8px -2.75px rgba(0,133,255,0.38)",
+                              fontFamily: "Inter",
+                              fontWeight: 600,
+                              fontSize: 11,
+                              color: "#fff",
+                              letterSpacing: "0.2px",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 5,
+                            }}
+                          >
+                            {sel ? (
+                              <>
+                                <svg width="12" height="10" viewBox="0 0 12 9" fill="none"><path d="M1 4.5L4.2 8L11 1" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                Sudah dipilih
+                              </>
+                            ) : "Pilih untuk digunakan"}
+                          </button>
+                        </div>
+
+                        {/* RIGHT — themed icon & mini preview panel */}
+                        <div
+                          className="w-[116px] sm:w-[140px] shrink-0 p-3 flex items-center justify-center"
+                          style={{ background: meta.panelBg, borderRadius: "10px 14px 14px 10px" }}
+                        >
+                          <div
+                            className="w-full bg-white rounded-[10px] border border-[#f1f5f9] p-2.5 flex flex-col items-center justify-center gap-2 text-center"
+                            style={{ boxShadow: "0px 4px 12px rgba(26,26,44,0.08)" }}
+                          >
+                            <div
+                              className="w-11 h-11 rounded-[12px] flex items-center justify-center overflow-hidden"
+                              style={{ background: "#eff6ff", border: "1px solid #dbeafe" }}
+                            >
+                              {meta.icon}
+                            </div>
+                            <span
+                              className="w-full rounded-[6px] py-1 px-2 text-[9px] font-semibold text-white truncate"
+                              style={{ background: meta.accent }}
+                            >
+                              {meta.ctaLabel}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
 
                 {/* Card Fitur Mata Kuliah — shown for matakuliah or tugas */}
                 {(bantuPilihan === "matakuliah" || bantuPilihan === "tugas") && (() => {
@@ -25585,7 +26009,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                   );
                 })()}
 
-                {/* Card 1 — Fitur Parafrase (skripsi only) */}
+                {/* Card 1 — Fitur Parafrase (skripsi) */}
                 {bantuPilihan === "skripsi" && (() => {
                   const sel = selectedFitur === "parafrase";
                   return (
@@ -25669,7 +26093,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                   );
                 })()}
 
-                {/* Card 2 — Cari Jurnal (skripsi only) */}
+                {/* Card 2 — Cari Jurnal (skripsi) */}
                 {bantuPilihan === "skripsi" && (() => {
                   const sel = selectedFitur === "jurnal";
                   return (
@@ -25758,7 +26182,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
       {step > 0 && (
         <div className={`relative z-10 px-4 sm:px-5 pb-3 sm:pb-4 shrink-0 ${step === TOTAL ? "pt-1" : "pt-2"}`}>
           <div className="max-w-md mx-auto flex flex-col items-center gap-1.5 sm:gap-2">
-            {AUTO_STEPS.includes(step) ? (
+            {isAutoStep ? (
               <p className="text-[12px] text-[#9ca3af] text-center leading-[16px] py-1">
                 Pilihan ini dapat diubah sewaktu-waktu melalui profil saya
               </p>
@@ -25777,13 +26201,13 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </button>
                 ) : (
-                  !(step === 7 && !(fase === "Lainnya" && faseLainnya.trim())) && step !== 1 && !(step === 9 && bantuPilihan === "tugas") && !((step === 9 && bantuPilihan !== "tugas" || step === 10 && bantuPilihan === "tugas") && kendala.length === 0) && (
+                  !(step === 7 && !(bantuPilihan === "lainnya" || (fase === "Lainnya" && faseLainnya.trim()))) && step !== 1 && !(step === 9 && bantuPilihan === "tugas") && !((step === 9 && bantuPilihan !== "tugas" && bantuPilihan !== "lainnya" || step === 10 && bantuPilihan === "tugas") && kendala.length === 0) && (
                     <button
                       disabled={!canProceed}
                       onClick={step === 1 ? () => setShowEmailVerify(true) : goNext}
                       className="w-full flex items-center justify-center gap-2 py-3 sm:py-[14px] rounded-[12px] sm:rounded-[16px] text-white font-bold text-[15px] sm:text-[16px] transition-all disabled:opacity-40 active:scale-[0.98]"
-                      style={{ background: "#2563eb", boxShadow: canProceed ? "0px 4px 7px rgba(37,99,235,0.38)" : "none" }}>
-                    Lanjut
+                      style={{ background: canProceed ? "#2563eb" : "rgba(37,99,235,0.45)", boxShadow: canProceed ? "0px 4px 7px rgba(37,99,235,0.38)" : "none", cursor: canProceed ? "pointer" : "not-allowed" }}>
+                    {(step === 7 || step === 8) && bantuPilihan === "lainnya" ? "Lanjutkan" : "Lanjut"}
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </button>
                   )
@@ -27050,7 +27474,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                         <section>
                           <h2 className="text-lg font-bold text-[#1D293D]">Ringkasan</h2>
                           <p className="mt-2 text-sm leading-7 text-slate-600">
-                            Kamu adalah {nama}, mahasiswa {jenjang} program studi {prodi} di {universitas}. Saat ini kamu berada di {semester} dan sedang berfokus pada {bantuan.toLowerCase()} dalam fase {faseAkademik.toLowerCase()}.
+                            Kamu adalah {nama}, mahasiswa {jenjang} program studi {prodi} di {universitas}. Saat ini kamu {semester === "Sudah Lulus" ? "berstatus sudah lulus" : `berada di ${semester}`} dan sedang berfokus pada {bantuan.toLowerCase()} dalam fase {faseAkademik.toLowerCase()}.
                           </p>
                         </section>
 
@@ -27265,7 +27689,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                               onFocus={inF}
                               onBlur={inB}
                             >
-                              {["Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6", "Semester 7", "Semester 8", "Semester 9", "Semester 10", "Semester 11", "Semester 12", "Semester 9+"].map(option => (
+                              {["Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6", "Semester 7", "Semester 8", "Semester 8+", "Semester 9", "Semester 10", "Semester 11", "Semester 12", "Semester 9+", "Sudah Lulus"].map(option => (
                                 <option key={option} value={option}>{option}</option>
                               ))}
                             </select>
