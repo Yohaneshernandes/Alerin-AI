@@ -31,13 +31,33 @@ export default function PasangPintasanModal({
     typeof navigator !== "undefined" &&
     /Android/i.test(navigator.userAgent || "");
 
-  // Close on Escape key
+  // Close on Escape key & siapkan URL pintasan (?pwa=1) selama modal terbuka agar pintasan manual membuka chat dengan splash
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    let prevUrl: string | null = null;
+    try {
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("pwa") !== "1" && (window.location.pathname === "/" || window.location.pathname === "/claro")) {
+        prevUrl = current;
+        params.set("pwa", "1");
+        const qs = params.toString();
+        window.history.replaceState(null, "", `/${qs ? `?${qs}` : ""}${window.location.hash || ""}`);
+      }
+    } catch {}
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (prevUrl) {
+        try {
+          window.history.replaceState(null, "", prevUrl);
+        } catch {}
+      }
+    };
   }, [onClose]);
 
   // Handler utama saat tombol "Pasang Pintasan Sekarang" diklik
@@ -80,7 +100,7 @@ export default function PasangPintasanModal({
     // 4. Jika di Desktop (PC / Laptop Windows atau Mac)
     try {
       const appOrigin = typeof window !== "undefined" ? window.location.origin : "https://alerin-ai.vercel.app";
-      const fileContent = `[InternetShortcut]\nURL=${appOrigin}/\nIconIndex=0\nIconFile=${appOrigin}/favicon.png\n`;
+      const fileContent = `[InternetShortcut]\nURL=${appOrigin}/?pwa=1\nIconIndex=0\nIconFile=${appOrigin}/favicon.png\n`;
       const blob = new Blob([fileContent], { type: "application/internet-shortcut" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");

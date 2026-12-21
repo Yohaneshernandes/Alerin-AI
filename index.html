@@ -17,10 +17,168 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Alerin" />
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search || "");
+          var hasShortcutParam = params.get("pwa") === "1" || params.get("source") === "pwa";
+          var isStandalone =
+            (window.matchMedia &&
+              (window.matchMedia("(display-mode: standalone)").matches ||
+                window.matchMedia("(display-mode: fullscreen)").matches ||
+                window.matchMedia("(display-mode: minimal-ui)").matches)) ||
+            window.navigator.standalone === true ||
+            (document.referrer || "").indexOf("android-app://") === 0;
+          var navEntries =
+            window.performance && window.performance.getEntriesByType
+              ? window.performance.getEntriesByType("navigation")
+              : null;
+          var isReload = navEntries && navEntries[0] && navEntries[0].type === "reload";
+
+          if (!(hasShortcutParam || isStandalone) || isReload) return;
+
+          window.__ALERIN_PWA_SPLASH__ = true;
+          document.documentElement.classList.add("alerin-pwa-launching");
+
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            window.__ALERIN_PREV_THEME_COLOR__ = themeMeta.getAttribute("content") || "#347CEA";
+            themeMeta.setAttribute("content", "#ffffff");
+          }
+
+          ["/favicon.png?v=3", "/alerin-wordmark.png?v=1"].forEach(function (href) {
+            var link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.href = href;
+            document.head.appendChild(link);
+          });
+
+          if (hasShortcutParam && window.history && window.history.replaceState) {
+            params.delete("pwa");
+            params.delete("source");
+            var qs = params.toString();
+            var cleanUrl =
+              window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
+            window.history.replaceState(null, "", cleanUrl);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html.alerin-pwa-launching,
+      html.alerin-pwa-launching body {
+        background-color: #ffffff !important;
+        overflow: hidden !important;
+      }
+      #alerin-pwa-splash {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 2147483647;
+        background: #ffffff !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 24px)
+          env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 24px);
+        box-sizing: border-box;
+        opacity: 1;
+        transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #alerin-pwa-splash.is-hiding {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .alerin-pwa-splash-lockup {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(10px, 2.8vw, 15px);
+        max-width: 100%;
+      }
+      .alerin-pwa-splash-icon {
+        height: clamp(40px, 12vw, 56px);
+        width: auto;
+        display: block;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+      .alerin-pwa-splash-wordmark {
+        height: clamp(32px, 9.5vw, 45px);
+        width: auto;
+        display: block;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+    </style>
     <!-- figma:head-end -->
   </head>
   <body>
     <!-- figma:body-start -->
+    <script>
+      (function () {
+        if (!window.__ALERIN_PWA_SPLASH__) return;
+        try {
+          var splash = document.createElement("div");
+          splash.id = "alerin-pwa-splash";
+          splash.setAttribute("aria-label", "Memuat Alerin");
+          splash.innerHTML =
+            '<div class="alerin-pwa-splash-lockup">' +
+            '<img class="alerin-pwa-splash-icon" src="/favicon.png?v=3" alt="Alerin" decoding="sync" fetchpriority="high" />' +
+            '<img class="alerin-pwa-splash-wordmark" src="/alerin-wordmark.png?v=1" alt="Alerin" decoding="sync" fetchpriority="high" />' +
+            "</div>";
+          document.body.appendChild(splash);
+
+          var startedAt = Date.now();
+          var MIN_SHOW_MS = 950;
+          var MAX_WAIT_MS = 2800;
+          var dismissed = false;
+
+          function hideSplash() {
+            if (dismissed) return;
+            dismissed = true;
+            document.documentElement.classList.remove("alerin-pwa-launching");
+            var themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) {
+              var isDark = false;
+              try {
+                isDark = window.localStorage.getItem("alerin-theme") === "dark";
+              } catch (e) {}
+              themeMeta.setAttribute(
+                "content",
+                isDark ? "#0f172a" : window.__ALERIN_PREV_THEME_COLOR__ || "#347CEA"
+              );
+            }
+            splash.classList.add("is-hiding");
+            window.setTimeout(function () {
+              if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+            }, 360);
+          }
+
+          function scheduleHideWhenReady() {
+            var root = document.getElementById("root");
+            var hasAppMounted = root && root.childElementCount > 0;
+            if (!hasAppMounted || document.readyState !== "complete") {
+              window.setTimeout(scheduleHideWhenReady, 60);
+              return;
+            }
+            var elapsed = Date.now() - startedAt;
+            var remaining = Math.max(0, MIN_SHOW_MS - elapsed);
+            window.setTimeout(hideSplash, remaining);
+          }
+
+          scheduleHideWhenReady();
+          window.setTimeout(hideSplash, MAX_WAIT_MS);
+        } catch (e) {
+          document.documentElement.classList.remove("alerin-pwa-launching");
+        }
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->
