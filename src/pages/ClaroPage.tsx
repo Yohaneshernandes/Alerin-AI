@@ -9,6 +9,7 @@ import penguinHeadImg from "@/imports/image-2.png";
 import penguinGradImg from "@/imports/image-2.png";
 import aleriniWelcomeImg from "@/imports/WebsiteForClassProgram/eeec25fee4848e457348b9a4e108c0ec19fb79ad.png";
 import alerinWordmarkImg from "@/imports/AlerinWordmark.png";
+import alerinWordmarkWhiteImg from "@/imports/AlerinWordmarkWhite.png";
 import ParafraseFigmaPanel from "@/components/ParafraseFigmaPanel";
 import CariJurnalFigmaPanel from "@/components/CariJurnalFigmaPanel";
 import AlerinSkripsiPanel from "@/components/AlerinSkripsiPanel";
@@ -6641,10 +6642,10 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                 className={`${isMobileDrawer ? "size-9" : "size-8"} rounded-full object-cover shadow-xs border ${isDarkTheme ? "border-slate-700" : "border-white"}`}
               />
               <img
-                src={alerinWordmarkImg}
+                src={isDarkTheme ? alerinWordmarkWhiteImg : alerinWordmarkImg}
                 alt="ALERIN"
                 draggable={false}
-                className={`${isMobileDrawer ? "h-[16px]" : "h-[14px]"} w-auto shrink-0 object-contain select-none ${isDarkTheme ? "brightness-0 invert" : ""}`}
+                className={`${isMobileDrawer ? "h-[16px]" : "h-[14px]"} w-auto shrink-0 object-contain select-none`}
               />
             </div>
             <div className="flex items-center gap-1">

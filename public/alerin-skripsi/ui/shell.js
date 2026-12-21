@@ -215,15 +215,22 @@ function notifsModal() {
             <div class="notif-items-grid">
               ${currentList.map(n => `
                 <button type="button" class="notif-item-card" data-action="notif-open:${e(n.id)}" data-target-action="${e(n.action || 'peta-target-focus')}">
-                  <div class="notif-item-icon">
-                    ${n.icon}
-                  </div>
-                  <div class="notif-item-content">
-                    <div class="notif-item-top">
-                      <span class="notif-item-pill">${e(n.time || 'Target')}</span>
-                      ${!read.includes(n.id) ? '<span class="notif-unread-dot" aria-label="Belum dibaca"></span>' : ''}
+                  <div class="notif-item-main">
+                    <div class="notif-item-head">
+                      <div class="notif-item-icon">
+                        ${n.icon}
+                      </div>
+                      <div class="notif-item-headline">
+                        <div class="notif-item-top">
+                          <span class="notif-item-pill">${e(n.time || 'Target')}</span>
+                          ${!read.includes(n.id) ? '<span class="notif-unread-dot notif-dot-mobile" aria-label="Belum dibaca"></span>' : ''}
+                        </div>
+                        <div class="notif-item-title-row">
+                          <h4 class="notif-item-title">${e(n.title)}</h4>
+                          ${!read.includes(n.id) ? '<span class="notif-unread-dot notif-dot-desktop" aria-label="Belum dibaca"></span>' : ''}
+                        </div>
+                      </div>
                     </div>
-                    <h4 class="notif-item-title">${e(n.title)}</h4>
                     <p class="notif-item-desc">${e(n.detail || n.desc || '')}</p>
                   </div>
                   <div class="notif-item-arrow">
