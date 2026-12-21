@@ -711,9 +711,9 @@ function UpgradeNotifModal({
                   onNavigate(n.tab);
                   onClose();
                 }}
-                className="w-full flex items-start gap-3.5 px-5 py-3.5 md:px-4 md:py-3 md:rounded-2xl md:border md:border-slate-100 md:bg-slate-50/40 hover:bg-slate-50/80 md:hover:bg-slate-50 active:bg-slate-100/70 transition-colors text-left cursor-pointer group"
+                className="w-full flex items-start gap-3.5 px-5 py-3.5 md:px-4 md:py-3 md:rounded-2xl md:border md:border-slate-100 md:bg-slate-50/40 hover:bg-slate-50/80 md:hover:bg-blue-50/80 md:hover:border-blue-200 md:hover:shadow-xs active:bg-slate-100/70 transition-all text-left cursor-pointer group"
               >
-                <div className="size-11 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 mt-0.5 text-slate-700 shadow-2xs group-hover:bg-white group-hover:border-slate-300 transition-colors">
+                <div className="size-11 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 mt-0.5 text-slate-700 shadow-2xs group-hover:bg-white group-hover:border-slate-300 md:group-hover:border-blue-200 md:group-hover:text-blue-600 transition-colors">
                   {n.icon}
                 </div>
                 <div className="flex-1 min-w-0 pr-1">
@@ -728,7 +728,7 @@ function UpgradeNotifModal({
                     {n.time}
                   </span>
                 </div>
-                <div className="shrink-0 pt-3 text-slate-300 group-hover:text-slate-400 transition-colors">
+                <div className="shrink-0 pt-3 text-slate-300 group-hover:text-slate-400 md:group-hover:text-blue-500 transition-colors">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m9 18 6-6-6-6" />
                   </svg>
@@ -3415,11 +3415,19 @@ export default function UpgradePage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className={`flex items-center gap-3 border-b px-4 py-4 ${isDarkTheme ? "border-slate-700/80" : "border-slate-100"}`}>
-              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white overflow-hidden ring-1 ${isDarkTheme ? "ring-slate-700" : "ring-slate-100"}`}>
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 md:bg-[#D4E4FF] text-sm font-bold text-white overflow-hidden ring-1 ${isDarkTheme ? "ring-slate-700" : "ring-slate-100"}`}>
                 <img
                   src="/assets/avatar-profile.jpg"
                   alt="Raka"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover md:hidden"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = "none";
+                  }}
+                />
+                <img
+                  src="/assets/default-profile-avatar.jpg"
+                  alt="Raka"
+                  className="hidden md:block h-full w-full object-cover"
                   onError={(e) => {
                     (e.currentTarget as HTMLElement).style.display = "none";
                   }}
@@ -5120,7 +5128,7 @@ export default function UpgradePage() {
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                       </svg>
-                      <span>Mengirim ke admin@alerin.id...</span>
+                      <span>Mengirim...</span>
                     </>
                   ) : (
                     <>

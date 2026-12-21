@@ -5599,10 +5599,10 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
                   onNavigate(n.tab);
                   onClose();
                 }}
-                className="w-full flex items-start gap-3.5 px-5 py-3.5 md:px-4 md:py-3 md:rounded-2xl md:border md:border-slate-100 md:bg-slate-50/40 hover:bg-slate-50/80 md:hover:bg-slate-50 active:bg-slate-100/70 transition-colors text-left cursor-pointer group"
+                className="w-full flex items-start gap-3.5 px-5 py-3.5 md:px-4 md:py-3 md:rounded-2xl md:border md:border-slate-100 md:bg-slate-50/40 hover:bg-slate-50/80 md:hover:bg-blue-50/80 md:hover:border-blue-200 md:hover:shadow-xs active:bg-slate-100/70 transition-all text-left cursor-pointer group"
               >
                 {/* Outlined squircle icon */}
-                <div className="size-11 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 mt-0.5 text-slate-700 shadow-2xs group-hover:bg-white group-hover:border-slate-300 transition-colors">
+                <div className="size-11 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 mt-0.5 text-slate-700 shadow-2xs group-hover:bg-white group-hover:border-slate-300 md:group-hover:border-blue-200 md:group-hover:text-blue-600 transition-colors">
                   {n.icon}
                 </div>
 
@@ -5621,7 +5621,7 @@ function NotifPanel({ onClose, onNavigate }: { onClose: () => void; onNavigate: 
                 </div>
 
                 {/* Right chevron */}
-                <div className="shrink-0 pt-3 text-slate-300 group-hover:text-slate-400 transition-colors">
+                <div className="shrink-0 pt-3 text-slate-300 group-hover:text-slate-400 md:group-hover:text-blue-500 transition-colors">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m9 18 6-6-6-6" />
                   </svg>
@@ -7697,8 +7697,10 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
                   className="flex items-center gap-2.5 text-left hover:opacity-85 transition-opacity cursor-pointer"
                   aria-label="Profil Raka Aditya"
                 >
-                  <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-xs"
-                    style={{ background: "linear-gradient(135deg,#f59e0b,#d97706)" }}>RA</div>
+                  <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-xs"
+                    style={{ background: "#D4E4FF" }}>
+                    <img src="/assets/default-profile-avatar.jpg" alt="Foto profil Raka Aditya" className="h-full w-full object-cover" />
+                  </div>
                   <div className="min-w-0 flex flex-col items-start leading-tight">
                     <p className={`text-xs font-semibold whitespace-nowrap ${isDarkTheme ? "text-slate-100" : "text-slate-800"}`}>Raka Aditya</p>
                     <span
@@ -7763,11 +7765,19 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
             }`}
             style={{ top: profileMenuPos.top, right: profileMenuPos.right }}>
             <div className={`flex items-center gap-3 border-b px-4 py-4 ${isDarkTheme ? "border-slate-700/80" : "border-slate-100"}`}>
-              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white overflow-hidden ring-1 ${isDarkTheme ? "ring-slate-700" : "ring-slate-100"}`}>
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 md:bg-[#D4E4FF] text-sm font-bold text-white overflow-hidden ring-1 ${isDarkTheme ? "ring-slate-700" : "ring-slate-100"}`}>
                 <img
                   src="/assets/avatar-profile.jpg"
                   alt="Raka"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover md:hidden"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = "none";
+                  }}
+                />
+                <img
+                  src="/assets/default-profile-avatar.jpg"
+                  alt="Raka"
+                  className="hidden md:block h-full w-full object-cover"
                   onError={(e) => {
                     (e.currentTarget as HTMLElement).style.display = "none";
                   }}
@@ -13262,7 +13272,7 @@ function PercakapanTab({
   const [msgs, setMsgs] = useState<ChatMsg[]>(initialMsgs ?? []);
   const [input, setInput] = useState(pendingDraft ?? "");
   const [typing, setTyping] = useState(false);
-  const [chatMode, setChatMode] = useState((initialMsgs ?? []).length > 0 || Boolean(pendingDraft));
+  const [chatMode, setChatMode] = useState((initialMsgs ?? []).length > 0);
   const [activeMode, setActiveMode] = useState<ModeKey>(initialMode ?? "luma");
   const activeModeRef = useRef<ModeKey>(activeMode);
 
@@ -13756,7 +13766,6 @@ function PercakapanTab({
     }
     if (pendingDraft) {
       setInput(pendingDraft);
-      setChatMode(true);
       onPendingDraftConsumed?.();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -17633,7 +17642,7 @@ function ProyekTab({
 
   const [searchQuery, setSearchQuery] = useState("");
   const [newProjectOpen, setNewProjectOpen] = useState(false);
-  const [proPlanPreviewMode, setProPlanPreviewMode] = useState(true);
+  const [planPreviewMode, setPlanPreviewMode] = useState<"gratis" | "plus" | "pro">("pro");
   const [projectName, setProjectName] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
@@ -17976,22 +17985,11 @@ function ProyekTab({
   const sourceFileInputRef = useRef<HTMLInputElement>(null);
 
   const getUserPlanInfo = () => {
-    if (proPlanPreviewMode) {
+    if (planPreviewMode === "pro") {
       return { label: "Pro", limit: 50, maxFolders: 50 };
     }
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("alerin_user_package") || localStorage.getItem("alerin_user_plan");
-        if (saved) {
-          const lower = saved.toLowerCase();
-          if (lower.includes("pro") || lower.includes("max")) {
-            return { label: "Pro", limit: 50, maxFolders: 50 };
-          }
-          if (lower.includes("plus")) {
-            return { label: "Plus", limit: 20, maxFolders: 25 };
-          }
-        }
-      } catch {}
+    if (planPreviewMode === "plus") {
+      return { label: "Plus", limit: 20, maxFolders: 25 };
     }
     return { label: "Gratis", limit: 10, maxFolders: 10 };
   };
@@ -18587,7 +18585,9 @@ function ProyekTab({
       {/* ── Modal Pop-up 'Buat Proyek' ── */}
       {newProjectOpen && (() => {
         const userPlanInfo = getUserPlanInfo();
-        const isFolderLimitReached = proPlanPreviewMode || (userPlanInfo.maxFolders !== null && projects.length >= userPlanInfo.maxFolders);
+        const isFolderLimitReached =
+          planPreviewMode === "pro" ||
+          (userPlanInfo.maxFolders !== null && projects.length >= userPlanInfo.maxFolders);
         const isPro = userPlanInfo.label === "Pro";
 
         return (
@@ -18606,11 +18606,11 @@ function ProyekTab({
                   <h3 className="text-base md:text-lg font-bold text-neutral-900">Buat Proyek</h3>
                   <button
                     type="button"
-                    onClick={() => setProPlanPreviewMode((p) => !p)}
-                    title="Klik untuk beralih simulasi antara Akun Pro dan Akun Gratis"
+                    onClick={() => setPlanPreviewMode((p) => (p === "pro" ? "gratis" : p === "gratis" ? "plus" : "pro"))}
+                    title="Klik untuk beralih simulasi antara Akun Gratis, Akun Plus, dan Akun Pro"
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
                   >
-                    <span>{proPlanPreviewMode ? "Mode: Akun Pro" : "Mode: Akun Gratis"}</span>
+                    <span>{`Mode: Akun ${userPlanInfo.label}`}</span>
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16" />
                     </svg>
@@ -23546,7 +23546,7 @@ function QuizlabTab({ onTab }: { onTab: (t: NavTab) => void }) {
 
 // ─── TAB: Profil ─────────────────────────────────────────────────────────────
 // ─── Register / Onboarding Modal (Pintarly-inspired full-screen) ─────────────
-type FinishDest = { prompt?: string; tab?: NavTab; featureKey?: FeatureKey | string };
+type FinishDest = { prompt?: string; draft?: string; tab?: NavTab; featureKey?: FeatureKey | string };
 
 const PintarlyMascotBubble = React.memo(function PintarlyMascotBubble({ pre, bold, sub }: { pre?: string; bold: React.ReactNode; sub?: string }) {
   return (
@@ -23824,16 +23824,29 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
     const navTid = window.setTimeout(() => {
       setFeatureLoading(false);
       setFeatureLoadingDone(false);
+      const contextNeed =
+        bantuPilihan === "lainnya"
+          ? tujuanLainnya.trim()
+          : bantuPilihan === "tugas"
+          ? (fase === "Lainnya" ? faseLainnya.trim() : fase)
+          : fase;
+      const DRAFT_BY_FITUR: Record<string, string> = {
+        tesis: `Halo Alerin, aku mahasiswa S2${prodi ? ` ${prodi}` : ""} yang sedang menyusun Tesis.\nKebutuhan saat ini: ${contextNeed || "[tuliskan fokus atau bagian tesis yang sedang dikerjakan]"}\nTopik / judul sementara: [tuliskan topik atau judul tesis]\nKendala utama: [tuliskan hal yang ingin didiskusikan atau direvisi]\n\nTolong bantu berikan arahan dan langkah penyusunan yang terstruktur.`,
+        disertasi: `Halo Alerin, aku kandidat doktor (S3)${prodi ? ` ${prodi}` : ""} yang sedang menyusun Disertasi.\nKebutuhan saat ini: ${contextNeed || "[tuliskan tahap penelitian atau bagian disertasi]"}\nFokus riset / kebaruan: [tuliskan topik dan research gap]\nKendala utama: [tuliskan bagian yang ingin didiskusikan]\n\nTolong bantu susun arahan metodologi dan strategi penulisan yang mendalam.`,
+        matakuliah: `Halo Alerin, aku butuh bantuan untuk memahami mata kuliah [tuliskan nama mata kuliah].\nKebutuhan / topik materi: ${contextNeed || "[tuliskan topik atau bab materi]"}\nBagian yang belum dipahami: [tuliskan konsep, teori, atau soal yang membingungkan]\n\nTolong jelaskan dengan bahasa yang mudah dipahami, lengkap dengan contoh dan ringkasan.`,
+        tugas: `Halo Alerin, aku ingin mengerjakan tugas kuliah untuk mata kuliah [tuliskan nama mata kuliah].\nJenis / kebutuhan tugas: ${contextNeed || "[makalah / esai / paper / laporan]"}\nDeadline: ${target || "[tuliskan deadline]"}\nInstruksi atau topik tugas: [tempelkan instruksi dosen atau topik tugas di sini]\n\nTolong bantu pahami instruksinya dan buatkan langkah pengerjaan yang terstruktur.`,
+        cek_naskah: `Halo Alerin, tolong bantu periksa kualitas naskah berikut ini.\nJenis / keperluan naskah: ${contextNeed || "[skripsi / artikel / makalah / tugas]"}\nFokus pemeriksaan: [cek alur argumen, kejelasan bahasa akademik, serta bagian yang perlu sitasi atau perbaikan]\n\nPotongan naskah:\n[tempelkan teks naskah yang ingin diperiksa di sini]`,
+      };
       const FITUR_DEST: Record<string, FinishDest> = {
         chat:       { prompt: loadingPrompt },
-        matakuliah: { tab: "fitur", featureKey: "matakuliah" },
-        tugas:      { tab: "fitur", featureKey: "matakuliah" },
         jurnal:     { tab: "fitur", featureKey: "jurnal" },
         parafrase:  { tab: "fitur", featureKey: "parafrase" },
-        cek_naskah: { tab: "fitur", featureKey: "plagiasi" },
         skripsi:    { tab: "fitur", featureKey: "skripsi" },
-        tesis:      { tab: "fitur", featureKey: "skripsi" },
-        disertasi:  { tab: "fitur", featureKey: "skripsi" },
+        matakuliah: { draft: DRAFT_BY_FITUR.matakuliah },
+        tugas:      { draft: DRAFT_BY_FITUR.tugas },
+        tesis:      { draft: DRAFT_BY_FITUR.tesis },
+        disertasi:  { draft: DRAFT_BY_FITUR.disertasi },
+        cek_naskah: { draft: DRAFT_BY_FITUR.cek_naskah },
       };
       onFinish(FITUR_DEST[selectedFitur] ?? { prompt: loadingPrompt });
     }, 900);
@@ -24762,11 +24775,10 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                     <img src="/assets/cec1a.svg" alt="" />
                   </button>
                   {/* atau divider */}
-                  <div className="relative flex items-center justify-center py-[10px]">
-                    <div className="flex-1 border-t border-[#e2e8f0]" />
-                    <div className="absolute bg-white px-3">
-                      <span className="font-['Plus_Jakarta_Sans:Medium'] font-medium text-[12px] text-[#94a3b8] tracking-[0.3px]">Atau Melalui</span>
-                    </div>
+                  <div className="flex items-center gap-3 py-[2px]">
+                    <div className="flex-1 h-px bg-[#e2e8f0]" />
+                    <span className="font-['Plus_Jakarta_Sans:Medium'] font-medium text-[12px] text-[#94a3b8] tracking-[0.3px]">Atau Melalui</span>
+                    <div className="flex-1 h-px bg-[#e2e8f0]" />
                   </div>
                   {/* Google */}
                   <button className="w-full flex items-center justify-center gap-3 py-[12px] rounded-[12px] font-['Plus_Jakarta_Sans'] font-semibold text-[#1b1b1c] text-[14px] leading-[21px] transition-all active:scale-[0.98]"
@@ -25749,100 +25761,108 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
 
               {/* Feature cards — two vertically stacked, matching Figma */}
               <div className="flex flex-col gap-3 w-full">
-                {bantuPilihan === "lainnya" && fiturLainnya.map(fiturName => {
+                {bantuPilihan === "lainnya" && fiturLainnya.map((fiturName, idx) => {
                   const fiturKey = LAINNYA_FITUR_KEYS[fiturName] || "chat";
-                  const metaByName: Record<string, { desc: string; ctaLabel: string; accent: string; panelBg: string; icon: React.ReactNode }> = {
+                  const metaByName: Record<string, { desc: string; widgetTitle: string; ctaLabel: string; variant: "blue" | "parafrase" | "jurnal" }> = {
                     "Alerin Chat": {
                       desc: "Diskusi cepat dan tanya jawab fleksibel untuk berbagai kebutuhan akademikmu.",
-                      ctaLabel: "Mulai Chat",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: <img src="/assets/fitur-design/17983.svg" alt="" style={{ width: 28, height: 28, objectFit: "contain" }} />,
+                      widgetTitle: "Chat Alerin ",
+                      ctaLabel: "Mulai Chat ",
+                      variant: "blue",
                     },
                     "Alerin Jurnal": {
                       desc: "Membantu menemukan referensi akademik terpercaya dari berbagai sumber jurnal yang relevan.",
-                      ctaLabel: "Cari Jurnal",
-                      accent: "#d34442",
-                      panelBg: "rgba(211,68,66,0.45)",
-                      icon: <img src="/assets/fitur-design/0a094.svg" alt="" style={{ width: 42, height: 42, objectFit: "contain", maxWidth: "none" }} />,
+                      widgetTitle: "Cari Jurnal ",
+                      ctaLabel: "Cari Jurnal ",
+                      variant: "jurnal",
                     },
                     "Alerin Skripsi": {
                       desc: "Pendampingan penyusunan skripsi secara bertahap dari ide hingga persiapan sidang.",
-                      ctaLabel: "Mulai Skripsi",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: <img src="/assets/fitur-design/52023.svg" alt="" style={{ width: 28, height: 28, objectFit: "contain" }} />,
+                      widgetTitle: "Skripsi Alerin ",
+                      ctaLabel: "Mulai ",
+                      variant: "blue",
                     },
                     "Alerin Tesis": {
                       desc: "Pendampingan penyusunan tesis yang terstruktur untuk mahasiswa magister.",
-                      ctaLabel: "Mulai Tesis",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: (
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                        </svg>
-                      ),
+                      widgetTitle: "Tesis Alerin ",
+                      ctaLabel: "Mulai ",
+                      variant: "blue",
                     },
                     "Alerin Disertasi": {
                       desc: "Pendampingan riset dan penulisan disertasi untuk kandidat doktoral.",
-                      ctaLabel: "Mulai Disertasi",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: (
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M12 2l2.6 5.3L20.5 8l-4.2 4.1 1 5.9L12 15.2 6.7 18l1-5.9L3.5 8l5.9-.7L12 2z" />
-                        </svg>
-                      ),
+                      widgetTitle: "Disertasi Alerin ",
+                      ctaLabel: "Mulai ",
+                      variant: "blue",
                     },
                     "Alerin Mata Kuliah": {
                       desc: "Membantu memahami materi perkuliahan, mempersiapkan ujian, serta mencapai target akademikmu.",
-                      ctaLabel: "Pelajari",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: (
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                        </svg>
-                      ),
+                      widgetTitle: "Mata Kuliah Alerin ",
+                      ctaLabel: "Pelajari ",
+                      variant: "blue",
                     },
                     "Alerin Tugas Kuliah": {
                       desc: "Membantu menyusun makalah, esai, paper, dan tugas kuliah dengan lebih rapi.",
-                      ctaLabel: "Kerjakan",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: (
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                      ),
+                      widgetTitle: "Tugas Alerin ",
+                      ctaLabel: "Kerjakan ",
+                      variant: "blue",
                     },
                     "Alerin Parafrase": {
                       desc: "Merapikan susunan kalimat dan meningkatkan kualitas tulisan akademik tanpa mengubah makna.",
-                      ctaLabel: "Perbaiki",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: <img src="/assets/fitur-design/bff8f.svg" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
+                      widgetTitle: "Parafrase Alerin ",
+                      ctaLabel: "Perbaiki ",
+                      variant: "parafrase",
                     },
                     "Alerin Cek Naskah": {
                       desc: "Memeriksa kemiripan tulisan dan menunjukkan bagian yang perlu ditinjau atau diberi sitasi.",
-                      ctaLabel: "Periksa",
-                      accent: "#2563eb",
-                      panelBg: "rgba(55,127,233,0.34)",
-                      icon: (
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                          <polyline points="14 2 14 8 20 8" />
-                          <path d="m9 15 2 2 4-4" />
-                        </svg>
-                      ),
+                      widgetTitle: "Cek Naskah Alerin ",
+                      ctaLabel: "Periksa ",
+                      variant: "blue",
                     },
                   };
                   const meta = metaByName[fiturName] || metaByName["Alerin Chat"];
                   const sel = selectedFitur === fiturKey;
+                  const isJurnal = meta.variant === "jurnal";
+                  const isSecond = idx === 1;
+                  const panelBg = isSecond ? "#E2E8F0" : "rgba(55,127,233,0.38)";
+                  const widgetAccent = isSecond ? "#64748B" : "#2563eb";
+                  const btnStyle: React.CSSProperties = isSecond
+                    ? {
+                        marginTop: 12,
+                        alignSelf: "flex-start",
+                        padding: "8px 18px",
+                        borderRadius: 11,
+                        border: sel ? "1.5px solid #2563eb" : "1px solid #CBD5E1",
+                        cursor: "pointer",
+                        background: "#ffffff",
+                        boxShadow: "0px 2px 6px rgba(15,23,42,0.06)",
+                        fontFamily: "Inter",
+                        fontWeight: 600,
+                        fontSize: 11,
+                        color: sel ? "#2563eb" : "#1E293B",
+                        letterSpacing: "0.2px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 5,
+                      }
+                    : {
+                        marginTop: 12,
+                        alignSelf: "flex-start",
+                        padding: "8px 18px",
+                        borderRadius: 11,
+                        border: "none",
+                        cursor: "pointer",
+                        background: "#2563eb",
+                        boxShadow: "0px 5.5px 13.8px -2.75px rgba(0,133,255,0.42)",
+                        fontFamily: "Inter",
+                        fontWeight: 500,
+                        fontSize: 11,
+                        color: "#fff",
+                        letterSpacing: "0.24px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 5,
+                      };
+                  const checkStroke = isSecond ? "#2563eb" : "#fff";
                   return (
                     <div
                       key={fiturName}
@@ -25850,19 +25870,21 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                       className="w-full relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
                       style={{
                         borderRadius: 14,
-                        backgroundImage: "linear-gradient(-66.07deg, rgba(230,247,250,0.35) 5.77%, rgb(235,245,255) 36.07%, rgb(255,255,255) 66.37%, rgb(255,255,255) 92.35%)",
-                        boxShadow: sel ? `0 0 0 2px ${meta.accent}, 0px 4px 10px rgba(37,99,235,0.16)` : "0px 4px 6px rgba(0,0,0,0.10)",
+                        backgroundImage: isSecond
+                          ? "linear-gradient(-66.07deg, rgba(241,245,249,0.45) 5.77%, rgb(248,250,252) 36.07%, rgb(255,255,255) 66.37%, rgb(255,255,255) 92.35%)"
+                          : "linear-gradient(-66.07deg, rgba(230,247,250,0.35) 5.77%, rgb(235,245,255) 36.07%, rgb(255,255,255) 66.37%, rgb(255,255,255) 92.35%)",
+                        boxShadow: sel ? "0 0 0 2px #2563eb, 0px 4px 4px rgba(0,0,0,0.14)" : "0px 4px 4px rgba(0,0,0,0.14)",
                         minHeight: 140,
                       }}
                     >
-                      <div className="flex items-stretch" style={{ minHeight: 140 }}>
+                      <div className="flex" style={{ height: "100%" }}>
                         {/* LEFT — title + desc + button */}
-                        <div className="flex flex-col justify-between min-w-0 flex-1 px-[18px] py-5">
+                        <div className="flex flex-col justify-between" style={{ flex: "1 1 0", minWidth: 0, paddingTop: 24, paddingBottom: 24, paddingLeft: 19, paddingRight: 19 }}>
                           <div>
-                            <p style={{ fontFamily: "Inter", fontWeight: 700, fontSize: 18, lineHeight: "23px", color: "#000", letterSpacing: "-0.35px", marginBottom: 6 }}>
+                            <p style={{ fontFamily: "Inter", fontWeight: 700, fontSize: 19, lineHeight: "24px", color: "#000", letterSpacing: "-0.45px", marginBottom: 6 }}>
                               {fiturName}
                             </p>
-                            <p style={{ fontFamily: "Inter", fontWeight: 400, fontSize: 11, lineHeight: "15.5px", color: "rgba(84,84,84,0.95)" }}>
+                            <p style={{ fontFamily: "Inter", fontWeight: 400, fontSize: 10.5, lineHeight: "14.5px", color: "rgba(84,84,84,0.95)" }}>
                               {meta.desc}
                             </p>
                           </div>
@@ -25870,57 +25892,68 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                             type="button"
                             onClick={e => { e.stopPropagation(); setSelectedFitur(sel ? "" : fiturKey); }}
                             className="transition-all active:opacity-80"
-                            style={{
-                              marginTop: 12,
-                              alignSelf: "flex-start",
-                              padding: "8px 16px",
-                              borderRadius: 11,
-                              border: "none",
-                              cursor: "pointer",
-                              background: meta.accent,
-                              boxShadow: "0px 5.5px 13.8px -2.75px rgba(0,133,255,0.38)",
-                              fontFamily: "Inter",
-                              fontWeight: 600,
-                              fontSize: 11,
-                              color: "#fff",
-                              letterSpacing: "0.2px",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 5,
-                            }}
+                            style={btnStyle}
                           >
                             {sel ? (
                               <>
-                                <svg width="12" height="10" viewBox="0 0 12 9" fill="none"><path d="M1 4.5L4.2 8L11 1" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                <svg width="12" height="10" viewBox="0 0 12 9" fill="none"><path d="M1 4.5L4.2 8L11 1" stroke={checkStroke} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                 Sudah dipilih
                               </>
                             ) : "Pilih untuk digunakan"}
                           </button>
                         </div>
 
-                        {/* RIGHT — themed icon & mini preview panel */}
-                        <div
-                          className="w-[116px] sm:w-[140px] shrink-0 p-3 flex items-center justify-center"
-                          style={{ background: meta.panelBg, borderRadius: "10px 14px 14px 10px" }}
-                        >
-                          <div
-                            className="w-full bg-white rounded-[10px] border border-[#f1f5f9] p-2.5 flex flex-col items-center justify-center gap-2 text-center"
-                            style={{ boxShadow: "0px 4px 12px rgba(26,26,44,0.08)" }}
-                          >
-                            <div
-                              className="w-11 h-11 rounded-[12px] flex items-center justify-center overflow-hidden"
-                              style={{ background: "#eff6ff", border: "1px solid #dbeafe" }}
-                            >
-                              {meta.icon}
+                        {/* RIGHT — exact widget/illustration panel matching existing cards */}
+                        {isJurnal ? (
+                          <div style={{ width: 140, flexShrink: 0, background: panelBg, borderRadius: "10px 14px 14px 10px", padding: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <div style={{ width: "100%", borderRadius: 8, overflow: "hidden", position: "relative", minHeight: 116 }}>
+                              <div style={{ position: "absolute", top: 0, right: 0, left: 0, display: "flex", flexDirection: "column", rowGap: 13, columnGap: 5, padding: "8px 0 0 8px", opacity: 0.34 }}>
+                                <div style={{ display: "flex", gap: 4 }}>
+                                  <div style={{ height: 13, borderRadius: 9999, background: "rgba(226,232,240,0.5)", width: 34 }}/>
+                                  <div style={{ height: 13, borderRadius: 9999, background: "rgba(226,232,240,0.6)", width: 52 }}/>
+                                  <div style={{ height: 15, borderRadius: 9999, background: "#e2e8f0", width: 60 }}/>
+                                </div>
+                                <div style={{ display: "flex", gap: 4, paddingRight: 8 }}>
+                                  <div style={{ height: 13, borderRadius: 9999, background: "rgba(226,232,240,0.4)", width: 43 }}/>
+                                  <div style={{ height: 15, borderRadius: 9999, background: "rgba(109,109,109,0.06)", width: 60 }}/>
+                                  <div style={{ height: 13, borderRadius: 9999, background: "rgba(226,232,240,0.6)", width: 34 }}/>
+                                </div>
+                                <div style={{ display: "flex", gap: 4 }}>
+                                  <div style={{ height: 13, borderRadius: 9999, background: "rgba(226,232,240,0.45)", width: 52 }}/>
+                                  <div style={{ height: 15, borderRadius: 9999, background: "#e2e8f0", width: 68 }}/>
+                                </div>
+                              </div>
+                              <img src="/assets/f4f63.png" alt="Cari Jurnal" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", marginTop: 2, marginRight: 6, marginBottom: 2, marginLeft: 6 }}/>
                             </div>
-                            <span
-                              className="w-full rounded-[6px] py-1 px-2 text-[9px] font-semibold text-white truncate"
-                              style={{ background: meta.accent }}
-                            >
-                              {meta.ctaLabel}
-                            </span>
                           </div>
-                        </div>
+                        ) : (
+                          <div style={{ width: 140, flexShrink: 0, background: panelBg, borderRadius: "10px 14px 14px 10px", padding: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <div style={{ width: "100%", background: "#fff", borderRadius: 7.5, border: "0.47px solid rgba(241,245,249,0.9)", boxShadow: "0px 4.7px 11.7px -1.87px rgba(26,26,44,0.06), 0px 0.94px 2.81px -0.47px rgba(0,0,0,0.04)", overflow: "hidden", paddingBottom: 8 }}>
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 8px 5px", borderBottom: "0.47px solid #f1f5f9" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 2.5 }}>
+                                  <span style={{ fontFamily: "'Plus Jakarta Sans'", fontWeight: 800, fontSize: 7, color: widgetAccent }}>+</span>
+                                  <span style={{ fontFamily: "'Plus Jakarta Sans'", fontWeight: 700, fontSize: 6.5, color: "#1d1b27", letterSpacing: "-0.16px" }}>{meta.widgetTitle}</span>
+                                </div>
+                                <div style={{ width: 9, height: 9, background: "#f1f5f9", borderRadius: 2.5, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                  <div style={{ width: 4.5, height: 4.5, background: "#cbd5e1", borderRadius: 1 }}/>
+                                </div>
+                              </div>
+                              <div style={{ padding: "7px 8px 0", display: "flex", flexDirection: "column", gap: 4.5 }}>
+                                <div style={{ height: 6.5, borderRadius: 2.5, background: "#edf1f8", width: "80%" }}/>
+                                <div style={{ height: 6.5, borderRadius: 2.5, background: "#edf1f8", width: "100%" }}/>
+                                <div style={{ height: 6.5, borderRadius: 2.5, background: "#edf1f8", width: "60%" }}/>
+                              </div>
+                              <div style={{ position: "relative", margin: "5px 8px 0" }}>
+                                <div style={{ background: widgetAccent, borderRadius: 5.5, paddingTop: 0, paddingBottom: 0, textAlign: "center", boxShadow: isSecond ? "0px 3px 6px rgba(100,116,139,0.28)" : "0px 4.7px 9.4px -1.4px #2563eb", position: "relative", fontWeight: 700, marginTop: 6, marginBottom: 6, height: 23, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                  <span style={{ fontFamily: "'Plus Jakarta Sans'", fontWeight: 600, fontSize: 6.5, color: "#fff", paddingLeft: 7, paddingRight: 7 }}>{meta.ctaLabel}</span>
+                                </div>
+                                {meta.variant === "parafrase" && (
+                                  <img src="/assets/66b22.svg" alt="" style={{ position: "absolute", right: -12, bottom: -12, width: 28, height: 28, pointerEvents: "none" }}/>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -26102,8 +26135,8 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                       className="w-full relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
                       style={{
                         borderRadius: 14,
-                        backgroundImage: "linear-gradient(-66.07deg, rgba(230,247,250,0.35) 5.77%, rgb(235,245,255) 36.07%, rgb(255,255,255) 66.37%, rgb(255,255,255) 92.35%)",
-                        boxShadow: sel ? "0 0 0 2px #d34442, 0px 4px 4px rgba(0,0,0,0.14)" : "0px 4px 4px rgba(0,0,0,0.14)",
+                        backgroundImage: "linear-gradient(-66.07deg, rgba(241,245,249,0.45) 5.77%, rgb(248,250,252) 36.07%, rgb(255,255,255) 66.37%, rgb(255,255,255) 92.35%)",
+                        boxShadow: sel ? "0 0 0 2px #2563eb, 0px 4px 4px rgba(0,0,0,0.14)" : "0px 4px 4px rgba(0,0,0,0.14)",
                         minHeight: 140,
                       }}>
                       <div className="flex" style={{ height: "100%" }}>
@@ -26121,30 +26154,30 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                               alignSelf: "flex-start",
                               padding: "8px 18px",
                               borderRadius: 11,
-                              border: "none",
+                              border: sel ? "1.5px solid #2563eb" : "1px solid #CBD5E1",
                               cursor: "pointer",
-                              background: "#d34442",
-                              boxShadow: "0px 5.5px 13.8px -2.75px rgba(0,133,255,0.42)",
+                              background: "#ffffff",
+                              boxShadow: "0px 2px 6px rgba(15,23,42,0.06)",
                               fontFamily: "Inter",
-                              fontWeight: 500,
+                              fontWeight: 600,
                               fontSize: 11,
-                              color: "#fff",
-                              letterSpacing: "0.24px",
+                              color: sel ? "#2563eb" : "#1E293B",
+                              letterSpacing: "0.2px",
                               display: "flex",
                               alignItems: "center",
                               gap: 5,
                             }}>
                             {sel ? (
                               <>
-                                <svg width="12" height="10" viewBox="0 0 12 9" fill="none"><path d="M1 4.5L4.2 8L11 1" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                <svg width="12" height="10" viewBox="0 0 12 9" fill="none"><path d="M1 4.5L4.2 8L11 1" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                 Sudah dipilih
                               </>
                             ) : "Pilih untuk digunakan"}
                           </button>
                         </div>
 
-                        {/* RIGHT — red panel "kotak di dalam kotak" */}
-                        <div style={{ width: 140, flexShrink: 0, background: "rgba(211,68,66,0.57)", borderRadius: "10px 14px 14px 10px", padding: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        {/* RIGHT — neutral gray panel */}
+                        <div style={{ width: 140, flexShrink: 0, background: "#E2E8F0", borderRadius: "10px 14px 14px 10px", padding: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
                           {/* Inner illustration box — same structure as Parafrase inner widget */}
                           <div style={{ width: "100%", borderRadius: 8, overflow: "hidden", position: "relative", minHeight: 116 }}>
                             {/* Lozenge decorative rows */}
@@ -26797,7 +26830,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
     "reset-plan": "Atur Ulang Rencana",
     notifications: "Pengaturan Notifikasi",
     "privacy-policy": "Kebijakan Privasi",
-    terms: "Syarat & Ketentuan",
+    terms: "Ketentuan Penggunaan",
     privacy: "Privasi & Data",
     about: "Tentang Alerin",
   };
@@ -27289,9 +27322,9 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
               <div className={`absolute left-1/2 top-profile-avatar-top flex w-fit -translate-x-1/2 shrink-0 flex-col items-center md:static md:translate-x-0 ${photoModalOpen ? "z-[100]" : "z-0"}`}>
                 <div
                   className="flex size-profile-avatar items-center justify-center overflow-hidden rounded-full border-4 border-white font-['Inter:Bold'] text-profile-avatar font-bold text-white"
-                  style={{ background: "linear-gradient(135deg,#f59e0b,#ea8b00)", boxShadow: "0 2px 10px rgba(0,0,0,0.14)" }}
+                  style={{ background: "#D4E4FF", boxShadow: "0 2px 10px rgba(0,0,0,0.14)" }}
                 >
-                  {profilePhoto ? <img src={profilePhoto} alt={`Foto profil ${nama}`} className="h-full w-full object-cover" /> : "RA"}
+                  <img src={profilePhoto || "/assets/default-profile-avatar.jpg"} alt={`Foto profil ${nama}`} className="h-full w-full object-cover" />
                 </div>
                 <button
                   type="button"
@@ -27581,9 +27614,9 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                       <div className="flex flex-col items-center rounded-2xl bg-slate-50 p-6 text-center">
                         <div
                           className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-white text-3xl font-bold text-white shadow-md"
-                          style={{ background: "linear-gradient(135deg,#f59e0b,#ea8b00)" }}
+                          style={{ background: "#D4E4FF" }}
                         >
-                          {draftProfilePhoto ? <img src={draftProfilePhoto} alt="Pratinjau foto profil" className="h-full w-full object-cover" /> : "RA"}
+                          <img src={draftProfilePhoto || "/assets/default-profile-avatar.jpg"} alt="Pratinjau foto profil" className="h-full w-full object-cover" />
                         </div>
                         <p className="mt-4 text-sm font-bold text-slate-800">Foto Profil</p>
                         <p className="mt-1 text-xs leading-relaxed text-slate-400">Gunakan foto JPG, PNG, atau WebP dengan ukuran maksimal 5 MB.</p>
@@ -28043,7 +28076,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                               "Hubungi tim Alerin melalui pusat bantuan jika kamu ingin menanyakan atau meminta penghapusan data.",
                           }
                         : {
-                            heading: "Syarat & Ketentuan Alerin",
+                            heading: "Ketentuan Penggunaan Alerin",
                             updatedAt: LEGAL_DOC_UPDATES.termsOfUse.updatedAtLabel,
                             intro:
                               "Dengan menggunakan Alerin, kamu menyetujui ketentuan berikut. Bacalah informasi ini agar kamu memahami hak dan tanggung jawab selama menggunakan layanan.",
@@ -28081,7 +28114,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                             ],
                             footerTitle: "Butuh bantuan?",
                             footerDesc:
-                              "Hubungi pusat bantuan Alerin jika ada bagian dari syarat dan ketentuan yang ingin kamu tanyakan.",
+                              "Hubungi pusat bantuan Alerin jika ada bagian dari ketentuan penggunaan yang ingin kamu tanyakan.",
                           };
 
                     return (
@@ -28713,7 +28746,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     {[
                       { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M16 8l-4 4-2-2M12 5v7"/></svg>, label: "Pasang Aplikasi", view: "edit-profile" as ProfileView },
                       { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg>, label: "Kebijakan Privasi", view: "privacy-policy" as ProfileView },
-                      { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11"/><path d="M8 7h6M8 11h6M8 15h3"/><path d="m16 19 2 2 4-4"/></svg>, label: "Syarat & Ketentuan", view: "terms" as ProfileView },
+                      { icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11"/><path d="M8 7h6M8 11h6M8 15h3"/><path d="m16 19 2 2 4-4"/></svg>, label: "Ketentuan Penggunaan", view: "terms" as ProfileView },
                     ].map((item, i) => (
                       <button key={i} type="button" onClick={() => {
                         if (i === 0) {
@@ -29069,7 +29102,7 @@ export default function AlerinPage() {
             } else if (dest.tab && dest.tab !== "percakapan") {
               setTab(dest.tab);
             } else {
-              goToChat(dest.prompt);
+              goToChat(dest.prompt, dest.draft);
             }
           }}
         />
