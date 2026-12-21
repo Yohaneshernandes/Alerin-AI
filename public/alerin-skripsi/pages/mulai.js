@@ -56,7 +56,7 @@ function chapterNav(view) {
 }
 /* Susunan bab kampus di Konteks Skripsi: aturan dan pratinjau babnya. */
 let openSusunanKey = '';
-let mulaiMode = 'sudah';
+let mulaiMode = 'belum';
 let mulaiTitleErr = false;
 let mulaiDraftUploading = null;
 let mulaiDraftJustUploaded = false;
