@@ -11926,6 +11926,13 @@ body.dark .bab-editor-footer,
 
 .ml-draft-card .ml-field-group {
   gap: 10px;
+  min-width: 0;
+}
+
+.ml-draft-file-list {
+  margin-top: 2px;
+  width: 100%;
+  min-width: 0;
 }
 
 .ml-draft-card .ml-card-title {

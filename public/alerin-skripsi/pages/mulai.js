@@ -156,7 +156,6 @@ function konteksView() {
   const prodiVal = S.profile?.major || 'Manajemen';
   const topicVal = c.topic || '';
   const draftFiles = (S.files || []).filter(f => f.context === 'home-draft');
-  const activeDraft = draftFiles.at(-1) || null;
 
   const chapters = susunanChapters(susunanId());
   const selectedIdx = Math.min(Math.max((+c.chapter || 1) - 1, 0), chapters.length - 1);
@@ -289,12 +288,33 @@ function konteksView() {
                   <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
                 </label>
                 ${
-                  activeDraft
-                    ? `<div class="ml-uploaded-chip ml-uploaded-modern">
-                        <span class="ml-uploaded-ico" aria-hidden="true">${I('file')}</span>
-                        <span class="ml-uploaded-name">${e(activeDraft.name)}</span>
-                        <span class="ml-uploaded-size">${e(fileSize(activeDraft.size))}</span>
-                        <button type="button" class="ml-chip-remove" data-action="mulai-remove-file:${e(activeDraft.id)}" aria-label="Hapus draf">&times;</button>
+                  draftFiles.length
+                    ? `<div class="file-list pk-file-list ml-draft-file-list" data-file-list="home-draft">
+                        <div class="pk-dt-filelist-wrap">
+                          <div class="pk-dt-filelist-title">File Terunggah (${draftFiles.length} file):</div>
+                          <div class="pk-dt-filelist-card">
+                            ${draftFiles
+                              .map(f => {
+                                const ext = (f.name.split('.').pop() || '').toLowerCase();
+                                const badgeHtml = typeof pkFileBadgeSvg === 'function' ? pkFileBadgeSvg(ext) : I('file');
+                                const sizeText = typeof formatPkSize === 'function' ? formatPkSize(f.size) : fileSize(f.size);
+                                return `
+                                  <div class="pk-dt-frow" data-pk-file-id="${e(f.id)}">
+                                    <div class="pk-dt-fleft">
+                                      ${badgeHtml}
+                                      <span class="pk-dt-fname">${e(f.name)}</span>
+                                    </div>
+                                    <div class="pk-dt-factions">
+                                      <span class="pk-dt-fsize">${e(sizeText)}</span>
+                                      <button type="button" class="pk-dt-preview-btn" data-action="pk-preview-file:${e(f.id)}">Lihat Preview</button>
+                                      <button type="button" class="pk-dt-trash-btn" data-action="pk-file-del-confirm:${e(f.id)}" aria-label="Hapus ${e(f.name)}">${I('trash')}</button>
+                                    </div>
+                                  </div>
+                                `;
+                              })
+                              .join('')}
+                          </div>
+                        </div>
                       </div>`
                     : ''
                 }
