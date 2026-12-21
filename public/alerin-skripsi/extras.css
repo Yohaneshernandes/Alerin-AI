@@ -11964,6 +11964,67 @@ body.dark .bab-editor-footer,
   field-sizing: content;
 }
 
+.ml-draft-card .ml-title-input.is-invalid {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.ml-title-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #dc2626;
+}
+
+.idea-step-item.is-locked {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.idea-step-item.is-locked:hover .idea-step-circle,
+.idea-step-item.is-locked:hover .idea-step-circle:not(.active) {
+  transform: none;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+.idea-step-circle.is-locked {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+  outline: none !important;
+}
+
+.idea-step-label.is-locked {
+  color: #64748b !important;
+  font-weight: 500 !important;
+}
+
+body.dark .ml-draft-card .ml-title-input.is-invalid,
+.dark .ml-draft-card .ml-title-input.is-invalid {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15);
+}
+
+body.dark .ml-title-error,
+.dark .ml-title-error {
+  color: #f87171;
+}
+
+body.dark .idea-step-circle.is-locked,
+.dark .idea-step-circle.is-locked {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #64748b !important;
+}
+
+body.dark .idea-step-label.is-locked,
+.dark .idea-step-label.is-locked {
+  color: #64748b !important;
+}
+
 .ml-draft-card .ml-title-input::placeholder {
   color: #94A3B8;
   font-weight: 400;

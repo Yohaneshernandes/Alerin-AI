@@ -38,7 +38,8 @@ function chapterNav(view) {
   ensureGuide();
   const id = S.guide.part,
     p = PARTS[id],
-    cur = view === 'guide' && p ? CHAPTERS[p.chapter - 1] : null;
+    cur = view === 'guide' && p ? CHAPTERS[p.chapter - 1] : null,
+    isJudulLocked = S.konteks?.entryMode === 'sudah';
   const select = cur
     ? `<label for="part-select">Subbagian Bab ${cur[0]} · ${e(cur[1])}</label><select id="part-select" data-part-select="1">${cur[2]
         .filter(x => partApplies(x[0]))
@@ -48,11 +49,15 @@ function chapterNav(view) {
         })
         .join('')}</select>`
     : `<p class="small muted v4-map-hint">Pilih bab untuk melihat subbagiannya.</p>`;
-  return `<section class="card v4-map-picker"><span class="eyebrow">PETA SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${B('Penyusunan Judul Penelitian', 'guide-view:idea', view === 'idea' ? 'primary' : 'soft')}${CHAPTERS.map((c, ci) => B('Bab ' + c[0], 'guide-bab:' + (ci + 1), view === 'guide' && p?.chapter === ci + 1 ? 'primary' : 'soft', '', `title="${e(c[1])}"`)).join('')}</div>${select}</section>`;
+  const judulBtn = isJudulLocked
+    ? '<button type="button" class="btn soft" disabled aria-disabled="true" title="Judul sudah ditentukan">Penyusunan Judul Penelitian</button>'
+    : B('Penyusunan Judul Penelitian', 'guide-view:idea', view === 'idea' ? 'primary' : 'soft');
+  return `<section class="card v4-map-picker"><span class="eyebrow">PETA SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${judulBtn}${CHAPTERS.map((c, ci) => B('Bab ' + c[0], 'guide-bab:' + (ci + 1), view === 'guide' && p?.chapter === ci + 1 ? 'primary' : 'soft', '', `title="${e(c[1])}"`)).join('')}</div>${select}</section>`;
 }
 /* Susunan bab kampus di Konteks Skripsi: aturan dan pratinjau babnya. */
 let openSusunanKey = '';
 let mulaiMode = 'sudah';
+let mulaiTitleErr = false;
 const SUSUNAN_NOTE = {
   umum: 'Bawaan. Hasil dan Pembahasan dalam satu bab.',
   hasil6: 'Hasil Penelitian dan Pembahasan menjadi dua bab.',
@@ -261,15 +266,18 @@ function konteksView() {
             <!-- 3. Judul Skripsi & Draf skripsi -->
             <section class="ml-card ml-draft-card">
               <div class="ml-field-group">
-                <label for="mulai-title-input" class="ml-card-title">Judul Skripsi</label>
+                <label for="mulai-title-input" class="ml-card-title">Judul Skripsi <span class="idea-req" aria-hidden="true">*</span></label>
                 <textarea
                   id="mulai-title-input"
                   rows="1"
-                  class="ml-title-input ml-title-textarea"
+                  class="ml-title-input ml-title-textarea${mulaiTitleErr ? ' is-invalid' : ''}"
                   data-bind="konteks.title"
                   maxlength="350"
+                  aria-required="true"
+                  ${mulaiTitleErr ? 'aria-invalid="true" aria-describedby="mulai-title-err"' : ''}
                   placeholder="Contoh: Pengaruh Strategi Konten Pendek terhadap Minat Beli Mahasiswa pada UMKM Kopi Lokal"
                 >${e(curTitle)}</textarea>
+                ${mulaiTitleErr ? '<p id="mulai-title-err" class="ml-title-error" role="alert">Judul Skripsi wajib diisi terlebih dahulu sebelum melanjutkan.</p>' : ''}
               </div>
 
               <div class="ml-field-group">
@@ -605,6 +613,21 @@ function workspaceView() {
     `
     : '';
 
+  const isJudulLocked = c.entryMode === 'sudah';
+  const step0Html = isJudulLocked
+    ? `<div class="idea-step-item is-locked" aria-disabled="true" title="Judul sudah ditentukan dari Mulai Skripsi" aria-label="Tahap 0: Penyusunan Judul Penelitian (terkunci)">
+            <div class="idea-step-circle completed is-locked">
+              <span>0</span>
+            </div>
+            <div class="idea-step-label is-locked"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
+          </div>`
+    : `<div class="idea-step-item" data-action="guide-view:idea" role="button" tabindex="0" aria-label="Tahap 0: Penyusunan Judul Penelitian">
+            <div class="idea-step-circle completed">
+              <span>0</span>
+            </div>
+            <div class="idea-step-label active"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
+          </div>`;
+
   return `
     <div class="mulai-page-head">
       <h1>Mulai Skripsi</h1>
@@ -624,12 +647,7 @@ function workspaceView() {
       <div class="idea-stepper-wrap">
         <div class="idea-stepper-track"></div>
         <div class="idea-stepper-list">
-          <div class="idea-step-item" data-action="guide-view:idea" role="button" tabindex="0" aria-label="Tahap 0: Penyusunan Judul Penelitian">
-            <div class="idea-step-circle completed">
-              <span>0</span>
-            </div>
-            <div class="idea-step-label active"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
-          </div>
+          ${step0Html}
           ${CHAPTERS.map((ch, idx) => {
             const chNum = idx + 1;
             const isChActive = p.chapter === chNum;
@@ -793,9 +811,25 @@ document.addEventListener('keydown', ev => {
   }
 });
 
+document.addEventListener('input', ev => {
+  if (ev.target?.id === 'mulai-title-input' && ev.target.value.trim()) {
+    mulaiTitleErr = false;
+    ev.target.classList.remove('is-invalid');
+    ev.target.removeAttribute('aria-invalid');
+    document.getElementById('mulai-title-err')?.remove();
+  }
+});
+
 Object.assign(ACTIONS, {
   'mulai-pick-mode': arg => {
     mulaiMode = arg === 'belum' ? 'belum' : 'sudah';
+    mulaiTitleErr = false;
+    const c = ensureKonteks();
+    c.entryMode = mulaiMode;
+    if (mulaiMode === 'sudah') {
+      c.chapter = '1';
+    }
+    persist();
     render();
   },
   'mulai-cara-pakai': () => {
@@ -866,6 +900,8 @@ Object.assign(ACTIONS, {
   'mulai-next': () => {
     ensureGuide();
     if (mulaiMode === 'belum') {
+      const c = ensureKonteks();
+      c.entryMode = 'belum';
       const topicEl = $('#mulai-topic-input');
       const topicTxt = (topicEl?.value || '').trim();
       if (topicTxt) {
@@ -881,6 +917,19 @@ Object.assign(ACTIONS, {
     }
     const c = ensureKonteks();
     const rawTitle = ($('#mulai-title-input')?.value || c.title || '').trim();
+    if (!rawTitle) {
+      mulaiTitleErr = true;
+      render();
+      const inp = $('#mulai-title-input');
+      if (inp) {
+        inp.focus({ preventScroll: false });
+        inp.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      }
+      toast('Judul Skripsi wajib diisi terlebih dahulu sebelum melanjutkan.', 'warn');
+      return;
+    }
+    mulaiTitleErr = false;
+    c.entryMode = 'sudah';
     if (rawTitle) {
       const nt = titleCase(rawTitle);
       if (nt !== S.title) {
@@ -1118,6 +1167,10 @@ Object.assign(ACTIONS, {
   },
   'guide-view': arg => {
     ensureGuide();
+    if (arg === 'idea' && S.konteks?.entryMode === 'sudah') {
+      toast('Alur judul tidak aktif karena kamu sudah memiliki judul skripsi.', 'info');
+      return;
+    }
     S.guide.view = ['konteks', 'idea', 'guide', 'saran'].includes(arg) ? arg : 'konteks';
     persist();
     closeModal(true);
