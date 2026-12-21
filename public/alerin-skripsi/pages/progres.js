@@ -271,24 +271,216 @@ function taskCard(t, role = '') {
     </article>
   `;
 }
-/* Empat tab hanya untuk tampilan. Status pekerjaan berubah lewat tombol kartu dan aturan kunci. */
+/* Dua tab utama Progres Aktif (Sedang Dikerjakan & Selesai Dikerjakan). */
 const PROGRESS_TABS = [
-  ['aktif', 'Aktif'],
-  ['antre', 'Antrean'],
+  ['sedang', 'Sedang Dikerjakan'],
   ['selesai', 'Selesai Dikerjakan'],
-  ['tunda', 'Ditunda'],
 ];
+let paSelectedId = '';
+
+function paRelTime(iso) {
+  if (!iso) return 'Baru saja diperbarui';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Baru saja diperbarui';
+  const diffMin = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+  if (diffMin < 2) return 'Baru saja diperbarui';
+  if (diffMin < 60) return `Terakhir diperbarui ${diffMin} menit lalu`;
+  const diffHr = Math.round(diffMin / 60);
+  if (diffHr < 24) return `Terakhir diperbarui ${diffHr} jam lalu`;
+  const diffDay = Math.round(diffHr / 24);
+  if (diffDay === 1) return 'Terakhir diperbarui kemarin';
+  return `Terakhir diperbarui ${diffDay} hari lalu`;
+}
+
+function paClip(text, max = 140) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  return s.slice(0, max - 1).trimEnd() + '…';
+}
+
+function ensureProgresMeta() {
+  if (!S.progresMeta || typeof S.progresMeta !== 'object') S.progresMeta = {};
+  return S.progresMeta;
+}
+
+function buildProgresRecapItems() {
+  const metaMap = ensureProgresMeta();
+  const items = [];
+
+  /* 1. Rekap dari Periksa Skripsi (S.reviews + S.revisions terkait) */
+  for (const r of S.reviews || []) {
+    const id = 'rv:' + r.id;
+    const meta = metaMap[id] || {};
+    const chNum = /^\d+$/.test(String(r.chapter || '')) ? +r.chapter : 0;
+    const chRoman = chNum && CHAPTERS[chNum - 1] ? CHAPTERS[chNum - 1][0] : '';
+    const hasFile = Array.isArray(r.files) && r.files.length > 0;
+    const hasNote = Boolean(r.pasted || (r.noteText && String(r.noteText).trim()));
+    const badgeRight = hasFile && hasNote ? 'Catatan + File' : hasFile ? 'File' : hasNote ? 'Catatan' : 'Hasil Periksa';
+
+    const matchedRevs = (S.revisions || []).filter(
+      rv => !chNum || (rv.part && PARTS[rv.part]?.chapter === chNum) || (r.sample && rv.sample),
+    );
+    const findings = Array.isArray(r.findings) ? r.findings : [];
+    const points = [];
+
+    for (const rv of matchedRevs.slice(0, 2)) {
+      const text = rv.understanding?.langkah || rv.understanding?.maksud || rv.text;
+      const prefix = rv.part && PARTS[rv.part] ? `${PARTS[rv.part].name}: ` : '';
+      points.push({ tag: 'Arahan Dosen', tone: 'blue', text: prefix + paClip(text, 115) });
+    }
+    for (const f of findings.slice(0, Math.max(1, 4 - points.length))) {
+      const prefix = f.part && PARTS[f.part] ? `${PARTS[f.part].name}: ` : '';
+      points.push({ tag: 'Temuan Alerin', tone: 'slate', text: prefix + paClip(f.title + (f.why ? ' — ' + f.why : ''), 115) });
+    }
+    if (!points.length && typeof buildHasilPeriksaItems === 'function') {
+      for (const hp of buildHasilPeriksaItems(r).slice(0, 3)) {
+        points.push({ tag: hp.title, tone: 'blue', text: paClip(hp.review?.[0] || '', 115) });
+      }
+    }
+
+    const priorityKind = matchedRevs.length ? 'Arahan Dosen' : findings.length ? 'Temuan Alerin' : 'Kelengkapan Bagian';
+    const scopeText = r.scope || (chRoman ? `Bab ${chRoman} · ${CHAPTERS[chNum - 1][1]}` : 'Naskah Skripsi');
+    const title = scopeText.startsWith('Perbaikan') ? scopeText : `Perbaikan ${scopeText}`;
+
+    const keselarasan = findings.length
+      ? `Struktur utama ${scopeText} sudah terbaca, namun terdapat ${findings.length} temuan penting yang perlu dipertajam agar selaras dengan ${r.title ? `judul “${paClip(r.title, 52)}”` : 'judul aktif'}.`
+      : `Isi ${scopeText} sudah terbaca konsisten${r.wordCount ? ` (${r.wordCount.toLocaleString('id-ID')} kata)` : ''}. Pastikan alur pembahasan tetap terhubung dengan rumusan masalah dan tujuan penelitian.`;
+
+    const saran = findings.length
+      ? `Fokuskan perbaikan awal pada ${findings[0].location && !String(findings[0].location).startsWith('“…') ? findings[0].location : PARTS[findings[0].part]?.name || scopeText}, lalu verifikasi ulang seluruh angka serta rujukan sebelum bimbingan.`
+      : 'Periksa kembali sitasi, kesesuaian istilah antarbagian, dan lampirkan bukti pendukung terbaru sebelum konsultasi dengan pembimbing.';
+
+    const allFindingsDone =
+      findings.length > 0 && findings.every(f => f.resolved || (f.taskId && S.tasks?.find(t => t.id === f.taskId)?.status === 'done'));
+
+    items.push({
+      id,
+      kind: 'periksa',
+      sourceId: r.id,
+      chapterNum: chNum,
+      badgeLeft: 'Periksa & Revisi',
+      badgeRight,
+      title,
+      detailTitle: title,
+      updatedAt: r.date,
+      updatedLabel: paRelTime(r.date),
+      prioritySummary: `${points.length} poin perbaikan siap ditinjau · Prioritas: ${priorityKind}`,
+      points,
+      keselarasan,
+      saran,
+      applyLabel: chRoman ? `Terapkan ke Bab ${chRoman}` : 'Terapkan Perubahan',
+      viewAction: `open-review-item:${r.id}`,
+      compareBefore:
+        r.docExcerpt ||
+        r.noteText ||
+        (hasFile ? `Berkas terunggah: ${r.files.map(f => f.name).join(', ')}` : `Draf awal pada ${scopeText}.`),
+      compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n') + `\n\nSaran: ${saran}`,
+      isDone: Boolean(meta.applied) || allFindingsDone,
+      meta,
+    });
+  }
+
+  /* 2. Rekap dari Mulai Skripsi (penyusunan bab & rancangan judul) */
+  for (let chIdx = 1; chIdx <= CHAPTERS.length; chIdx++) {
+    const ch = CHAPTERS[chIdx - 1];
+    const chParts = ch[2].filter(x => partApplies(x[0]));
+    if (!chParts.length) continue;
+
+    const savedParts = chParts.filter(([pid]) => Boolean(S.guide?.saved?.[pid]));
+    const mulaiTasks = (S.tasks || []).filter(t => t.source === 'mulai' && t.part && PARTS[t.part]?.chapter === chIdx);
+    if (!savedParts.length && !mulaiTasks.length) continue;
+
+    const id = 'mulai-bab:' + chIdx;
+    const meta = metaMap[id] || {};
+    const doneCount = chParts.filter(
+      ([pid]) => Boolean(S.guide?.saved?.[pid]) || S.tasks?.some(t => t.part === pid && t.status === 'done'),
+    ).length;
+
+    let latestIso = '';
+    for (const [pid] of savedParts) {
+      const ts = S.guide?.saved?.[pid];
+      if (ts && (!latestIso || ts > latestIso)) latestIso = ts;
+    }
+    if (!latestIso) latestIso = S.konteks?.savedAt || '';
+
+    const points = chParts.slice(0, 4).map(([pid, pName]) => {
+      const fields = S.guide?.fields?.[pid] || {};
+      const firstVal = Object.values(fields).find(v => String(v || '').trim());
+      const isSaved = Boolean(S.guide?.saved?.[pid]) || S.tasks?.some(t => t.part === pid && t.status === 'done');
+      const desc = firstVal
+        ? paClip(firstVal, 115)
+        : STEP_BY_PART[pid] || `Lengkapi bagian ${pName.toLowerCase()}.`;
+      return { tag: pName, tone: isSaved ? 'green' : 'slate', text: desc };
+    });
+
+    const nextPending = chParts.find(([pid]) => !S.guide?.saved?.[pid]);
+    const activeTitle = S.title || S.draft?.topic || '';
+
+    items.push({
+      id,
+      kind: 'mulai',
+      chapterNum: chIdx,
+      badgeLeft: `Bab ${ch[0]} · ${ch[1]}`,
+      badgeRight: `${Math.max(1, doneCount)}/${chParts.length} Tahap`,
+      title: `Hasil Penyusunan Bab ${ch[0]}`,
+      detailTitle: `Hasil Penyusunan Bab ${ch[0]} · ${ch[1]}`,
+      updatedAt: latestIso,
+      updatedLabel: paRelTime(latestIso),
+      prioritySummary: `${chParts.length} bagian penyusunan · Progres ${Math.max(1, doneCount)}/${chParts.length} tahap`,
+      points,
+      keselarasan: `Penyusunan Bab ${ch[0]} (${ch[1]}) sudah mencakup ${Math.max(1, doneCount)} dari ${chParts.length} subbagian${activeTitle ? ` dan terarah ke fokus “${paClip(activeTitle, 52)}”` : ''}.`,
+      saran: nextPending
+        ? `Lanjutkan melengkapi bagian ${nextPending[1]} agar kerangka Bab ${ch[0]} utuh sebelum masuk ke tahap bimbingan atau pemeriksaan.`
+        : `Seluruh subbagian utama Bab ${ch[0]} sudah tersusun. Tinjau ulang kesesuaian antarparagraf sebelum berlanjut ke bab berikutnya.`,
+      applyLabel: `Terapkan ke Bab ${ch[0]}`,
+      viewAction: `guide-bab:${chIdx}`,
+      compareBefore: `Isian Bab ${ch[0]} (${Math.max(1, doneCount)}/${chParts.length} subbagian tersimpan di Mulai Skripsi).`,
+      compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n') + `\n\nSaran: ${nextPending ? `Lengkapi ${nextPending[1]}.` : 'Siap ditinjau pembimbing.'}`,
+      isDone: Boolean(meta.applied) || (chParts.length > 0 && chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done'))),
+      meta,
+    });
+  }
+
+  /* 3. Bila pengguna baru menyelesaikan Penyusunan Judul (hasil-awal) tanpa draft bab */
+  if (S.draftReady && !items.some(x => x.kind === 'mulai')) {
+    const id = 'mulai-judul';
+    const meta = metaMap[id] || {};
+    const topic = S.draft?.topic || S.title || 'Rancangan & Opsi Judul Skripsi';
+    const points = [
+      { tag: 'Topik & Masalah', tone: 'blue', text: paClip(S.draft?.phenomenon || topic, 115) },
+      { tag: 'Subjek & Lokasi', tone: 'slate', text: paClip(S.draft?.location || 'Subjek dan konteks penelitian pada rancangan awal.', 115) },
+      { tag: 'Metode & Teori', tone: 'green', text: paClip(S.draft?.idea || S.draft?.method || 'Arah teori dan pendekatan awal dari Mulai Skripsi.', 115) },
+    ];
+    items.push({
+      id,
+      kind: 'mulai',
+      badgeLeft: 'Mulai Skripsi · Judul',
+      badgeRight: 'Rancangan Awal',
+      title: 'Hasil Penyusunan Judul',
+      detailTitle: 'Hasil Penyusunan Judul & Arah Penelitian',
+      updatedAt: S.titleChosenAt || S.konteks?.savedAt || '',
+      updatedLabel: paRelTime(S.titleChosenAt || S.konteks?.savedAt),
+      prioritySummary: '3 poin arah penelitian siap ditinjau · Prioritas: Penyusunan Judul',
+      points,
+      keselarasan: `Arah penelitian awal untuk “${paClip(topic, 58)}” sudah terbentuk dan siap diturunkan ke penyusunan Bab I.`,
+      saran: 'Pastikan judul terpilih disepakati bersama pembimbing, lalu mulai lengkapi Bab I (Latar Belakang dan Rumusan Masalah).',
+      applyLabel: 'Terapkan ke Rancangan',
+      viewAction: 'nav:hasil-awal',
+      compareBefore: `Topik awal: ${topic}`,
+      compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n'),
+      isDone: Boolean(meta.applied),
+      meta,
+    });
+  }
+
+  return items;
+}
+
 function progressLists() {
-  const ch = +(S.konteks?.chapter || (S.guide?.part ? PARTS[S.guide.part]?.chapter : 1) || 1);
-  const aktif = activeTasks().filter(t => !t.part || !PARTS[t.part] || PARTS[t.part].chapter === ch);
-  const antre = S.tasks.filter(
-    t => !['done', 'deferred'].includes(t.status) && !aktif.includes(t) && (!t.part || !PARTS[t.part] || PARTS[t.part].chapter === ch),
-  );
+  const all = buildProgresRecapItems();
   return {
-    aktif,
-    antre,
-    selesai: S.tasks.filter(t => t.status === 'done'),
-    tunda: S.tasks.filter(t => t.status === 'deferred'),
+    sedang: all.filter(item => !item.isDone),
+    selesai: all.filter(item => item.isDone),
   };
 }
 /* Tiga slot: Prioritas Utama, Prioritas Berikutnya, Pekerjaan Paralel. Slot tanpa calon yang siap dibiarkan kosong. */
@@ -418,144 +610,202 @@ function progresSyncContext(tabs) {
   `;
 }
 
-function progresTabsBar(tabs) {
+function paTabBar(tabs) {
   return `
-    <div class="tabs b18-progres-tabs" role="tablist" aria-label="Status pekerjaan">
+    <div class="pa-tabs" role="tablist" aria-label="Status progres aktif">
       ${PROGRESS_TABS.map(([k, l]) => `
-        <button type="button" class="b18-tab-btn ${progressTab === k ? 'active' : ''}" data-action="progress-tab:${k}" role="tab" aria-selected="${progressTab === k}">
-          <span>${l} (${tabs[k].length})</span>
+        <button type="button" class="pa-tab-btn${progressTab === k ? ' is-active' : ''}" data-action="pa-tab:${k}" role="tab" aria-selected="${progressTab === k}">
+          ${l} (${tabs[k].length})
         </button>
       `).join('')}
     </div>
   `;
 }
 
-function progresEmptyCard(kind, hasTasks) {
-  if (kind === 'aktif') {
-    if (!hasTasks) {
-      return `
-        <div class="card b18-progres-empty" aria-label="Belum ada pekerjaan">
-          <div class="b18-empty-icon-wrap">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9BAAC1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="8" y1="6" x2="21" y2="6"></line>
-              <line x1="8" y1="12" x2="21" y2="12"></line>
-              <line x1="8" y1="18" x2="21" y2="18"></line>
-              <polyline points="3 6 4 7 6 5"></polyline>
-              <polyline points="3 12 4 13 6 11"></polyline>
-              <polyline points="3 18 4 19 6 17"></polyline>
-            </svg>
-          </div>
-          <h3>Belum ada pekerjaan</h3>
-          <p>Pekerjaan muncul di sini dari rencana penelitian yang kamu pilih di Mulai Skripsi, <br/>temuan pemeriksaan yang kamu jadikan pekerjaan, atau arahan dosen yang sudah dikonfirmasi.</p>
-          <button type="button" class="btn primary b18-btn-empty-start" data-action="nav:mulai">
-            <span>Mulai Skripsi</span>
-          </button>
-        </div>
-      `;
-    }
+function paEmptyView(tabKey, totalCount) {
+  if (!totalCount) {
     return `
-      <div class="card b18-progres-empty" aria-label="Tidak ada pekerjaan aktif">
-        <div class="b18-empty-icon-wrap">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9BAAC1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <polyline points="3 6 4 7 6 5"></polyline>
-            <polyline points="3 12 4 13 6 11"></polyline>
-            <polyline points="3 18 4 19 6 17"></polyline>
+      <div class="pa-empty-card" aria-label="Belum ada progres aktif">
+        <div class="pa-empty-ico" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            <path d="M9 12h6" />
+            <path d="M9 16h4" />
           </svg>
         </div>
-        <h3>Tidak ada pekerjaan aktif</h3>
-        <p>Pekerjaan yang tersisa sudah selesai, ditunda, atau masih menunggu prasyarat.<br/>Lihat tab Antrean dan Ditunda.</p>
+        <h2 class="pa-empty-title">Belum Ada Progres Aktif</h2>
+        <p class="pa-empty-desc">Rekap hasil penyusunan dari Mulai Skripsi dan temuan dari Periksa Skripsi akan muncul di sini supaya mudah ditinjau dan diterapkan ke naskahmu.</p>
+        <div class="pa-empty-actions">
+          <button type="button" class="btn primary pa-empty-btn-primary" data-action="nav:mulai">Mulai Skripsi</button>
+          <button type="button" class="btn pa-empty-btn-secondary" data-action="nav:periksa">Periksa Skripsi</button>
+        </div>
       </div>
     `;
   }
-  if (kind === 'antre') {
+  if (tabKey === 'sedang') {
     return `
-      <div class="card b18-progres-empty" aria-label="Antrean kosong">
-        <div class="b18-empty-icon-wrap">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9BAAC1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
+      <div class="pa-empty-card" aria-label="Semua progres sudah selesai">
+        <div class="pa-empty-ico is-green" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
         </div>
-        <h3>Antrean kosong</h3>
-        <p>Pekerjaan yang belum mendapat slot atau masih menunggu prasyarat tampil di sini.</p>
-      </div>
-    `;
-  }
-  if (kind === 'selesai') {
-    return `
-      <div class="card b18-progres-empty" aria-label="Belum ada pekerjaan selesai">
-        <div class="b18-empty-icon-wrap">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9BAAC1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
+        <h2 class="pa-empty-title">Semua Progres Sudah Selesai</h2>
+        <p class="pa-empty-desc">Seluruh hasil Mulai Skripsi dan Periksa Skripsi saat ini sudah selesai ditinjau dan diterapkan.</p>
+        <div class="pa-empty-actions">
+          <button type="button" class="btn pa-empty-btn-secondary" data-action="pa-tab:selesai">Lihat Selesai Dikerjakan</button>
         </div>
-        <h3>Belum ada pekerjaan yang dicatat Selesai Dikerjakan</h3>
-        <p>Pekerjaan yang kamu catat Selesai Dikerjakan akan tampil di sini sebagai riwayat pencapaian.</p>
       </div>
     `;
   }
   return `
-    <div class="card b18-progres-empty" aria-label="Tidak ada pekerjaan ditunda">
-      <div class="b18-empty-icon-wrap">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9BAAC1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="10" y1="15" x2="10" y2="9"></line>
-          <line x1="14" y1="15" x2="14" y2="9"></line>
+    <div class="pa-empty-card" aria-label="Belum ada progres selesai">
+      <div class="pa-empty-ico" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
         </svg>
       </div>
-      <h3>Tidak ada pekerjaan yang ditunda</h3>
-      <p>Pekerjaan yang kamu tunda sementara waktu akan tersimpan aman di sini.</p>
+      <h2 class="pa-empty-title">Belum Ada Progres Selesai</h2>
+      <p class="pa-empty-desc">Hasil yang sudah kamu konfirmasi dan terapkan dari tab Sedang Dikerjakan akan tercatat rapi di sini.</p>
+      <div class="pa-empty-actions">
+        <button type="button" class="btn primary pa-empty-btn-primary" data-action="pa-tab:sedang">Lihat Sedang Dikerjakan</button>
+      </div>
     </div>
   `;
 }
 
-function progresPage() {
-  const ch = +(S.konteks?.chapter || (S.guide?.part ? PARTS[S.guide.part]?.chapter : 1) || 1);
-  const chParts = (CHAPTERS[ch - 1] ? CHAPTERS[ch - 1][2] : CHAPTERS[0][2])
-    .map(x => x[0])
-    .filter(partApplies);
-  const chHasUnfinished = chParts.some(pid => !S.tasks.some(t => t.part === pid && t.status === 'done'));
+function paDetailPanel(item) {
+  const fit = item.meta?.fit || '';
+  const confirmed = Boolean(item.meta?.confirmed);
+  const done = Boolean(item.isDone);
 
-  const hasNonChapterTasks = S.tasks.some(
-    t => !['done', 'deferred'].includes(t.status) && (!t.part || !PARTS[t.part] || PARTS[t.part].chapter !== ch),
-  );
-  const chMissingTasks = chParts.some(pid => !S.tasks.some(t => t.part === pid));
-
-  if (chHasUnfinished && (hasNonChapterTasks || chMissingTasks || activeTasks().length < Math.min(3, chParts.length))) {
-    syncTasksForChapter(ch);
-    persist();
-  } else if (S.title && activeTasks().length < Math.min(3, chParts.length)) {
-    const n = S.tasks.length;
-    fillSlots();
-    if (S.tasks.length !== n) persist();
-  }
-  const tabs = progressLists();
-  if (!tabs[progressTab]) progressTab = 'aktif';
-  const list = tabs[progressTab];
-  const body = !list.length
-    ? progresEmptyCard(progressTab, S.tasks.length)
-    : progressTab === 'aktif'
-      ? activeSlots(list)
-      : `<div class="task-grid b18-task-list">${list.map(t => taskCard(t)).join('')}</div>`;
-  const sim = S.sample
-    ? `<div class="b19-simbar">${badge('Mode Simulasi', 'amber')}<span>Contoh penelitian Naya. Arahan reliabilitas, tiga kartu aktif, dan antrean adalah skenario contoh, bukan data penelitianmu. Mulai ruang kosong lewat Data Penggunaan.</span></div>`
-    : '';
-  const guide = !S.settings.hideProgresGuide ? progresGuideCard() : '';
   return `
-    <div class="b18-progres-page-wrap">
-      <div class="mulai-page-head b18-progres-head">
-        <h1>Progres Aktif</h1>
-        <p>Kerjakan prioritasmu, diskusikan perbaikan, dan simpan bukti dalam satu alur.</p>
+    <section class="pa-detail-card" aria-label="${e(item.detailTitle)}">
+      <div class="pa-detail-head">
+        <div class="pa-detail-title-group">
+          <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
+          ${done ? '<span class="pa-done-pill">Sudah Diterapkan</span>' : ''}
+        </div>
+        <button type="button" class="pa-view-btn" data-action="${e(item.viewAction)}">Lihat Hasil</button>
       </div>
-      ${sim}
-      ${guide}
-      ${progresSyncContext(tabs)}
-      ${progresTabsBar(tabs)}
-      <div role="tabpanel" data-progress-list="${progressTab}">${body}</div>
+
+      <div class="pa-points-box">
+        <div class="pa-points-head">${e(item.prioritySummary)}</div>
+        <div class="pa-points-list">
+          ${item.points
+            .map(
+              pt => `
+            <div class="pa-point-row">
+              <span class="pa-point-tag is-${pt.tone}">${e(pt.tag)}</span>
+              <span class="pa-point-text">${e(pt.text)}</span>
+            </div>
+          `,
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="pa-analysis-block">
+        <h3 class="pa-analysis-heading">Analisa dan Saran</h3>
+        <div class="pa-analysis-grid">
+          <div class="pa-analysis-card is-green">
+            <div class="pa-analysis-label">Keselarasan</div>
+            <p class="pa-analysis-copy">${e(item.keselarasan)}</p>
+          </div>
+          <div class="pa-analysis-card is-blue">
+            <div class="pa-analysis-label">Saran sebelum lanjut</div>
+            <p class="pa-analysis-copy">${e(item.saran)}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-feedback-row">
+        <span class="pa-feedback-q">Apakah hasilnya sudah sesuai?</span>
+        <div class="pa-feedback-btns">
+          <button type="button" class="pa-fit-btn${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah Sesuai</button>
+          <button type="button" class="pa-fit-btn${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum Sesuai</button>
+        </div>
+      </div>
+
+      <div class="pa-confirm-box">
+        ${
+          done
+            ? `
+          <div class="pa-actions-row">
+            <div class="pa-actions-btns">
+              <button type="button" class="pa-apply-btn is-secondary" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>
+              <button type="button" class="pa-copy-btn" data-action="pa-copy:${e(item.id)}">Salin</button>
+            </div>
+            <span class="pa-actions-note">Tersimpan di Selesai Dikerjakan</span>
+          </div>
+        `
+            : `
+          <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
+            <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
+              ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </span>
+            <span>Saya sudah memastikan Rekomendasi Alerin sesuai kebutuhan saya.</span>
+          </button>
+          <div class="pa-actions-row">
+            <div class="pa-actions-btns">
+              <button type="button" class="pa-apply-btn${confirmed ? ' is-ready' : ''}" data-action="pa-apply:${e(item.id)}" ${confirmed ? '' : 'aria-disabled="true"'}>${e(item.applyLabel)}</button>
+              <button type="button" class="pa-copy-btn" data-action="pa-copy:${e(item.id)}">Salin</button>
+            </div>
+            <span class="pa-actions-note">Membuka perbandingan sebelum diterapkan</span>
+          </div>
+        `
+        }
+      </div>
+    </section>
+  `;
+}
+
+function progresPage() {
+  const tabs = progressLists();
+  if (!['sedang', 'selesai'].includes(progressTab)) progressTab = 'sedang';
+  const list = tabs[progressTab];
+  const totalCount = tabs.sedang.length + tabs.selesai.length;
+
+  let selected = list.find(x => x.id === paSelectedId) || list[0] || null;
+  if (selected) paSelectedId = selected.id;
+
+  const contentHtml = !list.length
+    ? paEmptyView(progressTab, totalCount)
+    : `
+      <div class="pa-layout">
+        <div class="pa-list" role="listbox" aria-label="Daftar progres ${progressTab === 'sedang' ? 'sedang dikerjakan' : 'selesai dikerjakan'}">
+          ${list
+            .map(
+              item => `
+            <button type="button" class="pa-list-card${selected && item.id === selected.id ? ' is-selected' : ''}" data-action="pa-select:${e(item.id)}" role="option" aria-selected="${Boolean(selected && item.id === selected.id)}">
+              <div class="pa-card-badges">
+                <span class="pa-badge-left">${e(item.badgeLeft)}</span>
+                <span class="pa-badge-right">${e(item.badgeRight)}</span>
+              </div>
+              <div class="pa-card-title">${e(item.title)}</div>
+              <div class="pa-card-meta">${e(item.updatedLabel)}</div>
+            </button>
+          `,
+            )
+            .join('')}
+        </div>
+        <div class="pa-detail-col">
+          ${selected ? paDetailPanel(selected) : ''}
+        </div>
+      </div>
+    `;
+
+  return `
+    <div class="pa-page">
+      <div class="pa-head">
+        <h1 class="pa-title">Progres Aktif</h1>
+        <p class="pa-subtitle">Rekap Hasil Mulai Skripsi dan Periksa Skripsi Ada di Sini</p>
+      </div>
+      ${paTabBar(tabs)}
+      <div role="tabpanel" data-progress-list="${progressTab}">${contentHtml}</div>
     </div>
   `;
 }
@@ -1174,10 +1424,87 @@ Object.assign(ACTIONS, {
     toast('Persetujuan dosen tercatat terpisah dari status Selesai Dikerjakan.');
   },
   'progress-tab': arg => {
-    progressTab = arg;
+    progressTab = arg === 'selesai' ? 'selesai' : 'sedang';
     closeModal(true);
     if (route !== 'progres') go('progres');
     else render();
+  },
+  'pa-tab': arg => {
+    progressTab = arg === 'selesai' ? 'selesai' : 'sedang';
+    paSelectedId = '';
+    render();
+  },
+  'pa-select': arg => {
+    paSelectedId = arg;
+    render();
+  },
+  'pa-fit': arg => {
+    const [id, val] = arg.split('|');
+    const map = ensureProgresMeta();
+    map[id] = { ...(map[id] || {}), fit: map[id]?.fit === val ? '' : val };
+    persist();
+    render();
+    if (val === 'no' && map[id].fit === 'no') {
+      toast('Masukan dicatat. Kamu bisa meninjau ulang poin perbaikan atau melihat hasil lengkapnya.');
+    }
+  },
+  'pa-confirm-toggle': arg => {
+    const map = ensureProgresMeta();
+    map[arg] = { ...(map[arg] || {}), confirmed: !map[arg]?.confirmed };
+    persist();
+    render();
+  },
+  'pa-copy': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    copyText(item.compareAfter || item.title);
+    toast('Rekomendasi disalin ke papan klip.');
+  },
+  'pa-apply': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    if (!item.meta?.confirmed) {
+      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum menerapkan.', 'warn');
+      return;
+    }
+    const body = `
+      <div class="pa-compare-wrap">
+        <div class="pa-compare-col">
+          <div class="pa-compare-label">Kondisi Sebelumnya</div>
+          <div class="pa-compare-box">${e(item.compareBefore)}</div>
+        </div>
+        <div class="pa-compare-col is-after">
+          <div class="pa-compare-label">Rekomendasi yang Diterapkan</div>
+          <div class="pa-compare-box">${e(item.compareAfter).replace(/\n/g, '<br>')}</div>
+        </div>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="btn tg-btn-save" data-action="pa-apply-exec:${e(item.id)}">Terapkan &amp; Tandai Selesai</button>
+    `;
+    modal(`Perbandingan · ${e(item.title)}`, body, foot, 'pa-compare-modal');
+  },
+  'pa-apply-exec': arg => {
+    const map = ensureProgresMeta();
+    map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString() };
+    record('Progres diterapkan', arg);
+    persist();
+    closeModal(true);
+    paSelectedId = '';
+    render();
+    toast('Perubahan diterapkan dan dipindahkan ke Selesai Dikerjakan.');
+  },
+  'pa-reopen': arg => {
+    const map = ensureProgresMeta();
+    map[arg] = { ...(map[arg] || {}), applied: false };
+    persist();
+    progressTab = 'sedang';
+    paSelectedId = arg;
+    render();
+    toast('Dikembalikan ke Sedang Dikerjakan.');
   },
   'dismiss-progres-guide': () => {
     S.settings.hideProgresGuide = true;
