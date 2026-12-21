@@ -579,7 +579,7 @@ function workspaceView() {
             <span class="mcb-tag">Judul Penelitian Aktif</span>
           </div>
           <div class="mcb-title">${e(currentDisplayTitle)}</div>
-          <div class="mcb-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap opsi judul.</div>
+          <div class="mcb-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap <br class="ha-desc-mobile-break" />opsi judul.</div>
         </div>
       </div>
     `
