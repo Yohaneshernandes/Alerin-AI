@@ -1053,7 +1053,7 @@ Object.assign(ACTIONS, {
     const titleHtml = `
       <span class="cfg-m-title-wrap">
         <span class="cfg-m-title-ico is-blue" aria-hidden="true">${I('edit')}</span>
-        <span class="cfg-m-title-text">Ganti Judul Skripsi?</span>
+        <span class="cfg-m-title-text">Dospem Minta Ganti Judul?</span>
       </span>
     `;
     const body = `
@@ -1065,7 +1065,7 @@ Object.assign(ACTIONS, {
         </div>
         <div class="cfg-m-note">
           ${I('info')}
-          <span>Progres bab dan catatan yang sudah kamu tulis tetap tersimpan aman.</span>
+          <span>Seluruh progres bab dan catatan yang sudah kamu kerjakan akan terhapus. Jika ingin disimpan, gunakan fitur <a href="#pengaturan" class="cfg-m-inline-link" data-action="mulai-go-data-penggunaan">Mulai Penelitian Baru</a>.</span>
         </div>
       </div>
     `;
@@ -1074,6 +1074,9 @@ Object.assign(ACTIONS, {
       <button type="button" class="cfg-m-btn cfg-m-btn-primary" data-action="mulai-change-title-confirm">Lanjut Ganti Judul</button>
     `;
     modal(titleHtml, body, foot, 'cfg-confirm-modal ml-change-title-modal');
+  },
+  'mulai-go-data-penggunaan': () => {
+    go('pengaturan');
   },
   'mulai-change-title-confirm': () => {
     closeModal(true);
