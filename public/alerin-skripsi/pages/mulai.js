@@ -435,9 +435,12 @@ function ideaPageView() {
               <div class="idea-label-left">
                 <label for="draft-topic" class="idea-label">Topik atau bidang yang ingin <span class="idea-opt-tail">diteliti<span class="idea-req">*</span></span></label>
               </div>
-              <span class="idea-count" data-count="draft-topic">${String(d.topic || '').length}/150</span>
+              <span class="idea-count idea-count-desktop" data-count="draft-topic">${String(d.topic || '').length}/150</span>
             </div>
-            <textarea id="draft-topic" maxlength="150" data-bind="draft.topic" placeholder="Contoh: Pengaruh konten pendek terhadap minat beli UMKM" class="idea-textarea" rows="2" aria-required="true">${e(d.topic || '')}</textarea>
+            <div class="idea-textarea-wrap">
+              <textarea id="draft-topic" maxlength="150" data-bind="draft.topic" placeholder="Contoh: Pengaruh konten pendek terhadap minat beli UMKM" class="idea-textarea" rows="2" aria-required="true">${e(d.topic || '')}</textarea>
+              <span class="idea-count idea-count-mobile" data-count="draft-topic">${String(d.topic || '').length}/150</span>
+            </div>
           </div>
 
           <div class="field idea-field">
@@ -445,9 +448,12 @@ function ideaPageView() {
               <div class="idea-label-left">
                 <label for="draft-phenomenon" class="idea-label">Fenomena atau masalah yang kamu <span class="idea-opt-tail">lihat<span class="idea-req">*</span></span></label>
               </div>
-              <span class="idea-count" data-count="draft-phenomenon">${String(d.phenomenon || '').length}/600</span>
+              <span class="idea-count idea-count-desktop" data-count="draft-phenomenon">${String(d.phenomenon || '').length}/600</span>
             </div>
-            <textarea id="draft-phenomenon" maxlength="600" data-bind="draft.phenomenon" placeholder="Jelaskan kondisi atau masalah yang kamu amati di lapangan" class="idea-textarea is-tall" rows="3" aria-required="true">${e(d.phenomenon || '')}</textarea>
+            <div class="idea-textarea-wrap">
+              <textarea id="draft-phenomenon" maxlength="600" data-bind="draft.phenomenon" placeholder="Jelaskan kondisi atau masalah yang kamu amati di lapangan" class="idea-textarea is-tall" rows="3" aria-required="true">${e(d.phenomenon || '')}</textarea>
+              <span class="idea-count idea-count-mobile" data-count="draft-phenomenon">${String(d.phenomenon || '').length}/600</span>
+            </div>
           </div>
 
           <div class="field idea-field">
@@ -455,9 +461,12 @@ function ideaPageView() {
               <div class="idea-label-left">
                 <label for="draft-location" class="idea-label">Objek, subjek, atau lokasi <span class="idea-opt-tail">penelitian <span class="ml-opt-pill">Opsional</span></span></label>
               </div>
-              <span class="idea-count" data-count="draft-location">${String(d.location || '').length}/150</span>
+              <span class="idea-count idea-count-desktop" data-count="draft-location">${String(d.location || '').length}/150</span>
             </div>
-            <textarea id="draft-location" maxlength="150" data-bind="draft.location" placeholder="Siapa atau apa yang ingin diteliti?" class="idea-textarea" rows="2">${e(d.location || '')}</textarea>
+            <div class="idea-textarea-wrap">
+              <textarea id="draft-location" maxlength="150" data-bind="draft.location" placeholder="Siapa atau apa yang ingin diteliti?" class="idea-textarea" rows="2">${e(d.location || '')}</textarea>
+              <span class="idea-count idea-count-mobile" data-count="draft-location">${String(d.location || '').length}/150</span>
+            </div>
           </div>
 
           <div class="field idea-field">
@@ -465,9 +474,12 @@ function ideaPageView() {
               <div class="idea-label-left">
                 <label for="draft-idea" class="idea-label">Teori, jurnal, atau metode yang <span class="idea-opt-tail">terpikir <span class="ml-opt-pill">Opsional</span></span></label>
               </div>
-              <span class="idea-count" data-count="draft-idea">${String(d.idea || '').length}/500</span>
+              <span class="idea-count idea-count-desktop" data-count="draft-idea">${String(d.idea || '').length}/500</span>
             </div>
-            <textarea id="draft-idea" maxlength="500" data-bind="draft.idea" placeholder="Boleh dikosongkan jika belum ada gambaran." class="idea-textarea is-tall" rows="3">${e(d.idea || '')}</textarea>
+            <div class="idea-textarea-wrap">
+              <textarea id="draft-idea" maxlength="500" data-bind="draft.idea" placeholder="Boleh dikosongkan jika belum ada gambaran." class="idea-textarea is-tall" rows="3">${e(d.idea || '')}</textarea>
+              <span class="idea-count idea-count-mobile" data-count="draft-idea">${String(d.idea || '').length}/500</span>
+            </div>
           </div>
 
           <div class="idea-v2-footer">
