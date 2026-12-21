@@ -189,9 +189,22 @@ async function uploadFiles(files, context) {
   }
   const showDraftAnim = context === 'home-draft' && all.length === 1;
   if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
-    window.setMulaiDraftUploadState({ name: all[0].name, pct: 28 });
-    await new Promise(r => setTimeout(r, 180));
-    window.setMulaiDraftUploadState({ name: all[0].name, pct: 68 });
+    window.setMulaiDraftUploadState({
+      name: all[0].name,
+      size: all[0].size,
+      pct: 8,
+      stageIdx: 0,
+      step: 'Memeriksa format berkas…',
+    });
+    await new Promise(r => setTimeout(r, 260));
+    window.setMulaiDraftUploadState({
+      name: all[0].name,
+      size: all[0].size,
+      pct: 42,
+      stageIdx: 1,
+      step: 'Membaca & menyimpan isi draf…',
+    });
+    await new Promise(r => setTimeout(r, 320));
   }
   for (const file of all) {
     const ext = file.name.split('.').pop().toLowerCase();
@@ -247,8 +260,23 @@ async function uploadFiles(files, context) {
   }
   if (count) {
     if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
-      window.setMulaiDraftUploadState({ name: all[0].name, pct: 100 });
-      await new Promise(r => setTimeout(r, 260));
+      window.setMulaiDraftUploadState({
+        name: all[0].name,
+        size: all[0].size,
+        pct: 78,
+        stageIdx: 2,
+        step: 'Menyiapkan draf untuk Alerin…',
+      });
+      await new Promise(r => setTimeout(r, 340));
+      window.setMulaiDraftUploadState({
+        name: all[0].name,
+        size: all[0].size,
+        pct: 100,
+        stageIdx: 3,
+        done: true,
+        step: 'Draf berhasil diunggah!',
+      });
+      await new Promise(r => setTimeout(r, 420));
       window.setMulaiDraftUploadState(null, true);
     }
     record('Berkas ditambahkan', `${count} berkas`);

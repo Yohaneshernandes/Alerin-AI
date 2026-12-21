@@ -11951,9 +11951,17 @@ body.dark .bab-editor-footer,
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
   box-sizing: border-box;
+  box-shadow: 0 4px 14px rgba(24, 109, 216, 0.06);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
   animation: mlDraftCardIn 0.24s ease-out both;
+}
+
+.ml-draft-uploading.is-complete {
+  background: #f0fdf4;
+  border-color: #86efac;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.08);
 }
 
 .ml-draft-uploading-top {
@@ -11964,14 +11972,34 @@ body.dark .bab-editor-footer,
 }
 
 .ml-draft-uploading-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   background: #eff6ff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.ml-upload-done-check {
+  display: none;
+}
+
+.ml-draft-uploading.is-complete .ml-draft-uploading-icon {
+  background: #16a34a;
+  transform: scale(1.04);
+}
+
+.ml-draft-uploading.is-complete .ml-upload-spin-ring {
+  display: none;
+}
+
+.ml-draft-uploading.is-complete .ml-upload-done-check {
+  display: block;
+  animation: mlDraftPopCheck 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ml-upload-spin-ring {
@@ -11981,45 +12009,196 @@ body.dark .bab-editor-footer,
 .ml-draft-uploading-meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   flex: 1 1 auto;
 }
 
 .ml-draft-uploading-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   color: #0f172a;
 }
 
-.ml-draft-uploading-name {
+.ml-draft-uploading-subline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   font-size: 12px;
   color: #64748b;
+}
+
+.ml-draft-uploading-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.ml-draft-uploading-size {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
 .ml-draft-uploading-pct {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #186dd8;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
+  min-width: 38px;
+  text-align: right;
+  transition: color 0.2s ease;
+}
+
+.ml-draft-uploading.is-complete .ml-draft-uploading-pct {
+  color: #15803d;
 }
 
 .ml-draft-progress-track {
+  position: relative;
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: 9999px;
   background: #e2e8f0;
   overflow: hidden;
 }
 
 .ml-draft-progress-bar {
+  position: relative;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #186dd8 0%, #3b82f6 100%);
-  transition: width 0.24s ease-out;
+  background: linear-gradient(90deg, #186dd8 0%, #3b82f6 65%, #60a5fa 100%);
+  transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+  overflow: hidden;
+}
+
+.ml-draft-progress-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.48) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: mlProgressShimmer 1.15s ease-in-out infinite;
+}
+
+.ml-draft-uploading.is-complete .ml-draft-progress-bar {
+  background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
+}
+
+.ml-draft-uploading.is-complete .ml-draft-progress-bar::after {
+  animation: none;
+  opacity: 0;
+}
+
+.ml-draft-uploading-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ml-draft-uploading-step {
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.ml-draft-uploading.is-complete .ml-draft-uploading-step {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.ml-draft-upload-stages {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ml-upload-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+  transition: color 0.2s ease;
+}
+
+.ml-upload-stage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ml-upload-stage-pill.is-active {
+  color: #186dd8;
+  font-weight: 600;
+}
+
+.ml-upload-stage-pill.is-active .ml-upload-stage-dot {
+  background: #186dd8;
+  animation: mlStagePulse 1s ease-in-out infinite;
+}
+
+.ml-upload-stage-pill.is-done {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.ml-upload-stage-pill.is-done .ml-upload-stage-dot {
+  background: #16a34a;
+}
+
+@keyframes mlProgressShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(160%);
+  }
+}
+
+@keyframes mlStagePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.6;
+  }
+}
+
+@keyframes mlDraftPopCheck {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .ml-draft-uploading {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .ml-draft-uploading-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .ml-draft-upload-stages {
+    gap: 10px;
+  }
 }
 
 @keyframes mlUploadSpin {
@@ -12069,6 +12248,24 @@ body.dark .ml-draft-uploading-title,
 body.dark .ml-draft-uploading-name,
 .dark .ml-draft-uploading-name {
   color: #94a3b8;
+}
+
+body.dark .ml-draft-uploading.is-complete,
+.dark .ml-draft-uploading.is-complete {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+body.dark .ml-draft-uploading-step,
+.dark .ml-draft-uploading-step {
+  color: #cbd5e1;
+}
+
+body.dark .ml-draft-uploading.is-complete .ml-draft-uploading-step,
+.dark .ml-draft-uploading.is-complete .ml-draft-uploading-step,
+body.dark .ml-draft-uploading.is-complete .ml-draft-uploading-pct,
+.dark .ml-draft-uploading.is-complete .ml-draft-uploading-pct {
+  color: #4ade80;
 }
 
 body.dark .ml-draft-progress-track,
