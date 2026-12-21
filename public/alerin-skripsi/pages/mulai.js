@@ -496,15 +496,15 @@ function workspaceView() {
   );
 
   const area = (fid, label, opt, val, max, rows, ph, bind) => `
-    <div class="field idea-field">
+    <div class="field idea-field bab-field">
       <div class="idea-label-row">
         <div class="idea-label-left">
           <label for="${fid}" class="idea-label">${e(label)}</label>
-          ${opt ? '<span class="idea-opt">Opsional</span>' : '<span class="idea-req">*</span>'}
+          ${opt ? '<span class="ml-opt-pill">Opsional</span>' : '<span class="idea-req">*</span>'}
         </div>
         <span class="idea-count" data-count="${fid}">${String(val || '').length}/${max}</span>
       </div>
-      <textarea id="${fid}" data-guide="${bind}" maxlength="${max}" placeholder="${e(ph)}" rows="${rows}" class="idea-textarea" ${opt ? '' : 'aria-required="true"'}>${e(val || '')}</textarea>
+      <textarea id="${fid}" data-guide="${bind}" maxlength="${max}" placeholder="${e(ph)}" rows="${rows}" class="idea-textarea${bind.endsWith(':draft') ? ' is-draft' : ''}" ${opt ? '' : 'aria-required="true"'}>${e(val || '')}</textarea>
     </div>
   `;
 
@@ -521,7 +521,7 @@ function workspaceView() {
     true,
     v.draft,
     6000,
-    3,
+    4,
     `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
     `${id}:draft`,
   );
@@ -646,7 +646,7 @@ function workspaceView() {
               ${METODE.map(m => `<option value="${e(m)}" ${(c.method === m || (!c.method && m === 'Kualitatif')) ? 'selected' : ''}>${e(m)}</option>`).join('')}
             </select>
             <div class="bab-select-arrow" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </div>
