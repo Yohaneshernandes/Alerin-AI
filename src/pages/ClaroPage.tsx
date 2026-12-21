@@ -7559,10 +7559,12 @@ function Shell({ children, activeTab, onTab, onOpenHistory, onNewChat, hasActive
       <div className="flex flex-1 min-h-0">
         {/* Left sidebar — desktop only, disamakan tampilannya dengan mobile drawer & bisa diciutkan */}
         <aside
-          className={`hidden md:flex shrink-0 border-r flex-col ${
-            isDarkTheme ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-100"
+          className={`hidden md:flex shrink-0 border-r flex-col relative ${
+            isDarkTheme
+              ? "bg-[#0f172a] border-slate-700/80 shadow-[4px_0_20px_-2px_rgba(0,0,0,0.45)]"
+              : "bg-white border-slate-200/90 shadow-[3px_0_16px_-2px_rgba(15,23,42,0.06)]"
           } ${
-            sidebarOpen ? "overflow-hidden" : "relative z-30 overflow-visible"
+            sidebarOpen ? "z-20 overflow-hidden" : "z-30 overflow-visible"
           }`}
           style={{ width: sidebarOpen ? 260 : 58, transition: "width 0.28s cubic-bezier(0.4,0,0.2,1)", minWidth: 0 }}>
           {sidebarOpen ? (
@@ -19789,14 +19791,14 @@ function ProyekTab({
               <div className="flex items-center gap-2.5 md:gap-3">
                 {/* Search input desktop: tepat di kiri tombol tambah '+' */}
                 {renderProjectSearchBox(
-                  "hidden md:flex h-11 w-64 lg:w-72 rounded-full border border-neutral-200/90 bg-white/95 backdrop-blur-md px-4 items-center gap-2.5 shadow-2xs focus-within:border-blue-300 focus-within:ring-3 focus-within:ring-blue-100/60 transition-all"
+                  "hidden md:flex h-11 w-64 lg:w-72 rounded-full border border-[#e2e8f0] bg-white px-4 items-center gap-2.5 shadow-[0_0_20px_2px_rgba(37,99,235,0.1)] hover:border-blue-200 focus-within:border-blue-300 focus-within:ring-3 focus-within:ring-blue-100/60 transition-all"
                 )}
                 <button
                   type="button"
                   onClick={() => setNewProjectOpen(true)}
                   aria-label="Buat proyek baru"
                   title="Buat proyek baru"
-                  className="size-11 rounded-full border border-neutral-200/90 bg-white flex items-center justify-center text-neutral-900 hover:bg-neutral-50 active:scale-95 transition-all shadow-2xs cursor-pointer shrink-0"
+                  className="size-11 rounded-full border border-neutral-200/90 md:border-[#e2e8f0] bg-white flex items-center justify-center text-neutral-900 hover:bg-neutral-50 md:hover:bg-white md:hover:border-blue-200 active:scale-95 transition-all shadow-2xs md:shadow-[0_0_20px_2px_rgba(37,99,235,0.1)] md:hover:shadow-[0_8px_24px_rgba(37,99,235,0.14)] cursor-pointer shrink-0"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19" />

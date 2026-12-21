@@ -13247,5 +13247,448 @@ body.dark-mode .pt-btn-secondary:hover,
   color: #ffffff;
 }
 
+/* ---------- Modal Target Terdekat (Desktop & Mobile) ---------- */
+.modal.target-modal {
+  width: min(520px, calc(100vw - 32px));
+  max-height: min(88dvh, 660px);
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 6px 18px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal.target-modal .modal-head {
+  padding: 18px 22px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #eef2f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal.target-modal .modal-head h2 {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+}
+
+.modal.target-modal .modal-head .icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.modal.target-modal .modal-head .icon-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.tg-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tg-modal-title-ico {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 11px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #186dd8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tg-modal-title-ico .ico {
+  width: 18px;
+  height: 18px;
+  stroke: #186dd8;
+}
+
+.tg-modal-title-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tg-modal-title-text {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.tg-modal-title-sub {
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.modal.target-modal .modal-body {
+  padding: 20px 22px;
+  background: #fafbfd;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.tg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal.target-modal .tg-field {
+  margin-bottom: 0;
+  gap: 8px;
+}
+
+.tg-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tg-label-row label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+
+.tg-req-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.modal.target-modal .tg-field textarea,
+.modal.target-modal .tg-field input[type="date"],
+.modal.target-modal .field select {
+  width: 100%;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13.5px;
+  line-height: 1.55;
+  padding: 11px 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.modal.target-modal .tg-field textarea {
+  min-height: 88px;
+  resize: none;
+}
+
+.modal.target-modal .tg-field input[type="date"] {
+  min-height: 44px;
+}
+
+.modal.target-modal .tg-field textarea:focus,
+.modal.target-modal .tg-field input[type="date"]:focus,
+.modal.target-modal .field select:focus {
+  outline: none;
+  border-color: #186dd8;
+  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.12);
+}
+
+.tg-info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f1f6fd;
+  border: 1px solid #dbeafe;
+}
+
+.tg-info-ico {
+  width: 18px;
+  height: 18px;
+  color: #186dd8;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tg-info-ico .ico {
+  width: 16px;
+  height: 16px;
+  stroke: #186dd8;
+}
+
+.tg-info-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.modal.target-modal .modal-footer {
+  padding: 14px 22px;
+  background: #ffffff;
+  border-top: 1px solid #eef2f7;
+}
+
+.tg-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.tg-footer-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.tg-btn-cancel,
+.tg-btn-save,
+.tg-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.tg-btn-cancel {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.tg-btn-cancel:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.tg-btn-save {
+  background: #186dd8;
+  border: 1px solid #186dd8;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(24, 109, 216, 0.22);
+}
+
+.tg-btn-save .ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+}
+
+.tg-btn-save:hover {
+  background: #125ab5;
+  border-color: #125ab5;
+}
+
+.tg-btn-danger {
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.tg-btn-danger:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+@media (max-width: 760px) {
+  .modal.target-modal {
+    width: calc(100vw - 24px) !important;
+    max-height: 88dvh !important;
+    border-radius: 18px !important;
+  }
+
+  .modal.target-modal .modal-head {
+    padding: 15px 16px 14px !important;
+  }
+
+  .tg-modal-title-ico {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 10px;
+  }
+
+  .tg-modal-title-text {
+    font-size: 15.5px;
+  }
+
+  .tg-modal-title-sub {
+    font-size: 11.5px;
+  }
+
+  .modal.target-modal .modal-body {
+    padding: 16px !important;
+  }
+
+  .tg-form {
+    gap: 14px;
+  }
+
+  .modal.target-modal .tg-field textarea,
+  .modal.target-modal .tg-field input[type="date"],
+  .modal.target-modal .field select {
+    font-size: 15px;
+    padding: 10px 12px;
+  }
+
+  .tg-info-box {
+    padding: 11px 12px;
+  }
+
+  .tg-info-text {
+    font-size: 11.5px;
+  }
+
+  .modal.target-modal .modal-footer {
+    padding: 12px 16px 14px !important;
+  }
+
+  .tg-footer-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .tg-footer-right {
+    margin-left: 0;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tg-btn-cancel,
+  .tg-btn-save,
+  .tg-btn-danger {
+    width: 100%;
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+}
+
+/* Dark Mode — Modal Target Terdekat */
+body.dark .modal.target-modal,
+.dark .modal.target-modal {
+  background: #182538 !important;
+  border-color: #273a52 !important;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.dark .modal.target-modal .modal-head,
+.dark .modal.target-modal .modal-head,
+body.dark .modal.target-modal .modal-footer,
+.dark .modal.target-modal .modal-footer {
+  background: #182538 !important;
+  border-color: #273a52 !important;
+}
+
+body.dark .modal.target-modal .modal-head .icon-btn,
+.dark .modal.target-modal .modal-head .icon-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+body.dark .modal.target-modal .modal-body,
+.dark .modal.target-modal .modal-body {
+  background: #0f172a !important;
+}
+
+body.dark .tg-modal-title-ico,
+.dark .tg-modal-title-ico {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+body.dark .tg-modal-title-text,
+.dark .tg-modal-title-text,
+body.dark .tg-label-row label,
+.dark .tg-label-row label {
+  color: #f1f5f9;
+}
+
+body.dark .tg-modal-title-sub,
+.dark .tg-modal-title-sub,
+body.dark .tg-info-text,
+.dark .tg-info-text {
+  color: #94a3b8;
+}
+
+body.dark .tg-req-pill,
+.dark .tg-req-pill {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+body.dark .modal.target-modal .tg-field textarea,
+.dark .modal.target-modal .tg-field textarea,
+body.dark .modal.target-modal .tg-field input[type="date"],
+.dark .modal.target-modal .tg-field input[type="date"],
+body.dark .modal.target-modal .field select,
+.dark .modal.target-modal .field select {
+  background: #182538;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.dark .tg-info-box,
+.dark .tg-info-box {
+  background: #182538;
+  border-color: #273a52;
+}
+
+body.dark .tg-btn-cancel,
+.dark .tg-btn-cancel {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+body.dark .tg-btn-danger,
+.dark .tg-btn-danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
 
 

@@ -1371,6 +1371,194 @@ function SlowSearchModal({
   );
 }
 
+type ExportFileFormat = "pdf" | "docx";
+
+/** Manage simulated running export progress for Literature Review PDF and DOCX downloads. */
+function useLiteratureExport(onShowToast?: (msg: string) => void) {
+  const [exportState, setExportState] = useState<{
+    open: boolean;
+    format: ExportFileFormat;
+    progress: number;
+  }>({ open: false, format: "pdf", progress: 0 });
+  const intervalRef = useRef<number | null>(null);
+  const closeTimeoutRef = useRef<number | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    if (closeTimeoutRef.current !== null) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const cancelExport = useCallback(() => {
+    clearTimers();
+    setExportState(prev => ({ ...prev, open: false, progress: 0 }));
+  }, [clearTimers]);
+
+  const startExport = useCallback(
+    (format: ExportFileFormat) => {
+      clearTimers();
+      setExportState({ open: true, format, progress: 6 });
+
+      const startedAt = Date.now();
+      const totalDurationMs = 1900;
+
+      intervalRef.current = window.setInterval(() => {
+        const elapsed = Date.now() - startedAt;
+        const ratio = Math.min(1, elapsed / totalDurationMs);
+        // Ease-out curve so progress starts briskly and finishes smoothly at 100%
+        const eased = 1 - Math.pow(1 - ratio, 2.1);
+        const nextProgress = Math.min(100, Math.max(6, Math.round(6 + eased * 94)));
+
+        setExportState(prev => (prev.open ? { ...prev, progress: nextProgress } : prev));
+
+        if (ratio >= 1) {
+          if (intervalRef.current !== null) {
+            window.clearInterval(intervalRef.current);
+            intervalRef.current = null;
+          }
+          closeTimeoutRef.current = window.setTimeout(() => {
+            setExportState(prev => ({ ...prev, open: false, progress: 0 }));
+            onShowToast?.(`Dokumen berhasil diekspor ke ${format.toUpperCase()}.`);
+          }, 550);
+        }
+      }, 45);
+    },
+    [clearTimers, onShowToast],
+  );
+
+  return { exportState, startExport, cancelExport };
+}
+
+/** Running progress modal displayed when exporting Literature Review to PDF or DOCX. */
+function LiteratureExportLoadingModal({
+  open,
+  format,
+  progress,
+  onCancel,
+}: {
+  open: boolean;
+  format: ExportFileFormat;
+  progress: number;
+  onCancel: () => void;
+}) {
+  if (!open) return null;
+
+  const isPdf = format === "pdf";
+  const formatLabel = isPdf ? "PDF" : "DOCX";
+  const isDone = progress >= 100;
+
+  const stepMessage = isDone
+    ? `File ${formatLabel} selesai disiapkan.`
+    : progress < 35
+      ? "Mengumpulkan struktur dan ringkasan literatur..."
+      : progress < 72
+        ? "Menyusun sitasi dan daftar pustaka..."
+        : isPdf
+          ? "Memformat tata letak halaman PDF..."
+          : "Memformat struktur dokumen DOCX...";
+
+  const currentStep = isDone ? 3 : progress < 35 ? 1 : progress < 72 ? 2 : 3;
+
+  return (
+    <div
+      className="fixed inset-0 z-[450] flex items-center justify-center bg-black/35 px-4 backdrop-blur-[2.5px] animate-in fade-in duration-150"
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Menyiapkan file ${formatLabel}`}
+        className="w-full max-w-[360px] rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-150"
+        onClick={event => event.stopPropagation()}
+      >
+        <div className="relative mx-auto flex h-14 w-14 items-center justify-center">
+          {!isDone && (
+            <span
+              className={`absolute inset-0 rounded-full border-2 border-t-transparent animate-spin ${
+                isPdf ? "border-red-500/80" : "border-[#00629b]"
+              }`}
+              aria-hidden="true"
+            />
+          )}
+          <div
+            className={`flex h-11 w-11 items-center justify-center rounded-full border ${
+              isDone
+                ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+                : isPdf
+                  ? "border-red-100 bg-red-50 text-red-600"
+                  : "border-sky-100 bg-sky-50 text-[#00629b]"
+            }`}
+          >
+            {isDone ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : isPdf ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="9" y1="15" x2="15" y2="15" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            )}
+          </div>
+        </div>
+
+        <h3 className="mt-4 text-center font-['Plus_Jakarta_Sans:Bold'] text-base font-bold text-slate-900">
+          {isDone ? `File ${formatLabel} Siap!` : `Menyiapkan File ${formatLabel}...`}
+        </h3>
+        <p className="mt-1.5 text-center text-xs leading-5 text-slate-500">
+          {stepMessage}
+        </p>
+
+        <div className="mt-4 space-y-1.5">
+          <div className="flex items-center justify-between text-[11.5px] font-semibold">
+            <span className="text-slate-500">
+              {isDone ? "Selesai" : `Tahap ${currentStep} dari 3`}
+            </span>
+            <span className={isDone ? "text-emerald-600" : isPdf ? "text-red-600" : "text-[#00629b]"}>
+              {progress}%
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className={`h-full rounded-full transition-[width] duration-75 ease-out ${
+                isDone ? "bg-emerald-500" : isPdf ? "bg-red-600" : "bg-[#00629b]"
+              }`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {!isDone && (
+          <div className="mt-5 flex justify-center">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 active:scale-95 cursor-pointer"
+            >
+              Batalkan
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const JURNAL_LIMIT_COPY: FeatureLimitCopy = {
   gratis: {
     tierLabel: "Gratis",
@@ -6389,6 +6577,7 @@ function DesktopLiteratureReview({
   const is12345 = (query || "").trim() === "12345";
   const [localOpenedJournals, setLocalOpenedJournals] = useState<string[]>([]);
   const [localUpgradeConfirmOpen, setLocalUpgradeConfirmOpen] = useState(false);
+  const { exportState, startExport, cancelExport } = useLiteratureExport(onShowToast);
   const openedJournals = propOpenedJournals ?? localOpenedJournals;
 
   const handleOpenJournalClick = (title: string) => {
@@ -7143,10 +7332,10 @@ function DesktopLiteratureReview({
             <button
               type="button"
               onClick={event => {
-                window.alert("Dokumen berhasil diekspor ke PDF.");
                 event.currentTarget.closest("details")?.removeAttribute("open");
+                startExport("pdf");
               }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-red-600">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -7158,10 +7347,10 @@ function DesktopLiteratureReview({
             <button
               type="button"
               onClick={event => {
-                window.alert("Dokumen berhasil diekspor ke DOCX.");
                 event.currentTarget.closest("details")?.removeAttribute("open");
+                startExport("docx");
               }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-blue-600">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -7313,6 +7502,12 @@ function DesktopLiteratureReview({
           onUpgrade?.();
         }}
       />
+      <LiteratureExportLoadingModal
+        open={exportState.open}
+        format={exportState.format}
+        progress={exportState.progress}
+        onCancel={cancelExport}
+      />
     </div>
   );
 }
@@ -7436,6 +7631,7 @@ function MobileLiteratureReview({
   const is12345 = (query || "").trim() === "12345";
   const [localOpenedJournals, setLocalOpenedJournals] = useState<string[]>([]);
   const [localUpgradeConfirmOpen, setLocalUpgradeConfirmOpen] = useState(false);
+  const { exportState, startExport, cancelExport } = useLiteratureExport(onShowToast);
   const openedJournals = propOpenedJournals ?? localOpenedJournals;
 
   const handleOpenJournalClick = (title: string) => {
@@ -7860,10 +8056,10 @@ function MobileLiteratureReview({
               <button
                 type="button"
                 onClick={event => {
-                  window.alert("Dokumen berhasil diekspor ke PDF.");
                   event.currentTarget.closest("details")?.removeAttribute("open");
+                  startExport("pdf");
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-red-600">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -7875,10 +8071,10 @@ function MobileLiteratureReview({
               <button
                 type="button"
                 onClick={event => {
-                  window.alert("Dokumen berhasil diekspor ke DOCX.");
                   event.currentTarget.closest("details")?.removeAttribute("open");
+                  startExport("docx");
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-blue-600">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -7976,6 +8172,12 @@ function MobileLiteratureReview({
           setLocalUpgradeConfirmOpen(false);
           onUpgrade?.();
         }}
+      />
+      <LiteratureExportLoadingModal
+        open={exportState.open}
+        format={exportState.format}
+        progress={exportState.progress}
+        onCancel={cancelExport}
       />
     </div>
   );
@@ -8412,6 +8614,7 @@ function DesktopResearchMap({
 }) {
   const [localOpenedJournals, setLocalOpenedJournals] = useState<string[]>([]);
   const [localUpgradeConfirmOpen, setLocalUpgradeConfirmOpen] = useState(false);
+  const { exportState, startExport, cancelExport } = useLiteratureExport(onShowToast);
   const openedJournals = propOpenedJournals ?? localOpenedJournals;
 
   const handleOpenJournalClick = (title: string) => {

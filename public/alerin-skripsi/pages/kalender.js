@@ -219,13 +219,41 @@ function targetModal(pre = {}) {
       (pre.link || tg.taskId) && act.length
         ? selectField('target-task', 'Tautkan ke pekerjaan aktif (opsional)', [['', 'Tidak ditautkan'], ...act.map(t => [t.id, t.title])], linkId)
         : '';
-  modal(
-    pre.title || 'Target terdekat',
-    `<div class="field"><label for="target-text">Yang ingin dicapai <span class="required-label">Wajib</span></label><textarea id="target-text" rows="2" maxlength="200" placeholder="Contoh: Selesaikan draf Bab I">${e(pre.text ?? tg.text ?? '')}</textarea></div><div class="field"><label for="target-date">Tanggal <span class="required-label">Wajib</span></label><input id="target-date" type="date" min="${isoToday()}" max="${DATE_MAX}" value="${e(pre.date ?? (tg.date >= isoToday() ? tg.date : ''))}"></div>${link}<p class="small muted">Target muncul di Beranda, Peta Skripsi, dan Kalender Alerin. Kalau ada agenda yang lebih dekat, agenda itu yang tampil sebagai target terdekat.</p>`,
-    B('Batal', 'close-modal') +
-      (tg.text ? B('Hapus target', 'target-clear', 'text') : '') +
-      B('Simpan Target', 'save-target', 'primary'),
-  );
+  const headingText = pre.title || 'Target Terdekat';
+  const headingHtml = `<span class="tg-modal-title-wrap"><span class="tg-modal-title-ico" aria-hidden="true">${I('target')}</span><span class="tg-modal-title-copy"><span class="tg-modal-title-text">${e(headingText)}</span><span class="tg-modal-title-sub">Pasang target berikutnya agar progres tetap terpantau.</span></span></span>`;
+  const bodyHtml = `
+    <div class="tg-form">
+      <div class="field tg-field">
+        <div class="tg-label-row">
+          <label for="target-text">Yang ingin dicapai</label>
+          <span class="tg-req-pill">Wajib</span>
+        </div>
+        <textarea id="target-text" rows="3" maxlength="200" spellcheck="false" placeholder="Contoh: Selesaikan draf Bab I">${e(pre.text ?? tg.text ?? '')}</textarea>
+      </div>
+      <div class="field tg-field">
+        <div class="tg-label-row">
+          <label for="target-date">Tanggal target</label>
+          <span class="tg-req-pill">Wajib</span>
+        </div>
+        <input id="target-date" type="date" min="${isoToday()}" max="${DATE_MAX}" value="${e(pre.date ?? (tg.date >= isoToday() ? tg.date : ''))}">
+      </div>
+      ${link}
+      <div class="tg-info-box">
+        <span class="tg-info-ico" aria-hidden="true">${I('info')}</span>
+        <p class="tg-info-text">Target muncul di Beranda, Peta Skripsi, dan Kalender Alerin. Jika ada agenda yang lebih dekat, agenda tersebut tampil sebagai target terdekat.</p>
+      </div>
+    </div>
+  `;
+  const footerHtml = `
+    <div class="tg-footer-actions">
+      ${tg.text ? `<button type="button" class="btn tg-btn-danger" data-action="target-clear">Hapus Target</button>` : ''}
+      <div class="tg-footer-right">
+        <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Batal</button>
+        <button type="button" class="btn tg-btn-save" data-action="save-target">${I('check')}<span>Simpan Target</span></button>
+      </div>
+    </div>
+  `;
+  modal(headingHtml, bodyHtml, footerHtml, 'target-modal');
 }
 function saveTarget() {
   clearErrors();
