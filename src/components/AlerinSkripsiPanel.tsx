@@ -32,7 +32,7 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
-  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p26`);
+  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p27`);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {

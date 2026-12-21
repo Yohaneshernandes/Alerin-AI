@@ -7176,7 +7176,7 @@ body.dark .ml-help-copy p strong {
     align-items: center !important;
     flex-wrap: nowrap !important;
     max-width: 100% !important;
-    font-size: clamp(11px, 3.1vw, 13px) !important;
+    font-size: clamp(11.8px, 3.38vw, 13.5px) !important;
     font-weight: 700 !important;
     line-height: 1.35 !important;
     white-space: nowrap !important;
