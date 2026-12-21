@@ -225,28 +225,21 @@ function targetModal(pre = {}) {
     <div class="tg-form">
       <div class="field tg-field">
         <div class="tg-label-row">
-          <label for="target-text">Yang ingin dicapai</label>
-          <span class="tg-req-pill">Wajib</span>
+          <label for="target-text">Yang ingin dicapai <span class="required-star">*</span></label>
         </div>
         <textarea id="target-text" rows="3" maxlength="200" spellcheck="false" placeholder="Contoh: Selesaikan draf Bab I">${e(pre.text ?? tg.text ?? '')}</textarea>
       </div>
       <div class="field tg-field">
         <div class="tg-label-row">
-          <label for="target-date">Tanggal target</label>
-          <span class="tg-req-pill">Wajib</span>
+          <label for="target-date">Tanggal target <span class="required-star">*</span></label>
         </div>
         <input id="target-date" type="date" min="${isoToday()}" max="${DATE_MAX}" value="${e(pre.date ?? (tg.date >= isoToday() ? tg.date : ''))}">
       </div>
       ${link}
-      <div class="tg-info-box">
-        <span class="tg-info-ico" aria-hidden="true">${I('info')}</span>
-        <p class="tg-info-text">Target muncul di Beranda, Peta Skripsi, dan Kalender Alerin. Jika ada agenda yang lebih dekat, agenda tersebut tampil sebagai target terdekat.</p>
-      </div>
     </div>
   `;
   const footerHtml = `
     <div class="tg-footer-actions">
-      ${tg.text ? `<button type="button" class="btn tg-btn-danger" data-action="target-clear">Hapus Target</button>` : ''}
       <div class="tg-footer-right">
         <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Batal</button>
         <button type="button" class="btn tg-btn-save" data-action="save-target">${I('check')}<span>Simpan Target</span></button>

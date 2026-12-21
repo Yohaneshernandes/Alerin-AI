@@ -13371,17 +13371,10 @@ body.dark-mode .pt-btn-secondary:hover,
   margin: 0;
 }
 
-.tg-req-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.3;
+.modal.target-modal .tg-label-row label .required-star {
+  font-size: 13px;
+  font-weight: 700;
+  margin-left: 3px;
 }
 
 .modal.target-modal .tg-field textarea,
@@ -13395,8 +13388,8 @@ body.dark-mode .pt-btn-secondary:hover,
   font-size: 13.5px;
   line-height: 1.55;
   padding: 11px 13px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.15s ease;
+  box-shadow: none;
 }
 
 .modal.target-modal .tg-field textarea {
@@ -13411,43 +13404,9 @@ body.dark-mode .pt-btn-secondary:hover,
 .modal.target-modal .tg-field textarea:focus,
 .modal.target-modal .tg-field input[type="date"]:focus,
 .modal.target-modal .field select:focus {
-  outline: none;
-  border-color: #186dd8;
-  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.12);
-}
-
-.tg-info-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #f1f6fd;
-  border: 1px solid #dbeafe;
-}
-
-.tg-info-ico {
-  width: 18px;
-  height: 18px;
-  color: #186dd8;
-  flex-shrink: 0;
-  margin-top: 1px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tg-info-ico .ico {
-  width: 16px;
-  height: 16px;
-  stroke: #186dd8;
-}
-
-.tg-info-text {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.55;
-  color: #475569;
+  outline: none !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: none !important;
 }
 
 .modal.target-modal .modal-footer {
@@ -13653,11 +13612,15 @@ body.dark .tg-info-text,
   color: #94a3b8;
 }
 
-body.dark .tg-req-pill,
-.dark .tg-req-pill {
-  background: rgba(59, 130, 246, 0.16);
-  border-color: rgba(59, 130, 246, 0.35);
-  color: #93c5fd;
+body.dark .modal.target-modal .tg-field textarea:focus,
+.dark .modal.target-modal .tg-field textarea:focus,
+body.dark .modal.target-modal .tg-field input[type="date"]:focus,
+.dark .modal.target-modal .tg-field input[type="date"]:focus,
+body.dark .modal.target-modal .field select:focus,
+.dark .modal.target-modal .field select:focus {
+  outline: none !important;
+  border-color: #475569 !important;
+  box-shadow: none !important;
 }
 
 body.dark .modal.target-modal .tg-field textarea,
