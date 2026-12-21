@@ -329,7 +329,7 @@ function konteksView() {
               </div>
 
               <div class="ml-bab-footer">
-                <p class="ml-bab-note">Pembagian Bab Skripsi disesuaikan dengan Pedoman Skripsi.</p>
+                <p class="ml-bab-note">Pembagian Bab Skripsi disesuaikan dengan <br class="ml-note-mobile-break" />Pedoman Skripsi.</p>
                 <button type="button" class="ml-btn-primary" data-action="mulai-next">
                   <span>Lanjut ke Bab ${e(selectedRomawi)}</span>
                   ${I('chevronRight')}

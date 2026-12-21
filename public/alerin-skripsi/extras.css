@@ -5938,7 +5938,8 @@ body.dark .cfg-m-btn-cancel:hover {
 
   .ml-bab-note {
     font-size: 12px;
-    text-align: center;
+    line-height: 1.5;
+    text-align: left;
   }
 
   .ml-btn-primary {
