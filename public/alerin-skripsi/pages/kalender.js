@@ -223,7 +223,7 @@ function targetModal(pre = {}) {
   const placeholderText = pre.placeholder || 'Selesaikan draf Bab I';
   const initialText = pre.fresh ? '' : (pre.text ?? tg.text ?? '');
   const initialDate = pre.fresh ? '' : (pre.date ?? (tg.date >= isoToday() ? tg.date : ''));
-  const headingHtml = `<span class="tg-modal-title-wrap"><span class="tg-modal-title-ico" aria-hidden="true">${I('target')}</span><span class="tg-modal-title-copy"><span class="tg-modal-title-text">${e(headingText)}</span><span class="tg-modal-title-sub">Pasang target berikutnya agar progres tetap terpantau.</span></span></span>`;
+  const headingHtml = `<span class="tg-modal-title-wrap"><span class="tg-modal-title-ico" aria-hidden="true">${I('target')}</span><span class="tg-modal-title-copy"><span class="tg-modal-title-text">${e(headingText)}</span><span class="tg-modal-title-sub">Pasang target berikutnya agar progres <br class="tg-mb-br">tetap terpantau.</span></span></span>`;
   const bodyHtml = `
     <div class="tg-form">
       <div class="field tg-field">

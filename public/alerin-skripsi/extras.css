@@ -13339,6 +13339,10 @@ body.dark-mode .pt-btn-secondary:hover,
   color: #64748b;
 }
 
+.tg-mb-br {
+  display: none;
+}
+
 .modal.target-modal .modal-body {
   padding: 20px 22px;
   background: #fafbfd;
@@ -13499,6 +13503,24 @@ body.dark-mode .pt-btn-secondary:hover,
     padding: 15px 16px 14px !important;
   }
 
+  .modal.target-modal .modal-head .icon-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  .modal.target-modal .modal-head .icon-btn .ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .tg-mb-br {
+    display: block;
+  }
+
   .tg-modal-title-ico {
     width: 34px;
     height: 34px;
@@ -13555,12 +13577,13 @@ body.dark-mode .pt-btn-secondary:hover,
     width: 100%;
   }
 
-  .tg-btn-cancel,
-  .tg-btn-save,
-  .tg-btn-danger {
+  .modal.target-modal .modal-footer .tg-btn-cancel,
+  .modal.target-modal .modal-footer .tg-btn-save,
+  .modal.target-modal .modal-footer .tg-btn-danger {
     width: 100%;
     min-height: 46px;
-    font-size: 15px;
+    padding: 10px 16px;
+    font-size: 15.5px;
     font-weight: 600;
   }
 }

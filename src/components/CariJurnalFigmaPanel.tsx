@@ -1481,19 +1481,15 @@ function LiteratureExportLoadingModal({
         <div className="relative mx-auto flex h-14 w-14 items-center justify-center">
           {!isDone && (
             <span
-              className={`absolute inset-0 rounded-full border-2 border-t-transparent animate-spin ${
-                isPdf ? "border-red-500/80" : "border-[#00629b]"
-              }`}
+              className="absolute inset-0 rounded-full border-2 border-[#00629b] border-t-transparent animate-spin"
               aria-hidden="true"
             />
           )}
           <div
             className={`flex h-11 w-11 items-center justify-center rounded-full border ${
               isDone
-                ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                : isPdf
-                  ? "border-red-100 bg-red-50 text-red-600"
-                  : "border-sky-100 bg-sky-50 text-[#00629b]"
+                ? "border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-500/20"
+                : "border-sky-100 bg-sky-50 text-[#00629b]"
             }`}
           >
             {isDone ? (
@@ -1529,14 +1525,14 @@ function LiteratureExportLoadingModal({
             <span className="text-slate-500">
               {isDone ? "Selesai" : `Tahap ${currentStep} dari 3`}
             </span>
-            <span className={isDone ? "text-emerald-600" : isPdf ? "text-red-600" : "text-[#00629b]"}>
+            <span className={isDone ? "text-blue-600" : "text-[#00629b]"}>
               {progress}%
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
             <div
               className={`h-full rounded-full transition-[width] duration-75 ease-out ${
-                isDone ? "bg-emerald-500" : isPdf ? "bg-red-600" : "bg-[#00629b]"
+                isDone ? "bg-blue-600" : "bg-[#00629b]"
               }`}
               style={{ width: `${progress}%` }}
             />
