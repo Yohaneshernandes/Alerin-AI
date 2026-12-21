@@ -10879,12 +10879,22 @@ body.dark .bts-principle-item p {
 }
 
 /* Penyusunan Judul Penelitian — Tombol & Banner Petunjuk Bantuan Alerin */
-.idea-form-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.idea-card-header.idea-form-header-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  gap: 12px !important;
   flex-wrap: wrap;
+  text-align: left !important;
+}
+
+.idea-card-header.idea-form-header-row .idea-card-title {
+  margin: 0 !important;
+  text-align: left !important;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .idea-bantuan-btn {
@@ -10999,8 +11009,18 @@ body.dark .bts-principle-item p {
 }
 
 @media (max-width: 760px) {
-  .idea-form-header-row {
-    gap: 10px;
+  .idea-card-header.idea-form-header-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: wrap;
+  }
+
+  .idea-card-header.idea-form-header-row .idea-card-title {
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
   }
 
   .idea-bantuan-btn {
