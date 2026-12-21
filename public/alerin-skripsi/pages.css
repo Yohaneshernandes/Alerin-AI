@@ -13596,6 +13596,44 @@ body.dark-mode .alerin-toast-close:hover,
   box-shadow: 0 0 0 1px #186DD8;
 }
 
+.peta-main-card.peta-main-static .peta-stages-list {
+  gap: 10px;
+}
+
+.peta-stage-card.peta-stage-static {
+  background: #FFFFFF;
+  border-radius: 10px;
+  outline: 1px #E2E8F0 solid;
+  outline-offset: -1px;
+  padding: 13px 16px;
+  cursor: default;
+  user-select: text;
+}
+
+.peta-stage-card.peta-stage-static .peta-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+}
+
+.peta-stage-card.peta-stage-static .peta-number-circle {
+  width: 28px;
+  height: 28px;
+  background: #F4F6FA;
+  outline: 1px #E5EAF2 solid;
+  color: #64748B;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.peta-stage-card.peta-stage-static .peta-stage-title {
+  color: #1E293B;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .peta-stage-trigger {
   width: 100%;
   padding: 18px 0;
@@ -14123,6 +14161,14 @@ body.dark-mode .peta-stage-card,
 .dark .peta-stage-card {
   background: #1E293B !important;
   outline-color: #334155 !important;
+}
+
+body.dark .peta-stage-card.peta-stage-static .peta-number-circle,
+body.dark-mode .peta-stage-card.peta-stage-static .peta-number-circle,
+.dark .peta-stage-card.peta-stage-static .peta-number-circle {
+  background: #273549 !important;
+  outline-color: #3B4E6B !important;
+  color: #CBD5E1 !important;
 }
 
 body.dark .peta-stage-title,
@@ -16534,6 +16580,31 @@ body.dark-mode .btn-peta-action-subtle,
   }
   .peta-stage-card.selected {
     box-shadow: none !important;
+  }
+  .peta-main-card.peta-main-static .peta-stages-list {
+    gap: 8px !important;
+  }
+  .peta-stage-card.peta-stage-static {
+    background: #FFFFFF !important;
+    outline: 1px #E2E8F0 solid !important;
+    padding: 11px 14px !important;
+  }
+  .peta-stage-card.peta-stage-static .peta-stage-row {
+    gap: 11px !important;
+  }
+  .peta-stage-card.peta-stage-static .peta-number-circle {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #64748B !important;
+  }
+  .peta-stage-card.peta-stage-static .peta-stage-title {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    color: #1E293B !important;
   }
   .peta-stage-trigger {
     padding: 15px 0 !important;

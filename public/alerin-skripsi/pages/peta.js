@@ -216,68 +216,20 @@ function petaPage() {
   const st = stageInfo(),
     cur = st.idx,
     tg = targetNow();
-  if (petaOpen === null || petaOpenFor !== cur) {
-    petaOpen = new Set(cur === null ? [0, 1] : [0, Math.max(0, cur)]);
-    petaOpenFor = cur;
-  }
   const rows = ALERIN.phases
     .map((p, i) => {
-      const d = stageData(i, cur, st),
-        open = petaOpen.has(i),
-        no = String(i + 1).padStart(2, '0');
-      const isComplete = d.complete;
-      const isCurrent = cur === i || d.open.length > 0;
-      const badgeText = isComplete
-        ? 'Selesai'
-        : isCurrent
-          ? d.open.length
-            ? 'Sedang dikerjakan'
-            : 'Sedang aktif'
-          : d.pos === 'past' && st.confirmed
-            ? 'Sebelum posisimu'
-            : 'Belum dimulai';
-      const badgeClass = isComplete
-        ? 'peta-status-done'
-        : isCurrent
-          ? 'peta-status-active'
-          : 'peta-status-default';
-
-      const pct = isComplete ? 100 : d.ts.length ? Math.round((d.done.length / d.ts.length) * 100) : 0;
-      const cardCls = [
-        'peta-stage-card',
-        isComplete ? 'done' : isCurrent ? 'active' : '',
-        open ? 'selected' : '',
-      ]
-        .filter(Boolean)
-        .join(' ');
-
+      const no = String(i + 1);
       return `
-        <div id="linked-phase-${i}" class="${cardCls}">
-          <button type="button" class="peta-stage-trigger" id="map-head-${i}" data-action="peta-toggle:${i}" aria-expanded="${open}" aria-controls="map-panel-${i}">
-            <div class="peta-number-circle">${isComplete ? I('check') : no}</div>
-            <div class="peta-stage-text">
-              <h3 class="peta-stage-title">${e(p[0])}</h3>
-              <p class="peta-stage-subtitle">${e(p[1])}</p>
-            </div>
-            <div class="peta-status-badge ${badgeClass}">${e(badgeText)}</div>
-            <div class="peta-chevron-box">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </div>
-          </button>
-          <div class="peta-meter-track" role="progressbar" aria-label="Penyelesaian ${e(p[0])}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
-            <div class="peta-meter-fill" style="width:${pct}%"></div>
-          </div>
-          <div class="peta-stage-panel" id="map-panel-${i}" role="region" aria-labelledby="map-head-${i}" ${open ? '' : 'hidden'}>
-            ${stagePanel(i, d, tg, badgeClass, badgeText)}
+        <div id="linked-phase-${i}" class="peta-stage-card peta-stage-static">
+          <div class="peta-stage-row">
+            <div class="peta-number-circle">${no}</div>
+            <h3 class="peta-stage-title">${e(p[0])}</h3>
           </div>
         </div>
       `;
     })
     .join('');
 
-  const allOpen = petaOpen.size === ALERIN.phases.length;
   const dl = S.konteks?.deadline || S.profile.deadline;
   const left = dl ? daysLeft(dl) : null;
   const dlProgressPct =
@@ -371,11 +323,7 @@ function petaPage() {
   `;
 
   const mainCardHtml = `
-    <section class="peta-main-card">
-      <div class="peta-main-header">
-        <p class="peta-main-desc">Pekerjaan yang selesai memperbarui tahap ini. Antrean, bukti, serta arahan dosen tetap dapat ditinjau; persetujuan akademik dicatat terpisah.</p>
-        <button type="button" class="btn-peta-all" data-action="peta-all">${allOpen ? 'Tutup semua' : 'Buka semua'}</button>
-      </div>
+    <section class="peta-main-card peta-main-static">
       <div class="peta-stages-list">
         ${rows}
       </div>
