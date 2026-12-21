@@ -247,7 +247,7 @@ function mulaiPedomanBannerHtml() {
                 <span class="ml-pedoman-file-dot" aria-hidden="true">•</span>
                 <span class="ml-pedoman-file-size">${e(fileSize(activePedoman.size))}</span>
               </div>`
-            : '<p class="ml-pedoman-desc">Unggah pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>'
+            : '<p class="ml-pedoman-desc">Gunakan pedoman terbaru dari program studimu sebagai acuan penyusunan skripsi.</p>'
         }
       </div>
       <div class="ml-pedoman-ctrl">
@@ -322,7 +322,7 @@ function konteksView() {
               <div class="ml-ico-box is-blue" aria-hidden="true">${I('document')}</div>
               <div class="ml-mode-text">
                 <strong>Sudah punya judul atau draf</strong>
-                <span>Pilih bab yang ingin kamu susun dari penelitianmu.</span>
+                <span>Lanjutkan penyusunan bab berdasarkan penelitianmu.</span>
               </div>
             </div>
             <span class="ml-radio" aria-hidden="true"><span class="ml-radio-dot"></span></span>
@@ -468,8 +468,8 @@ function konteksView() {
                             <path d="M12 12v9"/>
                             <path d="m16 16-4-4-4 4"/>
                           </svg>
-                          <span class="ml-upload-centered-title">Unggah PDF atau DOCX di sini</span>
-                          <span class="ml-upload-centered-sub">Agar Alerin memahami isi drafmu &middot; PDF, DOCX (Maks. 1 file)</span>
+                          <span class="ml-upload-centered-title">Unggah PDF atau DOCX</span>
+                          <span class="ml-upload-centered-sub">Sebagai acuan untuk panduan bab yang dipilih</span>
                           <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
                         </label>`
                 }
@@ -478,7 +478,7 @@ function konteksView() {
 
             <!-- 4. Bab yang ingin disusun -->
             <section class="ml-card ml-bab-section">
-              <h2 class="ml-card-title">Bab yang ingin disusun</h2>
+              <h2 class="ml-card-title">Pilih bab yang ingin kamu susun</h2>
               <div class="ml-bab-grid${chapters.length > 5 ? ' is-six' : ''}" role="group" aria-label="Pilih bab yang ingin disusun">
                 ${chapters
                   .map(([rom, name], idx) => {
@@ -503,7 +503,7 @@ function konteksView() {
               </div>
 
               <div class="ml-bab-footer">
-                <p class="ml-bab-note">Pembagian Bab Skripsi disesuaikan dengan <br class="ml-note-mobile-break" />Pedoman Skripsi.</p>
+                <p class="ml-bab-note">Susunan bab menyesuaikan <br class="ml-note-mobile-break" />pedoman skripsi yang kamu unggah.</p>
                 <button type="button" class="ml-btn-primary" data-action="mulai-next">
                   <span>Lanjut ke Bab ${e(selectedRomawi)}</span>
                   ${I('chevronRight')}
