@@ -11009,59 +11009,58 @@ body.dark .bts-principle-item p {
   color: #cbd5e1;
 }
 
-/* Penyusunan Judul Penelitian — Tombol & Banner Petunjuk Bantuan Alerin */
-.idea-card-header.idea-form-header-row {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100% !important;
-  gap: 12px !important;
-  flex-wrap: wrap;
-  text-align: left !important;
-}
-
-.idea-card-header.idea-form-header-row .idea-card-title {
-  margin: 0 !important;
-  text-align: left !important;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
+/* Penyusunan Judul Penelitian & Mulai Skripsi — Banner Petunjuk + Tombol Bantuan Alerin */
 .idea-bantuan-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   min-height: 36px;
-  padding: 7px 14px;
+  padding: 7px 15px;
   border-radius: 10px;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  background: #ffffff;
+  border: 1px solid #BFD5F4;
   color: #186DD8;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .idea-bantuan-btn:hover {
-  background: #DBEAFE;
-  border-color: #93C5FD;
-  color: #125AB5;
+  background: #186DD8;
+  border-color: #186DD8;
+  color: #ffffff;
 }
 
 .idea-hint-banner {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
   padding: 14px 16px;
   border-radius: 14px;
   background: #F4F8FF;
   border: 1px solid #D7E5F8;
   box-sizing: border-box;
+}
+
+.idea-hint-body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.idea-hint-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
 }
 
 .idea-hint-top {
@@ -11100,33 +11099,6 @@ body.dark .bts-principle-item p {
   color: #186DD8;
 }
 
-.idea-hint-close {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  border-radius: 8px;
-  border: 0;
-  background: transparent;
-  color: #64748B;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.idea-hint-close .ico {
-  width: 15px;
-  height: 15px;
-  stroke: currentColor;
-}
-
-.idea-hint-close:hover {
-  background: rgba(24, 109, 216, 0.08);
-  color: #0F172A;
-}
-
 .idea-hint-desc {
   margin: 0;
   font-size: 13px;
@@ -11140,31 +11112,28 @@ body.dark .bts-principle-item p {
 }
 
 @media (max-width: 760px) {
-  .idea-card-header.idea-form-header-row {
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    flex-wrap: wrap;
+  .idea-hint-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+    padding: 13px 14px;
+    border-radius: 12px;
   }
 
-  .idea-card-header.idea-form-header-row .idea-card-title {
-    font-size: 16.5px !important;
-    line-height: 1.35 !important;
-    text-align: left !important;
+  .idea-hint-body {
+    gap: 6px;
+  }
+
+  .idea-hint-action {
+    width: 100%;
   }
 
   .idea-bantuan-btn {
-    min-height: 34px;
-    padding: 6px 12px;
-    font-size: 12.5px;
-    border-radius: 9px;
-  }
-
-  .idea-hint-banner {
-    padding: 12px 13px;
-    border-radius: 12px;
-    gap: 7px;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 10px;
   }
 
   .idea-hint-top {
@@ -11188,12 +11157,6 @@ body.dark .bts-principle-item p {
     line-height: 1.35;
   }
 
-  .idea-hint-close {
-    width: 26px;
-    height: 26px;
-    min-width: 26px;
-  }
-
   .idea-hint-desc {
     font-size: 12.5px;
     line-height: 1.55;
@@ -11202,15 +11165,16 @@ body.dark .bts-principle-item p {
 
 body.dark .idea-bantuan-btn,
 .dark .idea-bantuan-btn {
-  background: rgba(59, 130, 246, 0.16);
-  border-color: rgba(59, 130, 246, 0.35);
+  background: #182c48;
+  border-color: rgba(59, 130, 246, 0.45);
   color: #93c5fd;
+  box-shadow: none;
 }
 
 body.dark .idea-bantuan-btn:hover,
 .dark .idea-bantuan-btn:hover {
-  background: rgba(59, 130, 246, 0.26);
-  border-color: rgba(96, 165, 250, 0.5);
+  background: #186DD8;
+  border-color: #186DD8;
   color: #ffffff;
 }
 
@@ -11235,17 +11199,6 @@ body.dark .idea-hint-ico .ico,
 body.dark .idea-hint-title,
 .dark .idea-hint-title {
   color: #93c5fd;
-}
-
-body.dark .idea-hint-close,
-.dark .idea-hint-close {
-  color: #94a3b8;
-}
-
-body.dark .idea-hint-close:hover,
-.dark .idea-hint-close:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f1f5f9;
 }
 
 body.dark .idea-hint-desc,

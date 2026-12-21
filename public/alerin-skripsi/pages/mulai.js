@@ -341,6 +341,24 @@ function konteksView() {
     </div>
   `;
 }
+function bantuanBannerHtml(action, descHtml) {
+  return `
+    <div class="idea-hint-banner" role="note" aria-label="Petunjuk Tombol Bantuan Alerin">
+      <div class="idea-hint-body">
+        <div class="idea-hint-top">
+          <span class="idea-hint-ico" aria-hidden="true">${I('info')}</span>
+          <strong class="idea-hint-title">Petunjuk Tombol "Bantuan Alerin"</strong>
+        </div>
+        <p class="idea-hint-desc">${descHtml}</p>
+      </div>
+      <div class="idea-hint-action">
+        <button type="button" class="idea-bantuan-btn" data-action="${action}">
+          <span>Bantuan Alerin</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
 function ideaPageView() {
   ensureGuide();
   const d = S.draft || {};
@@ -352,7 +370,6 @@ function ideaPageView() {
   ];
 
   const curTopic = String(d.topic || '').trim();
-  const showHint = typeof window === 'undefined' ? true : !window.__alerinIdeaHintDismissed;
 
   return `
     <div class="idea-page">
@@ -390,23 +407,14 @@ function ideaPageView() {
 
       <!-- CARD 2: PENYUSUNAN JUDUL PENELITIAN FORM -->
       <div class="idea-card idea-form-card">
-        <div class="idea-card-header idea-form-header-row">
+        <div class="idea-card-header">
           <h2 class="idea-card-title">Penyusunan Judul Penelitian</h2>
-          <button type="button" class="idea-bantuan-btn" data-action="idea-bantuan-alerin">
-            <span>Bantuan Alerin</span>
-          </button>
         </div>
 
-        ${showHint ? `
-          <div class="idea-hint-banner" role="note" aria-label="Petunjuk Tombol Bantuan Alerin">
-            <div class="idea-hint-top">
-              <span class="idea-hint-ico" aria-hidden="true">${I('info')}</span>
-              <strong class="idea-hint-title">Petunjuk Tombol "Bantuan Alerin"</strong>
-              <button type="button" class="idea-hint-close" data-action="idea-dismiss-hint" aria-label="Tutup petunjuk">${I('close')}</button>
-            </div>
-            <p class="idea-hint-desc">Masih bingung cara mengisi kolom topik, fenomena, atau objek penelitian? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, lalu sesuaikan kembali dengan ide skripsimu sendiri.</p>
-          </div>
-        ` : ''}
+        ${bantuanBannerHtml(
+          'idea-bantuan-alerin',
+          'Masih bingung cara mengisi kolom topik, fenomena, atau objek penelitian? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, lalu sesuaikan kembali dengan ide skripsimu sendiri.',
+        )}
 
         <div class="idea-topics-wrap">
           <div class="idea-topics-label">Contoh topik penelitian:</div>
@@ -646,6 +654,11 @@ function workspaceView() {
         <h2 class="idea-card-title">${e(p.name)}</h2>
       </div>
 
+      ${bantuanBannerHtml(
+        'bab-bantuan-alerin',
+        `Masih bingung cara mengisi kolom <strong>${e(p.name)}</strong>? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, lalu sesuaikan kembali dengan penelitianmu sendiri.`,
+      )}
+
       <div class="idea-fields-group">
         <div class="field bab-field">
           <div class="idea-label-row">
@@ -867,9 +880,154 @@ Object.assign(ACTIONS, {
     render();
     window.scrollTo({ top: 0 });
   },
-  'idea-dismiss-hint': () => {
-    window.__alerinIdeaHintDismissed = true;
+  'bab-bantuan-alerin': () => {
+    ensureGuide();
+    const id = PARTS[S.guide.part] && partApplies(S.guide.part) ? S.guide.part : 'background';
+    const p = PARTS[id];
+    const m = methodKind();
+    const presets = {
+      background: {
+        f0: 'Pemanfaatan film pendek dan dokumenter sebagai media belajar mandiri mahasiswa.',
+        f1: 'Intensitas konsumsi konten visual mendorong mahasiswa mencari materi pembelajaran di luar bahan ajar formal.',
+        f2: 'Masih perlu dijelaskan bagaimana mahasiswa memaknai film sebagai sarana belajar yang efektif dan relevan dengan studi.',
+        f3: 'Teori pembelajaran multimedia (Mayer) dan kajian literasi media pada audiens muda.',
+        draft: 'Perkembangan media audiovisual menghadirkan pola belajar mandiri baru di kalangan mahasiswa. Meski demikian, pemahaman mendalam mengenai cara film dimaknai sebagai sarana belajar masih perlu ditelusuri secara sistematis sesuai konteks penelitian.',
+      },
+      questions: {
+        f0: 'Pengalaman dan pemaknaan mahasiswa dalam memanfaatkan film sebagai media belajar.',
+        f1: m === 'kuantitatif'
+          ? '1. Bagaimana tingkat intensitas pemanfaatan film sebagai media belajar pada responden?\n2. Apakah terdapat hubungan antara pemanfaatan film dan pemahaman materi?'
+          : '1. Bagaimana mahasiswa memilih dan menggunakan film sebagai media belajar?\n2. Bagaimana pemaknaan mahasiswa terhadap materi belajar melalui film?',
+        f2: 'Dibatasi pada mahasiswa aktif S1 sesuai fokus lokasi penelitian.',
+        draft: 'Berdasarkan latar belakang masalah, rumusan masalah dalam penelitian ini difokuskan pada bagaimana proses dan pemaknaan mahasiswa saat memanfaatkan film sebagai sarana belajar mandiri.',
+      },
+      objectives: {
+        f0: 'Menjawab rumusan masalah terkait proses pemanfaatan dan pemaknaan belajar melalui film.',
+        f1: '1. Mendeskripsikan pola pemilihan dan penggunaan film sebagai media belajar.\n2. Menganalisis pemaknaan pengalaman belajar mahasiswa dari tayangan film.',
+        draft: 'Penelitian ini bertujuan untuk mendeskripsikan proses penggunaan film serta menganalisis pemaknaan belajar yang dialami mahasiswa sesuai rumusan masalah yang telah ditetapkan.',
+      },
+      benefits: {
+        f0: 'Peneliti bidang komunikasi/pendidikan, mahasiswa, dan dosen pengampu mata kuliah.',
+        f1: 'Memberikan kontribusi pengembangan kajian literasi media dan teori pembelajaran multimedia.',
+        f2: 'Menjadi masukan bagi mahasiswa dan pendidik dalam memilih media audiovisual sebagai bahan belajar pendukung.',
+        draft: 'Secara teoretis penelitian ini memperkaya kajian literasi media audiovisual, sedangkan secara praktis memberikan gambaran pemanfaatan film yang terarah bagi mahasiswa dan dosen.',
+      },
+      boundaries: {
+        f0: 'Mahasiswa aktif usia 18–23 tahun yang menggunakan film dokumenter/pendek untuk belajar dalam 3 bulan terakhir.',
+        f1: 'Tidak membahas aspek produksi film komersial maupun dampak psikologis klinis.',
+        draft: 'Agar pembahasan tetap terfokus, penelitian ini dibatasi pada pengalaman belajar mahasiswa aktif melalui film pendek dan dokumenter edukatif dalam periode penelitian yang ditetapkan.',
+      },
+      theory: {
+        f0: 'Media pembelajaran audiovisual, pengalaman belajar mandiri, dan literasi visual.',
+        f1: 'Cognitive Theory of Multimedia Learning (Mayer) serta Uses and Gratifications Theory.',
+        f2: 'Mayer (2021) — Multimedia Learning; Rubin (2009) — Uses and Gratifications.',
+        draft: 'Landasan teori penelitian ini berpijak pada prinsip pemrosesan informasi ganda melalui saluran visual dan verbal yang menjelaskan bagaimana materi audiovisual membantu pemahaman konsep.',
+      },
+      prior: {
+        f0: 'Minimal 3–5 artikel jurnal terindeks 5 tahun terakhir terkait media belajar audiovisual dan audiens muda.',
+        f1: 'Studi terdahulu cenderung mengukur efektivitas nilai tes kuantitatif di kelas formal.',
+        f2: 'Penelitian ini berfokus pada pemaknaan belajar mandiri di luar kelas formal pada konteks mahasiswa.',
+        draft: 'Berdasarkan penelusuran penelitian terdahulu, sebagian besar studi masih menyoroti penggunaan video di ruang kelas, sehingga pengalaman belajar mandiri melalui film perlu dikaji lebih lanjut.',
+      },
+      framework: {
+        f0: 'Paparan film edukatif → pemrosesan pesan visual-auditori → pemaknaan dan refleksi belajar mandiri.',
+        f1: 'Mahasiswa memilih tayangan sesuai kebutuhan belajar, menafsirkan pesan visualnya, lalu mengaitkannya dengan materi kuliah.',
+        f2: 'Mengacu pada model pemrosesan kognitif multimedia dan teori penerimaan khalayak.',
+        draft: 'Kerangka berpikir ini menggambarkan alur bagaimana keterlibatan mahasiswa dengan film dokumenter atau pendek membentuk pemahaman mandiri yang relevan dengan studi mereka.',
+      },
+      hypothesis: {
+        f0: 'Hubungan antara intensitas pemanfaatan film edukatif (X) dengan pemahaman konsep belajar (Y).',
+        f1: 'H1: Terdapat hubungan positif dan signifikan antara intensitas pemanfaatan film edukatif dan pemahaman konsep belajar.',
+        f2: 'Didukung oleh temuan awal dan Cognitive Theory of Multimedia Learning.',
+        draft: 'Berdasarkan landasan teori dan kerangka berpikir, hipotesis penelitian ini menyatakan adanya pengaruh positif pemanfaatan film sebagai media belajar terhadap peningkatan pemahaman mahasiswa.',
+      },
+      design: {
+        f0: m === 'kuantitatif' ? 'Pendekatan kuantitatif.' : m === 'campuran' ? 'Pendekatan metode campuran (mixed methods).' : 'Pendekatan kualitatif.',
+        f1: m === 'kuantitatif' ? 'Survei deskriptif-korelasional dengan kuesioner terstruktur.' : 'Deskriptif kualitatif / studi kasus.',
+        f2: 'Dipilih untuk menjawab pertanyaan penelitian yang menuntut pemahaman mendalam sesuai konteks lapangan.',
+        draft: `Penelitian ini menggunakan pendekatan ${m === 'kuantitatif' ? 'kuantitatif dengan desain survei' : 'kualitatif dengan desain deskriptif'} karena sesuai dengan tujuan untuk menggali kondisi secara utuh.`,
+      },
+      location: {
+        f0: 'Lingkungan kampus mahasiswa aktif di Kota Malang dan ruang diskusi daring.',
+        f1: 'Dilaksanakan selama ±2 bulan pada semester berjalan.',
+        f2: 'Memiliki populasi mahasiswa aktif yang relevan dan akses pengambilan data yang jelas.',
+        draft: 'Penelitian dilaksanakan di Kota Malang pada semester berjalan karena tersedianya informan atau responden yang sesuai dengan karakteristik topik.',
+      },
+      population: {
+        f0: 'Mahasiswa aktif S1 usia 18–23 tahun yang memenuhi kriteria penggunaan media film.',
+        f1: 'Teknik purposive sampling berdasarkan kriteria pengalaman menggunakan film sebagai media belajar.',
+        f2: 'Jumlah responden ditentukan sesuai rancangan analisis dan batas minimal penelitian.',
+        draft: 'Populasi penelitian mencakup mahasiswa aktif yang memenuhi karakteristik studi, dengan penentuan sampel secara purposif agar data yang terkumpul relevan.',
+      },
+      participants: {
+        f0: 'Mahasiswa aktif usia 18–23 tahun sebagai informan utama.',
+        f1: 'Pernah menggunakan film dokumenter/pendek sebagai referensi belajar mandiri minimal 3 kali dalam 3 bulan terakhir.',
+        f2: 'Direkrut secara purposif dan snowball melalui jaringan komunitas studi kampus.',
+        draft: 'Informan penelitian dipilih secara purposif dengan kriteria utama memiliki pengalaman langsung memanfaatkan film sebagai bahan belajar mandiri.',
+      },
+      collection: {
+        f0: 'Data primer berupa transkrip pengalaman informan dan data sekunder berupa studi literatur terkait.',
+        f1: m === 'kuantitatif' ? 'Penyebaran kuesioner skala Likert dan dokumentasi pendukung.' : 'Wawancara mendalam semi-terstruktur dan studi dokumentasi.',
+        f2: 'Pedoman wawancara terstruktur berbasis indikator teori atau instrumen kuesioner yang telah diuji.',
+        draft: 'Pengumpulan data dilakukan menggunakan teknik yang selaras dengan instrumen penelitian untuk memastikan seluruh aspek pada rumusan masalah terjawab.',
+      },
+      quality: {
+        f0: m === 'kuantitatif' ? 'Uji validitas konstruk dan reliabilitas (Cronbach’s Alpha).' : 'Triangulasi sumber/teknik serta member checking kepada informan.',
+        f1: 'Menyampaikan lembar persetujuan partisipasi (informed consent) secara tertulis.',
+        f2: 'Menggunakan inisial samaran dan menyimpan data penelitian secara aman.',
+        draft: 'Keabsahan data dijaga melalui teknik verifikasi yang sesuai pendekatan, disertai penerapan etika penelitian mulai dari izin hingga kerahasiaan identitas partisipan.',
+      },
+      analysis: {
+        f0: 'Menjawab seluruh rumusan masalah penelitian secara terstruktur.',
+        f1: m === 'kuantitatif' ? 'Data numerik hasil skor kuesioner.' : 'Data teks hasil transkrip wawancara dan catatan lapangan.',
+        f2: m === 'kuantitatif' ? 'Analisis statistik deskriptif dan uji korelasi/regresi.' : 'Analisis tematik / model interaktif Miles, Huberman, dan Saldana (reduksi, penyajian, penarikan kesimpulan).',
+        draft: 'Data yang terkumpul dianalisis secara sistematis sesuai tahapannya hingga menghasilkan temuan yang langsung menjawab pertanyaan penelitian.',
+      },
+      data: {
+        f0: 'Data dikumpulkan dari informan/responden terpilih pada periode penelitian aktual.',
+        f1: 'Jumlah data yang dianalisis telah memenuhi kecukupan informasi penelitian.',
+        f2: 'Mayoritas partisipan merupakan mahasiswa aktif semester pertengahan hingga akhir yang terbiasa mengakses media digital.',
+        draft: 'Gambaran umum data menyajikan profil aktual partisipan serta kelengkapan data lapangan yang telah diverifikasi sebelum masuk ke tahap analisis temuan.',
+      },
+      results: {
+        f0: 'Rumusan masalah pertama dan kedua mengenai pola serta pemaknaan belajar.',
+        f1: 'Temuan utama menunjukkan adanya tiga pola pemanfaatan film sebagai media belajar mandiri.',
+        f2: 'Didukung kutipan wawancara/hasil olah data pada tabel/lampiran hasil.',
+        draft: 'Hasil penelitian dipaparkan secara terurut mengikuti masing-masing rumusan masalah beserta bukti pendukung yang diperoleh selama pengumpulan data.',
+      },
+      discussion: {
+        f0: 'Pemaknaan pengalaman belajar dari temuan utama di Bab IV.',
+        f1: 'Dibandingkan dengan Cognitive Theory of Multimedia Learning dan hasil studi terdahulu.',
+        f2: 'Menjelaskan mengapa temuan lapangan selaras atau memiliki nuansa baru dibanding teori awal.',
+        draft: 'Pembahasan mengaitkan temuan empiris lapangan dengan landasan teori pada Bab II serta membandingkannya secara kritis dengan penelitian terdahulu.',
+      },
+      conclusion: {
+        f0: 'Menjawab seluruh butir rumusan masalah pada Bab I.',
+        f1: 'Penelitian menyimpulkan bahwa film berperan sebagai pemicu pemahaman kontekstual dan refleksi belajar mandiri mahasiswa.',
+        draft: 'Berdasarkan hasil penelitian dan pembahasan, dapat ditarik kesimpulan utama yang menjawab secara ringkas dan akurat seluruh rumusan masalah.',
+      },
+      recommendations: {
+        f0: 'Mahasiswa, dosen/pendidik, dan peneliti selanjutnya.',
+        f1: 'Mengacu langsung pada temuan penelitian dan keterbatasan yang ditemukan.',
+        f2: 'Penggunaan kurasi film edukatif yang lebih terstruktur dan eksplorasi desain penelitian komparatif di studi berikutnya.',
+        draft: 'Saran dirumuskan secara operasional bagi pihak terkait berdasarkan temuan nyata penelitian agar dapat ditindaklanjuti secara praktis maupun akademis.',
+      },
+      limitations: {
+        f0: 'Cakupan partisipan yang masih berfokus pada satu wilayah studi dan rentang waktu singkat.',
+        f1: 'Temuan berfokus pada konteks kelompok studi tertentu sehingga perlu kehati-hatian bila digeneralisasi secara luas.',
+        draft: 'Penelitian ini memiliki beberapa keterbatasan dalam pelaksanaan di lapangan yang perlu dicatat sebagai bahan evaluasi bagi penelitian berikutnya.',
+      },
+    };
+    const sample = presets[id] || {};
+    const targetFields = {};
+    p.fields.forEach((_, i) => {
+      targetFields['f' + i] = sample['f' + i] || `Contoh isian awal untuk ${p.fields[i].split('|')[0]}.`;
+    });
+    targetFields.draft = sample.draft || `Contoh paragraf awal untuk bagian ${p.name.toLowerCase()} yang dapat kamu kembangkan kembali.`;
+    S.guide.fields[id] = targetFields;
+    persist();
     render();
+    toast(`Contoh isian awal ${p.name} ditambahkan. Sesuaikan kembali dengan penelitianmu.`);
   },
   'idea-bantuan-alerin': () => {
     const presets = {
