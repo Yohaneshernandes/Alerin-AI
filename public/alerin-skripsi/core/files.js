@@ -175,6 +175,10 @@ async function uploadFiles(files, context) {
     errors = [];
   let count = 0;
   uploadMessage(context, '');
+  if (context === 'home-draft' && all.length > 1) {
+    uploadMessage(context, 'Maksimal hanya 1 file untuk Draf skripsi.');
+    return;
+  }
   if (all.length > 10) {
     if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {
       showPedomanUploadModal('error');
@@ -182,6 +186,12 @@ async function uploadFiles(files, context) {
     }
     uploadMessage(context, 'Maksimal 10 berkas dalam satu kali unggah.');
     return;
+  }
+  const showDraftAnim = context === 'home-draft' && all.length === 1;
+  if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
+    window.setMulaiDraftUploadState({ name: all[0].name, pct: 28 });
+    await new Promise(r => setTimeout(r, 180));
+    window.setMulaiDraftUploadState({ name: all[0].name, pct: 68 });
   }
   for (const file of all) {
     const ext = file.name.split('.').pop().toLowerCase();
@@ -220,6 +230,14 @@ async function uploadFiles(files, context) {
       await fileStore('put', meta.id, file);
       if (context === 'pedoman') {
         S.files = S.files.filter(f => f.context !== 'pedoman');
+      } else if (context === 'home-draft') {
+        const oldDrafts = S.files.filter(f => f.context === 'home-draft');
+        S.files = S.files.filter(f => f.context !== 'home-draft');
+        for (const od of oldDrafts) {
+          try {
+            fileStore('delete', od.id).catch(() => {});
+          } catch {}
+        }
       }
       S.files.push(meta);
       count++;
@@ -228,6 +246,11 @@ async function uploadFiles(files, context) {
     }
   }
   if (count) {
+    if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
+      window.setMulaiDraftUploadState({ name: all[0].name, pct: 100 });
+      await new Promise(r => setTimeout(r, 260));
+      window.setMulaiDraftUploadState(null, true);
+    }
     record('Berkas ditambahkan', `${count} berkas`);
     persist();
     refreshFileLists(context);
@@ -238,6 +261,9 @@ async function uploadFiles(files, context) {
     toast(count === 1 ? 'Berkas ditambahkan.' : `${count} berkas ditambahkan.`);
   }
   if (errors.length) {
+    if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
+      window.setMulaiDraftUploadState(null, false);
+    }
     if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {
       showPedomanUploadModal('error');
       return;

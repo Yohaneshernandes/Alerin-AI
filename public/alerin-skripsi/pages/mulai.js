@@ -58,6 +58,23 @@ function chapterNav(view) {
 let openSusunanKey = '';
 let mulaiMode = 'sudah';
 let mulaiTitleErr = false;
+let mulaiDraftUploading = null;
+let mulaiDraftJustUploaded = false;
+
+window.setMulaiDraftUploadState = (state, justDone = false) => {
+  mulaiDraftUploading = state ? { name: state.name || 'Draf Skripsi', pct: Number(state.pct || 0) } : null;
+  if (justDone) {
+    mulaiDraftJustUploaded = true;
+    setTimeout(() => {
+      mulaiDraftJustUploaded = false;
+    }, 1100);
+  } else if (state) {
+    mulaiDraftJustUploaded = false;
+  }
+  if (typeof route !== 'undefined' && route === 'mulai' && typeof render === 'function') {
+    render();
+  }
+};
 const SUSUNAN_NOTE = {
   umum: 'Bawaan. Hasil dan Pembahasan dalam satu bab.',
   hasil6: 'Hasil Penelitian dan Pembahasan menjadi dua bab.',
@@ -160,7 +177,7 @@ function konteksView() {
   const curTitle = c.title || '';
   const prodiVal = S.profile?.major || 'Manajemen';
   const topicVal = c.topic || '';
-  const draftFiles = (S.files || []).filter(f => f.context === 'home-draft');
+  const draftFiles = (S.files || []).filter(f => f.context === 'home-draft').slice(-1);
 
   const chapters = susunanChapters(susunanId());
   const selectedIdx = Math.min(Math.max((+c.chapter || 1) - 1, 0), chapters.length - 1);
@@ -285,46 +302,64 @@ function konteksView() {
                   <span class="ml-card-title">Draf skripsi</span>
                   <span class="ml-opt-pill">Opsional</span>
                 </div>
-                <label class="ml-upload-box upload-zone ml-upload-modern ml-upload-centered" for="mulai-draft-input">
-                  <svg class="ml-upload-cloud-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
-                    <path d="M12 12v9"/>
-                    <path d="m16 16-4-4-4 4"/>
-                  </svg>
-                  <span class="ml-upload-centered-title">Unggah PDF atau DOCX di sini</span>
-                  <span class="ml-upload-centered-sub">Agar Alerin memahami isi drafmu &middot; PDF, DOCX</span>
-                  <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
-                </label>
                 ${
-                  draftFiles.length
-                    ? `<div class="file-list pk-file-list ml-draft-file-list" data-file-list="home-draft">
-                        <div class="pk-dt-filelist-wrap">
-                          <div class="pk-dt-filelist-title">File Terunggah (${draftFiles.length} file):</div>
-                          <div class="pk-dt-filelist-card">
-                            ${draftFiles
-                              .map(f => {
-                                const ext = (f.name.split('.').pop() || '').toLowerCase();
-                                const badgeHtml = typeof pkFileBadgeSvg === 'function' ? pkFileBadgeSvg(ext) : I('file');
-                                const sizeText = typeof formatPkSize === 'function' ? formatPkSize(f.size) : fileSize(f.size);
-                                return `
-                                  <div class="pk-dt-frow" data-pk-file-id="${e(f.id)}">
-                                    <div class="pk-dt-fleft">
-                                      ${badgeHtml}
-                                      <span class="pk-dt-fname">${e(f.name)}</span>
-                                    </div>
-                                    <div class="pk-dt-factions">
-                                      <span class="pk-dt-fsize">${e(sizeText)}</span>
-                                      <button type="button" class="pk-dt-preview-btn" data-action="pk-preview-file:${e(f.id)}">Lihat Preview</button>
-                                      <button type="button" class="pk-dt-trash-btn" data-action="pk-file-del-confirm:${e(f.id)}" aria-label="Hapus ${e(f.name)}">${I('trash')}</button>
-                                    </div>
-                                  </div>
-                                `;
-                              })
-                              .join('')}
+                  mulaiDraftUploading
+                    ? `<div class="ml-draft-uploading" role="status" aria-live="polite">
+                        <div class="ml-draft-uploading-top">
+                          <div class="ml-draft-uploading-icon" aria-hidden="true">
+                            <svg class="ml-upload-spin-ring" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="9" stroke="#DBEAFE" stroke-width="2.5"></circle>
+                              <path d="M12 3a9 9 0 0 1 9 9" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round"></path>
+                            </svg>
                           </div>
+                          <div class="ml-draft-uploading-meta">
+                            <span class="ml-draft-uploading-title">Mengunggah draf skripsi…</span>
+                            <span class="ml-draft-uploading-name">${e(mulaiDraftUploading.name)}</span>
+                          </div>
+                          <span class="ml-draft-uploading-pct">${Math.min(100, Math.max(0, mulaiDraftUploading.pct))}%</span>
+                        </div>
+                        <div class="ml-draft-progress-track" aria-hidden="true">
+                          <div class="ml-draft-progress-bar" style="width:${Math.min(100, Math.max(8, mulaiDraftUploading.pct))}%"></div>
                         </div>
                       </div>`
-                    : ''
+                    : draftFiles.length
+                      ? `<div class="file-list pk-file-list ml-draft-file-list${mulaiDraftJustUploaded ? ' is-entering' : ''}" data-file-list="home-draft">
+                          <div class="pk-dt-filelist-wrap">
+                            <div class="pk-dt-filelist-title">File Terunggah (${draftFiles.length} file):</div>
+                            <div class="pk-dt-filelist-card">
+                              ${draftFiles
+                                .map(f => {
+                                  const ext = (f.name.split('.').pop() || '').toLowerCase();
+                                  const badgeHtml = typeof pkFileBadgeSvg === 'function' ? pkFileBadgeSvg(ext) : I('file');
+                                  const sizeText = typeof formatPkSize === 'function' ? formatPkSize(f.size) : fileSize(f.size);
+                                  return `
+                                    <div class="pk-dt-frow" data-pk-file-id="${e(f.id)}">
+                                      <div class="pk-dt-fleft">
+                                        ${badgeHtml}
+                                        <span class="pk-dt-fname">${e(f.name)}</span>
+                                      </div>
+                                      <div class="pk-dt-factions">
+                                        <span class="pk-dt-fsize">${e(sizeText)}</span>
+                                        <button type="button" class="pk-dt-preview-btn" data-action="pk-preview-file:${e(f.id)}">Lihat Preview</button>
+                                        <button type="button" class="pk-dt-trash-btn" data-action="pk-file-del-confirm:${e(f.id)}" aria-label="Hapus ${e(f.name)}">${I('trash')}</button>
+                                      </div>
+                                    </div>
+                                  `;
+                                })
+                                .join('')}
+                            </div>
+                          </div>
+                        </div>`
+                      : `<label class="ml-upload-box upload-zone ml-upload-modern ml-upload-centered" for="mulai-draft-input">
+                          <svg class="ml-upload-cloud-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+                            <path d="M12 12v9"/>
+                            <path d="m16 16-4-4-4 4"/>
+                          </svg>
+                          <span class="ml-upload-centered-title">Unggah PDF atau DOCX di sini</span>
+                          <span class="ml-upload-centered-sub">Agar Alerin memahami isi drafmu &middot; PDF, DOCX (Maks. 1 file)</span>
+                          <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
+                        </label>`
                 }
               </div>
             </section>
