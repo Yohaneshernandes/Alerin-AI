@@ -6077,9 +6077,57 @@ body.dark .ml-uploaded-chip {
   color: #93c5fd;
 }
 
+.ml-note-mobile-break {
+  display: none;
+}
+
 /* Mulai Skripsi - Belum Punya Topik Form */
 .ml-belum-form-card {
   gap: 18px;
+}
+
+.ml-belum-form-card .ml-title-input {
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid #CBD5E1;
+  background: #ffffff;
+  color: #0F172A;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ml-belum-form-card .ml-title-input::placeholder {
+  color: #94A3B8;
+  font-weight: 400;
+}
+
+.ml-belum-form-card .ml-title-input:hover {
+  border-color: #94A3B8;
+}
+
+.ml-belum-form-card .ml-title-input:focus {
+  border-color: #186DD8;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.12);
+}
+
+body.dark .ml-belum-form-card .ml-title-input,
+.dark .ml-belum-form-card .ml-title-input {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+body.dark .ml-belum-form-card .ml-title-input::placeholder,
+.dark .ml-belum-form-card .ml-title-input::placeholder {
+  color: #64748b;
+}
+
+body.dark .ml-belum-form-card .ml-title-input:focus,
+.dark .ml-belum-form-card .ml-title-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
 .ml-prodi-preview {
@@ -6152,6 +6200,23 @@ body.dark .ml-uploaded-chip {
 @media (max-width: 760px) {
   .ml-belum-form-card {
     gap: 14px;
+  }
+
+  .ml-belum-form-card .ml-title-input {
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 11px;
+    font-size: 13.5px;
+  }
+
+  .ml-belum-form-card .ml-bab-note {
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .ml-note-mobile-break {
+    display: inline;
   }
 
   .ml-prodi-preview {

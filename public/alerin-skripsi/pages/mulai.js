@@ -11,7 +11,7 @@ function guideSeed() {
 }
 const METODE = ['Kualitatif', 'Kuantitatif', 'Metode campuran', 'Penelitian dan pengembangan (R&D)', 'Belum ditentukan'];
 function ensureKonteks() {
-  S.konteks ??= { chapter: '', method: '', deadline: '', kendala: '', title: '', savedAt: '' };
+  S.konteks ??= { chapter: '', method: '', deadline: '', kendala: '', title: '', topic: '', savedAt: '' };
   if (!SUSUNAN[S.konteks.susunan]) S.konteks.susunan = 'umum';
   return S.konteks;
 }
@@ -154,7 +154,7 @@ function konteksView() {
   const c = ensureKonteks();
   const curTitle = c.title !== undefined && c.title !== '' ? c.title : (S.title || '');
   const prodiVal = S.profile?.major || 'Manajemen';
-  const topicVal = S.draftSample ? '' : (S.draft?.topic || '');
+  const topicVal = c.topic || '';
   const draftFiles = (S.files || []).filter(f => f.context === 'home-draft');
   const activeDraft = draftFiles.at(-1) || null;
 
@@ -242,15 +242,15 @@ function konteksView() {
                   id="mulai-topic-input"
                   type="text"
                   class="ml-title-input"
-                  data-bind="draft.topic"
+                  data-bind="konteks.topic"
                   maxlength="150"
                   value="${e(topicVal)}"
-                  placeholder="Contoh: konten video pendek, UMKM lokal, literasi keuangan..."
+                  placeholder="Contoh: Film sebagai media belajar"
                 >
               </div>
 
               <div class="ml-bab-footer">
-                <p class="ml-bab-note">Rekomendasi Judul dari Alerin disesuaikan dengan Topik Penelitian.</p>
+                <p class="ml-bab-note">Rekomendasi Judul dari Alerin disesuaikan dengan <br class="ml-note-mobile-break" />Topik Penelitian.</p>
                 <button type="button" class="ml-btn-primary" data-action="mulai-next">
                   <span>Mulai Penyusunan Judul</span>
                   ${I('chevronRight')}
