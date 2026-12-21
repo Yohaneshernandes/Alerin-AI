@@ -7095,21 +7095,24 @@ body.dark .ml-help-copy p strong {
   }
 
   .idea-page .idea-topics-row {
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    gap: 7px !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
   }
 
   .idea-page .idea-topic-pill {
-    width: auto !important;
-    min-height: 34px !important;
+    width: 100% !important;
+    min-height: 44px !important;
     height: auto !important;
-    padding: 6px 12px !important;
-    border-radius: 9999px !important;
+    padding: 8px 11px !important;
+    border-radius: 12px !important;
     font-size: 12px !important;
     line-height: 1.35 !important;
+    white-space: normal !important;
     text-align: left !important;
     justify-content: flex-start !important;
+    align-items: center !important;
   }
 
   .idea-page .idea-topic-pill.active,
