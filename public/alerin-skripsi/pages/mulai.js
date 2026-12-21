@@ -413,7 +413,7 @@ function ideaPageView() {
 
         ${bantuanBannerHtml(
           'idea-bantuan-alerin',
-          'Masih bingung cara mengisi kolom topik, fenomena, atau objek penelitian? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, lalu sesuaikan kembali dengan ide skripsimu sendiri.',
+          'Masih bingung cara mengisi kolom topik, fenomena, atau objek penelitian? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, <br class="idea-hint-break" />lalu sesuaikan kembali dengan ide skripsimu sendiri.',
         )}
 
         <div class="idea-topics-wrap">
@@ -656,7 +656,7 @@ function workspaceView() {
 
       ${bantuanBannerHtml(
         'bab-bantuan-alerin',
-        `Masih bingung cara mengisi kolom <strong>${e(p.name)}</strong>? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, lalu sesuaikan kembali dengan penelitianmu sendiri.`,
+        `Masih bingung cara mengisi kolom <strong>${e(p.name)}</strong>? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, <br class="idea-hint-break" />lalu sesuaikan kembali dengan penelitianmu sendiri.`,
       )}
 
       <div class="idea-fields-group">

@@ -11045,7 +11045,7 @@ body.dark .bts-principle-item p {
 .idea-hint-banner {
   display: flex;
   flex-direction: row;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 18px;
   padding: 14px 16px;
@@ -11066,7 +11066,7 @@ body.dark .bts-principle-item p {
 .idea-hint-action {
   flex-shrink: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
 }
 
 .idea-hint-top {
@@ -11166,6 +11166,10 @@ body.dark .bts-principle-item p {
   .idea-hint-desc {
     font-size: 12.5px;
     line-height: 1.55;
+  }
+
+  .idea-hint-break {
+    display: none;
   }
 }
 
