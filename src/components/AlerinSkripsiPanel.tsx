@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import FeatureLimitModal, { type FeatureLimitCopy } from "./FeatureLimitModal";
+import AlerinToast from "./AlerinToast";
 
 interface AlerinSkripsiPanelProps {
   onBack: () => void;
   onOpenChat?: () => void;
+  renderCalendarModal?: (
+    open: boolean,
+    onClose: () => void,
+    onToast: (msg: string) => void
+  ) => React.ReactNode;
 }
 
 const SKRIPSI_LIMIT_COPY: FeatureLimitCopy = {
@@ -28,11 +34,13 @@ const SKRIPSI_LIMIT_COPY: FeatureLimitCopy = {
   },
 };
 
-export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsiPanelProps) {
+export default function AlerinSkripsiPanel({ onBack, onOpenChat, renderCalendarModal }: AlerinSkripsiPanelProps) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
-  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p64`);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calToast, setCalToast] = useState<string | null>(null);
+  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p65`);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -43,6 +51,8 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
         onBack();
       } else if (event.data === "openSkripsiLimitModal" || event.data?.type === "openSkripsiLimitModal") {
         setLimitModalOpen(true);
+      } else if (event.data === "openAlerinCalendar" || event.data?.type === "openAlerinCalendar") {
+        setCalendarOpen(true);
       } else if (event.data === "openUpgrade" || event.data?.type === "openUpgrade" || event.data?.action === "upgrade") {
         const tier = event.data?.tier === "pro" ? "pro" : "plus";
         const duration = event.data?.duration === "7d" ? "7d" : "30d";
@@ -72,6 +82,8 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat }: AlerinSkripsi
         className="w-full h-full border-none flex-1"
         allow="clipboard-write; clipboard-read"
       />
+      {renderCalendarModal?.(calendarOpen, () => setCalendarOpen(false), (msg) => setCalToast(msg))}
+      {calToast && <AlerinToast msg={calToast} onDone={() => setCalToast(null)} />}
       <FeatureLimitModal
         open={limitModalOpen}
         onClose={() => setLimitModalOpen(false)}

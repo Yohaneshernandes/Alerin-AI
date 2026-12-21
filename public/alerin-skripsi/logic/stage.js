@@ -152,10 +152,28 @@ function synchronizeResearch() {
   const st = stageInfo();
   if (st.idx !== null) S.phase = Math.max(0, st.idx);
 }
+function ensureTargetsList() {
+  if (!Array.isArray(S.targets)) S.targets = [];
+  if (S.target?.date && S.target?.text) {
+    const exists = S.targets.some(t => t.date === S.target.date && t.text === S.target.text);
+    if (!exists) {
+      S.targets.push({
+        id: S.target.id || 'tg-main',
+        date: S.target.date,
+        text: S.target.text,
+        ...(S.target.taskId ? { taskId: S.target.taskId } : {}),
+      });
+    }
+  }
+  S.targets.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  return S.targets;
+}
 function targetNow() {
   const today = isoToday(),
     list = [];
-  if (S.target?.date && S.target.text) list.push({ date: S.target.date, text: S.target.text, source: 'target' });
+  for (const t of ensureTargetsList()) {
+    if (t.date && t.text) list.push({ id: t.id, date: t.date, text: t.text, source: 'target' });
+  }
   for (const a of S.agendas || [])
     if (a.date >= today && !a.log && !a.done)
       list.push({ date: a.date, text: a.title, source: 'agenda', id: a.id, time: a.time });
@@ -165,14 +183,16 @@ function targetNow() {
 function targetsUpcoming(limit = 5) {
   const today = isoToday(),
     list = [];
-  if (S.target?.date && S.target.text) {
-    list.push({
-      date: S.target.date,
-      text: S.target.text,
-      source: 'target',
-      id: 'target-main',
-      taskId: S.target.taskId,
-    });
+  for (const t of ensureTargetsList()) {
+    if (t.date && t.text) {
+      list.push({
+        date: t.date,
+        text: t.text,
+        source: 'target',
+        id: t.id || 'target-main',
+        taskId: t.taskId,
+      });
+    }
   }
   for (const a of S.agendas || []) {
     if (a.date >= today && !a.log && !a.done) {

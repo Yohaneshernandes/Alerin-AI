@@ -242,46 +242,124 @@ function petaPage() {
     </div>
   `;
 
-  const dlSet = Boolean(dl);
-  const tgSet = Boolean(tg);
-  const tgLeft = tgSet ? daysLeft(tg.date) : null;
-  const tgDaysText =
-    tgLeft !== null
-      ? tgLeft >= 0
-        ? tgLeft === 0
-          ? 'hari ini'
-          : tgLeft + ' hari lagi'
-        : 'lewat ' + Math.abs(tgLeft) + ' hari'
-      : '';
-  const tgProgressPct =
-    tgLeft !== null
-      ? tgLeft <= 0
-        ? 100
-        : Math.max(18, Math.min(100, Math.round(100 - Math.min(tgLeft, 30) * 2.5)))
-      : 0;
-  const dlDaysText =
-    left !== null
-      ? left >= 0
-        ? left === 0
-          ? 'hari ini'
-          : left + ' hari lagi'
-        : 'lewat ' + Math.abs(left) + ' hari'
-      : '';
+  const formatDaysLabel = dLeft => {
+    if (dLeft === null || dLeft === undefined) return '';
+    if (dLeft === 0) return 'hari ini';
+    if (dLeft > 0) return `${dLeft} hari lagi`;
+    return `lewat ${Math.abs(dLeft)} hari`;
+  };
+  const calcProxPct = dLeft => {
+    if (dLeft === null || dLeft === undefined) return 0;
+    if (dLeft <= 0) return 100;
+    return Math.max(15, Math.min(100, Math.round(100 - Math.min(dLeft, 180) * 0.47)));
+  };
 
-  const hasAnyTarget = tgSet || dlSet;
-  const statusLabel = hasAnyTarget ? 'Terjadwal' : 'Belum terjadwal';
-  const summaryTitle = tgSet
-    ? `${e(tg.text)} · ${dateLong(tg.date)}${tg.time ? ' · ' + e(tg.time) + ' WIB' : ''}`
+  const dlSet = Boolean(dl);
+  const customTargets = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
+  const upcomingAgendas = (S.agendas || [])
+    .filter(a => a.date >= isoToday() && !a.log && !a.done)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const targetItemsHtml = [];
+  for (const tItem of customTargets) {
+    const dLeft = daysLeft(tItem.date);
+    const dText = formatDaysLabel(dLeft);
+    const pct = dLeft <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(dLeft, 60) * 1.35)));
+    targetItemsHtml.push(`
+      <div class="pt-target-item">
+        <div class="pt-target-row-top">
+          <div class="pt-target-row-main">
+            <span class="pt-target-dot is-user" aria-hidden="true"></span>
+            <div class="pt-target-copy">
+              <div class="pt-target-line">
+                <span class="pt-summary-text">${e(tItem.text)}</span>
+                <span class="pt-target-sep" aria-hidden="true">·</span>
+                <span class="pt-target-date">${e(dateLong(tItem.date))}</span>
+                ${dText ? `<span class="pt-summary-days">(${e(dText)})</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="pt-target-row-actions">
+            <button type="button" class="pt-row-icon-btn" data-action="target-edit:${e(tItem.id)}" aria-label="Ubah target ${e(tItem.text)}" title="Ubah target">${I('edit')}</button>
+            <button type="button" class="pt-row-icon-btn is-del" data-action="target-del:${e(tItem.id)}" aria-label="Hapus target ${e(tItem.text)}" title="Hapus target">${I('trash')}</button>
+          </div>
+        </div>
+        <div class="pt-bar-track" aria-hidden="true">
+          <div class="pt-bar-fill" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `);
+  }
+
+  for (const ag of upcomingAgendas) {
+    const dLeft = daysLeft(ag.date);
+    const dText = formatDaysLabel(dLeft);
+    const pct = dLeft <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(dLeft, 60) * 1.35)));
+    targetItemsHtml.push(`
+      <div class="pt-target-item is-agenda">
+        <div class="pt-target-row-top">
+          <div class="pt-target-row-main">
+            <span class="pt-target-dot is-agenda" aria-hidden="true"></span>
+            <div class="pt-target-copy">
+              <div class="pt-target-line">
+                <span class="pt-summary-text">${e(ag.title)}</span>
+                <span class="pt-target-sep" aria-hidden="true">·</span>
+                <span class="pt-target-date">${e(dateLong(ag.date))}${ag.time ? ' · ' + e(ag.time) + ' WIB' : ''}</span>
+                ${dText ? `<span class="pt-summary-days">(${e(dText)})</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pt-bar-track" aria-hidden="true">
+          <div class="pt-bar-fill" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `);
+  }
+
+  if (dlSet) {
+    const dlText = formatDaysLabel(left);
+    targetItemsHtml.push(`
+      <div class="pt-target-item is-deadline">
+        <div class="pt-target-row-top">
+          <div class="pt-target-row-main">
+            <span class="pt-target-dot is-deadline" aria-hidden="true"></span>
+            <div class="pt-target-copy">
+              <div class="pt-target-line">
+                <span class="pt-summary-text">Target Penyelesaian Skripsi</span>
+                <span class="pt-target-sep" aria-hidden="true">·</span>
+                <span class="pt-target-date">${e(dateLong(dl))}</span>
+                ${dlText ? `<span class="pt-summary-days">(${e(dlText)})</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pt-bar-track" aria-hidden="true">
+          <div class="pt-bar-fill" style="width: ${dlProgressPct || calcProxPct(left)}%"></div>
+        </div>
+      </div>
+    `);
+  }
+
+  const hasAnyTarget = targetItemsHtml.length > 0;
+  const totalCount = targetItemsHtml.length;
+  const statusLabel = hasAnyTarget
+    ? totalCount > 1
+      ? `${totalCount} Target Terjadwal`
+      : 'Terjadwal'
+    : 'Belum terjadwal';
+  const footerNote = customTargets.length || upcomingAgendas.length
+    ? 'Diatur lewat Target Terdekat & Alerin Kalender.'
     : dlSet
-      ? `Target Penyelesaian Skripsi · ${dateLong(dl)}`
-      : 'Belum ada target';
-  const summaryDays = tgSet ? tgDaysText : dlSet ? dlDaysText : '';
-  const barPct = tgSet ? tgProgressPct : dlSet ? dlProgressPct : 0;
-  const footerNote = tgSet
-    ? 'Diatur lewat Kalender Alerin.'
-    : dlSet
-      ? 'Diatur lewat Konteks di Mulai Skripsi · Tambah target lewat Kalender Alerin.'
-      : 'Tambahkan target bimbingan atau jadwal melalui Tambah Target atau Kalender Alerin.';
+      ? 'Diatur lewat Konteks di Mulai Skripsi · Tambah target lewat Alerin Kalender.'
+      : 'Tambahkan target bimbingan atau jadwal melalui Tambah Target atau Alerin Kalender.';
+
+  const listBodyHtml = hasAnyTarget
+    ? `<div class="pt-targets-list">${targetItemsHtml.join('')}</div>`
+    : `<div class="pt-target-item is-empty-item">
+        <div class="pt-summary-line"><span class="pt-summary-text">Belum ada target</span></div>
+        <div class="pt-bar-track" aria-hidden="true"><div class="pt-bar-fill" style="width: 0%"></div></div>
+      </div>`;
 
   const targetsHtml = `
     <section id="peta-targets-section" class="peta-unified-target-card">
@@ -291,32 +369,26 @@ function petaPage() {
           <span class="pt-pill ${hasAnyTarget ? 'is-active' : 'is-empty'}">${e(statusLabel)}</span>
         </div>
         <div class="pt-actions">
-          <button type="button" class="pt-btn-primary" data-action="${!tgSet ? 'target-suggest' : tg.source === 'agenda' ? 'cal-edit:' + tg.id : 'target'}">
+          <button type="button" class="pt-btn-primary" data-action="target-suggest">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
             <span>Tambah Target</span>
           </button>
-          <button type="button" class="pt-btn-secondary" data-action="nav:kalender">
+          <button type="button" class="pt-btn-secondary" data-action="open-alerin-kalender">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
               <line x1="16" y1="2" x2="16" y2="6"></line>
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <span>Kalender Alerin</span>
+            <span>Alerin Kalender</span>
           </button>
         </div>
       </div>
 
-      <div class="pt-summary-line">
-        <span class="pt-summary-text">${summaryTitle}</span>${summaryDays ? ` <span class="pt-summary-days">(${e(summaryDays)})</span>` : ''}
-      </div>
-
-      <div class="pt-bar-track" aria-hidden="true">
-        <div class="pt-bar-fill" style="width: ${barPct}%"></div>
-      </div>
+      ${listBodyHtml}
 
       <p class="pt-hint">${e(footerNote)}</p>
     </section>
@@ -340,6 +412,13 @@ function petaPage() {
 }
 
 Object.assign(ACTIONS, {
+  'open-alerin-kalender': () => {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'openAlerinCalendar' }, '*');
+      return;
+    }
+    if (typeof calendarModal === 'function') calendarModal();
+  },
   'peta-toggle': arg => {
     const i = +arg;
     if (petaOpen.has(i)) petaOpen.delete(i);

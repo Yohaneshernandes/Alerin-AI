@@ -210,8 +210,12 @@ function targetChangeNote(before) {
   if (key(before) === key(now)) return '';
   return now ? ` Target terdekat sekarang: ${now.text} (${dateLong(now.date)}).` : ' Belum ada target terdekat.';
 }
+let editingTargetId = '';
 function targetModal(pre = {}) {
-  const tg = S.target || {};
+  const list = ensureTargetsList();
+  const matched = pre.editId ? list.find(x => x.id === pre.editId) : null;
+  const tg = matched || (pre.fresh ? {} : (S.target || {}));
+  editingTargetId = matched ? matched.id : pre.fresh ? '' : (S.target?.id || '');
   /* Target kecil bisa ditautkan ke pekerjaan aktif (Revisi 18 November, pilihan "Tidak sempat" di Beranda). */
   const act = activeTasks(),
     linkId = pre.taskId ?? tg.taskId ?? '',
@@ -219,7 +223,7 @@ function targetModal(pre = {}) {
       (pre.link || tg.taskId) && act.length
         ? selectField('target-task', 'Tautkan ke pekerjaan aktif (opsional)', [['', 'Tidak ditautkan'], ...act.map(t => [t.id, t.title])], linkId)
         : '';
-  const headingText = pre.title || 'Target Terdekat';
+  const headingText = pre.title || (matched ? 'Ubah Target' : 'Target Terdekat');
   const placeholderText = pre.placeholder || 'Selesaikan draf Bab I';
   const initialText = pre.fresh ? '' : (pre.text ?? tg.text ?? '');
   const initialDate = pre.fresh ? '' : (pre.date ?? (tg.date >= isoToday() ? tg.date : ''));
@@ -258,12 +262,34 @@ function saveTarget() {
   if (!ok) return focusFirstError();
   const sel = $('#target-task'),
     taskId = sel ? sel.value : S.target?.taskId || '';
-  S.target = { date: $('#target-date').value, text: capitalize($('#target-text').value), ...(taskId ? { taskId } : {}) };
-  record('Target terdekat dipasang', dateLong(S.target.date) + ' · ' + S.target.text);
+  const list = ensureTargetsList();
+  const dateVal = $('#target-date').value;
+  const textVal = capitalize($('#target-text').value);
+  const entry = {
+    id: editingTargetId || uid(),
+    date: dateVal,
+    text: textVal,
+    ...(taskId ? { taskId } : {}),
+  };
+  const wasEdit = Boolean(editingTargetId);
+  if (editingTargetId) {
+    const idx = list.findIndex(x => x.id === editingTargetId);
+    if (idx >= 0) list[idx] = entry;
+    else list.push(entry);
+  } else {
+    list.push(entry);
+  }
+  list.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  S.targets = list;
+  const today = isoToday();
+  const nearest = list.find(x => x.date >= today) || list[0] || {};
+  S.target = nearest.date ? { ...nearest } : {};
+  editingTargetId = '';
+  record(wasEdit ? 'Target diperbarui' : 'Target terdekat dipasang', dateLong(entry.date) + ' · ' + entry.text);
   closeModal(true);
   persist();
   render();
-  toast('Target terdekat tersimpan.');
+  toast(wasEdit ? 'Target berhasil diperbarui.' : 'Target berhasil ditambahkan.');
 }
 
 Object.assign(ACTIONS, {
@@ -371,11 +397,28 @@ Object.assign(ACTIONS, {
   target: () => {
     targetModal();
   },
+  'target-edit': id => {
+    targetModal({ editId: id });
+  },
+  'target-del': id => {
+    const list = ensureTargetsList();
+    const removed = list.find(x => x.id === id);
+    S.targets = list.filter(x => x.id !== id);
+    const today = isoToday();
+    const nearest = S.targets.find(x => x.date >= today) || S.targets[0] || {};
+    S.target = nearest.date ? { ...nearest } : {};
+    if (removed) record('Target dihapus', removed.text);
+    persist();
+    render();
+    toast('Target dihapus.');
+  },
   'save-target': () => {
     saveTarget();
   },
   'target-clear': () => {
+    S.targets = [];
     S.target = {};
+    editingTargetId = '';
     record('Target terdekat dihapus');
     persist();
     closeModal(true);

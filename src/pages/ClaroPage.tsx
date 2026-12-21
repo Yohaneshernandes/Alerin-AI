@@ -17198,6 +17198,9 @@ function FiturTab({ onChat, openFeatureKey, onFeatureOpened }: { onChat: (prompt
           setShowSkripsi(false);
           onChat();
         }}
+        renderCalendarModal={(open, onClose, onToast) =>
+          open ? <CalendarModal onClose={onClose} onToast={onToast} /> : null
+        }
       />
     );
   }
@@ -20156,7 +20159,7 @@ function MobileTimeColumn({
   );
 }
 
-function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m: string) => void }) {
+export function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m: string) => void }) {
   const today = useMemo(() => new Date(), []);
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState<Date | null>(() => new Date(today.getFullYear(), today.getMonth(), today.getDate()));
