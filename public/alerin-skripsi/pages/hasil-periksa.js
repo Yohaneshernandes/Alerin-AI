@@ -26,40 +26,190 @@ function reviewBasis(r) {
   if (r.focus) notes.push(`<strong>Yang kamu minta diperhatikan:</strong> ${e(r.focus)}`);
   return `<div class="review-basis">${rows.join('') || item('edit', 'Judul saja', 'Hanya judul yang diperiksa.')}</div>${notes.map(n => `<p class="small muted mt">${n}</p>`).join('')}`;
 }
-const HP_V2_ITEMS = [
-  {
-    id: 'bg',
-    title: 'Latar belakang',
-    review: [
-      'Latar belakang sudah membahas penggunaan TikTok dan kebiasaan belajar mahasiswa secara umum. Namun, bagian ini belum menjelaskan apa yang belum dijawab oleh penelitian terdahulu.',
-      'Akibatnya, alasan untuk meneliti hubungan durasi penggunaan TikTok dengan konsentrasi belajar mahasiswa semester akhir saat mengerjakan skripsi belum terlihat.',
-    ],
-    revision: [
-      'Kajian terdahulu membahas hubungan penggunaan TikTok dengan kebiasaan belajar mahasiswa secara umum [sitasi].',
-      'Penelitian ini berfokus pada hubungan durasi penggunaan TikTok dengan konsentrasi belajar mahasiswa semester akhir saat mengerjakan skripsi.',
-    ],
-  },
-  {
-    id: 'qm',
-    title: 'Rumusan masalah',
-    review: [
-      'Pertanyaan masih terlalu luas. Rumusan masalah belum membatasi durasi penggunaan TikTok, konsentrasi belajar, dan kelompok mahasiswa yang akan diteliti.',
-    ],
-    revision: [
-      'Apakah durasi penggunaan TikTok berhubungan dengan konsentrasi belajar mahasiswa semester akhir di Universitas X saat mengerjakan skripsi?',
-    ],
-  },
-  {
-    id: 'obj',
-    title: 'Tujuan penelitian',
-    review: [
-      'Tujuan belum menyebutkan hubungan yang akan dianalisis. Variabel, kelompok mahasiswa, dan konteks pengerjaan skripsi perlu selaras dengan rumusan masalah.',
-    ],
-    revision: [
-      'Penelitian ini bertujuan untuk menganalisis hubungan antara durasi penggunaan TikTok dan konsentrasi belajar mahasiswa semester akhir di Universitas X saat mengerjakan skripsi.',
-    ],
-  },
-];
+const HP_CHAPTER_CORE_PARTS = {
+  1: ['background', 'questions', 'objectives'],
+  2: ['theory', 'prior', 'framework'],
+  3: ['design', 'population', 'collection', 'analysis'],
+  4: ['data', 'results', 'discussion'],
+  5: ['conclusion', 'recommendations', 'limitations'],
+};
+
+function hpTrimText(text, max = 145) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  return s.slice(0, max - 1).trimEnd() + '…';
+}
+
+function buildHasilPeriksaItems(r) {
+  if (!r) return [];
+  const files = Array.isArray(r.files) ? r.files : [];
+  const okDocs = files.filter(f => f.ok && f.kind !== 'image' && f.kind !== 'audio');
+  const mediaFiles = files.filter(f => f.ok && (f.kind === 'image' || f.kind === 'audio'));
+  const failedDocs = files.filter(f => !f.ok);
+  const findings = Array.isArray(r.findings) ? r.findings : [];
+  const detected = Array.isArray(r.detectedParts) ? r.detectedParts : [];
+  const noteText = String(r.noteText || '').trim();
+  const docNames = okDocs.map(f => f.name).join(', ');
+
+  if (r.chapter === 'title') {
+    const titleFindings = findings.filter(f => f.part === 'background' || !f.part);
+    const review = titleFindings.length
+      ? [
+          `Pada judul “${r.title || 'Judul penelitian'}”, ditemukan catatan: ${titleFindings.map(f => `${f.title} (${f.why})`).join(' ')}`,
+          titleFindings.map(f => f.fix).join(' '),
+        ]
+      : [
+          `Judul “${r.title || 'Judul penelitian'}” sudah diperiksa. Panjang kata dan penanda subjek/konteks penelitian terlihat cukup jelas.`,
+          'Pastikan seluruh variabel atau fokus utama pada judul juga tercermin di rumusan masalah dan metode.',
+        ];
+    return [{ id: 'title', part: 'background', title: 'Judul Penelitian', review }];
+  }
+
+  const items = [];
+  const byPart = new Map();
+  for (const f of findings) {
+    const key = f.part || 'background';
+    if (!byPart.has(key)) byPart.set(key, []);
+    byPart.get(key).push(f);
+  }
+
+  if (failedDocs.length && !okDocs.length && !noteText) {
+    items.push({
+      id: 'unreadable-file',
+      title: failedDocs.length === 1 ? failedDocs[0].name : 'Berkas Terunggah',
+      review: [
+        `Berkas ${failedDocs.map(f => `${f.name} (${f.info})`).join('; ')} belum dapat dibaca teksnya oleh sistem.`,
+        'Unggah ulang file berformat DOCX atau PDF yang teksnya dapat diseleksi, atau tuliskan isi/catatan pada kolom Catatan Pemeriksaan.',
+      ],
+    });
+  }
+
+  if (mediaFiles.length) {
+    const imgs = mediaFiles.filter(f => f.kind === 'image');
+    const audios = mediaFiles.filter(f => f.kind === 'audio');
+    const labelParts = [];
+    if (imgs.length) labelParts.push(`lampiran gambar (${imgs.map(f => f.name).join(', ')})`);
+    if (audios.length) labelParts.push(`rekaman audio (${audios.map(f => f.name).join(', ')})`);
+    items.push({
+      id: 'media-attachments',
+      title: imgs.length && !audios.length ? 'Lampiran Gambar' : audios.length && !imgs.length ? 'Rekaman Audio' : 'Lampiran Media',
+      review: [
+        `Bahan pemeriksaan mencakup ${labelParts.join(' dan ')} untuk cakupan ${r.scope || 'Periksa Skripsi'}.`,
+        noteText
+          ? `Catatan pemeriksaanmu (“${hpTrimText(noteText, 130)}”) telah dipadukan untuk meninjau bagian terkait.`
+          : 'Tambahkan catatan pemeriksaan singkat jika ada bagian spesifik pada gambar atau rekaman audio yang ingin difokuskan.',
+      ],
+    });
+  }
+
+  let partIds = [];
+  const detectedIds = detected.map(d => d.id).filter(id => PARTS[id]);
+  const findingPartIds = [...byPart.keys()].filter(id => PARTS[id]);
+
+  if (r.part && PARTS[r.part]) {
+    partIds = [r.part];
+  } else if (detectedIds.length) {
+    const chNum = /^\d+$/.test(String(r.chapter || '')) ? +r.chapter : 0;
+    const inChosenChapter = chNum ? detectedIds.filter(id => PARTS[id]?.chapter === chNum) : [];
+    // Jika berkas yang diunggah memuat subbagian dari bab tertentu, ikuti struktur isi berkas yang sebenarnya terbaca.
+    partIds = inChosenChapter.length ? inChosenChapter : detectedIds;
+  } else if (/^\d+$/.test(String(r.chapter || '')) && CHAPTERS[+r.chapter - 1]) {
+    const chNum = +r.chapter;
+    const core = (HP_CHAPTER_CORE_PARTS[chNum] || CHAPTERS[chNum - 1][2].map(x => x[0])).filter(id => partApplies(id));
+    partIds = core.length ? core : CHAPTERS[chNum - 1][2].map(x => x[0]).slice(0, 3);
+  } else {
+    partIds = ['background', 'theory', 'design', 'results', 'conclusion'].filter(id => PARTS[id] && partApplies(id));
+  }
+
+  for (const pid of findingPartIds) {
+    if (!partIds.includes(pid)) partIds.push(pid);
+  }
+
+  const showParts = !(failedDocs.length && !okDocs.length && !noteText && !findings.length);
+  if (showParts) {
+    for (const partId of partIds) {
+      const partMeta = PARTS[partId];
+      if (!partMeta) continue;
+      const partFindings = byPart.get(partId) || [];
+      const det = detected.find(d => d.id === partId);
+      const sourcePrefix = docNames ? `Pada berkas ${docNames}, ` : '';
+      let review;
+
+      if (partFindings.length) {
+        const primary = partFindings[0];
+        const locSnippet =
+          primary.location && String(primary.location).startsWith('“…') ? ` Potongan terkait: ${primary.location}.` : '';
+        const extra =
+          partFindings.length > 1
+            ? ` Selain itu, perlu diperhatikan: ${partFindings
+                .slice(1)
+                .map(f => `${f.title} (${f.why})`)
+                .join(' ')}`
+            : '';
+        review = [
+          `${sourcePrefix}bagian ${partMeta.name.toLowerCase()} mencatat temuan “${primary.title}”. ${primary.why}${locSnippet}${extra}`,
+          partFindings.map(f => f.fix).join(' '),
+        ];
+      } else if (det) {
+        const excerptNote = det.excerpt ? ` (“${hpTrimText(det.excerpt, 130)}”)` : '';
+        const citNote = r.citationCount
+          ? `${r.citationCount} sitasi terdeteksi pada bahan pemeriksaan`
+          : 'belum ditemukan penanda sitasi eksplisit pada potongan teks ini';
+        const methodNote =
+          r.methodDetected && r.methodDetected !== 'Belum ditentukan'
+            ? ` dengan indikasi pendekatan ${r.methodDetected.toLowerCase()}.`
+            : '.';
+        review = [
+          `${sourcePrefix}subbagian ${partMeta.name} terbaca di naskah${excerptNote}. Secara umum, ${citNote}${methodNote}`,
+          STEP_BY_PART[partId] || `Pastikan isi ${partMeta.name.toLowerCase()} tetap selaras dengan ${r.scope || 'cakupan penelitian'}.`,
+        ];
+      } else if (okDocs.length) {
+        const lenInfo = r.wordCount
+          ? `${r.wordCount.toLocaleString('id-ID')} kata`
+          : `${(r.textLen || 0).toLocaleString('id-ID')} karakter`;
+        const excerptSentence = r.docExcerpt
+          ? ` Isi berkas yang terbaca diawali dengan pembahasan: “${hpTrimText(r.docExcerpt, 125)}”.`
+          : '';
+        review = [
+          `Berkas ${docNames} sudah terbaca (${lenInfo}), namun judul subbagian ${partMeta.name} belum terdeteksi secara eksplisit di dalam dokumen.${excerptSentence}`,
+          STEP_BY_PART[partId] || `Tambahkan atau pertegas bagian ${partMeta.name.toLowerCase()} agar sesuai struktur ${r.scope || 'skripsi'}.`,
+        ];
+      } else if (noteText) {
+        review = [
+          `Berdasarkan catatan pemeriksaan (“${hpTrimText(noteText, 130)}”), bagian ${partMeta.name} ditinjau untuk cakupan ${r.scope || 'Periksa Skripsi'}.`,
+          STEP_BY_PART[partId] || `Pastikan isi ${partMeta.name.toLowerCase()} menjawab fokus yang ingin diperiksa.`,
+        ];
+      } else {
+        review = [
+          `Bagian ${partMeta.name} diperiksa sesuai cakupan ${r.scope || 'Periksa Skripsi'}.`,
+          STEP_BY_PART[partId] || `Lengkapi komponen utama ${partMeta.name.toLowerCase()} dan selaraskan dengan bagian lainnya.`,
+        ];
+      }
+
+      items.push({
+        id: partId,
+        part: partId,
+        title: partMeta.name,
+        review,
+      });
+    }
+  }
+
+  if (noteText && (okDocs.length || mediaFiles.length)) {
+    items.push({
+      id: 'catatan-pemeriksaan',
+      title: 'Catatan Pemeriksaan',
+      review: [
+        `Arahan yang kamu sertakan: “${hpTrimText(noteText, 160)}”.`,
+        findings.length
+          ? `Hasil pemeriksaan memprioritaskan ${findings.length} temuan terkait pada cakupan ${r.scope || 'Periksa Skripsi'} agar selaras dengan catatan tersebut.`
+          : `Pemeriksaan pada ${docNames || 'lampiran terunggah'} telah disesuaikan dengan catatan yang kamu tuliskan.`,
+      ],
+    });
+  }
+
+  return items;
+}
 
 function hpFileMeta(r) {
   const fmt = r?.outputFormat === 'pdf' ? 'pdf' : r?.outputFormat === 'txt' ? 'txt' : 'docx';
@@ -69,9 +219,14 @@ function hpFileMeta(r) {
     pdf: { ext: 'pdf', label: 'PDF', size: '42 KB' },
   };
   const info = map[fmt] || map.docx;
+  const rawBase =
+    (r?.files?.[0]?.name || r?.scope || 'Skripsi')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .trim() || 'Skripsi';
   return {
     ...info,
-    filename: `Bab I - Contoh - Hasil Perbaikan.${info.ext}`,
+    filename: `${rawBase} - Hasil Pemeriksaan.${info.ext}`,
   };
 }
 
@@ -83,8 +238,10 @@ function hasilPeriksaPage() {
       pageEmpty('Belum ada hasil pemeriksaan', 'Pilih bab atau unggah naskah yang ingin diperiksa.', 'nav:periksa', 'Periksa Skripsi')
     );
 
-  const rowsHtml = HP_V2_ITEMS.map(
-    (item, idx) => `
+  const items = buildHasilPeriksaItems(r);
+  const rowsHtml = items
+    .map(
+      (item, idx) => `
       <div class="hp-v2-row">
         <div class="hp-v2-row-left">
           <span class="hp-v2-num" aria-hidden="true">${idx + 1}</span>
@@ -95,7 +252,8 @@ function hasilPeriksaPage() {
         </div>
       </div>
     `,
-  ).join('');
+    )
+    .join('');
 
   const syncIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>`;
 
@@ -174,6 +332,7 @@ Object.assign(ACTIONS, {
       go('progres');
       return;
     }
+    let added = 0;
     const unlinked = (r.findings || []).filter(f => !f.taskId);
     if (unlinked.length) {
       unlinked.forEach(f => {
@@ -200,34 +359,52 @@ Object.assign(ACTIONS, {
         }
         (t.findingIds ??= []).includes(f.id) || t.findingIds.push(f.id);
         f.taskId = t.id;
+        added++;
       });
+    } else {
+      const partItems = buildHasilPeriksaItems(r).filter(item => item.part && PARTS[item.part]);
+      partItems.forEach(item => {
+        let t = S.tasks.find(x => x.part === item.part && x.status !== 'deferred');
+        if (!t) {
+          partTask(item.part, {
+            title: 'Tinjau: ' + item.title,
+            source: 'periksa',
+            reason: item.review[0] || `Hasil pemeriksaan untuk ${item.title}.`,
+            doing: item.review[1] || STEP_BY_PART[item.part] || `Periksa kembali bagian ${item.title.toLowerCase()}.`,
+          });
+          added++;
+        }
+      });
+    }
+    if (added) {
       record('Hasil pemeriksaan dikirim ke Progres Aktif', r.scope || 'Periksa Skripsi');
       reorderTasks(true, 'Ada temuan pemeriksaan baru');
       fillSlots();
       persist();
     }
     go('progres');
-    toast(unlinked.length ? 'Hasil pemeriksaan dikirim ke Progres Aktif.' : 'Membuka Progres Aktif.');
+    toast(added ? 'Hasil pemeriksaan dikirim ke Progres Aktif.' : 'Membuka Progres Aktif.');
   },
   'hp-copy-item': arg => {
-    const item = HP_V2_ITEMS.find(x => x.id === arg);
+    const r = latestReview();
+    const item = buildHasilPeriksaItems(r).find(x => x.id === arg);
     if (!item) return;
-    copyText(item.revision.join('\n\n'));
+    copyText(item.review.join('\n\n'));
   },
   'hp-download-file': () => {
     const r = latestReview();
+    const items = buildHasilPeriksaItems(r);
     const file = hpFileMeta(r);
     const lines = [
-      'PERIKSA & REVISI SKRIPSI — ALERIN SKRIPSI',
+      'HASIL PEMERIKSAAN SKRIPSI — ALERIN SKRIPSI',
       '==========================================',
+      ...(r?.scope ? [`Cakupan: ${r.scope}`] : []),
+      ...(r?.files?.length ? [`Berkas: ${r.files.map(f => f.name).join(', ')}`] : []),
       '',
-      ...HP_V2_ITEMS.flatMap((it, i) => [
+      ...items.flatMap((it, i) => [
         `${i + 1}. ${it.title.toUpperCase()}`,
         'Hasil Pemeriksaan:',
         ...it.review,
-        '',
-        'Hasil Perbaikan:',
-        ...it.revision,
         '',
       ]),
     ];

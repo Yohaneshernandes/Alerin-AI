@@ -288,19 +288,46 @@ if (typeof window !== 'undefined') {
     }
   });
 }
+function extractPeriksaDetectedParts(text) {
+  const src = String(text || '');
+  if (!src.trim()) return [];
+  const matches = [];
+  for (const ch of CHAPTERS) {
+    for (const [id, name] of ch[2]) {
+      if (!partApplies(id) || !SECTION_RE[id]) continue;
+      const re = new RegExp(SECTION_RE[id].source, 'i');
+      const m = re.exec(src);
+      if (!m) continue;
+      matches.push({ id, name: PARTS[id]?.name || name, index: m.index, bodyStart: m.index + m[0].length });
+    }
+  }
+  matches.sort((a, b) => a.index - b.index);
+  return matches.map((cur, idx) => {
+    const nextStart = idx + 1 < matches.length ? matches[idx + 1].index : src.length;
+    const sliceEnd = Math.min(nextStart, cur.bodyStart + 240);
+    const excerpt = src
+      .slice(cur.bodyStart, sliceEnd)
+      .replace(/^[\s:.\-–—]+/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return { id: cur.id, name: cur.name, excerpt };
+  });
+}
+
 async function readPeriksaFiles() {
   const res = [];
   let text = '';
+  let docText = '';
   for (const f of S.files.filter(x => x.context === 'periksa')) {
     const ext = (f.name.split('.').pop() || '').toLowerCase();
     if (['jpg', 'jpeg', 'png'].includes(ext)) {
       text += `\n[Lampiran gambar: ${f.name}]`;
-      res.push({ name: f.name, ok: true, info: `Lampiran gambar · ${formatPkSize(f.size)}` });
+      res.push({ name: f.name, ok: true, kind: 'image', info: `Lampiran gambar · ${formatPkSize(f.size)}` });
       continue;
     }
     if (['mp3', 'm4a'].includes(ext)) {
       text += `\n[Rekaman audio arahan dosen: ${f.name}]`;
-      res.push({ name: f.name, ok: true, info: `Rekaman audio · ${formatPkSize(f.size)}` });
+      res.push({ name: f.name, ok: true, kind: 'audio', info: `Rekaman audio · ${formatPkSize(f.size)}` });
       continue;
     }
     try {
@@ -309,18 +336,23 @@ async function readPeriksaFiles() {
       const file = new File([blob], f.name);
       const r = await extractDocument(file);
       const len = r.text.replace(/\s/g, '').length;
-      if (len < 40) throw Error('Teks tidak terbaca. Berkas mungkin hasil pindai.');
+      const minReadable = ext === 'pdf' ? 30 : 12;
+      if (len < minReadable) throw Error('Teks tidak terbaca. Berkas mungkin hasil pindai.');
       text += '\n' + r.text;
+      docText += '\n' + r.text;
+      const excerpt = r.text.replace(/\s+/g, ' ').trim().slice(0, 220);
       res.push({
         name: f.name,
         ok: true,
+        kind: 'doc',
+        excerpt,
         info: `${r.pages ? r.pages + ' halaman · ' : ''}${len.toLocaleString('id-ID')} karakter terbaca`,
       });
     } catch (err) {
-      res.push({ name: f.name, ok: false, info: err.message || 'Format belum bisa dibaca.' });
+      res.push({ name: f.name, ok: false, kind: 'doc', info: err.message || 'Format belum bisa dibaca.' });
     }
   }
-  return { text, files: res };
+  return { text, docText, files: res };
 }
 /* Temuan berbasis kalimat (tahun data, klaim tanpa sumber) masuk ke subbagian tempat kalimat itu berada,
    bukan selalu ke Bab I · Latar Belakang. Urutan: subbagian yang dipilih → judul subbagian terdekat di atas
@@ -382,7 +414,7 @@ async function runPeriksa() {
   await processing(
     null,
     async () => {
-    const read = titleOnly ? { text: '', files: [] } : await readPeriksaFiles();
+    const read = titleOnly ? { text: '', docText: '', files: [] } : await readPeriksaFiles();
     const text = (read.text + '\n' + (titleOnly ? '' : p.text)).trim();
     /* Naskah utuh yang terlalu pendek tidak dinilai: hasilnya akan tampak "siap" padahal belum terbaca. */
     const len = text.replace(/\s/g, '').length;
@@ -423,9 +455,18 @@ async function runPeriksa() {
     );
     /* Subbagian yang terbaca sudah tampil di Dasar Pemeriksaan, jadi tidak diulang sebagai "sudah kuat". */
     const strengths = findStrengths(text, { title: p.title, titleOnly }, findings).filter(([j]) => j !== 'Subbagian sudah terbaca');
-    const sections = Object.entries(SECTION_RE)
-      .filter(([id, re]) => re.test(text) && PARTS[id])
-      .map(([id]) => PARTS[id].name);
+    const detectedParts = extractPeriksaDetectedParts(text);
+    const sections = detectedParts.length
+      ? detectedParts.map(x => x.name)
+      : Object.entries(SECTION_RE)
+          .filter(([id, re]) => re.test(text) && PARTS[id])
+          .map(([id]) => PARTS[id].name);
+    const docExcerpt = String(read.docText || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 260);
+    const citationCount = (text.match(/\([A-Z][^()]{1,60},? ?\d{4}[a-z]?\)|\[\d+\]/g) || []).length;
+    const wordCount = text.split(/\s+/).filter(Boolean).length;
     const r = {
       id: 'rv-' + Date.now().toString(36),
       date: new Date().toISOString(),
@@ -439,6 +480,12 @@ async function runPeriksa() {
       scope,
       files: read.files,
       pasted: titleOnly ? 0 : p.text.length,
+      noteText: titleOnly ? '' : p.text.slice(0, 1200),
+      docExcerpt,
+      detectedParts,
+      citationCount,
+      wordCount,
+      methodDetected: typeof detectMethod === 'function' ? detectMethod(text) : 'Belum ditentukan',
       sections,
       findings,
       strengths,
