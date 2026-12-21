@@ -120,6 +120,225 @@ function mulaiMinAllowedStep() {
   }
   return minStep;
 }
+function isChapterPopulatedInAlerin(chNum) {
+  const chDef = CHAPTERS[chNum - 1];
+  if (!chDef) return false;
+  return chDef[2].some(
+    ([partId]) =>
+      Boolean(S.guide?.saved?.[partId]) ||
+      (S.tasks || []).some(t => t.part === partId),
+  );
+}
+function getSkipDraftFile(chNum) {
+  const files = (S.files || []).filter(f => f.context === `skip-draft-${chNum}`);
+  return files.length ? files[files.length - 1] : null;
+}
+function formatBabListRoman(chNums) {
+  const romans = chNums.map(n => CHAPTERS[n - 1]?.[0] || String(n));
+  if (!romans.length) return '';
+  if (romans.length === 1) return `Bab ${romans[0]}`;
+  if (romans.length === 2) return `Bab ${romans[0]} dan ${romans[1]}`;
+  return `Bab ${romans.slice(0, -1).join(', ')}, dan ${romans[romans.length - 1]}`;
+}
+function formatBabListCompact(chNums) {
+  const romans = chNums.map(n => CHAPTERS[n - 1]?.[0] || String(n));
+  if (!romans.length) return '';
+  if (romans.length === 1) return `Bab ${romans[0]}`;
+  if (romans.length === 2) return `Bab ${romans[0]} & ${romans[1]}`;
+  return `Bab ${romans.slice(0, -1).join(', ')}, & ${romans[romans.length - 1]}`;
+}
+function getSkippedChaptersInfo(curChapter) {
+  const cur = Number(curChapter || 1);
+  if (cur < 3) return { missingAll: [], unfulfilled: [], uploaded: [] };
+  const c = ensureKonteks();
+  const hasEntryDraft =
+    c.entryMode === 'sudah' && (S.files || []).some(f => f.context === 'home-draft');
+  const missingAll = [];
+  for (let ch = 2; ch < cur; ch++) {
+    if (!isChapterPopulatedInAlerin(ch) && !hasEntryDraft) {
+      missingAll.push(ch);
+    }
+  }
+  const uploaded = missingAll.filter(ch => Boolean(getSkipDraftFile(ch)));
+  const unfulfilled = missingAll.filter(ch => !getSkipDraftFile(ch));
+  return { missingAll, unfulfilled, uploaded };
+}
+function skipGuidanceBodyText(missingAll, curChapter) {
+  const curRoman = CHAPTERS[curChapter - 1]?.[0] || String(curChapter);
+  const missLabel = formatBabListRoman(missingAll);
+  const focusHint =
+    curChapter === 3
+      ? 'pastikan kamu menyebut teori atau variabel utamamu'
+      : curChapter === 4
+        ? 'pastikan kamu menyebut metode, variabel, atau teknik analisis datamu'
+        : 'pastikan kamu merujuk temuan utama dan tujuan penelitianmu';
+  return `${missLabel} belum tersusun di Alerin. Kamu tetap bisa lanjut menyusun Bab ${curRoman} sekarang. Agar tetap selaras, ${focusHint} (atau unggah draf ${missLabel} jika sudah ada).`;
+}
+function skipGuidanceRestoreBtnHtml(curChapter) {
+  const info = getSkippedChaptersInfo(curChapter);
+  if (!info.missingAll.length || !info.unfulfilled.length) return '';
+  if (!S.guide?.skipDismissed?.[curChapter]) return '';
+  return `
+    <button
+      type="button"
+      class="ml-skip-restore-btn"
+      data-action="skip-guidance-restore:${curChapter}"
+      aria-label="Tampilkan catatan konteks bab sebelumnya"
+      title="Tampilkan Catatan Konteks"
+    >
+      <span aria-hidden="true">!</span>
+    </button>
+  `;
+}
+function skipGuidanceCardHtml(curChapter) {
+  const info = getSkippedChaptersInfo(curChapter);
+  if (!info.missingAll.length) return '';
+  const curRoman = CHAPTERS[curChapter - 1]?.[0] || String(curChapter);
+
+  if (!info.unfulfilled.length) {
+    const label = formatBabListRoman(info.uploaded);
+    const chipsHtml = info.uploaded
+      .map(ch => {
+        const f = getSkipDraftFile(ch);
+        const rom = CHAPTERS[ch - 1]?.[0] || String(ch);
+        if (!f) return '';
+        return `
+          <span class="ml-skip-file-chip">
+            ${I('file')}
+            <span class="ml-skip-file-name">Bab ${e(rom)}: ${e(f.name)}</span>
+            <button type="button" class="ml-skip-file-del" data-action="skip-draft-remove:${ch}" aria-label="Hapus draf Bab ${e(rom)}">${I('close')}</button>
+          </span>
+        `;
+      })
+      .join('');
+    return `
+      <div class="ml-skip-strip" role="status" aria-live="polite">
+        <div class="ml-skip-strip-main">
+          <span class="ml-skip-strip-ico" aria-hidden="true">${I('check')}</span>
+          <div class="ml-skip-strip-copy">
+            <p class="ml-skip-strip-text"><strong>${e(label)}</strong> tersimpan dan terbaca sebagai konteks penyusunan Bab ${e(curRoman)}.</p>
+            <div class="ml-skip-strip-chips">${chipsHtml}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (S.guide?.skipDismissed?.[curChapter]) return '';
+
+  const titleLabel = formatBabListCompact(info.unfulfilled);
+  const bodyText = skipGuidanceBodyText(info.unfulfilled, curChapter);
+  const uploadedChips = info.uploaded
+    .map(ch => {
+      const f = getSkipDraftFile(ch);
+      const rom = CHAPTERS[ch - 1]?.[0] || String(ch);
+      if (!f) return '';
+      return `
+        <span class="ml-skip-file-chip is-done">
+          ${I('check')}
+          <span class="ml-skip-file-name">Bab ${e(rom)}: ${e(f.name)}</span>
+          <button type="button" class="ml-skip-file-del" data-action="skip-draft-remove:${ch}" aria-label="Hapus draf Bab ${e(rom)}">${I('close')}</button>
+        </span>
+      `;
+    })
+    .join('');
+
+  const uploadButtons = info.unfulfilled
+    .map(ch => {
+      const rom = CHAPTERS[ch - 1]?.[0] || String(ch);
+      return `
+        <label class="ml-skip-upload-btn" for="ml-skip-upload-${ch}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Unggah Draf Bab ${e(rom)} (Opsional)</span>
+          <input id="ml-skip-upload-${ch}" class="native-input" type="file" data-skip-draft-ch="${ch}" accept=".pdf,.docx">
+        </label>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="ml-skip-card" role="region" aria-label="Catatan Konteks ${e(titleLabel)}">
+      <div class="ml-skip-head">
+        <div class="ml-skip-head-left">
+          <span class="ml-skip-ico" aria-hidden="true">${I('info')}</span>
+          <span class="ml-skip-title">Catatan Konteks ${e(titleLabel)}</span>
+          <span class="ml-skip-badge">Saran Konteks</span>
+        </div>
+        <button type="button" class="ml-skip-close" data-action="skip-guidance-dismiss:${curChapter}" aria-label="Tutup catatan konteks" title="Tutup">
+          ${I('close')}
+        </button>
+      </div>
+      <div class="ml-skip-body">
+        <p class="ml-skip-desc">${e(bodyText)}</p>
+        ${uploadedChips ? `<div class="ml-skip-strip-chips">${uploadedChips}</div>` : ''}
+        <div class="ml-skip-actions">${uploadButtons}</div>
+      </div>
+    </div>
+  `;
+}
+async function handleSkipDraftUpload(chNum, file) {
+  if (!file) return;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const maxMb = typeof limit === 'function' ? limit().mb : 30;
+  if (!['pdf', 'docx'].includes(ext) || !file.size) {
+    toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
+    return;
+  }
+  if (file.size > maxMb * 1048576) {
+    toast({ title: 'Tidak Dapat Diproses', description: `Ukuran file melebihi batas maksimal ${maxMb} MB.` }, 'error', 6000);
+    return;
+  }
+  try {
+    const bytes = await file.arrayBuffer();
+    if (typeof verifyFileSignature === 'function' && !verifyFileSignature(bytes, ext)) {
+      toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
+      return;
+    }
+    let extracted = typeof extractDocument === 'function' ? await extractDocument(file, { maxPages: 8 }) : { text: '' };
+    let len = String(extracted?.text || '').replace(/\s/g, '').length;
+    if (ext === 'pdf' && len < 30 && (extracted?.pages || 0) > 8 && typeof extractDocument === 'function') {
+      extracted = await extractDocument(file, { maxPages: 24 });
+      len = String(extracted?.text || '').replace(/\s/g, '').length;
+    }
+    if (len < (ext === 'pdf' ? 20 : 12)) {
+      toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
+      return;
+    }
+    if (typeof isRelevantAcademicText === 'function' && !isRelevantAcademicText(extracted.text, file.name)) {
+      toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
+      return;
+    }
+    const ctxKey = `skip-draft-${chNum}`;
+    const oldFiles = (S.files || []).filter(f => f.context === ctxKey);
+    S.files = (S.files || []).filter(f => f.context !== ctxKey);
+    for (const old of oldFiles) {
+      try {
+        fileStore('delete', old.id).catch(() => {});
+      } catch {}
+    }
+    const meta = {
+      id: uid(),
+      context: ctxKey,
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      time: new Date().toISOString(),
+    };
+    await fileStore('put', meta.id, file);
+    S.files.push(meta);
+    const rom = CHAPTERS[chNum - 1]?.[0] || String(chNum);
+    record('Draf konteks diunggah', `Bab ${rom} · ${file.name}`);
+    persist();
+    render();
+    toast(`Draf Bab ${rom} tersimpan sebagai konteks.`);
+  } catch {
+    toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
+  }
+}
 function chapterNav(view) {
   ensureGuide();
   const id = S.guide.part,
@@ -904,9 +1123,12 @@ function workspaceView() {
 
     <!-- CARD 2: FORM / EDITOR (LATAR BELAKANG) -->
     <div class="idea-card bab-editor-card">
-      <div class="idea-card-header">
+      <div class="idea-card-header ml-editor-card-head">
         <h2 class="idea-card-title">${e(p.name)}</h2>
+        ${skipGuidanceRestoreBtnHtml(p.chapter)}
       </div>
+
+      ${skipGuidanceCardHtml(p.chapter)}
 
       ${bantuanBannerHtml(
         'bab-bantuan-alerin',
@@ -1029,7 +1251,42 @@ document.addEventListener('input', ev => {
   }
 });
 
+document.addEventListener('change', async ev => {
+  const ch = ev.target?.dataset?.skipDraftCh;
+  if (!ch || !ev.target.files?.length) return;
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  await handleSkipDraftUpload(+ch, file);
+});
+
 Object.assign(ACTIONS, {
+  'skip-guidance-dismiss': ch => {
+    ensureGuide();
+    S.guide.skipDismissed ??= {};
+    S.guide.skipDismissed[ch] = true;
+    persist();
+    render();
+  },
+  'skip-guidance-restore': ch => {
+    ensureGuide();
+    S.guide.skipDismissed ??= {};
+    delete S.guide.skipDismissed[ch];
+    persist();
+    render();
+  },
+  'skip-draft-remove': ch => {
+    const ctxKey = `skip-draft-${ch}`;
+    const removed = (S.files || []).filter(f => f.context === ctxKey);
+    S.files = (S.files || []).filter(f => f.context !== ctxKey);
+    for (const old of removed) {
+      try {
+        fileStore('delete', old.id).catch(() => {});
+      } catch {}
+    }
+    persist();
+    render();
+    toast(`Draf Bab ${CHAPTERS[+ch - 1]?.[0] || ch} dihapus.`);
+  },
   'mulai-pick-mode': arg => {
     mulaiMode = arg === 'belum' ? 'belum' : 'sudah';
     mulaiTitleErr = false;
