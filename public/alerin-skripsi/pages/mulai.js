@@ -588,7 +588,7 @@ function ideaPageView() {
         )}
 
         <div class="idea-topics-wrap">
-          <div class="idea-topics-label">Contoh topik penelitian:</div>
+          <div class="idea-topics-label">Rekomendasi topik penelitian:</div>
           <div class="idea-topics-row">
             ${topics.map(t => {
               const isSel = curTopic === t;
@@ -605,7 +605,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-topic" class="idea-label">Topik atau bidang yang ingin <span class="idea-opt-tail">diteliti<span class="idea-req">*</span></span></label>
+                <label for="draft-topic" class="idea-label">Topik yang ingin diteliti<span class="idea-req" aria-hidden="true">*</span></label>
               </div>
               <span class="idea-count idea-count-desktop" data-count="draft-topic">${String(d.topic || '').length}/150</span>
             </div>
@@ -618,7 +618,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-phenomenon" class="idea-label">Fenomena atau masalah yang kamu <span class="idea-opt-tail">lihat<span class="idea-req">*</span></span></label>
+                <label for="draft-phenomenon" class="idea-label">Fenomena atau masalah yang ingin diteliti<span class="idea-req" aria-hidden="true">*</span></label>
               </div>
               <span class="idea-count idea-count-desktop" data-count="draft-phenomenon">${String(d.phenomenon || '').length}/600</span>
             </div>
@@ -631,7 +631,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-location" class="idea-label">Objek, subjek, atau lokasi <span class="idea-opt-tail">penelitian <span class="ml-opt-pill">Opsional</span></span></label>
+                <label for="draft-location" class="idea-label">Objek, subjek, atau lokasi penelitian <span class="ml-opt-pill">Opsional</span></label>
               </div>
               <span class="idea-count idea-count-desktop" data-count="draft-location">${String(d.location || '').length}/150</span>
             </div>
@@ -644,7 +644,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-idea" class="idea-label">Teori, jurnal, atau metode yang <span class="idea-opt-tail">terpikir <span class="ml-opt-pill">Opsional</span></span></label>
+                <label for="draft-idea" class="idea-label">Teori, Referensi, atau Metode Penelitian <span class="ml-opt-pill">Opsional</span></label>
               </div>
               <span class="idea-count idea-count-desktop" data-count="draft-idea">${String(d.idea || '').length}/500</span>
             </div>
@@ -655,9 +655,9 @@ function ideaPageView() {
           </div>
 
           <div class="idea-v2-footer">
-            <p class="ml-bab-note">Isi minimal topik dan fenomena agar Alerin dapat menyusun opsi judul.</p>
+            <p class="ml-bab-note">Topik dan fenomena penelitian wajib diisi.</p>
             <button type="button" class="ml-btn-primary" data-action="build-draft">
-              <span>Kerjakan</span>
+              <span>Susun Rekomendasi Judul</span>
               ${I('chevronRight')}
             </button>
           </div>
