@@ -11304,8 +11304,9 @@ body.dark .bts-principle-item p {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 7px;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
 }
 
 .idea-hint-action {
@@ -11372,7 +11373,8 @@ body.dark .bts-principle-item p {
   }
 
   .idea-hint-body {
-    gap: 6px;
+    align-items: flex-start;
+    gap: 9px;
   }
 
   .idea-hint-action {

@@ -519,6 +519,7 @@ function bantuanBannerHtml(action, descHtml) {
   return `
     <div class="idea-hint-banner" role="note" aria-label="Bantuan Alerin">
       <div class="idea-hint-body">
+        <span class="idea-hint-ico" aria-hidden="true">${I('info')}</span>
         <p class="idea-hint-desc">${descHtml}</p>
       </div>
       <div class="idea-hint-action">
