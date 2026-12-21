@@ -16386,10 +16386,12 @@ body.dark-mode .btn-peta-action-subtle,
   }
   .peta-subtitle {
     color: #637087 !important;
-    font-size: clamp(10.5px, 2.9vw, 12px) !important;
+    font-size: clamp(11.8px, 3.3vw, 13.5px) !important;
     font-weight: 400 !important;
-    line-height: 17px !important;
+    line-height: 18.5px !important;
+    letter-spacing: -0.015em !important;
     text-align: center !important;
+    width: 100% !important;
     max-width: 100% !important;
     margin: 0 auto !important;
   }
