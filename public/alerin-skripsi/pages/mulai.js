@@ -1049,20 +1049,31 @@ Object.assign(ACTIONS, {
     toast('Berkas dihapus.');
   },
   'mulai-change-title': () => {
+    const activeTitle = S.activeResearch?.title || S.title || S.draft?.topic || 'Penelitian tanpa judul';
+    const titleHtml = `
+      <span class="cfg-m-title-wrap">
+        <span class="cfg-m-title-ico is-blue" aria-hidden="true">${I('edit')}</span>
+        <span class="cfg-m-title-text">Ganti Judul Skripsi?</span>
+      </span>
+    `;
     const body = `
       <div class="cfg-m-body">
         <p class="cfg-m-lead">Gunakan fitur ini jika ada perubahan atau pergantian judul dari dosen pembimbing.</p>
+        <div class="cfg-m-summary">
+          <div class="cfg-m-summary-kicker">Judul Aktif Saat Ini</div>
+          <div class="cfg-m-summary-title">${e(activeTitle)}</div>
+        </div>
         <div class="cfg-m-note">
           ${I('info')}
-          <span>Progres bab dan catatan yang sudah kamu tulis tetap tersimpan.</span>
+          <span>Progres bab dan catatan yang sudah kamu tulis tetap tersimpan aman.</span>
         </div>
       </div>
     `;
     const foot = `
-      <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Batal</button>
-      <button type="button" class="btn tg-btn-save" data-action="mulai-change-title-confirm">Ganti Judul</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-primary" data-action="mulai-change-title-confirm">Lanjut Ganti Judul</button>
     `;
-    modal('Pergantian Judul Skripsi?', body, foot, 'ml-change-title-modal');
+    modal(titleHtml, body, foot, 'cfg-confirm-modal ml-change-title-modal');
   },
   'mulai-change-title-confirm': () => {
     closeModal(true);
