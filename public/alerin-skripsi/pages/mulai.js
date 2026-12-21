@@ -660,9 +660,6 @@ function workspaceView() {
         ${doneNote}
 
         <div class="bab-editor-footer">
-          <div class="bab-autosave-note">
-            Isian tersimpan otomatis di perangkat ini • pekerjaannya ada di Progres Aktif.
-          </div>
           <div class="idea-submit-row bab-submit-row">
             ${buttons}
           </div>

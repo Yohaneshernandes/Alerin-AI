@@ -11131,33 +11131,31 @@ body.dark .idea-hint-desc strong,
 .bab-editor-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-end;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 12px;
   padding-top: 18px;
   margin-top: 8px;
   border-top: 1px solid #EEF2F7;
 }
 
-.bab-editor-footer .bab-autosave-note {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #64748B;
-}
-
-.bab-editor-footer .bab-submit-row {
-  margin: 0;
+.bab-editor-footer .idea-submit-row.bab-submit-row {
+  width: auto !important;
+  max-width: 100%;
+  margin: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .bab-editor-footer .bab-btn-progres {
   min-height: 44px;
-  padding: 10px 26px;
-  border-radius: 9999px;
+  padding: 10px 24px;
+  border-radius: 10px;
   background: #186DD8;
   color: #ffffff;
   border: 0;
@@ -11170,6 +11168,7 @@ body.dark .idea-hint-desc strong,
   justify-content: center;
   box-shadow: 0 2px 8px rgba(24, 109, 216, 0.2);
   transition: background 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
 }
 
 .bab-editor-footer .bab-btn-progres:hover {
@@ -11180,26 +11179,27 @@ body.dark .idea-hint-desc strong,
 .bab-editor-footer .bab-btn-reopen {
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: 9999px;
+  border-radius: 10px;
   background: #52647D;
   color: #ffffff;
   border: 0;
   font-size: 13.5px;
   font-weight: 600;
   margin-left: 0;
+  box-sizing: border-box;
 }
 
 @media (max-width: 760px) {
   .bab-editor-footer {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: stretch;
-    gap: 11px;
+    gap: 10px;
     padding-top: 15px;
     margin-top: 6px;
   }
 
-  .bab-editor-footer .bab-submit-row {
-    width: 100%;
+  .bab-editor-footer .idea-submit-row.bab-submit-row {
+    width: 100% !important;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
@@ -11212,23 +11212,14 @@ body.dark .idea-hint-desc strong,
     padding: 11px 18px;
     font-size: 13.5px;
     justify-content: center;
-  }
-
-  .bab-editor-footer .bab-autosave-note {
+    white-space: normal;
     text-align: center;
-    font-size: 12px;
-    line-height: 1.45;
   }
 }
 
 body.dark .bab-editor-footer,
 .dark .bab-editor-footer {
   border-top-color: #273a52;
-}
-
-body.dark .bab-editor-footer .bab-autosave-note,
-.dark .bab-editor-footer .bab-autosave-note {
-  color: #94a3b8;
 }
 
 /* Mulai Skripsi — Modern Judul & Upload Draf Skripsi */
