@@ -286,7 +286,7 @@ function petaPage() {
   const headerHtml = `
     <div class="peta-page-header">
       <h1 class="peta-title">Peta Skripsi</h1>
-      <p class="peta-subtitle">Pilih tahap untuk melihat rincian dan pekerjaan yang terhubung. Status dihitung dari Progres Aktif.</p>
+      <p class="peta-subtitle">Lihat sudah sampai mana skripsimu, bagian yang masih perlu dikerjakan, dan kapan target berikutnya.</p>
     </div>
   `;
 
