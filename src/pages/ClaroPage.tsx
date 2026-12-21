@@ -26123,12 +26123,15 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
   ));
   const [savedAboutDesc, setSavedAboutDesc] = useState(aboutDesc);
 
+  const isNicknameTooShort = aboutNickname.trim().length < 3;
+  const isDescTooShort = aboutDesc.trim().length < 3;
+  const isAboutValid = !isNicknameTooShort && !isDescTooShort;
   const isAboutDirty = aboutNickname !== savedAboutNickname || aboutDesc !== savedAboutDesc;
-  const isSaveAboutActive = isAboutDirty && (aboutNickname.trim().length > 0 || aboutDesc.trim().length > 0);
+  const isSaveAboutActive = isAboutDirty && isAboutValid;
   const [saveAboutSuccess, setSaveAboutSuccess] = useState(false);
 
   const handleSaveAboutYou = () => {
-    if (!isSaveAboutActive) return;
+    if (!isSaveAboutActive || !isAboutValid) return;
     const cleanNick = aboutNickname.trim();
     const cleanDesc = aboutDesc.trim();
     try {
@@ -28078,8 +28081,23 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                         onChange={(e) => setAboutNickname(e.target.value)}
                         placeholder="Nama panggilan"
                         aria-label="Nama panggilan"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-medium text-slate-700 outline-none transition-colors focus:border-blue-400 focus:bg-white md:text-xs"
+                        aria-invalid={isNicknameTooShort}
+                        className={`w-full rounded-xl border bg-slate-50 px-3 py-2.5 text-[13px] font-medium text-slate-700 outline-none transition-colors focus:bg-white md:text-xs ${
+                          isNicknameTooShort
+                            ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-400"
+                            : "border-slate-200 focus:border-blue-400"
+                        }`}
                       />
+                      {isNicknameTooShort && (
+                        <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-red-500 leading-4" role="alert">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" fill="#EF4444" />
+                            <line x1="12" y1="7.5" x2="12" y2="12.5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+                            <circle cx="12" cy="16.5" r="1.2" fill="#ffffff" />
+                          </svg>
+                          <span>Nama panggilan minimal 3 karakter.</span>
+                        </p>
+                      )}
                     </div>
                     <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:text-[11px]">Deskripsi minat dan gaya riset</p>
                     <textarea
@@ -28087,9 +28105,24 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                       onChange={(e) => setAboutDesc(e.target.value)}
                       placeholder="Deskripsi minat dan gaya riset..."
                       aria-label="Deskripsi minat dan gaya riset"
+                      aria-invalid={isDescTooShort}
                       rows={3}
-                      className="w-full min-h-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-[13px] leading-relaxed text-slate-600 outline-none transition-colors focus:border-blue-400 focus:bg-white md:text-xs resize-none"
+                      className={`w-full min-h-24 rounded-xl border bg-slate-50 px-3 py-3 text-[13px] leading-relaxed text-slate-600 outline-none transition-colors focus:bg-white md:text-xs resize-none ${
+                        isDescTooShort
+                          ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-400"
+                          : "border-slate-200 focus:border-blue-400"
+                      }`}
                     />
+                    {isDescTooShort && (
+                      <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-red-500 leading-4" role="alert">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" fill="#EF4444" />
+                          <line x1="12" y1="7.5" x2="12" y2="12.5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+                          <circle cx="12" cy="16.5" r="1.2" fill="#ffffff" />
+                        </svg>
+                        <span>Deskripsi minat dan gaya riset minimal 3 karakter.</span>
+                      </p>
+                    )}
 
                     {/* Button Simpan */}
                     {saveAboutSuccess ? (

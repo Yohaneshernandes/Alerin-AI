@@ -892,17 +892,26 @@ function hasilAwalPage() {
           <h2 class="hasil-awal-title">Arah penelitian awal</h2>
           <p class="hasil-awal-subtitle">Tinjau rancangan, bandingkan judul, lalu pilih arah yang akan dikembangkan.</p>
         </div>
-        <button type="button" class="hasil-awal-btn-edit" data-action="guide-view:idea">
-          ${I('edit')}
-          <span>Edit isian</span>
-        </button>
       </div>
 
       <!-- BANNER BERDASARKAN ISIAN PENGGUNA -->
       <div class="hasil-awal-banner">
-        <div class="hasil-awal-banner-tag">Berdasarkan isian pengguna</div>
-        <div class="hasil-awal-banner-title">${e(displayTopic)}</div>
-        <div class="hasil-awal-banner-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap opsi judul.</div>
+        <div class="ha-banner-left">
+          <div class="ha-banner-ico" aria-hidden="true">${I('document')}</div>
+          <div class="ha-banner-copy">
+            <div class="ha-banner-top-row">
+              <span class="hasil-awal-banner-tag">Berdasarkan isian pengguna</span>
+            </div>
+            <div class="hasil-awal-banner-title">${e(displayTopic)}</div>
+            <div class="hasil-awal-banner-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap opsi judul.</div>
+          </div>
+        </div>
+        <div class="ha-banner-action">
+          <button type="button" class="hasil-awal-btn-edit" data-action="guide-view:idea" aria-label="Edit isian">
+            ${I('edit')}
+            <span>Edit</span>
+          </button>
+        </div>
       </div>
 
       <!-- TABS BAR -->
