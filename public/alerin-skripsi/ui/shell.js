@@ -469,6 +469,9 @@ Object.assign(ACTIONS, {
       planModal();
       return;
     }
+    if (arg === 'periksa' && typeof window !== 'undefined') {
+      window.pkProgresSuggest = null;
+    }
     if (arg === 'progres' && progressTab === 'revisi') progressTab = 'aktif';
     if (arg === 'mulai') {
       if (typeof openMulaiLastProgress === 'function') {

@@ -12450,6 +12450,238 @@ body.dark .mcb-change-title-btn:hover,
   color: #93c5fd;
 }
 
+/* Suggest Banner di Periksa Skripsi saat berasal dari Progres Aktif */
+.pk-progres-suggest {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #f4f8ff 0%, #edf4ff 100%);
+  border: 1px solid #cfe0f7;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.05);
+  box-sizing: border-box;
+  animation: mlDraftCardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pk-ps-ico {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  color: #186dd8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(24, 109, 216, 0.06);
+}
+
+.pk-ps-ico .ico {
+  width: 18px;
+  height: 18px;
+  stroke: #186dd8;
+}
+
+.pk-ps-body {
+  min-width: 0;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pk-ps-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pk-ps-ico-inline {
+  display: none;
+}
+
+.pk-ps-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 9px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  color: #186dd8;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.pk-ps-source {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.pk-ps-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.pk-ps-desc strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.pk-ps-close {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pk-ps-close .ico {
+  width: 15px;
+  height: 15px;
+}
+
+.pk-ps-close:hover {
+  background: #ffffff;
+  border-color: #dbeafe;
+  color: #0f172a;
+}
+
+@media (max-width: 760px) {
+  .pk-progres-suggest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 8px;
+    column-gap: 10px;
+    padding: 13px 14px;
+    border-radius: 13px;
+  }
+
+  .pk-ps-ico {
+    display: none;
+  }
+
+  .pk-ps-body {
+    display: contents;
+  }
+
+  .pk-ps-top {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .pk-ps-ico-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    color: #186dd8;
+    flex-shrink: 0;
+  }
+
+  .pk-ps-ico-inline .ico {
+    width: 13px;
+    height: 13px;
+    stroke: #186dd8;
+  }
+
+  .pk-ps-source {
+    display: none;
+  }
+
+  .pk-ps-close {
+    grid-column: 2;
+    grid-row: 1;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+
+  .pk-ps-desc {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+}
+
+body.dark .pk-progres-suggest,
+.dark .pk-progres-suggest {
+  background: linear-gradient(135deg, #13233a 0%, #162944 100%);
+  border-color: #274060;
+  box-shadow: none;
+}
+
+body.dark .pk-ps-ico,
+.dark .pk-ps-ico,
+body.dark .pk-ps-ico-inline,
+.dark .pk-ps-ico-inline,
+body.dark .pk-ps-badge,
+.dark .pk-ps-badge {
+  background: #182c48;
+  border-color: #2d4f7c;
+  color: #60a5fa;
+}
+
+body.dark .pk-ps-ico .ico,
+.dark .pk-ps-ico .ico,
+body.dark .pk-ps-ico-inline .ico,
+.dark .pk-ps-ico-inline .ico {
+  stroke: #60a5fa;
+}
+
+body.dark .pk-ps-source,
+.dark .pk-ps-source {
+  color: #94a3b8;
+}
+
+body.dark .pk-ps-desc,
+.dark .pk-ps-desc {
+  color: #cbd5e1;
+}
+
+body.dark .pk-ps-desc strong,
+.dark .pk-ps-desc strong {
+  color: #f1f5f9;
+}
+
+body.dark .pk-ps-close,
+.dark .pk-ps-close {
+  color: #94a3b8;
+}
+
+body.dark .pk-ps-close:hover,
+.dark .pk-ps-close:hover {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
 body.dark .ml-draft-card .ml-title-input.is-invalid,
 .dark .ml-draft-card .ml-title-input.is-invalid {
   border-color: #f87171;

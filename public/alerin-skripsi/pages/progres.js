@@ -1106,7 +1106,7 @@ function paCoverDetailPanel(item) {
         }
 
         <div class="pa-review-footer-note">
-          Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="nav:periksa">Periksa &amp; Revisi</button>.
+          Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(item.id)}">Periksa &amp; Revisi</button>.
         </div>
         <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri.</p>
       </div>
@@ -1906,6 +1906,29 @@ Object.assign(ACTIONS, {
     if (!item) return;
     copyText(item.compareAfter || item.title);
     toast('Rekomendasi disalin ke papan klip.');
+  },
+  'progres-to-periksa': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    const p = ensurePeriksa();
+    const chNum = item?.chapterNum || 1;
+    const chDef = CHAPTERS[chNum - 1];
+    p.chapter = String(chNum);
+    p.part = '';
+    p.title = S.title || p.title;
+    const scopeLabel = item?.isCoverTask
+      ? 'Penyusunan Judul & Sampul'
+      : chDef
+        ? `Bab ${chDef[0]} · ${chDef[1]} (Seluruh Bab ${chDef[0]})`
+        : 'Bab I · Pendahuluan (Seluruh Bab I)';
+    window.pkProgresSuggest = {
+      badge: 'Saran Pemeriksaan',
+      source: 'Dari Progres Aktif',
+      scopeLabel,
+      isCoverTask: Boolean(item?.isCoverTask),
+    };
+    persist();
+    go('periksa');
   },
   'pa-logo-sample': async arg => {
     const map = ensureProgresMeta();

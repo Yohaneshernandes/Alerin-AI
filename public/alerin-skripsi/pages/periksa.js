@@ -130,6 +130,30 @@ function periksaFileList(list) {
   `;
 }
 
+function pkSuggestBannerHtml() {
+  const sg = typeof window !== 'undefined' ? window.pkProgresSuggest : null;
+  if (!sg) return '';
+  const descHtml = sg.isCoverTask
+    ? 'Kamu baru saja meninjau <strong>Penyusunan Judul &amp; Sampul</strong>, silakan periksa rancangan atau draf skripsimu dan temukan saran pengembangan dari Alerin.'
+    : `Kamu baru saja mengerjakan <strong>${e(sg.scopeLabel || 'Bab I · Pendahuluan (Seluruh Bab I)')}</strong>, silakan periksa hasil skripsimu dan temukan saran pengembangan dari Alerin.`;
+  return `
+    <div class="pk-progres-suggest" role="status" aria-live="polite">
+      <div class="pk-ps-ico" aria-hidden="true">${I('info')}</div>
+      <div class="pk-ps-body">
+        <div class="pk-ps-top">
+          <span class="pk-ps-ico-inline" aria-hidden="true">${I('info')}</span>
+          <span class="pk-ps-badge">${e(sg.badge || 'Saran Pemeriksaan')}</span>
+          <span class="pk-ps-source">${e(sg.source || 'Dari Progres Aktif')}</span>
+        </div>
+        <p class="pk-ps-desc">${descHtml}</p>
+      </div>
+      <button type="button" class="pk-ps-close" data-action="pk-suggest-dismiss" aria-label="Tutup saran" title="Tutup">
+        ${I('close')}
+      </button>
+    </div>
+  `;
+}
+
 function periksaPage() {
   const p = periksaScope();
   const ch = /^\d+$/.test(p.chapter) ? CHAPTERS[+p.chapter - 1] : null;
@@ -141,6 +165,8 @@ function periksaPage() {
         <h1 class="pk-page-title-v2">Periksa Skripsi</h1>
         <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan <br class="pk-mb-only">perbaikan untuk skripsimu.</p>
       </div>
+
+      ${pkSuggestBannerHtml()}
 
       <div class="pk-dt-layout">
         <section class="card pk-card-v2">
@@ -860,11 +886,16 @@ Object.assign(ACTIONS, {
     persist();
     go('periksa');
   },
+  'pk-suggest-dismiss': () => {
+    if (typeof window !== 'undefined') window.pkProgresSuggest = null;
+    render();
+  },
   'run-periksa': async () => {
     await runPeriksa();
   },
   'periksa-back-fresh': () => {
     stopPkAudio();
+    if (typeof window !== 'undefined') window.pkProgresSuggest = null;
     S.periksa = {
       mode: 'bab',
       chapter: '1',
