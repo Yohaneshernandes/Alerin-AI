@@ -46,7 +46,7 @@
             themeMeta.setAttribute("content", "#ffffff");
           }
 
-          ["/favicon.png?v=3", "/alerin-wordmark.png?v=1"].forEach(function (href) {
+          ["/logo512.png?v=2", "/alerin-wordmark.png?v=1"].forEach(function (href) {
             var link = document.createElement("link");
             link.rel = "preload";
             link.as = "image";
@@ -98,22 +98,34 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: clamp(10px, 2.8vw, 15px);
+        gap: 0;
         max-width: 100%;
       }
       .alerin-pwa-splash-icon {
-        height: clamp(40px, 12vw, 56px);
+        height: clamp(68px, 19.5vw, 92px);
+        width: auto;
+        display: block;
+        object-fit: contain;
+        flex-shrink: 0;
+        margin-left: calc(clamp(68px, 19.5vw, 92px) * -0.1);
+        margin-right: calc(clamp(68px, 19.5vw, 92px) * -0.09);
+      }
+      .alerin-pwa-splash-wordmark {
+        height: clamp(30px, 8.6vw, 41px);
         width: auto;
         display: block;
         object-fit: contain;
         flex-shrink: 0;
       }
-      .alerin-pwa-splash-wordmark {
-        height: clamp(32px, 9.5vw, 45px);
-        width: auto;
-        display: block;
-        object-fit: contain;
-        flex-shrink: 0;
+      @media (min-width: 769px) {
+        .alerin-pwa-splash-icon {
+          height: 112px;
+          margin-left: -11px;
+          margin-right: -10px;
+        }
+        .alerin-pwa-splash-wordmark {
+          height: 50px;
+        }
       }
     </style>
     <!-- figma:head-end -->
@@ -129,7 +141,7 @@
           splash.setAttribute("aria-label", "Memuat Alerin");
           splash.innerHTML =
             '<div class="alerin-pwa-splash-lockup">' +
-            '<img class="alerin-pwa-splash-icon" src="/favicon.png?v=3" alt="Alerin" decoding="sync" fetchpriority="high" />' +
+            '<img class="alerin-pwa-splash-icon" src="/logo512.png?v=2" alt="Alerin" decoding="sync" fetchpriority="high" />' +
             '<img class="alerin-pwa-splash-wordmark" src="/alerin-wordmark.png?v=1" alt="Alerin" decoding="sync" fetchpriority="high" />' +
             "</div>";
           document.body.appendChild(splash);
