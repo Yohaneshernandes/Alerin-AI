@@ -152,7 +152,7 @@ function mulaiPedomanBannerHtml() {
 
 function konteksView() {
   const c = ensureKonteks();
-  const curTitle = c.title !== undefined && c.title !== '' ? c.title : (S.title || '');
+  const curTitle = c.title || '';
   const prodiVal = S.profile?.major || 'Manajemen';
   const topicVal = c.topic || '';
   const draftFiles = (S.files || []).filter(f => f.context === 'home-draft');
@@ -263,15 +263,14 @@ function konteksView() {
             <section class="ml-card ml-draft-card">
               <div class="ml-field-group">
                 <label for="mulai-title-input" class="ml-card-title">Judul Skripsi</label>
-                <input
+                <textarea
                   id="mulai-title-input"
-                  type="text"
-                  class="ml-title-input"
+                  rows="1"
+                  class="ml-title-input ml-title-textarea"
                   data-bind="konteks.title"
                   maxlength="350"
-                  value="${e(curTitle)}"
-                  placeholder="Pengaruh Strategi Konten Pendek terhadap Minat Beli Mahasiswa pada UMKM Kopi Lokal"
-                >
+                  placeholder="Contoh: Pengaruh Strategi Konten Pendek terhadap Minat Beli Mahasiswa pada UMKM Kopi Lokal"
+                >${e(curTitle)}</textarea>
               </div>
 
               <div class="ml-field-group">
@@ -760,6 +759,12 @@ function validatePart(id) {
   return ok;
 }
 
+document.addEventListener('keydown', ev => {
+  if (ev.target?.id === 'mulai-title-input' && ev.key === 'Enter') {
+    ev.preventDefault();
+  }
+});
+
 Object.assign(ACTIONS, {
   'mulai-pick-mode': arg => {
     mulaiMode = arg === 'belum' ? 'belum' : 'sudah';
@@ -865,7 +870,7 @@ Object.assign(ACTIONS, {
         ];
         record(old ? 'Judul aktif diganti dari Mulai Skripsi' : 'Judul dicatat dari Mulai Skripsi', S.title);
       }
-      c.title = '';
+      c.title = nt;
     }
     const chapters = susunanChapters(susunanId());
     const chNum = Math.min(Math.max(+c.chapter || 1, 1), chapters.length);

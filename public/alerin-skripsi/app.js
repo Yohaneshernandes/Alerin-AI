@@ -83,6 +83,10 @@ function scheduleSave() {
 document.addEventListener('input', ev => {
   const el = ev.target;
   const d = el.dataset;
+  if (el.id === 'mulai-title-input') {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
   if (d.bind) {
     const [group, k] = d.bind.split('.');
     S[group][k] = el.value;
@@ -158,6 +162,10 @@ document.addEventListener('change', async ev => {
     persist();
     refreshSusunanField();
     return;
+  }
+  if (el.id === 'mulai-title-input') {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
   }
   if (d.bind) {
     const [group, k] = d.bind.split('.');
