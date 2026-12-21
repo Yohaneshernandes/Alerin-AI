@@ -89,12 +89,44 @@ function mulaiPage() {
 }
 /* Pemilih bab dan subbagian (tampilan GPT: Peta Skripsi · Panduan Penyusunan).
    Dropdown hanya memuat subbagian bab yang sedang dipilih (QC 17 November). */
+function isMulaiChapterCompleted(chNum) {
+  const chDef = CHAPTERS[chNum - 1];
+  if (!chDef) return false;
+  const parts = chDef[2]
+    .map(x => x[0])
+    .filter(id => partApplies(id) && (chNum !== 1 || id !== 'boundaries'));
+  if (!parts.length) return false;
+  return parts.every(id => (S.tasks || []).some(t => t.part === id && t.status === 'done'));
+}
+function mulaiMinAllowedStep() {
+  ensureGuide();
+  const c = ensureKonteks();
+  let minStep = 0;
+  const inGuideBab =
+    S.guide.view === 'guide' ||
+    S.guide.lastView === 'guide' ||
+    c.entryMode === 'sudah' ||
+    Object.keys(S.guide.saved || {}).length > 0 ||
+    (S.tasks || []).some(t => t.source === 'mulai' && t.part && PARTS[t.part]);
+  if (inGuideBab) minStep = 1;
+  const initCh = Number(S.guide.initialChapter || 0);
+  if (initCh >= 3) minStep = Math.max(minStep, Math.min(initCh - 1, CHAPTERS.length));
+  let completedCh = 0;
+  for (let ch = 1; ch <= CHAPTERS.length; ch++) {
+    if (isMulaiChapterCompleted(ch)) completedCh = ch;
+  }
+  if (completedCh >= 2) {
+    minStep = Math.max(minStep, Math.min(completedCh, CHAPTERS.length));
+  }
+  return minStep;
+}
 function chapterNav(view) {
   ensureGuide();
   const id = S.guide.part,
     p = PARTS[id],
     cur = view === 'guide' && p ? CHAPTERS[p.chapter - 1] : null,
-    isJudulLocked = S.konteks?.entryMode === 'sudah';
+    minStep = mulaiMinAllowedStep(),
+    isJudulLocked = minStep >= 1;
   const select = cur
     ? `<label for="part-select">Subbagian Bab ${cur[0]} · ${e(cur[1])}</label><select id="part-select" data-part-select="1">${cur[2]
         .filter(x => partApplies(x[0]))
@@ -105,9 +137,15 @@ function chapterNav(view) {
         .join('')}</select>`
     : `<p class="small muted v4-map-hint">Pilih bab untuk melihat subbagiannya.</p>`;
   const judulBtn = isJudulLocked
-    ? '<button type="button" class="btn soft" disabled aria-disabled="true" title="Judul sudah ditentukan">Penyusunan Judul Penelitian</button>'
+    ? '<button type="button" class="btn soft" disabled aria-disabled="true" title="Judul penelitian tidak dapat dipilih setelah masuk penyusunan Bab">Penyusunan Judul Penelitian</button>'
     : B('Penyusunan Judul Penelitian', 'guide-view:idea', view === 'idea' ? 'primary' : 'soft');
-  return `<section class="card v4-map-picker"><span class="eyebrow">PETA SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${judulBtn}${CHAPTERS.map((c, ci) => B('Bab ' + c[0], 'guide-bab:' + (ci + 1), view === 'guide' && p?.chapter === ci + 1 ? 'primary' : 'soft', '', `title="${e(c[1])}"`)).join('')}</div>${select}</section>`;
+  return `<section class="card v4-map-picker"><span class="eyebrow">PETA SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${judulBtn}${CHAPTERS.map((c, ci) => {
+    const chNum = ci + 1;
+    if (chNum < minStep) {
+      return `<button type="button" class="btn soft" disabled aria-disabled="true" title="Bab ${e(c[0])} tidak dapat dipilih setelah menyelesaikan bab berikutnya">Bab ${e(c[0])}</button>`;
+    }
+    return B('Bab ' + c[0], 'guide-bab:' + chNum, view === 'guide' && p?.chapter === chNum ? 'primary' : 'soft', '', `title="${e(c[1])}"`);
+  }).join('')}</div>${select}</section>`;
 }
 /* Susunan bab kampus di Konteks Skripsi: aturan dan pratinjau babnya. */
 let openSusunanKey = '';
@@ -268,7 +306,8 @@ function konteksView() {
   const draftFiles = (S.files || []).filter(f => f.context === 'home-draft').slice(-1);
 
   const chapters = susunanChapters(susunanId());
-  const selectedIdx = Math.min(Math.max((+c.chapter || 1) - 1, 0), chapters.length - 1);
+  const minBabStep = Math.max(1, mulaiMinAllowedStep());
+  const selectedIdx = Math.min(Math.max((+c.chapter || minBabStep) - 1, minBabStep - 1), chapters.length - 1);
   const selectedRomawi = chapters[selectedIdx]?.[0] || 'I';
 
   const formatBabName = name => (name === 'Hasil dan Pembahasan' ? 'Hasil & Pembahasan' : name);
@@ -484,11 +523,13 @@ function konteksView() {
                   .map(([rom, name], idx) => {
                     const num = idx + 1;
                     const isSel = selectedIdx === idx;
+                    const isChLocked = num < minBabStep;
                     return `
                       <button
                         type="button"
-                        class="ml-bab-card${isSel ? ' is-selected' : ''}"
+                        class="ml-bab-card${isSel ? ' is-selected' : ''}${isChLocked ? ' is-locked' : ''}"
                         data-action="mulai-pick-bab:${num}"
+                        ${isChLocked ? 'disabled aria-disabled="true"' : ''}
                         aria-pressed="${isSel ? 'true' : 'false'}"
                       >
                         <div class="ml-bab-top">
@@ -669,8 +710,14 @@ function ideaPageView() {
 function workspaceView() {
   ensureGuide();
   guideSeed();
-  const id = PARTS[S.guide.part] && partApplies(S.guide.part) ? S.guide.part : 'background',
-    p = PARTS[id],
+  const minAllowedStep = Math.max(1, mulaiMinAllowedStep());
+  let id = PARTS[S.guide.part] && partApplies(S.guide.part) ? S.guide.part : 'background';
+  if ((PARTS[id]?.chapter || 1) < minAllowedStep) {
+    const targetCh = CHAPTERS[Math.min(minAllowedStep, CHAPTERS.length) - 1];
+    const fallbackPart = targetCh?.[2]?.map(x => x[0]).find(partApplies);
+    if (fallbackPart) id = fallbackPart;
+  }
+  const p = PARTS[id],
     v = S.guide.fields[id] || {},
     t = S.tasks.find(x => x.part === id && x.status !== 'done'),
     done = !t && S.tasks.find(x => x.part === id && x.status === 'done'),
@@ -764,10 +811,10 @@ function workspaceView() {
     `
     : '';
 
-  const isJudulLocked = c.entryMode === 'sudah';
+  const isJudulLocked = minAllowedStep >= 1;
   const step0Html = isJudulLocked
-    ? `<div class="idea-step-item is-locked" aria-disabled="true" title="Judul sudah ditentukan dari Mulai Skripsi" aria-label="Tahap 0: Penyusunan Judul Penelitian (terkunci)">
-            <div class="idea-step-circle completed is-locked">
+    ? `<div class="idea-step-item is-locked" aria-disabled="true" tabindex="-1" title="Judul penelitian tidak dapat dipilih setelah masuk penyusunan Bab" aria-label="Tahap 0: Penyusunan Judul Penelitian (terkunci)">
+            <div class="idea-step-circle is-locked">
               <span>0</span>
             </div>
             <div class="idea-step-label is-locked"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
@@ -801,9 +848,20 @@ function workspaceView() {
           ${step0Html}
           ${CHAPTERS.map((ch, idx) => {
             const chNum = idx + 1;
-            const isChActive = p.chapter === chNum;
-            const isChCompleted = p.chapter > chNum;
-            const circleClass = isChActive ? 'active' : isChCompleted ? 'completed' : '';
+            const isChLocked = chNum < minAllowedStep;
+            const isChActive = !isChLocked && p.chapter === chNum;
+            const isChCompleted = !isChLocked && p.chapter > chNum;
+            const circleClass = isChLocked ? 'is-locked' : isChActive ? 'active' : isChCompleted ? 'completed' : '';
+            if (isChLocked) {
+              return `
+                <div class="idea-step-item is-locked" aria-disabled="true" tabindex="-1" title="Bab ${ch[0]} tidak dapat dipilih setelah menyelesaikan bab berikutnya" aria-label="Bab ${chNum}: ${e(ch[1])} (terkunci)">
+                  <div class="idea-step-circle is-locked">
+                    <span>${chNum}</span>
+                  </div>
+                  <div class="idea-step-label is-locked">Bab ${chNum}</div>
+                </div>
+              `;
+            }
             return `
               <div class="idea-step-item" data-action="guide-bab:${chNum}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${chNum}: ${e(ch[1])}">
                 <div class="idea-step-circle ${circleClass}">
@@ -1030,8 +1088,14 @@ Object.assign(ACTIONS, {
     modal(titleHtml, body, foot, 'ml-help-modal');
   },
   'mulai-pick-bab': arg => {
+    const chNum = +arg || 1;
+    const minStep = mulaiMinAllowedStep();
+    if (chNum < minStep) {
+      toast(`Bab ${CHAPTERS[chNum - 1]?.[0] || chNum} sudah tidak dapat dipilih karena kamu telah menyelesaikan bab berikutnya.`, 'info');
+      return;
+    }
     const c = ensureKonteks();
-    c.chapter = String(+arg || 1);
+    c.chapter = String(chNum);
     persist();
     render();
   },
@@ -1147,9 +1211,11 @@ Object.assign(ACTIONS, {
       c.title = nt;
     }
     const chapters = susunanChapters(susunanId());
-    const chNum = Math.min(Math.max(+c.chapter || 1, 1), chapters.length);
+    const minStep = Math.max(1, mulaiMinAllowedStep());
+    const chNum = Math.min(Math.max(+c.chapter || 1, minStep), chapters.length);
     c.chapter = String(chNum);
     c.savedAt = c.savedAt || new Date().toISOString();
+    S.guide.initialChapter = Math.max(Number(S.guide.initialChapter || 0), chNum);
     const firstPart = CHAPTERS[chNum - 1]?.[2]?.map(x => x[0]).find(partApplies);
     if (firstPart) S.guide.part = firstPart;
     S.guide.view = 'guide';
@@ -1366,8 +1432,8 @@ Object.assign(ACTIONS, {
   'guide-view': arg => {
     ensureGuide();
     const nextView = ['konteks', 'idea', 'guide', 'saran'].includes(arg) ? arg : 'konteks';
-    if (nextView === 'idea' && S.konteks?.entryMode === 'sudah') {
-      toast('Alur judul tidak aktif karena kamu sudah memiliki judul skripsi.', 'info');
+    if (nextView === 'idea' && mulaiMinAllowedStep() >= 1) {
+      toast('Penyusunan Judul Penelitian tidak dapat dipilih karena kamu sudah masuk penyusunan Bab.', 'info');
       return;
     }
     if (nextView === 'konteks' && hasMulaiProgress() && !mulaiChangingTitle) {
@@ -1457,23 +1523,34 @@ Object.assign(ACTIONS, {
   },
   'guide-bab': arg => {
     ensureGuide();
-    const list = CHAPTERS[+arg - 1][2].map(x => x[0]).filter(partApplies);
-    if (PARTS[S.guide.part]?.chapter !== +arg) S.guide.part = list[0];
+    const chNum = +arg || 1;
+    const minStep = mulaiMinAllowedStep();
+    if (chNum < minStep) {
+      toast(`Bab ${CHAPTERS[chNum - 1]?.[0] || chNum} tidak dapat dipilih karena kamu sudah menyelesaikan bab berikutnya.`, 'info');
+      return;
+    }
+    const list = CHAPTERS[chNum - 1][2].map(x => x[0]).filter(partApplies);
+    if (PARTS[S.guide.part]?.chapter !== chNum) S.guide.part = list[0];
     S.guide.view = 'guide';
     markMulaiProgress('guide', 'mulai');
     if (!S.konteks) S.konteks = {};
-    S.konteks.chapter = String(arg);
-    syncTasksForChapter(+arg);
+    S.konteks.chapter = String(chNum);
+    syncTasksForChapter(chNum);
     persist();
     render();
-    $(`[data-action="guide-bab:${arg}"]`)?.focus({ preventScroll: true });
+    $(`[data-action="guide-bab:${chNum}"]`)?.focus({ preventScroll: true });
   },
   'guide-part': arg => {
     ensureGuide();
+    const ch = PARTS[arg]?.chapter;
+    const minStep = mulaiMinAllowedStep();
+    if (ch && ch < minStep) {
+      toast(`Bab ${CHAPTERS[ch - 1]?.[0] || ch} tidak dapat dipilih karena kamu sudah menyelesaikan bab berikutnya.`, 'info');
+      return;
+    }
     S.guide.part = arg;
     S.guide.view = 'guide';
     markMulaiProgress('guide', 'mulai');
-    const ch = PARTS[arg]?.chapter;
     if (ch) {
       if (!S.konteks) S.konteks = {};
       S.konteks.chapter = String(ch);
@@ -1490,6 +1567,11 @@ Object.assign(ACTIONS, {
   'guide-next': arg => {
     closeModal(true);
     ensureGuide();
+    const ch = PARTS[arg]?.chapter;
+    if (ch && ch < mulaiMinAllowedStep()) {
+      toast(`Bab ${CHAPTERS[ch - 1]?.[0] || ch} tidak dapat dipilih karena kamu sudah menyelesaikan bab berikutnya.`, 'info');
+      return;
+    }
     S.guide.part = arg;
     S.guide.view = 'guide';
     persist();
