@@ -18,18 +18,73 @@ function ensureKonteks() {
 const semesterValid = () => +S.profile.semester >= 1 && +S.profile.semester <= 14;
 /* Lencana "Konteks tersimpan" hanya muncul kalau kolom wajib terisi dan sudah disimpan. */
 const konteksLengkap = () => semesterValid() && !!ensureKonteks().method && !!S.konteks.savedAt;
+function markMulaiProgress(viewName, routeName = 'mulai') {
+  ensureGuide();
+  S.guide.started = true;
+  if (viewName && ['idea', 'guide', 'saran'].includes(viewName)) S.guide.lastView = viewName;
+  if (routeName) S.guide.lastRoute = routeName;
+  if (S.guide.part) S.guide.lastPart = S.guide.part;
+}
+function hasMulaiProgress() {
+  const hasUserTitle = Boolean((S.title && !S.sample) || S.activeResearch?.title || S.titleChosenAt);
+  const hasWork = Boolean(
+    S.guide?.started ||
+      (S.draftReady && !S.sample) ||
+      S.konteks?.savedAt ||
+      Object.keys(S.guide?.saved || {}).length > 0 ||
+      (S.tasks || []).some(t => t.source === 'mulai') ||
+      ['idea', 'guide', 'saran'].includes(S.guide?.lastView) ||
+      S.guide?.lastRoute === 'hasil-awal',
+  );
+  return hasUserTitle || hasWork;
+}
+function openMulaiLastProgress() {
+  ensureGuide();
+  mulaiChangingTitle = false;
+  if (!hasMulaiProgress()) {
+    S.guide.view = 'konteks';
+    go('mulai');
+    return;
+  }
+  const hasChosenTitle = Boolean((S.title && !S.sample) || S.activeResearch?.title || S.titleChosenAt);
+  if (S.guide.lastRoute === 'hasil-awal' && !hasChosenTitle && !['guide', 'saran'].includes(S.guide.lastView)) {
+    go('hasil-awal');
+    return;
+  }
+  const fallbackView = hasChosenTitle ? 'guide' : 'idea';
+  S.guide.view = ['idea', 'guide', 'saran'].includes(S.guide.lastView) ? S.guide.lastView : fallbackView;
+  if (S.guide.lastPart && PARTS[S.guide.lastPart]) S.guide.part = S.guide.lastPart;
+  go('mulai');
+}
+window.hasMulaiProgress = hasMulaiProgress;
+window.openMulaiLastProgress = openMulaiLastProgress;
+
 function mulaiView() {
   ensureGuide();
-  const v = S.guide.view;
+  let v = S.guide.view;
+  if ((!v || v === 'konteks') && !mulaiChangingTitle && hasMulaiProgress()) {
+    const hasChosenTitle = Boolean((S.title && !S.sample) || S.activeResearch?.title || S.titleChosenAt);
+    v = ['idea', 'guide', 'saran'].includes(S.guide.lastView) ? S.guide.lastView : hasChosenTitle ? 'guide' : 'idea';
+    S.guide.view = v;
+  }
   if (v === 'konteks' || !v) return 'konteks';
   if (['idea', 'guide', 'saran'].includes(v)) return v;
   return 'konteks';
 }
 function mulaiPage() {
   const view = mulaiView();
-  if (view === 'guide') return workspaceView();
-  if (view === 'saran') return strukturView();
-  if (view === 'idea') return ideaPageView();
+  if (view === 'guide') {
+    markMulaiProgress('guide', 'mulai');
+    return workspaceView();
+  }
+  if (view === 'saran') {
+    markMulaiProgress('saran', 'mulai');
+    return strukturView();
+  }
+  if (view === 'idea') {
+    markMulaiProgress('idea', 'mulai');
+    return ideaPageView();
+  }
   return konteksView();
 }
 /* Pemilih bab dan subbagian (tampilan GPT: Peta Skripsi · Panduan Penyusunan).
@@ -58,6 +113,7 @@ function chapterNav(view) {
 let openSusunanKey = '';
 let mulaiMode = 'belum';
 let mulaiTitleErr = false;
+let mulaiChangingTitle = false;
 let mulaiDraftUploading = null;
 let mulaiDraftJustUploaded = false;
 
@@ -696,6 +752,9 @@ function workspaceView() {
           <div class="mcb-tag-row">
             <span class="mcb-icon-inline" aria-hidden="true">${I('document')}</span>
             <span class="mcb-tag">Judul Penelitian Aktif</span>
+            <button type="button" class="mcb-change-title-btn" data-action="mulai-change-title" title="Ganti judul jika ada perubahan dari dosen pembimbing">
+              ${I('edit')}<span>Ganti Judul</span>
+            </button>
           </div>
           <div class="mcb-title">${e(currentDisplayTitle)}</div>
           <div class="mcb-desc">Rancangan merupakan bahan diskusi pembimbing. Outline dan kerangka berpikir tersedia pada setiap <br class="ha-desc-mobile-break" />opsi judul.</div>
@@ -988,8 +1047,39 @@ Object.assign(ACTIONS, {
     render();
     toast('Berkas dihapus.');
   },
+  'mulai-change-title': () => {
+    const body = `
+      <div class="cfg-m-body">
+        <p class="cfg-m-lead">Gunakan fitur ini jika ada perubahan atau pergantian judul dari dosen pembimbing.</p>
+        <div class="cfg-m-note">
+          ${I('info')}
+          <span>Progres bab dan catatan yang sudah kamu tulis tetap tersimpan.</span>
+        </div>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="btn tg-btn-save" data-action="mulai-change-title-confirm">Ganti Judul</button>
+    `;
+    modal('Pergantian Judul Skripsi?', body, foot, 'ml-change-title-modal');
+  },
+  'mulai-change-title-confirm': () => {
+    closeModal(true);
+    ensureGuide();
+    const c = ensureKonteks();
+    c.entryMode = '';
+    mulaiChangingTitle = true;
+    mulaiMode = S.title ? 'sudah' : 'belum';
+    if (S.title && !c.title) c.title = S.title;
+    S.guide.view = 'konteks';
+    persist();
+    if (route !== 'mulai') go('mulai');
+    else render();
+    $('#mulai-title-input')?.focus();
+  },
   'mulai-next': () => {
     ensureGuide();
+    mulaiChangingTitle = false;
     if (mulaiMode === 'belum') {
       const c = ensureKonteks();
       c.entryMode = 'belum';
@@ -1001,6 +1091,7 @@ Object.assign(ACTIONS, {
         S.draftSample = false;
       }
       S.guide.view = 'idea';
+      markMulaiProgress('idea', 'mulai');
       persist();
       render();
       window.scrollTo({ top: 0 });
@@ -1047,6 +1138,7 @@ Object.assign(ACTIONS, {
     const firstPart = CHAPTERS[chNum - 1]?.[2]?.map(x => x[0]).find(partApplies);
     if (firstPart) S.guide.part = firstPart;
     S.guide.view = 'guide';
+    markMulaiProgress('guide', 'mulai');
     syncTasksForChapter(chNum);
     synchronizeResearch();
     persist();
@@ -1258,11 +1350,18 @@ Object.assign(ACTIONS, {
   },
   'guide-view': arg => {
     ensureGuide();
-    if (arg === 'idea' && S.konteks?.entryMode === 'sudah') {
+    const nextView = ['konteks', 'idea', 'guide', 'saran'].includes(arg) ? arg : 'konteks';
+    if (nextView === 'idea' && S.konteks?.entryMode === 'sudah') {
       toast('Alur judul tidak aktif karena kamu sudah memiliki judul skripsi.', 'info');
       return;
     }
-    S.guide.view = ['konteks', 'idea', 'guide', 'saran'].includes(arg) ? arg : 'konteks';
+    if (nextView === 'konteks' && hasMulaiProgress() && !mulaiChangingTitle) {
+      openMulaiLastProgress();
+      closeModal(true);
+      return;
+    }
+    S.guide.view = nextView;
+    if (['idea', 'guide', 'saran'].includes(nextView)) markMulaiProgress(nextView, 'mulai');
     persist();
     closeModal(true);
     if (route !== 'mulai') go('mulai');
@@ -1346,6 +1445,7 @@ Object.assign(ACTIONS, {
     const list = CHAPTERS[+arg - 1][2].map(x => x[0]).filter(partApplies);
     if (PARTS[S.guide.part]?.chapter !== +arg) S.guide.part = list[0];
     S.guide.view = 'guide';
+    markMulaiProgress('guide', 'mulai');
     if (!S.konteks) S.konteks = {};
     S.konteks.chapter = String(arg);
     syncTasksForChapter(+arg);
@@ -1357,6 +1457,7 @@ Object.assign(ACTIONS, {
     ensureGuide();
     S.guide.part = arg;
     S.guide.view = 'guide';
+    markMulaiProgress('guide', 'mulai');
     const ch = PARTS[arg]?.chapter;
     if (ch) {
       if (!S.konteks) S.konteks = {};

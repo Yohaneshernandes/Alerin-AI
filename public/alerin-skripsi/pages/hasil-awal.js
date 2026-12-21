@@ -793,6 +793,9 @@ function selectedBundle() {
 }
 function hasilAwalPage() {
   S.draftReady = true;
+  ensureGuide();
+  S.guide.started = true;
+  S.guide.lastRoute = 'hasil-awal';
   outputTab = outputTab === 'titles' ? 'titles' : 'design';
   const active = selectedBundle(),
     bundle = active || currentBundle(0),
@@ -996,6 +999,10 @@ function chooseTitleModal(i) {
   ensureGuide();
   S.guide.view = 'guide';
   S.guide.part = 'background';
+  S.guide.started = true;
+  S.guide.lastView = 'guide';
+  S.guide.lastRoute = 'mulai';
+  S.guide.lastPart = 'background';
   guideSeed();
 
   const doneBg = !S.tasks.some(x => x.part === 'background' && x.status !== 'done') &&
@@ -1125,6 +1132,9 @@ Object.assign(ACTIONS, {
     closeModal(true);
     S.draftReady = true;
     ensureGuide();
+    S.guide.started = true;
+    S.guide.lastView = 'guide';
+    S.guide.lastRoute = 'mulai';
     if (!S.titleChosenAt) S.titleChosenAt = new Date().toISOString();
     if (typeof ensureProgresMeta === 'function') ensureProgresMeta();
     if (typeof progressTab !== 'undefined') progressTab = 'sedang';
