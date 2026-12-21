@@ -6682,19 +6682,29 @@ body.dark .ml-help-copy p strong {
   background: #ffffff;
   border: 1px solid #DCE4EF;
   outline: none;
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-  padding: 20px 22px;
+  padding: 22px 24px;
   margin-bottom: 0;
   gap: 16px;
 }
 
+.idea-page .idea-form-card {
+  padding: 24px 26px;
+  gap: 18px;
+}
+
 .idea-page .idea-card-title,
 .hasil-awal-container .idea-card-title {
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 23px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
   color: #0F172A;
+}
+
+.idea-page .idea-form-card .idea-card-title {
+  font-size: 18px;
 }
 
 /* Stepper fix across idea & bab workspace */
@@ -6834,33 +6844,69 @@ body.dark .ml-help-copy p strong {
 }
 
 .idea-page .idea-fields-group {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  margin-top: 2px;
+  margin-top: 0;
 }
 
 .idea-page .idea-field {
-  gap: 7px;
-  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.idea-page .idea-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 20px;
 }
 
 .idea-page .idea-label {
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 1.4;
   color: #0F172A;
 }
 
 .idea-page .idea-label-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+}
+
+.idea-page .idea-req {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: #DC2626;
+  margin-left: 0;
+}
+
+.idea-page .idea-count {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #94A3B8;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .idea-page .idea-textarea {
-  min-height: 76px;
+  width: 100%;
+  min-height: 68px;
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid #DCE4EF;
   outline: none !important;
-  background: #FCFDFE;
+  background: #F8FAFC;
   font-size: 13.5px;
+  font-weight: 400;
   line-height: 1.55;
   color: #0F172A;
   resize: none;
@@ -6869,17 +6915,29 @@ body.dark .ml-help-copy p strong {
 }
 
 .idea-page .idea-textarea.is-tall {
-  min-height: 88px;
+  min-height: 98px;
+}
+
+.idea-page .idea-textarea:hover {
+  border-color: #B6C7DD;
 }
 
 .idea-page .idea-textarea::placeholder {
-  color: #64748B;
+  color: #94A3B8;
+  font-size: 13.5px;
+  line-height: 1.55;
 }
 
 .idea-page .idea-textarea:focus {
   background: #ffffff;
   border-color: #186DD8;
-  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.1);
+  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.10);
+}
+
+.idea-page .field.invalid .idea-textarea {
+  background: #FFFDFD;
+  border-color: #DC2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10) !important;
 }
 
 .idea-v2-footer {
@@ -6887,7 +6945,9 @@ body.dark .ml-help-copy p strong {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 4px;
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: none;
 }
 
 @media (max-width: 760px) {
@@ -6918,19 +6978,21 @@ body.dark .ml-help-copy p strong {
 
   .idea-page .idea-card,
   .hasil-awal-container .idea-card {
-    padding: 16px !important;
+    padding: 18px 16px !important;
     border-radius: 16px !important;
     outline: none !important;
     border: 1px solid #DCE4EF !important;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
-    gap: 13px !important;
+    gap: 14px !important;
     margin-bottom: 0 !important;
   }
 
   .idea-page .idea-card-title,
   .hasil-awal-container .idea-card-title {
-    font-size: 15.5px !important;
-    line-height: 22px !important;
+    font-size: 16.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.01em !important;
   }
 
   .idea-step-item {
@@ -6997,30 +7059,94 @@ body.dark .ml-help-copy p strong {
     margin-top: 0 !important;
   }
 
+  .idea-page .idea-field {
+    gap: 6px !important;
+    margin: 0 !important;
+  }
+
+  .idea-page .idea-label-row {
+    align-items: baseline !important;
+    gap: 8px !important;
+  }
+
   .idea-page .idea-label-left {
     display: inline-flex !important;
     align-items: center !important;
     flex-wrap: wrap !important;
-    gap: 6px !important;
+    gap: 5px !important;
+  }
+
+  .idea-page .idea-label {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    color: #0F172A !important;
+  }
+
+  .idea-page .idea-req {
+    font-size: 13.5px !important;
+    color: #DC2626 !important;
+    margin-left: 0 !important;
+  }
+
+  .idea-page .idea-count {
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    color: #94A3B8 !important;
   }
 
   .idea-page .idea-textarea {
-    min-height: 76px !important;
-    padding: 10px 12px !important;
-    border-radius: 11px !important;
+    min-height: 68px !important;
+    padding: 10px 13px !important;
+    background: #F8FAFC !important;
+    border: 1px solid #DCE4EF !important;
+    outline: none !important;
+    border-radius: 10px !important;
     font-size: 13.5px !important;
-    line-height: 1.5 !important;
+    line-height: 1.55 !important;
+    color: #0F172A !important;
+    resize: none !important;
+    box-shadow: none !important;
   }
 
   .idea-page .idea-textarea.is-tall {
-    min-height: 88px !important;
+    min-height: 92px !important;
+  }
+
+  .idea-page .idea-textarea::placeholder {
+    color: #94A3B8 !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+
+  .idea-page .idea-textarea:focus {
+    background: #FFFFFF !important;
+    border-color: #186DD8 !important;
+    box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.10) !important;
   }
 
   .idea-v2-footer {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
-    padding-top: 2px;
+    gap: 10px;
+    padding-top: 4px;
+    margin-top: 2px;
+    border-top: none;
+  }
+
+  .idea-v2-footer .ml-bab-note {
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .idea-v2-footer .ml-btn-primary {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
   }
 }
 
@@ -7097,9 +7223,14 @@ body.dark .idea-page .idea-textarea {
   color: #f1f5f9 !important;
 }
 
+body.dark .idea-page .idea-textarea::placeholder {
+  color: #64748b !important;
+}
+
 body.dark .idea-page .idea-textarea:focus {
   background: #0f172a !important;
   border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
 }
 
 /* ========================================================
@@ -11018,7 +11149,7 @@ body.dark .bts-principle-item p {
   }
 
   .idea-card-header.idea-form-header-row .idea-card-title {
-    font-size: 15px !important;
+    font-size: 16.5px !important;
     line-height: 1.35 !important;
     text-align: left !important;
   }
