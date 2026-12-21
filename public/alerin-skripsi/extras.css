@@ -10145,8 +10145,8 @@ button:disabled,
   gap: 4px;
   width: auto;
   padding: 4px;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
+  background: #E8EEF6;
+  border: 1px solid #D5E0EE;
   border-radius: 12px;
 }
 
@@ -10155,26 +10155,29 @@ button:disabled,
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 7px 16px;
-  border-radius: 8px;
+  padding: 8px 16px;
+  border-radius: 9px;
   border: 0;
-  color: #475569;
+  background: transparent;
+  color: #334155;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
+  white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .hasil-awal-container .hasil-awal-tab-item:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.78);
   color: #0F172A;
 }
 
 .hasil-awal-container .hasil-awal-tab-item.active {
-  background: #ffffff;
-  color: #0F172A;
+  background: #186DD8;
+  color: #ffffff;
   border-bottom: 0;
-  padding-bottom: 7px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  padding-bottom: 8px;
+  box-shadow: 0 2px 6px rgba(24, 109, 216, 0.24);
 }
 
 .ha-tab-count {
@@ -10185,16 +10188,16 @@ button:disabled,
   height: 20px;
   padding: 0 6px;
   border-radius: 9999px;
-  background: #E2E8F0;
-  color: #334155;
+  background: rgba(15, 23, 42, 0.09);
+  color: #1E293B;
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1;
 }
 
 .hasil-awal-container .hasil-awal-tab-item.active .ha-tab-count {
-  background: #EFF6FF;
-  color: #186DD8;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 .hasil-awal-container .ha-design-card {
@@ -10417,16 +10420,19 @@ button:disabled,
   .hasil-awal-container .hasil-awal-tabs {
     display: flex;
     width: 100%;
+    padding: 5px;
+    gap: 5px;
   }
 
   .hasil-awal-container .hasil-awal-tab-item {
     flex: 1 1 0;
-    padding: 8px 12px;
+    min-width: 0;
+    padding: 9px 12px;
     font-size: 13px;
   }
 
   .hasil-awal-container .hasil-awal-tab-item.active {
-    padding-bottom: 8px;
+    padding-bottom: 9px;
   }
 
   .hasil-awal-container .ha-design-card {
@@ -10573,25 +10579,32 @@ body.dark .hasil-awal-container .hasil-awal-tabs,
 
 body.dark .hasil-awal-container .hasil-awal-tab-item,
 .dark .hasil-awal-container .hasil-awal-tab-item {
-  color: #94a3b8;
+  color: #cbd5e1;
+}
+
+body.dark .hasil-awal-container .hasil-awal-tab-item:hover:not(.active),
+.dark .hasil-awal-container .hasil-awal-tab-item:hover:not(.active) {
+  background: rgba(30, 41, 59, 0.85);
+  color: #ffffff;
 }
 
 body.dark .hasil-awal-container .hasil-awal-tab-item.active,
 .dark .hasil-awal-container .hasil-awal-tab-item.active {
-  background: #1e293b;
-  color: #f1f5f9;
+  background: #186DD8;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(24, 109, 216, 0.3);
 }
 
 body.dark .ha-tab-count,
 .dark .ha-tab-count {
   background: #1e293b;
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
 
 body.dark .hasil-awal-container .hasil-awal-tab-item.active .ha-tab-count,
 .dark .hasil-awal-container .hasil-awal-tab-item.active .ha-tab-count {
-  background: rgba(59, 130, 246, 0.2);
-  color: #93c5fd;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 body.dark .hasil-awal-container .ha-design-card,
