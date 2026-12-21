@@ -276,6 +276,12 @@ const PROGRESS_TABS = [
   ['sedang', 'Sedang Dikerjakan'],
   ['selesai', 'Selesai Dikerjakan'],
 ];
+const PA_FILTERS = [
+  ['all', 'Semua'],
+  ['mulai', 'Mulai Skripsi'],
+  ['periksa', 'Periksa Skripsi'],
+];
+let paFilter = 'all';
 let paSelectedId = '';
 
 function paRelTime(iso) {
@@ -610,19 +616,37 @@ function progresSyncContext(tabs) {
   `;
 }
 
-function paTabBar(tabs) {
+function paToolbar(tabs, currentList) {
+  const counts = {
+    all: currentList.length,
+    mulai: currentList.filter(x => x.kind === 'mulai').length,
+    periksa: currentList.filter(x => x.kind === 'periksa').length,
+  };
   return `
-    <div class="pa-tabs" role="tablist" aria-label="Status progres aktif">
-      ${PROGRESS_TABS.map(([k, l]) => `
-        <button type="button" class="pa-tab-btn${progressTab === k ? ' is-active' : ''}" data-action="pa-tab:${k}" role="tab" aria-selected="${progressTab === k}">
-          ${l} (${tabs[k].length})
-        </button>
-      `).join('')}
+    <div class="pa-toolbar">
+      <div class="pa-tabs" role="tablist" aria-label="Status progres aktif">
+        ${PROGRESS_TABS.map(([k, l]) => `
+          <button type="button" class="pa-tab-btn${progressTab === k ? ' is-active' : ''}" data-action="pa-tab:${k}" role="tab" aria-selected="${progressTab === k}">
+            ${l} (${tabs[k].length})
+          </button>
+        `).join('')}
+      </div>
+      <div class="pa-filter-group" role="group" aria-label="Filter sumber progres">
+        <span class="pa-filter-label">Sumber:</span>
+        <div class="pa-filter-pills">
+          ${PA_FILTERS.map(([fk, fl]) => `
+            <button type="button" class="pa-filter-btn${paFilter === fk ? ' is-active' : ''}" data-action="pa-filter:${fk}" aria-pressed="${paFilter === fk}">
+              <span>${fl}</span>
+              <span class="pa-filter-count">${counts[fk]}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
     </div>
   `;
 }
 
-function paEmptyView(tabKey, totalCount) {
+function paEmptyView(tabKey, totalCount, activeFilter = 'all') {
   if (!totalCount) {
     return `
       <div class="pa-empty-card" aria-label="Belum ada progres aktif">
@@ -639,6 +663,44 @@ function paEmptyView(tabKey, totalCount) {
         <div class="pa-empty-actions">
           <button type="button" class="btn primary pa-empty-btn-primary" data-action="nav:mulai">Mulai Skripsi</button>
           <button type="button" class="btn pa-empty-btn-secondary" data-action="nav:periksa">Periksa Skripsi</button>
+        </div>
+      </div>
+    `;
+  }
+  if (activeFilter === 'mulai') {
+    return `
+      <div class="pa-empty-card" aria-label="Belum ada progres dari Mulai Skripsi">
+        <div class="pa-empty-ico" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="12" y1="18" x2="12" y2="12" />
+            <line x1="9" y1="15" x2="15" y2="15" />
+          </svg>
+        </div>
+        <h2 class="pa-empty-title">Belum Ada Progres dari Mulai Skripsi</h2>
+        <p class="pa-empty-desc">${tabKey === 'selesai' ? 'Belum ada hasil penyusunan dari Mulai Skripsi yang ditandai selesai.' : 'Hasil penyusunan judul atau bab dari Mulai Skripsi akan muncul di sini setelah kamu mengerjakannya.'}</p>
+        <div class="pa-empty-actions">
+          <button type="button" class="btn primary pa-empty-btn-primary" data-action="nav:mulai">Mulai Skripsi</button>
+          <button type="button" class="btn pa-empty-btn-secondary" data-action="pa-filter:all">Tampilkan Semua</button>
+        </div>
+      </div>
+    `;
+  }
+  if (activeFilter === 'periksa') {
+    return `
+      <div class="pa-empty-card" aria-label="Belum ada progres dari Periksa Skripsi">
+        <div class="pa-empty-ico" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </div>
+        <h2 class="pa-empty-title">Belum Ada Progres dari Periksa Skripsi</h2>
+        <p class="pa-empty-desc">${tabKey === 'selesai' ? 'Belum ada hasil perbaikan dari Periksa Skripsi yang ditandai selesai.' : 'Temuan dan saran perbaikan dari Periksa Skripsi akan muncul di sini setelah kamu memeriksa naskah.'}</p>
+        <div class="pa-empty-actions">
+          <button type="button" class="btn primary pa-empty-btn-primary" data-action="nav:periksa">Periksa Skripsi</button>
+          <button type="button" class="btn pa-empty-btn-secondary" data-action="pa-filter:all">Tampilkan Semua</button>
         </div>
       </div>
     `;
@@ -766,14 +828,16 @@ function paDetailPanel(item) {
 function progresPage() {
   const tabs = progressLists();
   if (!['sedang', 'selesai'].includes(progressTab)) progressTab = 'sedang';
-  const list = tabs[progressTab];
+  if (!['all', 'mulai', 'periksa'].includes(paFilter)) paFilter = 'all';
+  const rawList = tabs[progressTab];
+  const list = paFilter === 'all' ? rawList : rawList.filter(item => item.kind === paFilter);
   const totalCount = tabs.sedang.length + tabs.selesai.length;
 
   let selected = list.find(x => x.id === paSelectedId) || list[0] || null;
   if (selected) paSelectedId = selected.id;
 
   const contentHtml = !list.length
-    ? paEmptyView(progressTab, totalCount)
+    ? paEmptyView(progressTab, totalCount, paFilter)
     : `
       <div class="pa-layout">
         <div class="pa-list" role="listbox" aria-label="Daftar progres ${progressTab === 'sedang' ? 'sedang dikerjakan' : 'selesai dikerjakan'}">
@@ -804,7 +868,7 @@ function progresPage() {
         <h1 class="pa-title">Progres Aktif</h1>
         <p class="pa-subtitle">Rekap Hasil Mulai Skripsi dan Periksa Skripsi Ada di Sini</p>
       </div>
-      ${paTabBar(tabs)}
+      ${paToolbar(tabs, rawList)}
       <div role="tabpanel" data-progress-list="${progressTab}">${contentHtml}</div>
     </div>
   `;
@@ -1431,6 +1495,11 @@ Object.assign(ACTIONS, {
   },
   'pa-tab': arg => {
     progressTab = arg === 'selesai' ? 'selesai' : 'sedang';
+    paSelectedId = '';
+    render();
+  },
+  'pa-filter': arg => {
+    paFilter = ['mulai', 'periksa'].includes(arg) ? arg : 'all';
     paSelectedId = '';
     render();
   },
