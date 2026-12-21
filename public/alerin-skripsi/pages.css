@@ -13398,6 +13398,10 @@ body.dark-mode .alerin-toast-close:hover,
   max-width: 650px;
 }
 
+.peta-mb-br {
+  display: none;
+}
+
 /* Two Targets Grid */
 .peta-targets-grid {
   display: grid;
@@ -16382,12 +16386,15 @@ body.dark-mode .btn-peta-action-subtle,
   }
   .peta-subtitle {
     color: #637087 !important;
-    font-size: 13px !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
     font-weight: 400 !important;
-    line-height: 18px !important;
+    line-height: 17px !important;
     text-align: center !important;
-    max-width: 320px !important;
+    max-width: 100% !important;
     margin: 0 auto !important;
+  }
+  .peta-mb-br {
+    display: block !important;
   }
 
   /* 2. Target Cards (Single column vertical stack) */
