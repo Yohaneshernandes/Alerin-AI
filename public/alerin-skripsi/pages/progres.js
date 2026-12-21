@@ -420,7 +420,7 @@ function buildProgresRecapItems() {
     });
 
     const nextPending = chParts.find(([pid]) => !S.guide?.saved?.[pid]);
-    const activeTitle = S.title || S.draft?.topic || '';
+    const activeTitle = S.title || S.activeResearch?.title || S.draft?.topic || '';
 
     items.push({
       id,
@@ -429,6 +429,7 @@ function buildProgresRecapItems() {
       badgeLeft: `Bab ${ch[0]} · ${ch[1]}`,
       badgeRight: `${Math.max(1, doneCount)}/${chParts.length} Tahap`,
       title: `Hasil Penyusunan Bab ${ch[0]}`,
+      subtitle: activeTitle,
       detailTitle: `Hasil Penyusunan Bab ${ch[0]} · ${ch[1]}`,
       updatedAt: latestIso,
       updatedLabel: paRelTime(latestIso),
@@ -447,34 +448,48 @@ function buildProgresRecapItems() {
     });
   }
 
-  /* 3. Bila pengguna baru menyelesaikan Penyusunan Judul (hasil-awal) tanpa draft bab */
-  if (S.draftReady && !items.some(x => x.kind === 'mulai')) {
+  /* 3. Penyusunan Judul & Sampul dari Mulai Skripsi (tampil bersama progress bab maupun sebelum mulai bab) */
+  const chosenTitle = S.title || S.activeResearch?.title || S.draft?.topic || '';
+  if ((S.draftReady || S.titleChosenAt || S.activeResearch?.title) && chosenTitle) {
     const id = 'mulai-judul';
     const meta = metaMap[id] || {};
-    const topic = S.draft?.topic || S.title || 'Rancangan & Opsi Judul Skripsi';
+    const isDone = Boolean(meta.applied);
+    const hasPedoman = Boolean(S.files?.some(f => f.context === 'pedoman') || S.pedoman?.uploaded);
+    const statusBadge = isDone
+      ? 'Sudah Diterapkan'
+      : meta.fit === 'no'
+        ? 'Perlu Perbaikan'
+        : meta.fit === 'yes'
+          ? 'Sudah Sesuai'
+          : 'Menunggu Tinjauan';
     const points = [
-      { tag: 'Topik & Masalah', tone: 'blue', text: paClip(S.draft?.phenomenon || topic, 115) },
+      { tag: 'Topik & Masalah', tone: 'blue', text: paClip(S.draft?.phenomenon || chosenTitle, 115) },
       { tag: 'Subjek & Lokasi', tone: 'slate', text: paClip(S.draft?.location || 'Subjek dan konteks penelitian pada rancangan awal.', 115) },
       { tag: 'Metode & Teori', tone: 'green', text: paClip(S.draft?.idea || S.draft?.method || 'Arah teori dan pendekatan awal dari Mulai Skripsi.', 115) },
     ];
-    items.push({
+    items.unshift({
       id,
       kind: 'mulai',
-      badgeLeft: 'Mulai Skripsi · Judul',
-      badgeRight: 'Rancangan Awal',
-      title: 'Hasil Penyusunan Judul',
-      detailTitle: 'Hasil Penyusunan Judul & Arah Penelitian',
+      isCoverTask: true,
+      hasPedoman,
+      badgeLeft: 'Tahap 0 · Judul & Sampul',
+      badgeRight: statusBadge,
+      title: 'Penyusunan Judul Penelitian',
+      subtitle: chosenTitle,
+      detailTitle: 'Penyusunan Judul Penelitian',
       updatedAt: S.titleChosenAt || S.konteks?.savedAt || '',
       updatedLabel: paRelTime(S.titleChosenAt || S.konteks?.savedAt),
       prioritySummary: '3 poin arah penelitian siap ditinjau · Prioritas: Penyusunan Judul',
       points,
-      keselarasan: `Arah penelitian awal untuk “${paClip(topic, 58)}” sudah terbentuk dan siap diturunkan ke penyusunan Bab I.`,
-      saran: 'Pastikan judul terpilih disepakati bersama pembimbing, lalu mulai lengkapi Bab I (Latar Belakang dan Rumusan Masalah).',
-      applyLabel: 'Terapkan ke Rancangan',
-      viewAction: 'nav:hasil-awal',
-      compareBefore: `Topik awal: ${topic}`,
-      compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n'),
-      isDone: Boolean(meta.applied),
+      fokusText: 'Variabel, objek audiens, dan lokasi penelitian sudah tergambar jelas sehingga siap diturunkan ke Bab I.',
+      saranText: 'Pastikan judul dan outline awal ini didiskusikan dengan dosen pembimbing sebelum masuk ke pengumpulan data.',
+      keselarasan: `Arah penelitian awal untuk “${paClip(chosenTitle, 58)}” sudah terbentuk dan siap diturunkan ke penyusunan Bab I.`,
+      saran: 'Pastikan judul dan outline awal ini didiskusikan dengan dosen pembimbing sebelum masuk ke pengumpulan data.',
+      applyLabel: 'Unduh Draf Sampul & Outline (.docx)',
+      viewAction: `pa-cover-preview:${id}`,
+      compareBefore: `Topik awal: ${chosenTitle}`,
+      compareAfter: `Judul Skripsi: ${chosenTitle}\n` + points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n'),
+      isDone,
       meta,
     });
   }
@@ -739,7 +754,368 @@ function paEmptyView(tabKey, totalCount, activeFilter = 'all') {
   `;
 }
 
+function paCoverData(item) {
+  const p = S.profile || {};
+  const majorRaw = p.major || 'Manajemen';
+  const defaultFaculty = /komunikasi|sosiologi|hukum|psikologi|ilmukom/i.test(majorRaw)
+    ? 'Fakultas Ilmu Sosial dan Ilmu Politik'
+    : /informatika|komputer|teknik/i.test(majorRaw)
+      ? 'Fakultas Ilmu Komputer'
+      : 'Fakultas Ekonomi dan Bisnis';
+  const nowYear = new Date().getFullYear();
+  return {
+    docType: p.level === 'S2' ? 'TESIS' : p.level === 'S3' ? 'DISERTASI' : 'SKRIPSI',
+    title: item?.subtitle || S.title || S.activeResearch?.title || S.draft?.topic || 'Rancangan Judul Penelitian',
+    name: p.name && p.name !== 'Naya' ? p.name : 'Naya Putri',
+    nim: p.nim || 'NIM. 22041360xxxx',
+    major: majorRaw.toUpperCase(),
+    faculty: (p.faculty || defaultFaculty).toUpperCase(),
+    campus: (p.campus || '').toUpperCase(),
+    year: `${nowYear}/${nowYear + 1}`,
+  };
+}
+
+function paCoverSheetHtml(cover, logoUrl, isModal = false) {
+  return `
+    <div class="pa-cover-sheet${isModal ? ' is-modal' : ''}">
+      <div class="pa-cover-top-label">${e(cover.docType)}</div>
+      <div class="pa-cover-title">${e(String(cover.title || '').toUpperCase())}</div>
+      <div class="pa-cover-logo-slot">
+        ${
+          logoUrl
+            ? `<img src="${e(logoUrl)}" alt="Logo kampus" class="pa-cover-logo-img">`
+            : '<div class="pa-cover-logo-placeholder"><span>Logo<br>kampus</span></div>'
+        }
+      </div>
+      <p class="pa-cover-purpose">Diajukan untuk memenuhi salah satu syarat memperoleh gelar akademik</p>
+      <div class="pa-cover-author-block">
+        <span class="pa-cover-author-by">Disusun oleh:</span>
+        <strong class="pa-cover-author-name">${e(cover.name)}</strong>
+        <span class="pa-cover-author-nim">${e(cover.nim)}</span>
+      </div>
+      <div class="pa-cover-footer">
+        <div>${e(cover.major)}</div>
+        <div>${e(cover.faculty)}</div>
+        ${cover.campus ? `<div>${e(cover.campus)}</div>` : ''}
+        <div>${e(cover.year)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSampleLogoPngDataUrl() {
+  const svgMarkup = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1D4ED8"/>
+          <stop offset="100%" stop-color="#1E3A8A"/>
+        </linearGradient>
+      </defs>
+      <circle cx="120" cy="120" r="108" fill="#EFF6FF" stroke="url(#g)" stroke-width="6"/>
+      <circle cx="120" cy="120" r="92" fill="none" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 4"/>
+      <path d="M120 46L176 70V118C176 155 152 184 120 198C88 184 64 155 64 118V70L120 46Z" fill="url(#g)"/>
+      <path d="M88 94H117V146C106 141 96 140 88 144V94Z" fill="#FFFFFF"/>
+      <path d="M152 94H123V146C134 141 144 140 152 144V94Z" fill="#DBEAFE"/>
+      <circle cx="120" cy="76" r="9" fill="#FBBF24"/>
+    </svg>
+  `.trim();
+  const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+  return new Promise(resolve => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 240;
+          canvas.height = 240;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 240, 240);
+          resolve(canvas.toDataURL('image/png'));
+        } catch {
+          resolve(svgUrl);
+        }
+      };
+      img.onerror = () => resolve(svgUrl);
+      img.src = svgUrl;
+    } catch {
+      resolve(svgUrl);
+    }
+  });
+}
+
+function fileToCoverDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca berkas gambar.'));
+    reader.onload = () => {
+      const raw = String(reader.result || '');
+      if (file.type === 'image/svg+xml' && typeof document !== 'undefined') {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 240;
+            canvas.height = 240;
+            canvas.getContext('2d').drawImage(img, 0, 0, 240, 240);
+            resolve(canvas.toDataURL('image/png'));
+          } catch {
+            resolve(raw);
+          }
+        };
+        img.onerror = () => resolve(raw);
+        img.src = raw;
+      } else {
+        resolve(raw);
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleCoverLogoUpload(itemId, file) {
+  if (!file) return;
+  const okType = /^image\/(png|jpe?g|webp|svg\+xml)$/i.test(file.type) || /\.(png|jpe?g|webp|svg)$/i.test(file.name);
+  if (!okType) {
+    toast('Gunakan gambar PNG, JPG, WEBP, atau SVG untuk logo kampus.', 'warn');
+    return;
+  }
+  if (file.size > 5 * 1048576) {
+    toast('Ukuran logo maksimal 5 MB.', 'warn');
+    return;
+  }
+  try {
+    const dataUrl = await fileToCoverDataUrl(file);
+    const map = ensureProgresMeta();
+    map[itemId] = { ...(map[itemId] || {}), coverLogo: dataUrl, coverLogoIsSample: false };
+    persist();
+    render();
+    toast('Logo kampus berhasil ditambahkan ke halaman sampul.');
+  } catch (err) {
+    toast(err?.message || 'Logo belum dapat diproses.', 'warn');
+  }
+}
+window.handleCoverLogoUpload = handleCoverLogoUpload;
+
+function dataUrlToUint8Array(dataUrl) {
+  const idx = String(dataUrl || '').indexOf(',');
+  if (idx < 0 || typeof atob !== 'function') return null;
+  const bin = atob(dataUrl.slice(idx + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function downloadCoverOutlineDocx(item) {
+  const cover = paCoverData(item);
+  const logoUrl = item.meta?.coverLogo || '';
+  const safeName = (cover.title || 'Sampul_Outline_Skripsi').slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
+  const filename = `Sampul_Outline_${safeName}.docx`;
+
+  if (typeof window !== 'undefined' && window.docx) {
+    const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, ImageRun, PageBreak } = window.docx;
+    const center = (text, opts = {}, after = 160, before = 0) =>
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before, after },
+        children: [new TextRun({ text, font: 'Times New Roman', ...opts })],
+      });
+
+    let logoChildren = [];
+    const pngBytes = logoUrl && /^data:image\/(png|jpe?g)/i.test(logoUrl) ? dataUrlToUint8Array(logoUrl) : null;
+    if (pngBytes && ImageRun) {
+      logoChildren = [
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 700, after: 700 },
+          children: [new ImageRun({ data: pngBytes, transformation: { width: 115, height: 115 } })],
+        }),
+      ];
+    } else {
+      logoChildren = [center('[ Logo Kampus ]', { size: 22, color: '64748B', italics: true }, 900, 900)];
+    }
+
+    const coverParagraphs = [
+      center(cover.docType, { size: 28, bold: true }, 420, 200),
+      center(cover.title.toUpperCase(), { size: 28, bold: true }, 500, 120),
+      ...logoChildren,
+      center('Diajukan untuk memenuhi salah satu syarat memperoleh gelar akademik', { size: 22 }, 480, 100),
+      center('Disusun oleh:', { size: 22 }, 100, 100),
+      center(cover.name, { size: 24, bold: true }, 80, 0),
+      center(cover.nim, { size: 22 }, 900, 0),
+      center(cover.major, { size: 24, bold: true }, 60, 200),
+      center(cover.faculty, { size: 24, bold: true }, 60, 0),
+      ...(cover.campus ? [center(cover.campus, { size: 24, bold: true }, 60, 0)] : []),
+      center(cover.year, { size: 24, bold: true }, 120, 0),
+    ];
+
+    const bundle = typeof currentBundle === 'function' ? currentBundle(S.activeResearch?.index || 0) : null;
+    const outlineLines = bundle?.outline && typeof outlineText === 'function'
+      ? outlineText(bundle.outline).split('\n').filter(Boolean)
+      : (item.points || []).map((pt, i) => `${i + 1}. ${pt.tag}: ${pt.text}`);
+
+    const outlineParagraphs = [
+      new Paragraph({ children: [new PageBreak()] }),
+      new Paragraph({ text: 'Outline & Arah Penelitian Awal', heading: HeadingLevel.HEADING_1, spacing: { after: 200 } }),
+      new Paragraph({
+        spacing: { after: 180 },
+        children: [new TextRun({ text: 'Judul Terpilih: ', bold: true }), new TextRun({ text: cover.title })],
+      }),
+      ...outlineLines.map(
+        line =>
+          new Paragraph({
+            spacing: { after: 120 },
+            children: [new TextRun({ text: line })],
+          }),
+      ),
+      new Paragraph({
+        spacing: { before: 220, after: 100 },
+        children: [new TextRun({ text: 'Analisa & Saran Alerin', bold: true })],
+      }),
+      new Paragraph({
+        spacing: { after: 100 },
+        children: [new TextRun({ text: '• Fokus Judul: ', bold: true }), new TextRun({ text: item.fokusText || '' })],
+      }),
+      new Paragraph({
+        spacing: { after: 160 },
+        children: [new TextRun({ text: '• Saran Bimbingan: ', bold: true }), new TextRun({ text: item.saranText || '' })],
+      }),
+    ];
+
+    const blob = await Packer.toBlob(
+      new Document({
+        creator: 'Alerin Skripsi',
+        title: `Sampul & Outline - ${cover.title}`,
+        sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children: [...coverParagraphs, ...outlineParagraphs] }],
+      }),
+    );
+    saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    return;
+  }
+
+  const fallbackText = `${cover.docType}\n${cover.title.toUpperCase()}\n\nDisusun oleh:\n${cover.name} (${cover.nim})\n${cover.major}\n${cover.faculty}\n${cover.year}\n\n---\n${item.compareAfter || ''}`;
+  download(filename.replace(/\.docx$/, '.txt'), fallbackText);
+}
+
+function paCoverDetailPanel(item) {
+  const meta = item.meta || {};
+  const fit = meta.fit || '';
+  const confirmed = Boolean(meta.confirmed);
+  const done = Boolean(item.isDone);
+  const cover = paCoverData(item);
+  const logoUrl = meta.coverLogo || '';
+
+  return `
+    <section class="pa-detail-card pa-cover-detail-card" aria-label="${e(item.detailTitle)}">
+      <div class="pa-cover-head">
+        <div class="pa-cover-head-top">
+          <div class="pa-detail-title-group">
+            <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
+            <div class="pa-cover-pills">
+              <span class="pa-pill-stage">${e(item.badgeLeft)}</span>
+              <span class="pa-pill-status${done ? ' is-done' : ''}">${e(item.badgeRight)}</span>
+            </div>
+          </div>
+          <div class="pa-cover-meta">
+            <span>${e(item.updatedLabel || 'Terakhir diperbarui baru saja')}</span>
+            <span aria-hidden="true">•</span>
+            <span>${item.hasPedoman ? 'Pedoman terunggah' : 'Format sampul standar'}</span>
+          </div>
+        </div>
+        <button type="button" class="pa-preview-link" data-action="pa-cover-preview:${e(item.id)}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Lihat pratinjau draf</span>
+        </button>
+      </div>
+
+      <div class="pa-cover-stage">
+        ${paCoverSheetHtml(cover, logoUrl, false)}
+      </div>
+
+      <div class="pa-logo-banner">
+        <p class="pa-logo-copy">Tambahkan logo kampus agar contoh halaman cover dan sesuaikan lagi dengan format kampusmu.</p>
+        <div class="pa-logo-actions">
+          <label class="pa-logo-upload-btn" tabindex="0">
+            <input type="file" class="native-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-pa-logo-upload="${e(item.id)}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>${logoUrl ? 'Ganti Logo' : 'Tambahkan Logo'}</span>
+          </label>
+          ${
+            logoUrl
+              ? `<button type="button" class="pa-logo-remove-btn" data-action="pa-logo-remove:${e(item.id)}">Hapus Logo</button>`
+              : `<button type="button" class="pa-logo-link-btn" data-action="pa-logo-sample:${e(item.id)}">Gunakan Logo Contoh</button>`
+          }
+        </div>
+      </div>
+
+      <div class="pa-title-analysis">
+        <h3 class="pa-title-analysis-head">Analisa &amp; Saran Alerin (Penyusunan Judul)</h3>
+        <ul class="pa-title-analysis-list">
+          <li><strong>Fokus Judul:</strong> ${e(item.fokusText)}</li>
+          <li><strong>Saran Bimbingan:</strong> ${e(item.saranText)}</li>
+        </ul>
+      </div>
+
+      <div class="pa-review-section">
+        <div class="pa-review-head">
+          <h3 class="pa-review-title">Review Kembali Bagian Ini</h3>
+          <p class="pa-review-sub">Apakah judul dan pratinjau halaman cover sudah sesuai?</p>
+        </div>
+
+        <div class="pa-review-fit-btns">
+          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Ya, sudah sesuai</button>
+          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Kurang, coba perbaiki</button>
+        </div>
+
+        <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
+          <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
+            ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </span>
+          <span>Saya sudah mengecek semua bagian dan menyesuaikan draf ini dengan revisi dan juga arahan dari Dosen.</span>
+        </button>
+
+        <div class="pa-cover-action-btns">
+          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed || done ? ' is-ready' : ''}" data-action="pa-download-cover:${e(item.id)}" ${confirmed || done ? '' : 'aria-disabled="true"'}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Unduh Draf Sampul &amp; Outline (.docx)</span>
+          </button>
+          <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>Salin Contoh Penelitian</span>
+          </button>
+        </div>
+
+        ${
+          done
+            ? `<div class="pa-cover-reopen-row"><button type="button" class="pa-inline-link" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button></div>`
+            : ''
+        }
+
+        <div class="pa-review-footer-note">
+          Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="nav:periksa">Periksa &amp; Revisi</button>.
+        </div>
+        <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri.</p>
+      </div>
+    </section>
+  `;
+}
+
 function paDetailPanel(item) {
+  if (item.isCoverTask) return paCoverDetailPanel(item);
   const fit = item.meta?.fit || '';
   const confirmed = Boolean(item.meta?.confirmed);
   const done = Boolean(item.isDone);
@@ -850,6 +1226,7 @@ function progresPage() {
                 <span class="pa-badge-right">${e(item.badgeRight)}</span>
               </div>
               <div class="pa-card-title">${e(item.title)}</div>
+              ${item.subtitle ? `<div class="pa-card-sub">${e(item.subtitle)}</div>` : ''}
               <div class="pa-card-meta">${e(item.updatedLabel)}</div>
             </button>
           `,
@@ -1529,6 +1906,60 @@ Object.assign(ACTIONS, {
     if (!item) return;
     copyText(item.compareAfter || item.title);
     toast('Rekomendasi disalin ke papan klip.');
+  },
+  'pa-logo-sample': async arg => {
+    const map = ensureProgresMeta();
+    const dataUrl = await renderSampleLogoPngDataUrl();
+    map[arg] = { ...(map[arg] || {}), coverLogo: dataUrl, coverLogoIsSample: true };
+    persist();
+    render();
+    toast('Logo contoh berhasil diterapkan ke halaman sampul.');
+  },
+  'pa-logo-remove': arg => {
+    const map = ensureProgresMeta();
+    if (!map[arg]) return;
+    delete map[arg].coverLogo;
+    delete map[arg].coverLogoIsSample;
+    persist();
+    render();
+    toast('Logo kampus dihapus dari pratinjau sampul.');
+  },
+  'pa-cover-preview': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    const cover = paCoverData(item);
+    const body = `<div class="pa-cover-modal-stage">${paCoverSheetHtml(cover, item.meta?.coverLogo || '', true)}</div>`;
+    const foot = `
+      <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Tutup</button>
+      <button type="button" class="btn tg-btn-save" data-action="pa-download-cover-modal:${e(item.id)}">Unduh Sampul &amp; Outline (.docx)</button>
+    `;
+    modal('Pratinjau Halaman Sampul', body, foot, 'pa-cover-preview-modal');
+  },
+  'pa-download-cover-modal': async arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    await downloadCoverOutlineDocx(item);
+    toast('Draf Sampul & Outline (.docx) berhasil diunduh.');
+  },
+  'pa-download-cover': async arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    if (!item.meta?.confirmed && !item.isDone) {
+      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
+      return;
+    }
+    await downloadCoverOutlineDocx(item);
+    const map = ensureProgresMeta();
+    map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
+    record('Sampul & Outline diunduh', item.subtitle || item.title);
+    persist();
+    progressTab = 'selesai';
+    paSelectedId = item.id;
+    render();
+    toast('Draf Sampul & Outline (.docx) berhasil diunduh dan ditandai selesai.');
   },
   'pa-apply': arg => {
     const all = buildProgresRecapItems();

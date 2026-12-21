@@ -178,6 +178,15 @@ document.addEventListener('change', async ev => {
     render();
     toast('Pengaturan tampilan tersimpan.');
   }
+  if (d.paLogoUpload && el.files?.length) {
+    const file = el.files[0];
+    const targetId = d.paLogoUpload;
+    el.value = '';
+    if (typeof handleCoverLogoUpload === 'function') {
+      await handleCoverLogoUpload(targetId, file);
+    }
+    return;
+  }
   if (d.fileContext && el.files.length) {
     await uploadFiles(el.files, d.fileContext);
     el.value = '';

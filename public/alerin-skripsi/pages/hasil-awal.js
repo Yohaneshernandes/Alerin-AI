@@ -982,6 +982,7 @@ function chooseTitleModal(i) {
     S.needsReview = true;
   }
   S.title = title;
+  S.draftReady = true;
   S.activeResearch = { key: b?.key, title, index: +i };
   S.review.title = title;
   S.sample = false;
@@ -1048,7 +1049,7 @@ function showTitleChosenModal(i, title) {
           <div class="pilih-modal-box-text">${e(title)}</div>
         </div>
 
-        <p class="pilih-modal-desc">Unduh outline untuk bahan bimbingan, atau lanjutkan penyusunan Bab 1.</p>
+        <p class="pilih-modal-desc">Unduh outline untuk bahan bimbingan, atau bawa ke Progres Aktif untuk meninjau halaman sampul dan menyelesaikannya.</p>
 
         <div class="pilih-modal-actions">
           <div class="pilih-modal-downloads">
@@ -1061,8 +1062,8 @@ function showTitleChosenModal(i, title) {
               <span>Unduh Outline</span>
             </button>
           </div>
-          <button type="button" class="pilih-modal-btn-primary" data-action="go-bab-1:${i}">
-            <span>Lanjutkan ke Bab 1</span>
+          <button type="button" class="pilih-modal-btn-primary" data-action="go-progres-judul:${i}">
+            <span>Bawa ke Progres Aktif</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
@@ -1120,16 +1121,17 @@ Object.assign(ACTIONS, {
     download(filename, txt);
     toast('Kerangka berpikir berhasil diunduh.');
   },
-  'go-bab-1': () => {
+  'go-progres-judul': () => {
     closeModal(true);
+    S.draftReady = true;
     ensureGuide();
-    S.guide.view = 'guide';
-    S.guide.part = 'background';
-    if (!S.konteks) S.konteks = {};
-    S.konteks.chapter = '1';
-    syncTasksForChapter(1);
+    if (!S.titleChosenAt) S.titleChosenAt = new Date().toISOString();
+    if (typeof ensureProgresMeta === 'function') ensureProgresMeta();
+    if (typeof progressTab !== 'undefined') progressTab = 'sedang';
+    if (typeof paFilter !== 'undefined') paFilter = 'all';
+    if (typeof paSelectedId !== 'undefined') paSelectedId = 'mulai-judul';
     persist();
-    go('mulai');
-    toast('Membuka Bab I · Latar Belakang.');
+    go('progres');
+    toast('Membuka Penyusunan Judul Penelitian di Progres Aktif.');
   },
 });

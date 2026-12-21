@@ -4534,9 +4534,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   flex: 1 1 0;
   height: 45px;
   padding: 10px 16px;
-  background: #EDF4FF;
+  background: #F4F8FF;
   border-radius: 12px;
-  border: none;
+  border: 1px solid #DBEAFE;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -4687,10 +4687,10 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   }
   .pilih-modal-desc {
     color: #475569 !important;
-    font-size: 12px !important;
+    font-size: 13px !important;
     font-family: 'Inter', sans-serif !important;
     font-weight: 400 !important;
-    line-height: 17px !important;
+    line-height: 19px !important;
     margin: 0 !important;
   }
   .pilih-modal-actions {

@@ -13906,6 +13906,18 @@ body.dark .tg-btn-danger,
   margin-top: 2px;
 }
 
+.pa-card-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #334155;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .pa-card-meta {
   font-size: 12px;
   color: #64748b;
@@ -14267,6 +14279,420 @@ body.dark .tg-btn-danger,
   color: #64748b;
 }
 
+/* Penyusunan Judul & Sampul Cover Preview (Desktop) */
+.pa-cover-detail-card {
+  gap: 16px;
+}
+
+.pa-cover-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pa-cover-head-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.pa-cover-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pa-pill-stage,
+.pa-pill-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.pa-pill-status.is-done {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.pa-cover-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.pa-preview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  color: #186dd8;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.pa-preview-link:hover {
+  color: #125ab5;
+  text-decoration: underline;
+}
+
+.pa-cover-stage {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.pa-cover-modal-stage {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px 14px;
+  display: flex;
+  justify-content: center;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+
+.pa-cover-sheet {
+  width: 100%;
+  max-width: 325px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  padding: 28px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: 'Times New Roman', Georgia, serif;
+  color: #0f172a;
+  box-sizing: border-box;
+}
+
+.pa-cover-sheet.is-modal {
+  max-width: 400px;
+  padding: 34px 32px 30px;
+}
+
+.pa-cover-top-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+
+.pa-cover-title {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.48;
+  color: #0f172a;
+  margin-bottom: 22px;
+  word-break: break-word;
+}
+
+.pa-cover-sheet.is-modal .pa-cover-top-label,
+.pa-cover-sheet.is-modal .pa-cover-title {
+  font-size: 12.5px;
+}
+
+.pa-cover-logo-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0 22px;
+}
+
+.pa-cover-logo-placeholder {
+  width: 78px;
+  height: 78px;
+  border-radius: 9999px;
+  border: 1.5px dashed #cbd5e1;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.pa-cover-logo-img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  display: block;
+}
+
+.pa-cover-purpose {
+  margin: 0 0 18px;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #334155;
+  max-width: 215px;
+}
+
+.pa-cover-author-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  line-height: 1.4;
+  margin-bottom: 22px;
+}
+
+.pa-cover-author-by {
+  color: #475569;
+}
+
+.pa-cover-author-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pa-cover-author-nim {
+  font-size: 9.5px;
+  color: #334155;
+}
+
+.pa-cover-footer {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.48;
+  color: #0f172a;
+  text-transform: uppercase;
+}
+
+.pa-logo-banner {
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pa-logo-copy {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #1e293b;
+  flex: 1 1 auto;
+}
+
+.pa-logo-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.pa-logo-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: #186dd8;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.pa-logo-upload-btn:hover {
+  background: #125ab5;
+}
+
+.pa-logo-link-btn,
+.pa-logo-remove-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #186dd8;
+}
+
+.pa-logo-link-btn:hover,
+.pa-logo-remove-btn:hover {
+  text-decoration: underline;
+}
+
+.pa-logo-remove-btn {
+  color: #dc2626;
+}
+
+.pa-title-analysis {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 15px 18px;
+}
+
+.pa-title-analysis-head {
+  margin: 0 0 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pa-title-analysis-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.pa-review-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.pa-review-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pa-review-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pa-review-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.pa-review-fit-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pa-fit-yes-outline {
+  border-color: #10b981;
+  color: #047857;
+  border-radius: 9999px;
+  padding: 7px 18px;
+}
+
+.pa-fit-yes-outline.is-yes {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.pa-fit-no-outline {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  border-radius: 9999px;
+  padding: 7px 18px;
+}
+
+.pa-fit-no-outline.is-no {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+.pa-cover-action-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.pa-cover-docx-btn,
+.pa-cover-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pa-cover-reopen-row {
+  display: flex;
+  align-items: center;
+}
+
+.pa-review-footer-note {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.pa-inline-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #186dd8;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pa-inline-link:hover {
+  color: #125ab5;
+}
+
+.pa-review-disclaimer {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.5;
+  color: #64748b;
+}
+
 /* Empty State — Progres Aktif */
 .pa-empty-card {
   background: #ffffff;
@@ -14597,6 +15023,125 @@ body.dark .tg-btn-danger,
   .pa-compare-wrap {
     grid-template-columns: 1fr;
   }
+
+  .pa-card-sub {
+    font-size: 12px;
+  }
+
+  .pa-cover-head {
+    gap: 6px;
+  }
+
+  .pa-cover-stage {
+    padding: 14px 10px;
+    border-radius: 12px;
+  }
+
+  .pa-cover-sheet {
+    max-width: 100%;
+    padding: 22px 16px 20px;
+  }
+
+  .pa-cover-title {
+    font-size: 10.5px;
+    margin-bottom: 16px;
+  }
+
+  .pa-cover-logo-slot {
+    margin: 2px 0 16px;
+  }
+
+  .pa-cover-logo-placeholder {
+    width: 68px;
+    height: 68px;
+    font-size: 10.5px;
+  }
+
+  .pa-cover-logo-img {
+    width: 70px;
+    height: 70px;
+  }
+
+  .pa-cover-purpose {
+    margin-bottom: 14px;
+  }
+
+  .pa-cover-author-block {
+    margin-bottom: 16px;
+  }
+
+  .pa-logo-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .pa-logo-copy {
+    font-size: 12px;
+  }
+
+  .pa-logo-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .pa-logo-upload-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .pa-logo-link-btn,
+  .pa-logo-remove-btn {
+    text-align: center;
+    padding: 6px;
+  }
+
+  .pa-title-analysis {
+    padding: 13px 14px;
+  }
+
+  .pa-title-analysis-list {
+    font-size: 12px;
+  }
+
+  .pa-review-fit-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .pa-fit-yes-outline,
+  .pa-fit-no-outline {
+    padding: 8px 10px;
+    font-size: 12px;
+    width: 100%;
+  }
+
+  .pa-cover-action-btns {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .pa-cover-docx-btn,
+  .pa-cover-copy-btn {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .pa-review-footer-note {
+    font-size: 12px;
+  }
+
+  .pa-review-disclaimer {
+    font-size: 11.5px;
+  }
 }
 
 /* Dark Mode — Progres Aktif */
@@ -14770,6 +15315,79 @@ body.dark .pa-apply-btn.is-ready,
   background: #2563eb;
   border-color: #2563eb;
   color: #ffffff;
+}
+
+body.dark .pa-card-sub,
+.dark .pa-card-sub,
+body.dark .pa-title-analysis-list,
+.dark .pa-title-analysis-list,
+body.dark .pa-review-sub,
+.dark .pa-review-sub,
+body.dark .pa-review-footer-note,
+.dark .pa-review-footer-note {
+  color: #cbd5e1;
+}
+
+body.dark .pa-cover-meta,
+.dark .pa-cover-meta,
+body.dark .pa-review-disclaimer,
+.dark .pa-review-disclaimer {
+  color: #94a3b8;
+}
+
+body.dark .pa-cover-stage,
+.dark .pa-cover-stage,
+body.dark .pa-cover-modal-stage,
+.dark .pa-cover-modal-stage,
+body.dark .pa-title-analysis,
+.dark .pa-title-analysis {
+  background: #0f172a;
+  border-color: #273a52;
+}
+
+body.dark .pa-title-analysis-head,
+.dark .pa-title-analysis-head,
+body.dark .pa-review-title,
+.dark .pa-review-title {
+  color: #f1f5f9;
+}
+
+body.dark .pa-logo-banner,
+.dark .pa-logo-banner {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(59, 130, 246, 0.32);
+}
+
+body.dark .pa-logo-copy,
+.dark .pa-logo-copy {
+  color: #e2e8f0;
+}
+
+body.dark .pa-review-section,
+.dark .pa-review-section,
+body.dark .pa-review-footer-note,
+.dark .pa-review-footer-note {
+  border-top-color: #273a52;
+}
+
+body.dark .pa-fit-yes-outline,
+.dark .pa-fit-yes-outline {
+  background: transparent;
+  border-color: #10b981;
+  color: #34d399;
+}
+
+body.dark .pa-fit-yes-outline.is-yes,
+.dark .pa-fit-yes-outline.is-yes {
+  background: #059669;
+  color: #ffffff;
+}
+
+body.dark .pa-fit-no-outline,
+.dark .pa-fit-no-outline {
+  background: transparent;
+  border-color: #3b82f6;
+  color: #93c5fd;
 }
 
 
