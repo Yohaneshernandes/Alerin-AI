@@ -352,6 +352,7 @@ function ideaPageView() {
   ];
 
   const curTopic = String(d.topic || '').trim();
+  const showHint = typeof window === 'undefined' ? true : !window.__alerinIdeaHintDismissed;
 
   return `
     <div class="idea-page">
@@ -389,9 +390,23 @@ function ideaPageView() {
 
       <!-- CARD 2: PENYUSUNAN JUDUL PENELITIAN FORM -->
       <div class="idea-card idea-form-card">
-        <div class="idea-card-header">
+        <div class="idea-card-header idea-form-header-row">
           <h2 class="idea-card-title">Penyusunan Judul Penelitian</h2>
+          <button type="button" class="idea-bantuan-btn" data-action="idea-bantuan-alerin">
+            <span>Bantuan Alerin</span>
+          </button>
         </div>
+
+        ${showHint ? `
+          <div class="idea-hint-banner" role="note" aria-label="Petunjuk Tombol Bantuan Alerin">
+            <div class="idea-hint-top">
+              <span class="idea-hint-ico" aria-hidden="true">${I('info')}</span>
+              <strong class="idea-hint-title">Petunjuk Tombol "Bantuan Alerin"</strong>
+              <button type="button" class="idea-hint-close" data-action="idea-dismiss-hint" aria-label="Tutup petunjuk">${I('close')}</button>
+            </div>
+            <p class="idea-hint-desc">Masih bingung cara mengisi kolom topik, fenomena, atau objek penelitian? Klik tombol <strong>Bantuan Alerin</strong> untuk memunculkan contoh isian awal sebagai panduan, lalu sesuaikan kembali dengan ide skripsimu sendiri.</p>
+          </div>
+        ` : ''}
 
         <div class="idea-topics-wrap">
           <div class="idea-topics-label">Contoh topik penelitian:</div>
@@ -840,6 +855,51 @@ Object.assign(ACTIONS, {
     persist();
     render();
     window.scrollTo({ top: 0 });
+  },
+  'idea-dismiss-hint': () => {
+    window.__alerinIdeaHintDismissed = true;
+    render();
+  },
+  'idea-bantuan-alerin': () => {
+    const presets = {
+      'Film sebagai media belajar': {
+        topic: 'Film sebagai media belajar',
+        phenomenon: 'Kondisi konsumsi video pendek dan konten visual yang intensif pada audiens muda membuat film dokumenter dan pendek semakin sering dipakai sebagai sarana belajar mandiri.',
+        location: 'Mahasiswa aktif usia 18–23 tahun di Kota Malang',
+        idea: 'Teori pembelajaran multimedia (Cognitive Theory of Multimedia Learning) dengan pendekatan kualitatif deskriptif.',
+      },
+      'Literasi informasi mahasiswa': {
+        topic: 'Literasi informasi mahasiswa',
+        phenomenon: 'Banyak mahasiswa masih mengandalkan ringkasan media sosial atau sumber sekunder tanpa memverifikasi keaslian referensi akademik saat menyusun tugas akhir.',
+        location: 'Mahasiswa semester akhir Program Studi Manajemen',
+        idea: 'Model literasi informasi ACRL dengan metode survei kuantitatif.',
+      },
+      'Komunikasi kesehatan digital': {
+        topic: 'Komunikasi kesehatan digital',
+        phenomenon: 'Penyebaran informasi kesehatan melalui konten pendek di media sosial memicu perbedaan pemahaman antara informasi berbasis bukti dan opini populer.',
+        location: 'Pengguna aktif Instagram dan TikTok usia 18–25 tahun',
+        idea: 'Health Belief Model dengan pendekatan kuantitatif korelasional.',
+      },
+      'Pengalaman audiens media sosial': {
+        topic: 'Pengalaman audiens media sosial',
+        phenomenon: 'Paparan algoritma konten video pendek secara berulang menimbulkan kejenuhan informasi (social media fatigue) dan memengaruhi pola konsumsi konten audiens muda.',
+        location: 'Pengguna aktif TikTok dan Instagram Reels usia 18–25 tahun di Kota Malang',
+        idea: 'Uses and Gratifications Theory dengan metode kualitatif fenomenologi.',
+      },
+    };
+    const cur = String(S.draft?.topic || '').trim();
+    const chosen = presets[cur] || presets['Film sebagai media belajar'];
+    S.draft = {
+      ...(S.draft || {}),
+      topic: chosen.topic,
+      phenomenon: chosen.phenomenon,
+      location: chosen.location,
+      idea: chosen.idea,
+    };
+    S.draftSample = false;
+    persist();
+    render();
+    toast('Contoh isian awal ditambahkan. Sesuaikan kembali dengan ide skripsimu.');
   },
   'use-topic': arg => {
     S.draft.topic = arg;

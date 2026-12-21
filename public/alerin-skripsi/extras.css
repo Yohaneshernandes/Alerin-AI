@@ -10878,5 +10878,234 @@ body.dark .bts-principle-item p {
   color: #cbd5e1;
 }
 
+/* Penyusunan Judul Penelitian — Tombol & Banner Petunjuk Bantuan Alerin */
+.idea-form-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.idea-bantuan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #186DD8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.idea-bantuan-btn:hover {
+  background: #DBEAFE;
+  border-color: #93C5FD;
+  color: #125AB5;
+}
+
+.idea-hint-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #F4F8FF;
+  border: 1px solid #D7E5F8;
+  box-sizing: border-box;
+}
+
+.idea-hint-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.idea-hint-ico {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.idea-hint-ico .ico {
+  width: 15px;
+  height: 15px;
+  stroke: #186DD8;
+}
+
+.idea-hint-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #186DD8;
+}
+
+.idea-hint-close {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #64748B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.idea-hint-close .ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+}
+
+.idea-hint-close:hover {
+  background: rgba(24, 109, 216, 0.08);
+  color: #0F172A;
+}
+
+.idea-hint-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.idea-hint-desc strong {
+  color: #1E293B;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .idea-form-header-row {
+    gap: 10px;
+  }
+
+  .idea-bantuan-btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    border-radius: 9px;
+  }
+
+  .idea-hint-banner {
+    padding: 12px 13px;
+    border-radius: 12px;
+    gap: 7px;
+  }
+
+  .idea-hint-top {
+    gap: 8px;
+  }
+
+  .idea-hint-ico {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 7px;
+  }
+
+  .idea-hint-ico .ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .idea-hint-title {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .idea-hint-close {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+  }
+
+  .idea-hint-desc {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+}
+
+body.dark .idea-bantuan-btn,
+.dark .idea-bantuan-btn {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+body.dark .idea-bantuan-btn:hover,
+.dark .idea-bantuan-btn:hover {
+  background: rgba(59, 130, 246, 0.26);
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #ffffff;
+}
+
+body.dark .idea-hint-banner,
+.dark .idea-hint-banner {
+  background: #13233a;
+  border-color: #274060;
+}
+
+body.dark .idea-hint-ico,
+.dark .idea-hint-ico {
+  background: #182c48;
+  border-color: #2d4f7c;
+  color: #60a5fa;
+}
+
+body.dark .idea-hint-ico .ico,
+.dark .idea-hint-ico .ico {
+  stroke: #60a5fa;
+}
+
+body.dark .idea-hint-title,
+.dark .idea-hint-title {
+  color: #93c5fd;
+}
+
+body.dark .idea-hint-close,
+.dark .idea-hint-close {
+  color: #94a3b8;
+}
+
+body.dark .idea-hint-close:hover,
+.dark .idea-hint-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+}
+
+body.dark .idea-hint-desc,
+.dark .idea-hint-desc {
+  color: #cbd5e1;
+}
+
+body.dark .idea-hint-desc strong,
+.dark .idea-hint-desc strong {
+  color: #f1f5f9;
+}
+
 
 
