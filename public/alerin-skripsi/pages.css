@@ -13246,8 +13246,8 @@ body.dark-mode .b18-ws-btn-periksa:hover,
 }
 
 .alerin-toast-icon.error {
-  background: #EF4444 !important;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25) !important;
+  background: #EE1D4B !important;
+  box-shadow: 0 2px 8px rgba(238, 29, 75, 0.25) !important;
 }
 
 .alerin-toast-icon.warn {
