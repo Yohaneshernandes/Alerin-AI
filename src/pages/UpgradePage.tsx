@@ -3324,7 +3324,7 @@ export default function UpgradePage() {
                         }
                       }}
                       title={ACCOUNT_TIER_NEXT_TITLE[accountPlan]}
-                      className="mt-0.5 inline-flex items-center gap-0.5 rounded-full border border-blue-200 bg-white px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap text-slate-900 shadow-2xs hover:border-blue-300 hover:bg-blue-50/60 transition-all active:scale-95 cursor-pointer select-none"
+                      className="mt-0.5 inline-flex items-center gap-0.5 md:gap-1.5 rounded-full border border-blue-200 bg-white px-2.5 md:px-2.5 py-[2px] md:py-[3px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap text-slate-900 shadow-2xs hover:border-blue-300 hover:bg-blue-50/60 transition-all active:scale-95 cursor-pointer select-none"
                     >
                       <span>{ACCOUNT_TIER_LABEL[accountPlan]}</span>
                       <PlusBadgeIcon tier={accountPlan} size={12} />
@@ -3443,7 +3443,7 @@ export default function UpgradePage() {
                       toggleAccountPlan();
                     }}
                     title={ACCOUNT_TIER_NEXT_TITLE[accountPlan]}
-                    className={`inline-flex items-center gap-0.5 rounded-full border px-2.5 py-[2px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none shrink-0 ${
+                    className={`inline-flex items-center gap-0.5 md:gap-1.5 rounded-full border px-2.5 md:px-2.5 py-[2px] md:py-[3px] font-['Inter:Bold'] text-[10.5px] font-bold leading-[14px] whitespace-nowrap transition-all active:scale-95 cursor-pointer shadow-2xs select-none shrink-0 ${
                       isDarkTheme
                         ? "border-blue-500/40 bg-slate-900 text-slate-100 hover:border-blue-400"
                         : "border-blue-200 bg-white text-slate-900 hover:border-blue-300 hover:bg-blue-50/60"

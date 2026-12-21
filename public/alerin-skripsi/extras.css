@@ -6951,7 +6951,17 @@ body.dark .ml-help-copy p strong {
   font-weight: 600;
   line-height: 1;
   color: #DC2626;
-  margin-left: 0;
+  margin-left: 4px;
+}
+
+.idea-page .idea-opt-tail {
+  display: inline;
+  white-space: nowrap;
+}
+
+.idea-page .idea-label .ml-opt-pill {
+  vertical-align: middle;
+  margin-left: 4px;
 }
 
 .idea-page .idea-count {
@@ -7134,33 +7144,48 @@ body.dark .ml-help-copy p strong {
   }
 
   .idea-page .idea-label-row {
-    align-items: baseline !important;
-    gap: 8px !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
   }
 
   .idea-page .idea-label-left {
-    display: inline-flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 5px !important;
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
   }
 
   .idea-page .idea-label {
-    font-size: 13.5px !important;
+    display: inline !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
-    line-height: 1.4 !important;
+    line-height: 1.45 !important;
     color: #0F172A !important;
   }
 
+  .idea-page .idea-opt-tail {
+    white-space: nowrap !important;
+  }
+
+  .idea-page .idea-label .ml-opt-pill {
+    display: inline-flex !important;
+    vertical-align: middle !important;
+    margin-left: 4px !important;
+    margin-top: -2px !important;
+    padding: 2px 7px !important;
+    font-size: 10.5px !important;
+  }
+
   .idea-page .idea-req {
-    font-size: 13.5px !important;
+    display: inline !important;
+    font-size: 13px !important;
     color: #DC2626 !important;
-    margin-left: 0 !important;
+    margin-left: 3px !important;
   }
 
   .idea-page .idea-count {
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     font-weight: 500 !important;
+    line-height: 1.65 !important;
     color: #94A3B8 !important;
   }
 
@@ -7176,10 +7201,11 @@ body.dark .ml-help-copy p strong {
     color: #0F172A !important;
     resize: none !important;
     box-shadow: none !important;
+    field-sizing: content;
   }
 
   .idea-page .idea-textarea.is-tall {
-    min-height: 92px !important;
+    min-height: 108px !important;
   }
 
   .idea-page .idea-textarea::placeholder {
@@ -11665,33 +11691,44 @@ body.dark .idea-hint-desc strong,
   }
 
   .bab-editor-card .idea-label-row {
-    align-items: baseline !important;
-    gap: 8px !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
   }
 
   .bab-editor-card .idea-label-left {
-    display: inline-flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 5px !important;
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
   }
 
   .bab-editor-card .idea-label {
-    font-size: 13.5px !important;
+    display: inline !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
-    line-height: 1.4 !important;
+    line-height: 1.45 !important;
     color: #0F172A !important;
   }
 
+  .bab-editor-card .idea-label-left .ml-opt-pill {
+    display: inline-flex !important;
+    vertical-align: middle !important;
+    margin-left: 5px !important;
+    margin-top: -2px !important;
+    padding: 2px 7px !important;
+    font-size: 10.5px !important;
+  }
+
   .bab-editor-card .idea-req {
-    font-size: 13.5px !important;
+    display: inline !important;
+    font-size: 13px !important;
     color: #DC2626 !important;
-    margin-left: 0 !important;
+    margin-left: 3px !important;
   }
 
   .bab-editor-card .idea-count {
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     font-weight: 500 !important;
+    line-height: 1.65 !important;
     color: #94A3B8 !important;
   }
 

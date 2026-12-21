@@ -433,8 +433,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-topic" class="idea-label">Topik atau bidang yang ingin diteliti</label>
-                <span class="idea-req">*</span>
+                <label for="draft-topic" class="idea-label">Topik atau bidang yang ingin <span class="idea-opt-tail">diteliti<span class="idea-req">*</span></span></label>
               </div>
               <span class="idea-count" data-count="draft-topic">${String(d.topic || '').length}/150</span>
             </div>
@@ -444,8 +443,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-phenomenon" class="idea-label">Fenomena atau masalah yang kamu lihat</label>
-                <span class="idea-req">*</span>
+                <label for="draft-phenomenon" class="idea-label">Fenomena atau masalah yang kamu <span class="idea-opt-tail">lihat<span class="idea-req">*</span></span></label>
               </div>
               <span class="idea-count" data-count="draft-phenomenon">${String(d.phenomenon || '').length}/600</span>
             </div>
@@ -455,8 +453,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-location" class="idea-label">Objek, subjek, atau lokasi penelitian</label>
-                <span class="ml-opt-pill">Opsional</span>
+                <label for="draft-location" class="idea-label">Objek, subjek, atau lokasi <span class="idea-opt-tail">penelitian <span class="ml-opt-pill">Opsional</span></span></label>
               </div>
               <span class="idea-count" data-count="draft-location">${String(d.location || '').length}/150</span>
             </div>
@@ -466,8 +463,7 @@ function ideaPageView() {
           <div class="field idea-field">
             <div class="idea-label-row">
               <div class="idea-label-left">
-                <label for="draft-idea" class="idea-label">Teori, jurnal, atau metode yang terpikir</label>
-                <span class="ml-opt-pill">Opsional</span>
+                <label for="draft-idea" class="idea-label">Teori, jurnal, atau metode yang <span class="idea-opt-tail">terpikir <span class="ml-opt-pill">Opsional</span></span></label>
               </div>
               <span class="idea-count" data-count="draft-idea">${String(d.idea || '').length}/500</span>
             </div>
