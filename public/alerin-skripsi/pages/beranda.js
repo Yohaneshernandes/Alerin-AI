@@ -1206,7 +1206,7 @@ Object.assign(ACTIONS, {
   'target-suggest': () => {
     const st = stageInfo(),
       k = st.confirmed ? KONDISI.filter(x => x.stage !== null && x.stage <= st.idx).at(-1) : kondisiOf(S.profile.kondisi);
-    targetModal({ text: k?.target || '', date: addDaysIso(14) });
+    targetModal({ fresh: true, placeholder: k?.target || 'Selesaikan draf Bab I' });
   },
   'cal-preview': () => {
     calPreviewMonth = isoToday().slice(0, 7);

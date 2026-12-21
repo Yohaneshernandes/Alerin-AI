@@ -13559,8 +13559,9 @@ body.dark-mode .pt-btn-secondary:hover,
   .tg-btn-save,
   .tg-btn-danger {
     width: 100%;
-    min-height: 44px;
-    font-size: 13.5px;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 600;
   }
 }
 

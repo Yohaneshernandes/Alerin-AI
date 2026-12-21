@@ -220,6 +220,9 @@ function targetModal(pre = {}) {
         ? selectField('target-task', 'Tautkan ke pekerjaan aktif (opsional)', [['', 'Tidak ditautkan'], ...act.map(t => [t.id, t.title])], linkId)
         : '';
   const headingText = pre.title || 'Target Terdekat';
+  const placeholderText = pre.placeholder || 'Selesaikan draf Bab I';
+  const initialText = pre.fresh ? '' : (pre.text ?? tg.text ?? '');
+  const initialDate = pre.fresh ? '' : (pre.date ?? (tg.date >= isoToday() ? tg.date : ''));
   const headingHtml = `<span class="tg-modal-title-wrap"><span class="tg-modal-title-ico" aria-hidden="true">${I('target')}</span><span class="tg-modal-title-copy"><span class="tg-modal-title-text">${e(headingText)}</span><span class="tg-modal-title-sub">Pasang target berikutnya agar progres tetap terpantau.</span></span></span>`;
   const bodyHtml = `
     <div class="tg-form">
@@ -227,13 +230,13 @@ function targetModal(pre = {}) {
         <div class="tg-label-row">
           <label for="target-text">Yang ingin dicapai <span class="required-star">*</span></label>
         </div>
-        <textarea id="target-text" rows="3" maxlength="200" spellcheck="false" placeholder="Contoh: Selesaikan draf Bab I">${e(pre.text ?? tg.text ?? '')}</textarea>
+        <textarea id="target-text" rows="3" maxlength="200" spellcheck="false" placeholder="Contoh: ${e(placeholderText)}">${e(initialText)}</textarea>
       </div>
       <div class="field tg-field">
         <div class="tg-label-row">
           <label for="target-date">Tanggal target <span class="required-star">*</span></label>
         </div>
-        <input id="target-date" type="date" min="${isoToday()}" max="${DATE_MAX}" value="${e(pre.date ?? (tg.date >= isoToday() ? tg.date : ''))}">
+        <input id="target-date" type="date" min="${isoToday()}" max="${DATE_MAX}" value="${e(initialDate)}">
       </div>
       ${link}
     </div>
@@ -242,7 +245,7 @@ function targetModal(pre = {}) {
     <div class="tg-footer-actions">
       <div class="tg-footer-right">
         <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Batal</button>
-        <button type="button" class="btn tg-btn-save" data-action="save-target">${I('check')}<span>Simpan Target</span></button>
+        <button type="button" class="btn tg-btn-save" data-action="save-target">Simpan</button>
       </div>
     </div>
   `;
