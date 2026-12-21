@@ -537,9 +537,9 @@ function workspaceView() {
     : '';
 
   const buttons = done
-    ? `<button type="button" class="idea-btn-submit" data-action="lihat-pekerjaan:${done.id}"><span>Lihat Pekerjaan</span></button>
-       <button type="button" class="bab-btn-next" style="background:#52647D; margin-left: 8px;" data-action="reopen:${done.id}"><span>Buka Lagi</span></button>`
-    : `<button type="button" class="idea-btn-submit" data-action="guide-task"><span>Kerjakan</span></button>`;
+    ? `<button type="button" class="idea-btn-submit bab-btn-progres" data-action="lihat-pekerjaan:${done.id}"><span>Lihat Pekerjaan</span></button>
+       <button type="button" class="bab-btn-next bab-btn-reopen" data-action="reopen:${done.id}"><span>Buka Lagi</span></button>`
+    : `<button type="button" class="idea-btn-submit bab-btn-progres" data-action="guide-task"><span>Kerjakan &amp; Simpan ke Progres Aktif</span></button>`;
 
   const activeTitle = S.activeResearch?.title || S.title || '';
   const hasActiveTitle = !!(activeTitle && (S.titleChosenAt || S.activeResearch || S.title));
@@ -659,12 +659,13 @@ function workspaceView() {
         ${kendalaNote}
         ${doneNote}
 
-        <div class="idea-submit-row">
-          ${buttons}
-        </div>
-
-        <div class="bab-autosave-note">
-          Isian tersimpan otomatis di perangkat ini • pekerjaannya ada di Progres Aktif.
+        <div class="bab-editor-footer">
+          <div class="bab-autosave-note">
+            Isian tersimpan otomatis di perangkat ini • pekerjaannya ada di Progres Aktif.
+          </div>
+          <div class="idea-submit-row bab-submit-row">
+            ${buttons}
+          </div>
         </div>
       </div>
     </div>
@@ -1035,18 +1036,30 @@ Object.assign(ACTIONS, {
     else render();
     toast(`Isi ${PARTS[arg].name}, lalu klik Kerjakan.`);
   },
-  /* Kerjakan: periksa isian, lalu tampilkan Struktur (poin pembahasan). Pekerjaan baru dibuat lewat "Jadikan Progres Aktif". */
+  /* Kerjakan & Simpan ke Progres Aktif: periksa isian, simpan pekerjaan, lalu arahkan langsung ke Progres Aktif. */
   'guide-task': () => {
     ensureGuide();
     const id = S.guide.part;
     if (!validatePart(id)) return;
     S.guide.saved[id] = new Date().toISOString();
-    S.guide.view = 'saran';
-    record('Struktur dibuka', partLabel(id));
+    const exist = S.tasks.find(x => x.part === id && x.status !== 'done');
+    const t = exist || partTask(id, { source: 'mulai' });
+    if (!exist) {
+      reorderTasks(false);
+      fillSlots();
+      record('Dijadikan Progres Aktif', t.title);
+    }
+    S.guide.view = 'guide';
     persist();
-    render();
-    window.scrollTo({ top: 0 });
-    $('#struktur-title')?.focus?.();
+    const i = activeTasks().indexOf(t);
+    toast(
+      exist
+        ? 'Bagian ini sudah ada di Progres Aktif.'
+        : i >= 0
+          ? `“${t.title}” masuk ke Progres Aktif sebagai ${slotName(t)}.`
+          : `“${t.title}” masuk ke antrean Progres Aktif.`,
+    );
+    focusTaskInProgres(t.id);
   },
   'guide-panduan': () => {
     ensureGuide();

@@ -11107,5 +11107,109 @@ body.dark .idea-hint-desc strong,
   color: #f1f5f9;
 }
 
+/* Mulai Skripsi (Bab 1-5) — Footer & Tombol Kerjakan & Simpan ke Progres Aktif */
+.bab-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  margin-top: 8px;
+  border-top: 1px solid #EEF2F7;
+}
+
+.bab-editor-footer .bab-autosave-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #64748B;
+}
+
+.bab-editor-footer .bab-submit-row {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.bab-editor-footer .bab-btn-progres {
+  min-height: 44px;
+  padding: 10px 26px;
+  border-radius: 9999px;
+  background: #186DD8;
+  color: #ffffff;
+  border: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.2);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bab-editor-footer .bab-btn-progres:hover {
+  background: #125AB5;
+  box-shadow: 0 4px 12px rgba(24, 109, 216, 0.28);
+}
+
+.bab-editor-footer .bab-btn-reopen {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background: #52647D;
+  color: #ffffff;
+  border: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-left: 0;
+}
+
+@media (max-width: 760px) {
+  .bab-editor-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 11px;
+    padding-top: 15px;
+    margin-top: 6px;
+  }
+
+  .bab-editor-footer .bab-submit-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .bab-editor-footer .bab-btn-progres,
+  .bab-editor-footer .bab-btn-reopen {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 18px;
+    font-size: 13.5px;
+    justify-content: center;
+  }
+
+  .bab-editor-footer .bab-autosave-note {
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+}
+
+body.dark .bab-editor-footer,
+.dark .bab-editor-footer {
+  border-top-color: #273a52;
+}
+
+body.dark .bab-editor-footer .bab-autosave-note,
+.dark .bab-editor-footer .bab-autosave-note {
+  color: #94a3b8;
+}
+
 
 
