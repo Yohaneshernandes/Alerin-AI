@@ -400,14 +400,33 @@ Object.assign(ACTIONS, {
   'target-edit': id => {
     targetModal({ editId: id });
   },
+  'target-del-confirm': id => {
+    const list = ensureTargetsList();
+    const targetItem = list.find(x => x.id === id);
+    if (!targetItem) return;
+    const titleHtml = `<span class="cfg-m-title-wrap"><span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span><span class="cfg-m-title-text">Hapus Target?</span></span>`;
+    const body = `<div class="cfg-m-body">
+      <p class="cfg-m-lead">Target ini akan dihapus dari daftar Target Terdekat kamu dan tidak dapat dikembalikan.</p>
+      <div class="cfg-m-summary">
+        <span class="cfg-m-summary-kicker">Target Terjadwal</span>
+        <div class="cfg-m-summary-title">${e(targetItem.text)}</div>
+        <div class="cfg-m-summary-meta">${e(dateLong(targetItem.date))}</div>
+      </div>
+    </div>`;
+    const foot = `<button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-danger" data-action="target-del:${e(targetItem.id)}">Hapus Target</button>`;
+    modal(titleHtml, body, foot, 'cfg-confirm-modal');
+  },
   'target-del': id => {
     const list = ensureTargetsList();
     const removed = list.find(x => x.id === id);
     S.targets = list.filter(x => x.id !== id);
+    if (editingTargetId === id) editingTargetId = '';
     const today = isoToday();
     const nearest = S.targets.find(x => x.date >= today) || S.targets[0] || {};
     S.target = nearest.date ? { ...nearest } : {};
     if (removed) record('Target dihapus', removed.text);
+    closeModal(true);
     persist();
     render();
     toast('Target dihapus.');

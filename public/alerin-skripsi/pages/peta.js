@@ -411,11 +411,6 @@ function petaPage() {
       .join('');
   }
 
-  const dl = S.konteks?.deadline || S.profile.deadline;
-  const left = dl ? daysLeft(dl) : null;
-  const dlProgressPct =
-    left !== null ? Math.max(15, Math.min(100, Math.round(((180 - Math.max(0, left)) / 180) * 100))) : 37;
-
   const headerHtml = `
     <div class="peta-page-header">
       <h1 class="peta-title">Peta Skripsi</h1>
@@ -429,16 +424,10 @@ function petaPage() {
     if (dLeft > 0) return `${dLeft} hari lagi`;
     return `lewat ${Math.abs(dLeft)} hari`;
   };
-  const calcProxPct = dLeft => {
-    if (dLeft === null || dLeft === undefined) return 0;
-    if (dLeft <= 0) return 100;
-    return Math.max(15, Math.min(100, Math.round(100 - Math.min(dLeft, 180) * 0.47)));
-  };
 
-  const dlSet = Boolean(dl);
   const customTargets = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
   const upcomingAgendas = (S.agendas || [])
-    .filter(a => a.date >= isoToday() && !a.log && !a.done)
+    .filter(a => a.date >= isoToday() && !a.log && !a.done && !a.sample && a.kind !== 'alerin')
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const targetItemsHtml = [];
@@ -462,7 +451,7 @@ function petaPage() {
           </div>
           <div class="pt-target-row-actions">
             <button type="button" class="pt-row-icon-btn" data-action="target-edit:${e(tItem.id)}" aria-label="Ubah target ${e(tItem.text)}" title="Ubah target">${I('edit')}</button>
-            <button type="button" class="pt-row-icon-btn is-del" data-action="target-del:${e(tItem.id)}" aria-label="Hapus target ${e(tItem.text)}" title="Hapus target">${I('trash')}</button>
+            <button type="button" class="pt-row-icon-btn is-del" data-action="target-del-confirm:${e(tItem.id)}" aria-label="Hapus target ${e(tItem.text)}" title="Hapus target">${I('trash')}</button>
           </div>
         </div>
         <div class="pt-bar-track" aria-hidden="true">
@@ -498,30 +487,6 @@ function petaPage() {
     `);
   }
 
-  if (dlSet) {
-    const dlText = formatDaysLabel(left);
-    targetItemsHtml.push(`
-      <div class="pt-target-item is-deadline">
-        <div class="pt-target-row-top">
-          <div class="pt-target-row-main">
-            <span class="pt-target-dot is-deadline" aria-hidden="true"></span>
-            <div class="pt-target-copy">
-              <div class="pt-target-line">
-                <span class="pt-summary-text">Target Penyelesaian Skripsi</span>
-                <span class="pt-target-sep" aria-hidden="true">·</span>
-                <span class="pt-target-date">${e(dateLong(dl))}</span>
-                ${dlText ? `<span class="pt-summary-days">(${e(dlText)})</span>` : ''}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="pt-bar-track" aria-hidden="true">
-          <div class="pt-bar-fill" style="width: ${dlProgressPct || calcProxPct(left)}%"></div>
-        </div>
-      </div>
-    `);
-  }
-
   const hasAnyTarget = targetItemsHtml.length > 0;
   const totalCount = targetItemsHtml.length;
   const statusLabel = hasAnyTarget
@@ -529,21 +494,20 @@ function petaPage() {
       ? `${totalCount} Target Terjadwal`
       : 'Terjadwal'
     : 'Belum terjadwal';
-  const footerNote = customTargets.length || upcomingAgendas.length
-    ? 'Diatur lewat Target Terdekat & Alerin Kalender.'
-    : dlSet
-      ? 'Diatur lewat Konteks di Mulai Skripsi · Tambah target lewat Alerin Kalender.'
-      : 'Tambahkan target bimbingan atau jadwal melalui Tambah Target atau Alerin Kalender.';
+  const footerNote = hasAnyTarget ? 'Diatur lewat Target Terdekat & Alerin Kalender.' : '';
 
   const listBodyHtml = hasAnyTarget
     ? `<div class="pt-targets-list">${targetItemsHtml.join('')}</div>`
-    : `<div class="pt-target-item is-empty-item">
-        <div class="pt-summary-line"><span class="pt-summary-text">Belum ada target</span></div>
-        <div class="pt-bar-track" aria-hidden="true"><div class="pt-bar-fill" style="width: 0%"></div></div>
+    : `<div class="pt-empty-state" role="status">
+        <div class="pt-empty-ico" aria-hidden="true">${I('target')}</div>
+        <div class="pt-empty-copy">
+          <p class="pt-empty-title">Belum ada target terdekat</p>
+          <p class="pt-empty-sub">Isi sendiri target bimbingan, revisi, atau jadwal skripsimu lewat <strong>Tambah Target</strong> atau <strong>Alerin Kalender</strong>.</p>
+        </div>
       </div>`;
 
   const targetsHtml = `
-    <section id="peta-targets-section" class="peta-unified-target-card">
+    <section id="peta-targets-section" class="peta-unified-target-card ${hasAnyTarget ? '' : 'is-empty-card'}">
       <div class="pt-head">
         <div class="pt-title-group">
           <h3 class="pt-title">Target Terdekat</h3>
@@ -571,7 +535,7 @@ function petaPage() {
 
       ${listBodyHtml}
 
-      <p class="pt-hint">${e(footerNote)}</p>
+      ${footerNote ? `<p class="pt-hint">${e(footerNote)}</p>` : ''}
     </section>
   `;
 

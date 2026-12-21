@@ -4804,6 +4804,29 @@ body.dark .cfg-files-empty-ico {
   box-shadow: 0 4px 10px rgba(24, 109, 216, 0.28);
 }
 
+.cfg-m-title-ico.is-danger {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #DC2626;
+}
+
+.cfg-m-title-ico.is-danger .ico {
+  stroke: #DC2626;
+}
+
+.cfg-m-btn-danger {
+  background: #DC2626;
+  border: 1px solid #DC2626;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.22);
+}
+
+.cfg-m-btn-danger:hover {
+  background: #B91C1C;
+  border-color: #B91C1C;
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.28);
+}
+
 @media (max-width: 760px) {
   .modal.cfg-confirm-modal {
     width: calc(100vw - 32px) !important;
@@ -4916,6 +4939,43 @@ body.dark .cfg-m-title-ico.is-blue {
 
 body.dark .cfg-m-title-ico.is-blue .ico {
   stroke: #7cb2ff;
+}
+
+body.dark .cfg-m-title-ico.is-danger {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #FCA5A5;
+}
+
+body.dark .cfg-m-title-ico.is-danger .ico {
+  stroke: #FCA5A5;
+}
+
+body.dark .cfg-m-summary-kicker,
+body.dark .cfg-m-summary-meta {
+  color: #94a3b8;
+}
+
+body.dark .cfg-m-btn-cancel {
+  background: #132033;
+  border-color: #34465d;
+  color: #e2e8f0;
+}
+
+body.dark .cfg-m-btn-cancel:hover {
+  background: #1d2e46;
+  border-color: #475d79;
+}
+
+body.dark .cfg-m-btn-danger {
+  background: #DC2626;
+  border-color: #DC2626;
+  color: #ffffff;
+}
+
+body.dark .cfg-m-btn-danger:hover {
+  background: #EF4444;
+  border-color: #EF4444;
 }
 
 body.dark .cfg-m-title-text,
@@ -14263,6 +14323,65 @@ body.dark .vl-btn-back:hover,
   border: 1px dashed #CBD5E1;
 }
 
+.pt-empty-state {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  border: 1px dashed #CBD5E1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pt-empty-ico {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 11px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pt-empty-ico .ico {
+  width: 19px;
+  height: 19px;
+  stroke: #186DD8;
+}
+
+.pt-empty-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pt-empty-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.35;
+}
+
+.pt-empty-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #64748B;
+  line-height: 1.5;
+}
+
+.pt-empty-sub strong {
+  color: #334155;
+  font-weight: 600;
+}
+
 .pt-target-row-top {
   display: flex;
   align-items: center;
@@ -14436,6 +14555,35 @@ body.dark .vl-btn-back:hover,
     order: 2;
   }
 
+  .pt-empty-state {
+    order: 2;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 12px;
+  }
+
+  .pt-empty-ico {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 10px;
+  }
+
+  .pt-empty-ico .ico {
+    width: 17px;
+    height: 17px;
+  }
+
+  .pt-empty-title {
+    font-size: 14px;
+  }
+
+  .pt-empty-sub {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
   .pt-target-line {
     font-size: 13.5px;
   }
@@ -14532,6 +14680,45 @@ body.dark-mode .pt-target-item.is-deadline,
 .dark .pt-target-item.is-deadline {
   background: linear-gradient(90deg, rgba(24, 109, 216, 0.14) 0%, #132033 70%);
   border-color: #2b4466;
+}
+
+body.dark .pt-empty-state,
+body.dark-mode .pt-empty-state,
+.dark .pt-empty-state {
+  background: linear-gradient(180deg, #132033 0%, #101b2c 100%);
+  border-color: #2c415c;
+}
+
+body.dark .pt-empty-ico,
+body.dark-mode .pt-empty-ico,
+.dark .pt-empty-ico {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: #93c5fd;
+}
+
+body.dark .pt-empty-ico .ico,
+body.dark-mode .pt-empty-ico .ico,
+.dark .pt-empty-ico .ico {
+  stroke: #93c5fd;
+}
+
+body.dark .pt-empty-title,
+body.dark-mode .pt-empty-title,
+.dark .pt-empty-title {
+  color: #f1f5f9;
+}
+
+body.dark .pt-empty-sub,
+body.dark-mode .pt-empty-sub,
+.dark .pt-empty-sub {
+  color: #94a3b8;
+}
+
+body.dark .pt-empty-sub strong,
+body.dark-mode .pt-empty-sub strong,
+.dark .pt-empty-sub strong {
+  color: #cbd5e1;
 }
 
 body.dark .pt-target-line,
