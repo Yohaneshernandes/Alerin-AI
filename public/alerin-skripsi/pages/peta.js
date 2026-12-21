@@ -292,73 +292,62 @@ function petaPage() {
 
   const dlSet = Boolean(dl);
   const tgSet = Boolean(tg);
+  const tgLeft = tgSet ? daysLeft(tg.date) : null;
+  const tgDaysText =
+    tgLeft !== null
+      ? tgLeft >= 0
+        ? tgLeft === 0
+          ? 'hari ini'
+          : tgLeft + ' hari lagi'
+        : 'lewat ' + Math.abs(tgLeft) + ' hari'
+      : '';
+  const tgProgressPct =
+    tgLeft !== null
+      ? tgLeft <= 0
+        ? 100
+        : Math.max(18, Math.min(100, Math.round(100 - Math.min(tgLeft, 30) * 2.5)))
+      : 0;
+  const dlDaysText =
+    left !== null
+      ? left >= 0
+        ? left === 0
+          ? 'hari ini'
+          : left + ' hari lagi'
+        : 'lewat ' + Math.abs(left) + ' hari'
+      : '';
 
-  const targetDeadlineBody = dlSet
-    ? `
-      <div class="peta-target-val-row">
-        <span class="peta-target-date-main">${dateLong(dl)}</span>
-        <span class="peta-target-days-sub">(${left !== null ? (left >= 0 ? left + ' hari lagi' : 'lewat ' + Math.abs(left) + ' hari') : ''})</span>
-      </div>
-      <div class="peta-target-bar-track">
-        <div class="peta-target-bar-fill" style="width: ${dlProgressPct}%"></div>
-      </div>
-    `
-    : `
-      <div class="peta-target-val-row">
-        <span class="peta-card-value">Belum ada target</span>
-      </div>
-    `;
-
-  const targetNearestBody = tgSet
-    ? `
-      <div class="peta-target-nearest-title">${e(tg.text)}</div>
-      <div class="peta-target-nearest-meta">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <span>${dateLong(tg.date)}${tg.time ? ' • ' + e(tg.time) + ' WIB' : ''}</span>
-      </div>
-    `
-    : `
-      <div class="peta-target-val-row">
-        <span class="peta-card-value">Belum ada target</span>
-      </div>
-    `;
+  const hasAnyTarget = tgSet || dlSet;
+  const statusLabel = hasAnyTarget ? 'Terjadwal' : 'Belum terjadwal';
+  const summaryTitle = tgSet
+    ? `${e(tg.text)} · ${dateLong(tg.date)}${tg.time ? ' · ' + e(tg.time) + ' WIB' : ''}`
+    : dlSet
+      ? `Target Penyelesaian Skripsi · ${dateLong(dl)}`
+      : 'Belum ada target';
+  const summaryDays = tgSet ? tgDaysText : dlSet ? dlDaysText : '';
+  const barPct = tgSet ? tgProgressPct : dlSet ? dlProgressPct : 0;
+  const footerNote = tgSet
+    ? 'Diatur lewat Kalender Alerin.'
+    : dlSet
+      ? 'Diatur lewat Konteks di Mulai Skripsi · Tambah target lewat Kalender Alerin.'
+      : 'Tambahkan target bimbingan atau jadwal melalui Tambah Target atau Kalender Alerin.';
 
   const targetsHtml = `
-    <div id="peta-targets-section" class="peta-targets-grid">
-      <div class="peta-target-card">
-        <div class="peta-card-header">
-          <h3 class="peta-card-title">Target Penyelesaian Skripsi</h3>
-          ${dlSet ? '<span class="peta-target-pill">Terjadwal</span>' : ''}
+    <section id="peta-targets-section" class="peta-unified-target-card">
+      <div class="pt-head">
+        <div class="pt-title-group">
+          <h3 class="pt-title">Target Terdekat</h3>
+          <span class="pt-pill ${hasAnyTarget ? 'is-active' : 'is-empty'}">${e(statusLabel)}</span>
         </div>
-        <div class="peta-target-body">
-          ${targetDeadlineBody}
-        </div>
-        <div class="peta-card-footer">
-          <span class="peta-card-hint">Diatur lewat Konteks di Mulai Skripsi.</span>
-        </div>
-      </div>
-
-      <div class="peta-target-card">
-        <div class="peta-card-header">
-          <h3 class="peta-card-title">Target terdekat</h3>
-          ${tgSet ? '<span class="peta-target-pill">Mendatang</span>' : ''}
-        </div>
-        <div class="peta-target-body">
-          ${targetNearestBody}
-        </div>
-        <div class="peta-card-actions">
-          <button type="button" class="btn-peta-add" data-action="${!tgSet ? 'target-suggest' : tg.source === 'agenda' ? 'cal-edit:' + tg.id : 'target'}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="pt-actions">
+          <button type="button" class="pt-btn-primary" data-action="${!tgSet ? 'target-suggest' : tg.source === 'agenda' ? 'cal-edit:' + tg.id : 'target'}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
             <span>Tambah Target</span>
           </button>
-          <button type="button" class="btn-peta-cal" data-action="nav:kalender">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="pt-btn-secondary" data-action="nav:kalender">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
               <line x1="16" y1="2" x2="16" y2="6"></line>
               <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -368,7 +357,17 @@ function petaPage() {
           </button>
         </div>
       </div>
-    </div>
+
+      <div class="pt-summary-line">
+        <span class="pt-summary-text">${summaryTitle}</span>${summaryDays ? ` <span class="pt-summary-days">(${e(summaryDays)})</span>` : ''}
+      </div>
+
+      <div class="pt-bar-track" aria-hidden="true">
+        <div class="pt-bar-fill" style="width: ${barPct}%"></div>
+      </div>
+
+      <p class="pt-hint">${e(footerNote)}</p>
+    </section>
   `;
 
   const mainCardHtml = `
