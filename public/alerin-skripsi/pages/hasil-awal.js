@@ -1048,7 +1048,7 @@ function showTitleChosenModal(i, title) {
               <path d="M17 19.5L18.8 21.3L22.2 17.7" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <h2 id="pilih-modal-title" class="pilih-modal-title">Judul penelitianmu sudah dipilih</h2>
+          <h2 id="pilih-modal-title" class="pilih-modal-title">Konfirmasi judul penelitian baru</h2>
         </div>
 
         <div class="pilih-modal-box">
