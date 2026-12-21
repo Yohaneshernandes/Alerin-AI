@@ -550,6 +550,20 @@ async function uploadFiles(files, context) {
       await fileStore('put', meta.id, file);
       if (context === 'pedoman') {
         S.files = S.files.filter(f => f.context !== 'pedoman');
+        S.pedoman = {
+          name: file.name,
+          size: file.size,
+          savedAt: meta.time,
+          fileId: meta.id,
+        };
+        try {
+          const docRes = await extractDocument(file, { maxPages: 12 });
+          const docTxt = String(docRes?.text || '');
+          const hasBab6 = /\bbab\s*(?:vi|6)\b/i.test(docTxt) || /\bkerangka\s+konseptual\s+dan\s+hipotesis\b/i.test(docTxt);
+          S.konteks ??= {};
+          S.konteks.susunan = hasBab6 ? 'konsep6' : 'umum';
+          if (typeof applySusunan === 'function') applySusunan();
+        } catch {}
       } else if (context === 'home-draft') {
         const oldDrafts = S.files.filter(f => f.context === 'home-draft');
         S.files = S.files.filter(f => f.context !== 'home-draft');

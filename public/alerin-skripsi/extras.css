@@ -14718,6 +14718,323 @@ body.dark-mode .peta-intro-cta:hover,
   border-color: #60A5FA;
 }
 
+/* ==========================================================================
+   Active Peta Skripsi (Format Bab I–V / VI) — Desktop, Mobile & Dark Mode
+   ========================================================================== */
+.peta-bab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
+}
+
+.peta-bab-card {
+  background: #FFFFFF;
+  border: 1px solid #DCE4EF;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.025);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.peta-bab-card:hover {
+  border-color: #B8CBE3;
+}
+
+.peta-bab-card.is-open {
+  border-color: #186DD8;
+  box-shadow: 0 0 0 1px #186DD8, 0 4px 14px rgba(24, 109, 216, 0.07);
+}
+
+.peta-bab-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 18px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peta-bab-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1;
+}
+
+.peta-bab-num {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 9999px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.peta-bab-card.is-active .peta-bab-num {
+  background: #186DD8;
+  border-color: #186DD8;
+  color: #FFFFFF;
+}
+
+.peta-bab-card.is-done .peta-bab-num {
+  background: #DCFCE7;
+  border-color: #BBF7D0;
+  color: #15803D;
+}
+
+.peta-bab-title {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #0F172A;
+  overflow-wrap: anywhere;
+}
+
+.peta-bab-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.peta-bab-right .peta-status-badge {
+  border-radius: 9999px;
+  padding: 3px 11px;
+  height: auto;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  border: 1px solid transparent;
+}
+
+.peta-bab-right .peta-status-done {
+  background: #DCFCE7;
+  border-color: #BBF7D0;
+  color: #15803D;
+}
+
+.peta-bab-right .peta-status-active {
+  background: #EFF6FF;
+  border-color: #DBEAFE;
+  color: #186DD8;
+}
+
+.peta-bab-right .peta-status-default {
+  background: #F1F5F9;
+  border-color: #E2E8F0;
+  color: #64748B;
+}
+
+.peta-bab-card.is-open .peta-chevron-box {
+  transform: rotate(180deg);
+  color: #186DD8;
+}
+
+.peta-bab-panel {
+  padding: 2px 18px 16px 63px;
+  border-top: 1px solid #EEF2F6;
+  background: #FFFFFF;
+}
+
+.peta-bab-detail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 0 11px;
+}
+
+.peta-bab-detail-row {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.peta-bab-detail-row strong,
+.peta-bab-target-row strong {
+  color: #0F172A;
+  font-weight: 700;
+}
+
+.peta-bab-target-row {
+  padding-top: 11px;
+  border-top: 1px solid #E2E8F0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+@media (max-width: 760px) {
+  .peta-bab-list {
+    gap: 9px;
+  }
+
+  .peta-bab-card {
+    border-radius: 12px;
+  }
+
+  .peta-bab-trigger {
+    padding: 13px 14px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .peta-bab-left {
+    gap: 10px;
+  }
+
+  .peta-bab-num {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 12px;
+  }
+
+  .peta-bab-title {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .peta-bab-right {
+    gap: 6px;
+  }
+
+  .peta-bab-right .peta-status-badge {
+    padding: 2px 8px;
+    font-size: 10.5px;
+  }
+
+  .peta-bab-panel {
+    padding: 2px 14px 14px 14px;
+  }
+
+  .peta-bab-detail-rows {
+    gap: 6px;
+    padding: 10px 0 9px;
+  }
+
+  .peta-bab-detail-row,
+  .peta-bab-target-row {
+    font-size: 12.5px;
+    line-height: 1.48;
+  }
+
+  .peta-bab-target-row {
+    padding-top: 9px;
+  }
+}
+
+body.dark .peta-bab-card,
+body.dark-mode .peta-bab-card,
+.dark .peta-bab-card {
+  background: #182538;
+  border-color: #2c3f58;
+  box-shadow: none;
+}
+
+body.dark .peta-bab-card.is-open,
+body.dark-mode .peta-bab-card.is-open,
+.dark .peta-bab-card.is-open {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 1px #60a5fa;
+}
+
+body.dark .peta-bab-title,
+body.dark-mode .peta-bab-title,
+.dark .peta-bab-title,
+body.dark .peta-bab-detail-row strong,
+body.dark-mode .peta-bab-detail-row strong,
+.dark .peta-bab-detail-row strong,
+body.dark .peta-bab-target-row strong,
+body.dark-mode .peta-bab-target-row strong,
+.dark .peta-bab-target-row strong {
+  color: #f8fafc;
+}
+
+body.dark .peta-bab-detail-row,
+body.dark-mode .peta-bab-detail-row,
+.dark .peta-bab-detail-row,
+body.dark .peta-bab-target-row,
+body.dark-mode .peta-bab-target-row,
+.dark .peta-bab-target-row {
+  color: #cbd5e1;
+}
+
+body.dark .peta-bab-panel,
+body.dark-mode .peta-bab-panel,
+.dark .peta-bab-panel {
+  background: #182538;
+  border-top-color: #26364d;
+}
+
+body.dark .peta-bab-target-row,
+body.dark-mode .peta-bab-target-row,
+.dark .peta-bab-target-row {
+  border-top-color: #26364d;
+}
+
+body.dark .peta-bab-num,
+body.dark-mode .peta-bab-num,
+.dark .peta-bab-num {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+body.dark .peta-bab-card.is-active .peta-bab-num,
+body.dark-mode .peta-bab-card.is-active .peta-bab-num,
+.dark .peta-bab-card.is-active .peta-bab-num {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+body.dark .peta-bab-card.is-done .peta-bab-num,
+body.dark-mode .peta-bab-card.is-done .peta-bab-num,
+.dark .peta-bab-card.is-done .peta-bab-num {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: rgba(74, 222, 128, 0.35);
+  color: #4ade80;
+}
+
+body.dark .peta-bab-right .peta-status-done,
+body.dark-mode .peta-bab-right .peta-status-done,
+.dark .peta-bab-right .peta-status-done {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.32);
+  color: #86efac;
+}
+
+body.dark .peta-bab-right .peta-status-active,
+body.dark-mode .peta-bab-right .peta-status-active,
+.dark .peta-bab-right .peta-status-active {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+}
+
+body.dark .peta-bab-right .peta-status-default,
+body.dark-mode .peta-bab-right .peta-status-default,
+.dark .peta-bab-right .peta-status-default {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
 body.dark .pt-hint,
 body.dark-mode .pt-hint,
 .dark .pt-hint {

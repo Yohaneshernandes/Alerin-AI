@@ -213,22 +213,126 @@ function stagePanel(i, d, tg, badgeClass, badgeText) {
   `;
 }
 function isPetaMapActive() {
+  const c = S.konteks || {};
   const hasPedoman =
     (S.files || []).some(f => f.context === 'pedoman') ||
     Boolean(S.pedoman?.savedAt || S.pedoman?.fileId);
-  const hasMulai =
-    typeof hasMulaiProgress === 'function'
-      ? hasMulaiProgress()
-      : Boolean(
-          S.guide?.started ||
-            (S.title && !S.sample) ||
-            S.activeResearch?.title ||
-            S.titleChosenAt ||
-            S.konteks?.savedAt ||
-            Object.keys(S.guide?.saved || {}).length > 0 ||
-            (S.tasks || []).some(t => t.source === 'mulai'),
-        );
-  return hasPedoman || hasMulai;
+  const hasTitleJalurA =
+    Boolean(S.titleChosenAt || S.activeResearch?.title) ||
+    Boolean(S.title && !S.sample && c.entryMode !== 'sudah');
+  const hasSavedMulaiSubbab =
+    Object.keys(S.guide?.saved || {}).length > 0 ||
+    (S.tasks || []).some(t => t.source === 'mulai');
+  const hasPeriksaToProgres =
+    Boolean(S.periksaSentToProgres) ||
+    (S.tasks || []).some(t => t.source === 'periksa' || t.source === 'revisi');
+  return hasPedoman || hasTitleJalurA || hasSavedMulaiSubbab || hasPeriksaToProgres;
+}
+function petaChapterState(chDef, idx, tg) {
+  const chNum = idx + 1;
+  const rom = chDef[0];
+  const title = chDef[1];
+  const allParts = chDef[2]
+    .map(x => x[0])
+    .filter(
+      id =>
+        (typeof partApplies === 'function' ? partApplies(id) : true) &&
+        (chNum !== 1 ||
+          id !== 'boundaries' ||
+          S.guide?.part === 'boundaries' ||
+          Boolean(S.guide?.saved?.boundaries) ||
+          (S.tasks || []).some(t => t.part === 'boundaries')),
+    );
+
+  const openTaskIds = new Set(
+    (S.tasks || [])
+      .filter(t => t.status !== 'done' && t.part)
+      .map(t => t.part),
+  );
+  const doneTaskIds = new Set(
+    (S.tasks || [])
+      .filter(t => t.status === 'done' && t.part)
+      .map(t => t.part),
+  );
+
+  const doneIds = allParts.filter(
+    id => doneTaskIds.has(id) || (Boolean(S.guide?.saved?.[id]) && !openTaskIds.has(id)),
+  );
+  const remainingIds = allParts.filter(id => !doneIds.includes(id));
+
+  const chOpenTasks = (S.tasks || []).filter(
+    t => t.status !== 'done' && t.part && (allParts.includes(t.part) || PARTS[t.part]?.chapter === chNum),
+  );
+
+  const curGuidePart = S.guide?.part;
+  const curGuideCh = curGuidePart && PARTS[curGuidePart] ? PARTS[curGuidePart].chapter : 0;
+  const initCh = Number(S.guide?.initialChapter || 0);
+  const isCompletedBySkip = initCh >= 3 && chNum <= initCh - 1 && !chOpenTasks.length;
+  const isComplete =
+    isCompletedBySkip ||
+    (allParts.length > 0 && doneIds.length === allParts.length && chOpenTasks.length === 0);
+
+  const hasPeriksaOnCh = (S.reviews || []).some(
+    r => +r.chapter === chNum && (S.periksaSentToProgres || (S.tasks || []).some(t => t.source === 'periksa')),
+  );
+  const isCurrent =
+    !isComplete &&
+    (chOpenTasks.length > 0 ||
+      doneIds.length > 0 ||
+      (S.guide?.view === 'guide' && curGuideCh === chNum) ||
+      Number(S.konteks?.chapter || 0) === chNum ||
+      hasPeriksaOnCh);
+
+  const statusText = isComplete ? 'Selesai' : isCurrent ? 'Sedang dikerjakan' : 'Belum dimulai';
+  const statusKind = isComplete ? 'done' : isCurrent ? 'active' : 'idle';
+
+  const activePartId =
+    chOpenTasks[0]?.part ||
+    (curGuideCh === chNum && remainingIds.includes(curGuidePart) ? curGuidePart : remainingIds[0]) ||
+    allParts[0];
+  const activePartName = PARTS[activePartId]?.name || title;
+  const workingText = isComplete
+    ? `Bab ${rom} · Semua subbab telah selesai`
+    : chOpenTasks[0]?.title
+      ? chOpenTasks[0].title
+      : `Bab ${rom} · ${activePartName}`;
+
+  const doneNames = doneIds.map(id => PARTS[id]?.name || id);
+  const remainingNames = remainingIds.map(id => PARTS[id]?.name || id);
+  const doneSummary = doneIds.length
+    ? `${doneNames.join(', ')} (${doneIds.length}/${allParts.length} subbab)`
+    : `Belum ada subbab selesai (0/${allParts.length} subbab)`;
+  const needSummary = remainingIds.length
+    ? remainingNames.join(', ')
+    : 'Semua subbab sudah lengkap';
+
+  const upcomingTargets = typeof targetsUpcoming === 'function' ? targetsUpcoming(8) : [];
+  const chTarget =
+    upcomingTargets.find(t => {
+      const low = String(t.text || '').toLowerCase();
+      return (
+        low.includes(`bab ${rom.toLowerCase()}`) ||
+        low.includes(`bab ${chNum}`) ||
+        (t.phase && chNum <= 3 && t.phase === 1)
+      );
+    }) || tg;
+  const targetText = chTarget?.text
+    ? `${chTarget.text} (${chTarget.date})`
+    : 'Belum ada target terdekat';
+
+  return {
+    chNum,
+    rom,
+    title,
+    isComplete,
+    isCurrent,
+    statusText,
+    statusKind,
+    workingText,
+    doneSummary,
+    needSummary,
+    targetText,
+  };
 }
 function petaPage() {
   const st = stageInfo(),
@@ -237,64 +341,55 @@ function petaPage() {
     mapActive = isPetaMapActive();
 
   let rows = '';
-  let allOpen = false;
   if (mapActive) {
-    if (petaOpen === null || petaOpenFor !== cur) {
-      petaOpen = new Set(cur === null ? [0, 1] : [0, Math.max(0, cur)]);
-      petaOpenFor = cur;
+    const states = CHAPTERS.map((ch, idx) => petaChapterState(ch, idx, tg));
+    if (petaOpen === null || petaOpenFor !== 'active-bab') {
+      const curState = states.find(s => s.isCurrent) || states.find(s => !s.isComplete) || states[0];
+      petaOpen = new Set(curState ? [curState.chNum - 1] : [0]);
+      petaOpenFor = 'active-bab';
     }
-    allOpen = petaOpen.size === ALERIN.phases.length;
-    rows = ALERIN.phases
-      .map((p, i) => {
-        const d = stageData(i, cur, st),
-          open = petaOpen.has(i),
-          no = String(i + 1);
-        const isComplete = d.complete;
-        const isCurrent = cur === i || d.open.length > 0;
-        const badgeText = isComplete
-          ? 'Selesai'
-          : isCurrent
-            ? d.open.length
-              ? 'Sedang dikerjakan'
-              : 'Sedang aktif'
-            : d.pos === 'past' && st.confirmed
-              ? 'Sebelum posisimu'
-              : 'Belum dimulai';
-        const badgeClass = isComplete
-          ? 'peta-status-done'
-          : isCurrent
-            ? 'peta-status-active'
-            : 'peta-status-default';
-
-        const pct = isComplete ? 100 : d.ts.length ? Math.round((d.done.length / d.ts.length) * 100) : 0;
+    rows = states
+      .map((item, idx) => {
+        const open = petaOpen.has(idx);
         const cardCls = [
-          'peta-stage-card',
-          isComplete ? 'done' : isCurrent ? 'active' : '',
-          open ? 'selected' : '',
+          'peta-bab-card',
+          item.statusKind === 'done' ? 'is-done' : item.statusKind === 'active' ? 'is-active' : '',
+          open ? 'is-open' : '',
         ]
           .filter(Boolean)
           .join(' ');
+        const pillCls =
+          item.statusKind === 'done'
+            ? 'peta-status-done'
+            : item.statusKind === 'active'
+              ? 'peta-status-active'
+              : 'peta-status-default';
 
         return `
-          <div id="linked-phase-${i}" class="${cardCls}">
-            <button type="button" class="peta-stage-trigger" id="map-head-${i}" data-action="peta-toggle:${i}" aria-expanded="${open}" aria-controls="map-panel-${i}">
-              <div class="peta-number-circle">${isComplete ? I('check') : no}</div>
-              <div class="peta-stage-text">
-                <h3 class="peta-stage-title">${e(p[0])}</h3>
-                <p class="peta-stage-subtitle">${e(p[1])}</p>
+          <div id="linked-phase-${idx}" class="${cardCls}">
+            <button type="button" class="peta-bab-trigger" id="map-head-${idx}" data-action="peta-toggle:${idx}" aria-expanded="${open}" aria-controls="map-panel-${idx}">
+              <div class="peta-bab-left">
+                <div class="peta-bab-num">${item.chNum}</div>
+                <h3 class="peta-bab-title">Bab ${e(item.rom)} · ${e(item.title)}</h3>
               </div>
-              <div class="peta-status-badge ${badgeClass}">${e(badgeText)}</div>
-              <div class="peta-chevron-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
+              <div class="peta-bab-right">
+                <span class="peta-status-badge ${pillCls}">${e(item.statusText)}</span>
+                <span class="peta-chevron-box" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
               </div>
             </button>
-            <div class="peta-meter-track" role="progressbar" aria-label="Penyelesaian ${e(p[0])}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
-              <div class="peta-meter-fill" style="width:${pct}%"></div>
-            </div>
-            <div class="peta-stage-panel" id="map-panel-${i}" role="region" aria-labelledby="map-head-${i}" ${open ? '' : 'hidden'}>
-              ${stagePanel(i, d, tg, badgeClass, badgeText)}
+            <div class="peta-bab-panel" id="map-panel-${idx}" role="region" aria-labelledby="map-head-${idx}" ${open ? '' : 'hidden'}>
+              <div class="peta-bab-detail-rows">
+                <div class="peta-bab-detail-row"><strong>Hal yang Dikerjakan:</strong> <span>${e(item.workingText)}</span></div>
+                <div class="peta-bab-detail-row"><strong>Sudah Dikerjakan:</strong> <span>${e(item.doneSummary)}</span></div>
+                <div class="peta-bab-detail-row"><strong>Perlu dilengkapi:</strong> <span>${e(item.needSummary)}</span></div>
+              </div>
+              <div class="peta-bab-target-row">
+                <strong>Target terdekat:</strong> <span>${e(item.targetText)}</span>
+              </div>
             </div>
           </div>
         `;
@@ -500,15 +595,9 @@ function petaPage() {
 
   const mainCardHtml = mapActive
     ? `
-      <section class="peta-main-card">
-        <div class="peta-main-header">
-          <p class="peta-main-desc">Pekerjaan yang selesai memperbarui tahap ini. Antrean, bukti, serta arahan dosen tetap dapat ditinjau; persetujuan akademik dicatat terpisah.</p>
-          <button type="button" class="btn-peta-all" data-action="peta-all">${allOpen ? 'Tutup semua' : 'Buka semua'}</button>
-        </div>
-        <div class="peta-stages-list">
-          ${rows}
-        </div>
-      </section>
+      <div class="peta-bab-list">
+        ${rows}
+      </div>
     `
     : `
       <section class="peta-main-card peta-main-static">
@@ -538,14 +627,14 @@ Object.assign(ACTIONS, {
   },
   'peta-toggle': arg => {
     const i = +arg;
+    if (!petaOpen) petaOpen = new Set();
     if (petaOpen.has(i)) petaOpen.delete(i);
     else petaOpen.add(i);
     const open = petaOpen.has(i);
     $('#map-head-' + i)?.setAttribute('aria-expanded', String(open));
     $('#map-panel-' + i)?.toggleAttribute('hidden', !open);
+    $('#linked-phase-' + i)?.classList.toggle('is-open', open);
     $('#linked-phase-' + i)?.classList.toggle('selected', open);
-    const all = $('[data-action="peta-all"]');
-    if (all) all.textContent = petaOpen.size === ALERIN.phases.length ? 'Tutup semua' : 'Buka semua';
   },
   'peta-all': () => {
     petaOpen = petaOpen.size === ALERIN.phases.length ? new Set() : new Set(ALERIN.phases.map((_, i) => i));

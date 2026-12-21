@@ -376,12 +376,13 @@ Object.assign(ACTIONS, {
         }
       });
     }
+    S.periksaSentToProgres = true;
     if (added) {
       record('Hasil pemeriksaan dikirim ke Progres Aktif', r.scope || 'Periksa Skripsi');
       reorderTasks(true, 'Ada temuan pemeriksaan baru');
       fillSlots();
-      persist();
     }
+    persist();
     go('progres');
     toast(added ? 'Hasil pemeriksaan dikirim ke Progres Aktif.' : 'Membuka Progres Aktif.');
   },
