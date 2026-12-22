@@ -1,25 +1,89 @@
 'use strict';
 /* Kerangka halaman: sidebar, kepala halaman, pencarian, notifikasi, pintasan Alerin Chat, dan panel uji. */
+const SEARCH_ITEMS = [
+  { group: 'Alur Utama', action: 'nav:beranda', icon: 'home', title: 'Beranda', desc: 'Ringkasan progres dan aktivitas terbaru', keys: 'home beranda awal' },
+  { group: 'Alur Utama', action: 'nav:mulai', icon: 'compass', title: 'Mulai Skripsi', desc: 'Tentukan judul, topik, dan susun bab', keys: 'mulai topik judul bab latar belakang' },
+  { group: 'Alur Utama', action: 'nav:periksa', icon: 'check', title: 'Periksa Skripsi', desc: 'Evaluasi draf dan catat arahan dosen', keys: 'periksa evaluasi revisi naskah sempro sidang' },
+  { group: 'Alur Utama', action: 'nav:progres', icon: 'checklist', title: 'Progres Aktif', desc: 'Pantau hasil susunan dan unduh draf', keys: 'progres aktif hasil selesai unduh' },
+  { group: 'Alur Utama', action: 'nav:peta', icon: 'map', title: 'Peta Skripsi', desc: 'Lihat urutan bab dan target bimbingan', keys: 'peta jalur milestone target' },
+  { group: 'Alur Utama', action: 'nav:pustaka', icon: 'book', title: 'Daftar Pustaka', desc: 'Kelola sumber referensi dan sitasi', keys: 'daftar pustaka sumber referensi sitasi' },
+  { group: 'Pendukung & Akun', action: 'calendar', icon: 'calendar', title: 'Kalender Alerin', desc: 'Jadwal target dan pengingat bimbingan', keys: 'kalender agenda jadwal deadline' },
+  { group: 'Pendukung & Akun', action: 'nav:pedoman', icon: 'shield', title: 'Pedoman Kampus', desc: 'Unggah panduan penyusunan program studi', keys: 'pedoman panduan kampus format' },
+  { group: 'Pendukung & Akun', action: 'nav:mentor', icon: 'people', title: 'Dukungan Mentor', desc: 'Konsultasi bimbingan bersama mentor', keys: 'mentor bimbingan konsultasi dosen' },
+  { group: 'Pendukung & Akun', action: 'nav:riwayat', icon: 'history', title: 'Riwayat Penelitian', desc: 'Arsip pengerjaan dan catatan aktivitas', keys: 'riwayat arsip catatan' },
+  { group: 'Pendukung & Akun', action: 'nav:profil', icon: 'user', title: 'Data Akun & Personalisasi', desc: 'Profil mahasiswa, prodi, dan preferensi', keys: 'akun profil prodi nama personalisasi' },
+  { group: 'Pendukung & Akun', action: 'nav:pengaturan', icon: 'settings', title: 'Data Penggunaan', desc: 'Kelola penyimpanan berkas dan reset data', keys: 'pengaturan data penggunaan reset ekspor' },
+  { group: 'Pendukung & Akun', action: 'nav:paket', icon: 'layers', title: 'Paket Alerin Skripsi', desc: 'Informasi paket aktif dan batas kuota', keys: 'paket plus pro kuota harga', searchOnly: true },
+  { group: 'Pendukung & Akun', action: 'nav:batasan', icon: 'info', title: 'Ketentuan Penggunaan', desc: 'Aturan penggunaan fitur Alerin Skripsi', keys: 'ketentuan aturan batasan privasi', searchOnly: true },
+];
+function skHighlightText(text, q) {
+  const raw = String(text || '');
+  const clean = String(q || '').trim();
+  if (!clean) return e(raw);
+  const re = new RegExp(`(${clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return raw
+    .split(re)
+    .map((part, idx) => (idx % 2 === 1 ? `<mark class="sk-search-hl">${e(part)}</mark>` : e(part)))
+    .join('');
+}
 function searchModal() {
   modal(
-    'Cari di ruang skripsimu',
-    `<div class="search-modal"><input id="command-search" data-nocap="1" aria-label="Cari halaman atau fitur" placeholder="Cari halaman atau fitur…" autocomplete="off"><div class="search-results" id="command-results">${searchResults('')}</div></div>`,
+    'Cari Fitur Skripsi',
+    `<div class="sk-search-modal-body">
+      <div class="sk-search-input-wrap" id="command-search-wrap">
+        <span class="sk-search-ico" aria-hidden="true">${I('search')}</span>
+        <input id="command-search" data-nocap="1" aria-label="Cari halaman atau fitur" placeholder="Cari fitur (mis. Mulai, Progres, Pedoman)..." autocomplete="off">
+        <button type="button" class="sk-search-clear" id="command-search-clear" data-action="search-clear" aria-label="Hapus pencarian" title="Hapus pencarian">${I('close')}</button>
+        <span class="sk-search-kbd" aria-hidden="true">Esc</span>
+      </div>
+      <div class="sk-search-results" id="command-results">${searchResults('')}</div>
+    </div>`,
     '',
+    'sk-search-modal',
   );
 }
 function searchResults(q) {
-  return (
-    Object.entries(pageNames)
-      .filter(([k, n]) => n.toLowerCase().includes(q.toLowerCase()))
-      .map(
-        ([r, n]) =>
-          `<button data-action="nav:${r}">${I([...NAV, ...NAV_HELP].find(x => x[0] === r)?.[2] || 'document')}<span>${n}</span>${I('arrow')}</button>`,
-      )
-      .join('') +
-        ('kalender alerin agenda'.includes(q.toLowerCase().trim()) || /kalend|agenda|jadwal/i.test(q)
-          ? `<button data-action="calendar">${I('calendar')}<span>Kalender Alerin</span>${I('arrow')}</button>`
-          : '') || '<p class="small muted">Halaman belum ditemukan. Coba “progres”, “periksa”, atau “pedoman”.</p>'
-  );
+  const needle = String(q || '').trim().toLowerCase();
+  const matches = SEARCH_ITEMS.filter(item => {
+    if (!needle) return !item.searchOnly;
+    return (
+      item.title.toLowerCase().includes(needle) ||
+      item.desc.toLowerCase().includes(needle) ||
+      item.keys.toLowerCase().includes(needle)
+    );
+  });
+  if (!matches.length) {
+    return `<div class="sk-search-empty">
+      <div class="sk-search-empty-ico" aria-hidden="true">${I('search')}</div>
+      <p class="sk-search-empty-title">Fitur tidak ditemukan</p>
+      <p class="sk-search-empty-desc">Coba kata kunci lain seperti <strong>Mulai</strong>, <strong>Periksa</strong>, <strong>Progres</strong>, atau <strong>Pedoman</strong>.</p>
+      <button type="button" class="sk-search-empty-reset" data-action="search-clear">Tampilkan semua fitur</button>
+    </div>`;
+  }
+  const groups = ['Alur Utama', 'Pendukung & Akun'];
+  return groups
+    .map(groupName => {
+      const groupItems = matches.filter(x => x.group === groupName);
+      if (!groupItems.length) return '';
+      return `<div class="sk-search-group">
+        <div class="sk-search-group-label">${e(groupName)}</div>
+        <div class="sk-search-group-list">
+          ${groupItems
+            .map(
+              item => `<button type="button" class="sk-search-item" data-action="${e(item.action)}">
+                <span class="sk-search-item-ico" aria-hidden="true">${I(item.icon)}</span>
+                <span class="sk-search-item-copy">
+                  <span class="sk-search-item-title">${skHighlightText(item.title, needle)}</span>
+                  <span class="sk-search-item-desc">${skHighlightText(item.desc, needle)}</span>
+                </span>
+                <span class="sk-search-item-chev" aria-hidden="true">${I('chevronRight')}</span>
+              </button>`,
+            )
+            .join('')}
+        </div>
+      </div>`;
+    })
+    .join('');
 }
 const NAV = [
   ['beranda', 'Beranda', 'home'],
@@ -426,6 +490,17 @@ Object.assign(ACTIONS, {
   },
   search: () => {
     searchModal();
+  },
+  'search-clear': () => {
+    const inp = $('#command-search');
+    const res = $('#command-results');
+    const wrap = $('#command-search-wrap');
+    if (inp) {
+      inp.value = '';
+      inp.focus();
+    }
+    if (wrap) wrap.classList.remove('has-query');
+    if (res) res.innerHTML = searchResults('');
   },
   'open-file': async arg => {
     const f = S.files.find(x => x.id === arg);

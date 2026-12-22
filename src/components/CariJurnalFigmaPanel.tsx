@@ -1622,42 +1622,30 @@ function JurnalHighlight({ text, query, isDark }: { text: string; query: string;
   );
 }
 
-type JurnalSearchFilter = "semua" | "journal" | "review" | "map";
-
 function JurnalSearchModal({
   open,
   onClose,
   isDarkMode,
   riwayatItems,
   savedJournals,
-  savedLiterature,
-  savedMaps,
   onSearchQuery,
   onOpenRiwayat,
-  onOpenSavedLiterature,
-  onOpenSavedMap,
 }: {
   open: boolean;
   onClose: () => void;
   isDarkMode: boolean;
   riwayatItems: RiwayatItem[];
   savedJournals: SavedJournal[];
-  savedLiterature: SavedLiterature[];
-  savedMaps: SavedResearchMap[];
   onSearchQuery: (q: string) => void;
   onOpenRiwayat: (item: RiwayatItem) => void;
-  onOpenSavedLiterature: (item: SavedLiterature) => void;
-  onOpenSavedMap: (item: SavedResearchMap) => void;
 }) {
   const [modalQuery, setModalQuery] = useState("");
-  const [filter, setFilter] = useState<JurnalSearchFilter>("semua");
   const [showRecent, setShowRecent] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
     setModalQuery("");
-    setFilter("semua");
     setShowRecent(true);
     const timer = window.setTimeout(() => inputRef.current?.focus(), 20);
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -1670,88 +1658,53 @@ function JurnalSearchModal({
     };
   }, [open, onClose]);
 
+  const journalRiwayatItems = useMemo(
+    () => riwayatItems.filter(r => r.type === "journal"),
+    [riwayatItems],
+  );
+
   const searchableItems = useMemo(() => {
     const seen = new Set<string>();
     const list: {
       id: string;
-      kind: "journal" | "review" | "map";
-      source: "riwayat" | "koleksi" | "katalog";
       title: string;
       snippet: string;
       meta: string;
       riwayatItem?: RiwayatItem;
-      litItem?: SavedLiterature;
-      mapItem?: SavedResearchMap;
     }[] = [];
 
-    for (let i = 0; i < riwayatItems.length; i += 1) {
-      const r = riwayatItems[i];
-      const key = `${r.type}:${r.label}:${r.query}`.toLowerCase();
+    for (let i = 0; i < journalRiwayatItems.length; i += 1) {
+      const r = journalRiwayatItems[i];
+      const key = `${r.label}:${r.query}`.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
       list.push({
         id: `riwayat-${i}`,
-        kind: r.type,
-        source: "riwayat",
         title: r.label,
-        snippet: r.query !== r.label ? r.query : r.type === "review" ? "Riwayat literature review" : r.type === "map" ? "Riwayat peta penelitian" : "Riwayat pencarian jurnal",
+        snippet: r.query !== r.label ? r.query : "Pencarian jurnal",
         meta: formatRiwayatDisplayWaktu(r.waktu) || "Riwayat",
         riwayatItem: r,
       });
     }
 
     for (const j of savedJournals) {
-      const key = `journal:${j.title.trim().toLowerCase()}`;
+      const key = j.title.trim().toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
       list.push({
         id: `saved-${j.id}`,
-        kind: "journal",
-        source: "koleksi",
         title: j.title,
         snippet: `${j.authors} · ${j.description}`,
         meta: j.year,
       });
     }
 
-    for (const lit of savedLiterature) {
-      const key = `review:${lit.topic.trim().toLowerCase()}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      list.push({
-        id: `lit-${lit.id}`,
-        kind: "review",
-        source: "koleksi",
-        title: lit.title,
-        snippet: `${lit.sources} · Periode ${lit.period}`,
-        meta: lit.date,
-        litItem: lit,
-      });
-    }
-
-    for (const m of savedMaps) {
-      const key = `map:${m.topic.trim().toLowerCase()}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      list.push({
-        id: `map-${m.id}`,
-        kind: "map",
-        source: "koleksi",
-        title: m.title,
-        snippet: `${m.sources} · ${m.clusters}`,
-        meta: m.date,
-        mapItem: m,
-      });
-    }
-
     for (const j of [...desktopResultJournals, ...alternativeJournalsPool]) {
-      const key = `journal:${j.title.trim().toLowerCase()}`;
+      const key = j.title.trim().toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
       list.push({
         id: `cat-${j.id}`,
-        kind: "journal",
-        source: "katalog",
         title: j.title,
         snippet: `${j.authors} · ${j.description}`,
         meta: j.year,
@@ -1759,7 +1712,7 @@ function JurnalSearchModal({
     }
 
     return list;
-  }, [riwayatItems, savedJournals, savedLiterature, savedMaps]);
+  }, [journalRiwayatItems, savedJournals]);
 
   const hasQuery = modalQuery.trim().length > 0;
   const qLower = modalQuery.trim().toLowerCase();
@@ -1767,71 +1720,35 @@ function JurnalSearchModal({
   const filtered = useMemo(
     () =>
       searchableItems.filter(item => {
-        const matchFilter = filter === "semua" || item.kind === filter;
-        const matchQuery =
-          !qLower ||
+        if (!qLower) return true;
+        return (
           item.title.toLowerCase().includes(qLower) ||
           item.snippet.toLowerCase().includes(qLower) ||
-          item.meta.toLowerCase().includes(qLower);
-        return matchFilter && matchQuery;
+          item.meta.toLowerCase().includes(qLower)
+        );
       }),
-    [searchableItems, filter, qLower],
+    [searchableItems, qLower],
   );
 
   if (!open) return null;
 
-  const FILTERS: { id: JurnalSearchFilter; label: string }[] = [
-    { id: "semua", label: "Semua" },
-    { id: "journal", label: "Jurnal" },
-    { id: "review", label: "Literatur" },
-    { id: "map", label: "Peta" },
-  ];
-
   const handlePickItem = (item: (typeof searchableItems)[number]) => {
     if (item.riwayatItem) {
       onOpenRiwayat(item.riwayatItem);
-    } else if (item.litItem) {
-      onOpenSavedLiterature(item.litItem);
-    } else if (item.mapItem) {
-      onOpenSavedMap(item.mapItem);
     } else {
       onSearchQuery(item.title);
     }
     onClose();
   };
 
-  const renderKindIcon = (kind: "journal" | "review" | "map") => {
-    if (kind === "review") {
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-        </svg>
-      );
-    }
-    if (kind === "map") {
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
-          <line x1="9" y1="3" x2="9" y2="18" />
-          <line x1="15" y1="6" x2="15" y2="21" />
-        </svg>
-      );
-    }
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <line x1="8" y1="13" x2="16" y2="13" />
-        <line x1="8" y1="17" x2="13" y2="17" />
-      </svg>
-    );
-  };
-
-  const badgeLabel = (item: (typeof searchableItems)[number]) => {
-    if (item.kind === "review") return "Literature Review";
-    if (item.kind === "map") return "Peta Penelitian";
-    return item.source === "koleksi" ? "Tersimpan" : "Cari Jurnal";
-  };
+  const journalIcon = (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="8" y1="13" x2="16" y2="13" />
+      <line x1="8" y1="17" x2="13" y2="17" />
+    </svg>
+  );
 
   return (
     <div
@@ -1859,7 +1776,7 @@ function JurnalSearchModal({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className={`shrink-0 ${isDarkMode ? "text-slate-400" : "text-slate-400"}`}
+            className="shrink-0 text-slate-400"
           >
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -1878,7 +1795,7 @@ function JurnalSearchModal({
                 }
               }
             }}
-            placeholder="Cari jurnal, topik, atau penulis..."
+            placeholder="Cari jurnal..."
             className={`flex-1 bg-transparent text-[15px] outline-none ${
               isDarkMode ? "text-slate-100 placeholder-slate-500" : "text-slate-800 placeholder-slate-400"
             }`}
@@ -1907,10 +1824,10 @@ function JurnalSearchModal({
             >
               <span>Riwayat pencarian jurnal</span>
             </button>
-            {showRecent && riwayatItems.length > 0 ? (
-              riwayatItems.map((item, idx) => (
+            {showRecent && journalRiwayatItems.length > 0 ? (
+              journalRiwayatItems.map((item, idx) => (
                 <button
-                  key={`${item.type}-${item.label}-${idx}`}
+                  key={`${item.label}-${idx}`}
                   type="button"
                   onClick={() => {
                     onOpenRiwayat(item);
@@ -1922,18 +1839,14 @@ function JurnalSearchModal({
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className={`shrink-0 transition-colors ${isDarkMode ? "text-slate-400 group-hover:text-slate-200" : "text-slate-400 group-hover:text-slate-600"}`}>
-                      {renderKindIcon(item.type)}
+                      {journalIcon}
                     </span>
                     <span className={`text-sm truncate transition-colors ${isDarkMode ? "text-slate-200 group-hover:text-white" : "text-slate-700 group-hover:text-slate-900"}`}>
                       {item.label}
                     </span>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                      isDarkMode ? "bg-slate-800 text-sky-300" : "bg-sky-50 text-sky-700"
-                    }`}
-                  >
-                    {item.type === "review" ? "Literature Review" : item.type === "map" ? "Peta Penelitian" : "Cari Jurnal"}
+                  <span className="shrink-0 text-xs text-slate-400">
+                    {formatRiwayatDisplayWaktu(item.waktu)}
                   </span>
                 </button>
               ))
@@ -1947,7 +1860,7 @@ function JurnalSearchModal({
                 </div>
                 <h4 className={`text-[14.5px] font-bold tracking-tight ${isDarkMode ? "text-slate-100" : "text-slate-800"}`}>Tidak ada riwayat</h4>
                 <p className="text-xs text-slate-400 font-normal leading-relaxed mt-1 max-w-[240px]">
-                  Ketik topik, judul, atau nama penulis untuk mencari jurnal.
+                  Belum ada riwayat pencarian jurnal terbaru
                 </p>
               </div>
             )}
@@ -1955,97 +1868,67 @@ function JurnalSearchModal({
         )}
 
         {hasQuery && (
-          <>
-            <div className={`flex items-center gap-1 px-4 py-2 border-b ${isDarkMode ? "border-slate-700/80" : "border-slate-100"}`}>
-              {FILTERS.map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setFilter(f.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    filter === f.id
-                      ? "bg-[#3b82f6] text-white"
-                      : isDarkMode
-                        ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-                        : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="max-h-80 overflow-y-auto py-1">
-              {modalQuery.trim().length >= 3 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSearchQuery(modalQuery.trim());
-                    onClose();
-                  }}
-                  className={`w-full flex items-center justify-between gap-3 px-5 py-3 border-b text-left transition-colors cursor-pointer ${
-                    isDarkMode ? "border-slate-700/60 hover:bg-slate-800/80" : "border-slate-100 hover:bg-sky-50/60"
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#00629b]/10 text-[#00629b]">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="11" cy="11" r="8" />
-                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                      </svg>
-                    </span>
-                    <span className={`truncate text-sm font-semibold ${isDarkMode ? "text-sky-300" : "text-[#00629b]"}`}>
-                      Telusuri jurnal: “{modalQuery.trim()}”
-                    </span>
-                  </div>
-                  <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${isDarkMode ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-500"}`}>
-                    Enter
+          <div className="max-h-80 overflow-y-auto py-1">
+            {modalQuery.trim().length >= 3 && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSearchQuery(modalQuery.trim());
+                  onClose();
+                }}
+                className={`w-full flex items-center justify-between gap-3 px-5 py-3 border-b text-left transition-colors cursor-pointer ${
+                  isDarkMode ? "border-slate-700/60 hover:bg-slate-800/80" : "border-slate-100 hover:bg-sky-50/60"
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#00629b]/10 text-[#00629b]">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
                   </span>
-                </button>
-              )}
-
-              {filtered.length === 0 ? (
-                <div className="px-5 py-8 text-center">
-                  <p className="text-slate-400 text-sm">
-                    Tidak ada hasil tersimpan untuk “<span className={isDarkMode ? "text-slate-200" : "text-slate-700"}>{modalQuery}</span>”
-                  </p>
+                  <span className={`truncate text-sm font-semibold ${isDarkMode ? "text-sky-300" : "text-[#00629b]"}`}>
+                    Cari jurnal: “{modalQuery.trim()}”
+                  </span>
                 </div>
-              ) : (
-                filtered.map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handlePickItem(item)}
-                    className={`w-full flex items-start gap-3 px-5 py-3 transition-colors text-left group cursor-pointer ${
-                      isDarkMode ? "hover:bg-slate-800/80" : "hover:bg-slate-50"
-                    }`}
-                  >
-                    <span className={`mt-0.5 shrink-0 transition-colors ${isDarkMode ? "text-slate-400 group-hover:text-slate-200" : "text-slate-400 group-hover:text-slate-600"}`}>
-                      {renderKindIcon(item.kind)}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className={`text-sm font-semibold truncate transition-colors ${isDarkMode ? "text-slate-200 group-hover:text-white" : "text-slate-700 group-hover:text-slate-900"}`}>
-                          <JurnalHighlight text={item.title} query={modalQuery} isDark={isDarkMode} />
-                        </p>
-                        <span
-                          className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md shrink-0 ${
-                            isDarkMode ? "bg-slate-800 text-sky-300" : "bg-blue-50 text-blue-600"
-                          }`}
-                        >
-                          {badgeLabel(item)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400 truncate mt-0.5">
-                        <JurnalHighlight text={item.snippet} query={modalQuery} isDark={isDarkMode} />
-                      </p>
-                    </div>
-                    <span className="text-xs text-slate-400 shrink-0 mt-0.5">{item.meta}</span>
-                  </button>
-                ))
-              )}
-            </div>
-          </>
+                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${isDarkMode ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-500"}`}>
+                  Enter
+                </span>
+              </button>
+            )}
+
+            {filtered.length === 0 ? (
+              <div className="px-5 py-8 text-center">
+                <p className="text-slate-400 text-sm">
+                  Tidak ada hasil jurnal untuk “<span className={isDarkMode ? "text-slate-200" : "text-slate-700"}>{modalQuery}</span>”
+                </p>
+              </div>
+            ) : (
+              filtered.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handlePickItem(item)}
+                  className={`w-full flex items-start gap-3 px-5 py-3 transition-colors text-left group cursor-pointer ${
+                    isDarkMode ? "hover:bg-slate-800/80" : "hover:bg-slate-50"
+                  }`}
+                >
+                  <span className={`mt-0.5 shrink-0 transition-colors ${isDarkMode ? "text-slate-400 group-hover:text-slate-200" : "text-slate-400 group-hover:text-slate-600"}`}>
+                    {journalIcon}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className={`text-sm font-semibold truncate transition-colors ${isDarkMode ? "text-slate-200 group-hover:text-white" : "text-slate-700 group-hover:text-slate-900"}`}>
+                      <JurnalHighlight text={item.title} query={modalQuery} isDark={isDarkMode} />
+                    </p>
+                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                      <JurnalHighlight text={item.snippet} query={modalQuery} isDark={isDarkMode} />
+                    </p>
+                  </div>
+                  <span className="text-xs text-slate-400 shrink-0 mt-0.5">{item.meta}</span>
+                </button>
+              ))
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -14127,6 +14010,25 @@ export default function CariJurnalFigmaPanel({
           <div className="relative flex items-center gap-2">
             <button
               type="button"
+              onClick={() => {
+                setMobileProfileMenuOpen(false);
+                setJurnalSearchModalOpen(true);
+              }}
+              aria-label="Cari jurnal"
+              title="Cari jurnal"
+              className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors active:scale-95 ${
+                isDarkMode
+                  ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white"
+                  : "border-slate-200/80 bg-slate-50/80 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              }`}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5" />
+                <line x1="20.5" y1="20.5" x2="16.5" y2="16.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
               aria-haspopup="menu"
               aria-expanded={mobileProfileMenuOpen}
               onClick={() => setMobileProfileMenuOpen(open => !open)}
@@ -16429,12 +16331,8 @@ export default function CariJurnalFigmaPanel({
         isDarkMode={isDarkMode}
         riwayatItems={riwayatItems}
         savedJournals={savedJournals}
-        savedLiterature={savedLiterature}
-        savedMaps={savedMaps}
         onSearchQuery={handleQuickSearchFromModal}
         onOpenRiwayat={openRiwayatPencarian}
-        onOpenSavedLiterature={openSavedLiterature}
-        onOpenSavedMap={openSavedMap}
       />
       <Toast message={toast} />
     </div>

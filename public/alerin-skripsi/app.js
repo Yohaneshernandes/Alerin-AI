@@ -100,8 +100,8 @@ document.addEventListener('input', ev => {
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
-  } else if (el.closest('#overlay-root') && el.matches('input,textarea,select') && !d.guide && !d.taskEvidence)
-    /* Kolom panduan dan bukti di Ruang kerja tersimpan otomatis, jadi tidak memicu peringatan "belum disimpan". */
+  } else if (el.closest('#overlay-root') && el.matches('input,textarea,select') && !d.guide && !d.taskEvidence && el.id !== 'command-search')
+    /* Kolom panduan, bukti, dan pencarian tidak memicu peringatan "belum disimpan". */
     modalDirty = true;
   $$(`[data-count="${el.id}"]`).forEach(counter => {
     if (el.maxLength > 0) {
@@ -111,7 +111,12 @@ document.addEventListener('input', ev => {
           : `${el.value.length}/${el.maxLength}`;
     }
   });
-  if (el.id === 'command-search') $('#command-results').innerHTML = searchResults(el.value);
+  if (el.id === 'command-search') {
+    const wrap = $('#command-search-wrap');
+    if (wrap) wrap.classList.toggle('has-query', Boolean(el.value.trim()));
+    const res = $('#command-results');
+    if (res) res.innerHTML = searchResults(el.value);
+  }
   if (d.dp) onSourceInput(el);
   if (el.id === 'dp-search') {
     S.biblio.query = el.value;
@@ -285,6 +290,13 @@ document.addEventListener('keydown', ev => {
     } else if (menuOpen) {
       menuOpen = false;
       render();
+    }
+  }
+  if (ev.key === 'Enter' && document.activeElement?.id === 'command-search') {
+    const firstItem = $('#command-results .sk-search-item');
+    if (firstItem) {
+      ev.preventDefault();
+      firstItem.click();
     }
   }
   if (ev.key === 'Tab' && overlayOpen) {
