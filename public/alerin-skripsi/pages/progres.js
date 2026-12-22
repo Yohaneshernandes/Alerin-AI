@@ -1381,6 +1381,20 @@ function paFitReasonBoxHtml(item) {
   `;
 }
 
+function paReviewFooterHtml(itemId) {
+  return `
+        <div class="pa-review-footer-callout">
+          <div class="pa-review-footer-note">
+            <span class="pa-footer-ico" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </span>
+            <span>Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(itemId)}">Periksa &amp; Revisi</button>.</span>
+          </div>
+          <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri.</p>
+        </div>
+  `;
+}
+
 function paCoverDetailPanel(item) {
   const meta = item.meta || {};
   const fit = meta.fit || '';
@@ -1502,10 +1516,7 @@ function paCoverDetailPanel(item) {
           }
         </div>
 
-        <div class="pa-review-footer-note">
-          Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(item.id)}">Periksa &amp; Revisi</button>.
-        </div>
-        <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri.</p>
+        ${paReviewFooterHtml(item.id)}
       </div>
     </section>
   `;
@@ -1667,10 +1678,7 @@ function paBabDetailPanel(item) {
           ${nextStepBtnHtml}
         </div>
 
-        <div class="pa-review-footer-note">
-          Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(item.id)}">Periksa &amp; Revisi</button>.
-        </div>
-        <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri.</p>
+        ${paReviewFooterHtml(item.id)}
       </div>
     </section>
   `;
