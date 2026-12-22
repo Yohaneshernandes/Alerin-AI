@@ -15910,9 +15910,9 @@ body.dark .tg-btn-danger,
 }
 
 .pa-badge-right.is-done {
-  background: #1e293b;
-  border-color: #1e293b;
-  color: #ffffff;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
 }
 
 .pa-card-title {
@@ -16372,9 +16372,9 @@ body.dark .tg-btn-danger,
 }
 
 .pa-pill-status.is-done {
-  background: #1e293b;
-  border-color: #1e293b;
-  color: #ffffff;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
 }
 
 .pa-pill-status.is-warn {
@@ -17797,9 +17797,9 @@ body.dark .pa-badge-right.is-done,
 .dark .pa-badge-right.is-done,
 body.dark .pa-pill-status.is-done,
 .dark .pa-pill-status.is-done {
-  background: #f1f5f9;
-  border-color: #f1f5f9;
-  color: #0f172a;
+  background: #1e2f47;
+  border-color: #334966;
+  color: #cbd5e1;
 }
 
 body.dark .pa-preview-link,
