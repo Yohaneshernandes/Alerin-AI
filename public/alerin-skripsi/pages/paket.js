@@ -17,7 +17,6 @@ const SKRIPSI_PLAN_RANK = { gratis: 0, plus: 1, pro: 2 };
 const SKRIPSI_PLAN_TIERS = [
   {
     key: 'gratis',
-    eyebrow: 'LANGKAH PERTAMA',
     name: 'Gratis',
     upgradeArg: 'Gratis',
     desc: 'Baru mau mulai? Kenali cara kerja Alerin untuk menyusun langkah awal skripsimu.',
@@ -32,10 +31,9 @@ const SKRIPSI_PLAN_TIERS = [
   },
   {
     key: 'plus',
-    eyebrow: 'PROGRES RUTIN',
     name: 'Plus',
     upgradeArg: 'Plus',
-    desc: 'Bingung mulai dari mana? Alerin siap mendampingi langkah awal hingga proposal skripsimu.',
+    desc: 'Pusing saat skripsian? Alerin siap mendampingi langkah awal hingga sidang skripsi.',
     features: [
       'Kuota penyusunan dan pemeriksaan skripsi lebih besar',
       'Rekomendasi hingga 4 opsi judul penelitian',
@@ -47,7 +45,6 @@ const SKRIPSI_PLAN_TIERS = [
   },
   {
     key: 'pro',
-    eyebrow: 'RISET LEBIH INTENSIF',
     name: 'Pro',
     upgradeArg: 'Pro',
     desc: 'Pendampingan skripsi lebih intens untuk kamu yang mengejar target sidang.',
@@ -123,7 +120,6 @@ function renderPlanCard(tier, activeKey, initialDuration) {
   return `
               <div class="b18-plan-card b18-plan-card-${tier.key}" data-plan="${tier.key}">
                 <div class="b18-plan-card-top">
-                  <span class="b18-plan-card-eyebrow">${tier.eyebrow}</span>
                   <h3 class="b18-plan-card-name">${tier.name}</h3>
                   <p class="b18-plan-card-desc">${tier.desc}</p>
                   <div class="b18-plan-price-row" data-plan-price="${tier.key}">${renderPlanPriceMarkup(tier.key, initialDuration)}</div>
