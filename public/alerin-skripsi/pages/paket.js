@@ -12,6 +12,83 @@ const SKRIPSI_PLAN_PRICES = {
   },
 };
 
+const SKRIPSI_PLAN_RANK = { gratis: 0, plus: 1, pro: 2 };
+
+const SKRIPSI_PLAN_TIERS = [
+  {
+    key: 'gratis',
+    eyebrow: 'LANGKAH PERTAMA',
+    name: 'Gratis',
+    upgradeArg: 'Gratis',
+    desc: 'Baru mau mulai? Kenali cara kerja Alerin untuk menyusun langkah awal skripsimu.',
+    features: [
+      'Kuota dasar untuk mencoba penyusunan dan pemeriksaan skripsi',
+      'Rekomendasi hingga 3 opsi judul penelitian',
+      'Pemeriksaan teks singkat untuk subbab atau bagian awal skripsi',
+      'Unggah berkas draf dan pedoman kampus hingga 5 MB',
+      'Kapasitas penyimpanan hingga 5 file dan 5 sumber referensi',
+      'Analisis dasar dan gambaran awal penyusunan skripsi',
+    ],
+  },
+  {
+    key: 'plus',
+    eyebrow: 'PROGRES RUTIN',
+    name: 'Plus',
+    upgradeArg: 'Plus',
+    desc: 'Bingung mulai dari mana? Alerin siap mendampingi langkah awal hingga proposal skripsimu.',
+    features: [
+      'Kuota penyusunan dan pemeriksaan skripsi lebih besar',
+      'Rekomendasi hingga 4 opsi judul penelitian',
+      'Pemeriksaan teks lebih panjang, mulai dari per bab hingga draf proposal',
+      'Unggah rekaman audio bimbingan hingga 15 MB',
+      'Kapasitas penyimpanan hingga 20 file dan 20 sumber referensi',
+      'Analisis dan gambaran penyusunan skripsi lebih mendalam',
+    ],
+  },
+  {
+    key: 'pro',
+    eyebrow: 'RISET LEBIH INTENSIF',
+    name: 'Pro',
+    upgradeArg: 'Pro',
+    desc: 'Pendampingan skripsi lebih intens untuk kamu yang mengejar target sidang.',
+    features: [
+      'Akses penyusunan, pemeriksaan, dan revisi skripsi paling leluasa hingga tahap persiapan sidang',
+      'Rekomendasi hingga 5 opsi judul penelitian',
+      'Pemeriksaan teks paling panjang hingga keseluruhan naskah skripsi (Bab I–selesai)',
+      'Unggah rekaman audio bimbingan hingga 30 MB',
+      'Kapasitas penyimpanan terbesar hingga 50 file dan 50 sumber referensi',
+      'Analisis setiap bab dan gambaran penyusunan skripsi lebih menyeluruh sesuai kebutuhan',
+    ],
+  },
+];
+
+const PLAN_CHECK_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+/** Menormalisasi label paket langganan ke key kartu ('gratis' | 'plus' | 'pro'). */
+function normalizePlanKey(raw) {
+  const lower = String(raw || '').trim().toLowerCase();
+  if (!lower) return '';
+  if (lower.includes('pro')) return 'pro';
+  if (lower.includes('plus')) return 'plus';
+  if (lower.includes('gratis') || lower.includes('free')) return 'gratis';
+  return '';
+}
+
+/** Mengambil paket langganan aktif pengguna dari Beranda (fallback ke state Alerin Skripsi). */
+function resolveActivePlanKey() {
+  try {
+    const berandaRaw =
+      localStorage.getItem('alerin_user_package') ||
+      localStorage.getItem('alerin_user_plan') ||
+      localStorage.getItem('alerin_profile_plan') ||
+      '';
+    const fromBeranda = normalizePlanKey(berandaRaw);
+    if (fromBeranda) return fromBeranda;
+  } catch {}
+  const fromState = typeof S !== 'undefined' && S ? normalizePlanKey(S.plan) : '';
+  return fromState || 'plus';
+}
+
 function renderPlanPriceMarkup(planKey, dur) {
   if (planKey === 'gratis') {
     return '<span class="b18-plan-price-amount">Gratis</span>';
@@ -20,11 +97,66 @@ function renderPlanPriceMarkup(planKey, dur) {
   return `<span class="b18-plan-price-amount">${priceObj.amount}</span><span class="b18-plan-price-suffix">${priceObj.suffix}</span>`;
 }
 
+function renderPlanActionButton(tier, activeKey) {
+  if (tier.key === activeKey) {
+    return '<div class="b18-plan-btn-current"><span>Paket Anda Saat Ini</span></div>';
+  }
+  const tierRank = SKRIPSI_PLAN_RANK[tier.key] ?? 0;
+  const activeRank = SKRIPSI_PLAN_RANK[activeKey] ?? 0;
+  if (tierRank > activeRank) {
+    return `<button type="button" class="b18-plan-btn-upgrade" data-action="upgrade-plan:${tier.upgradeArg}"><span>Upgrade Paket</span></button>`;
+  }
+  return '<div class="b18-plan-btn-included"><span>Sudah Termasuk</span></div>';
+}
+
+function renderPlanCard(tier, activeKey, initialDuration) {
+  const featuresHtml = tier.features
+    .map(
+      text => `
+                  <li>
+                    ${PLAN_CHECK_ICON}
+                    <span>${text}</span>
+                  </li>`,
+    )
+    .join('');
+
+  return `
+              <div class="b18-plan-card b18-plan-card-${tier.key}" data-plan="${tier.key}">
+                <div class="b18-plan-card-top">
+                  <span class="b18-plan-card-eyebrow">${tier.eyebrow}</span>
+                  <h3 class="b18-plan-card-name">${tier.name}</h3>
+                  <p class="b18-plan-card-desc">${tier.desc}</p>
+                  <div class="b18-plan-price-row" data-plan-price="${tier.key}">${renderPlanPriceMarkup(tier.key, initialDuration)}</div>
+                </div>
+
+                <div class="b18-plan-divider"></div>
+
+                <ul class="b18-plan-features">${featuresHtml}
+                </ul>
+
+                <div class="b18-plan-card-action">
+                  ${renderPlanActionButton(tier, activeKey)}
+                </div>
+              </div>`;
+}
+
 function planModal() {
   lastFocus = document.activeElement;
   modalDirty = false;
-  const initialTab = 'gratis';
+  const activePlan = resolveActivePlanKey();
+  const initialTab = activePlan;
   const initialDuration = '30d';
+  const tabsHtml = SKRIPSI_PLAN_TIERS.map(
+    tier => `
+              <button type="button" class="b18-plan-tab-btn ${initialTab === tier.key ? 'active' : ''}" data-action="select-plan-tab:${tier.key}" data-tab="${tier.key}" role="tab" aria-selected="${initialTab === tier.key}">
+                <span>${tier.name}</span>
+                <span class="b18-plan-tab-dot"></span>
+              </button>`,
+  ).join('');
+  const cardsHtml = SKRIPSI_PLAN_TIERS.map(tier =>
+    renderPlanCard(tier, activePlan, initialDuration),
+  ).join('');
+
   $('#overlay-root').innerHTML = `
     <div class="overlay b18-plan-overlay" data-overlay="true">
       <div class="b18-plan-dialog" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" data-active-tab="${initialTab}" data-duration="${initialDuration}">
@@ -51,210 +183,10 @@ function planModal() {
             </div>
 
             <!-- Mobile-only Tabs (tersembunyi di desktop) -->
-            <div class="b18-plan-tabs" role="tablist" aria-label="Pilih Paket">
-              <button type="button" class="b18-plan-tab-btn ${initialTab === 'gratis' ? 'active' : ''}" data-action="select-plan-tab:gratis" data-tab="gratis" role="tab" aria-selected="${initialTab === 'gratis'}">
-                <span>Gratis</span>
-                <span class="b18-plan-tab-dot"></span>
-              </button>
-              <button type="button" class="b18-plan-tab-btn ${initialTab === 'plus' ? 'active' : ''}" data-action="select-plan-tab:plus" data-tab="plus" role="tab" aria-selected="${initialTab === 'plus'}">
-                <span>Plus</span>
-                <span class="b18-plan-tab-dot"></span>
-              </button>
-              <button type="button" class="b18-plan-tab-btn ${initialTab === 'pro' ? 'active' : ''}" data-action="select-plan-tab:pro" data-tab="pro" role="tab" aria-selected="${initialTab === 'pro'}">
-                <span>Pro</span>
-                <span class="b18-plan-tab-dot"></span>
-              </button>
+            <div class="b18-plan-tabs" role="tablist" aria-label="Pilih Paket">${tabsHtml}
             </div>
 
-            <div class="b18-plan-grid">
-              <!-- Card 1: Gratis -->
-              <div class="b18-plan-card b18-plan-card-gratis" data-plan="gratis">
-                <div class="b18-plan-card-top">
-                  <span class="b18-plan-card-eyebrow">LANGKAH PERTAMA</span>
-                  <h3 class="b18-plan-card-name">Gratis</h3>
-                  <p class="b18-plan-card-desc">Kenali arah dan cara kerja Alerin.</p>
-                  <div class="b18-plan-price-row" data-plan-price="gratis">${renderPlanPriceMarkup('gratis', initialDuration)}</div>
-                </div>
-
-                <div class="b18-plan-divider"></div>
-
-                <ul class="b18-plan-features">
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>3 opsi judul</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Ringkasan dasar</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pemeriksaan utama: 1/hari · 2/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pembaruan AI: 1/hari · 2/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pemrosesan berkas: 1/hari · 3/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Berkas hingga 5 MB</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Koleksi 5 sumber</span>
-                  </li>
-                </ul>
-
-                <div class="b18-plan-card-action">
-                  <div class="b18-plan-btn-current">
-                    <span>Paket Anda Saat Ini</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Card 2: Plus -->
-              <div class="b18-plan-card b18-plan-card-plus" data-plan="plus">
-                <div class="b18-plan-card-top">
-                  <span class="b18-plan-card-eyebrow">PROGRES RUTIN</span>
-                  <h3 class="b18-plan-card-name">Plus</h3>
-                  <p class="b18-plan-card-desc">Lebih leluasa untuk pemeriksaan berkala.</p>
-                  <div class="b18-plan-price-row" data-plan-price="plus">${renderPlanPriceMarkup('plus', initialDuration)}</div>
-                </div>
-
-                <div class="b18-plan-divider"></div>
-
-                <ul class="b18-plan-features">
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>3 opsi judul</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Penjelasan keterkaitan</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pemeriksaan utama: 2/hari · 6/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pembaruan AI: 2/hari · 8/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pemrosesan berkas: 6/hari · 10/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Berkas hingga 15 MB</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Koleksi 20 sumber</span>
-                  </li>
-                </ul>
-
-                <div class="b18-plan-card-action">
-                  <button type="button" class="b18-plan-btn-upgrade" data-action="upgrade-plan:Plus">
-                    <span>Upgrade Paket</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Card 3: Pro -->
-              <div class="b18-plan-card b18-plan-card-pro" data-plan="pro">
-                <div class="b18-plan-card-top">
-                  <span class="b18-plan-card-eyebrow b18-plan-card-eyebrow-pro">RISET LEBIH INTENSIF</span>
-                  <h3 class="b18-plan-card-name">Pro</h3>
-                  <p class="b18-plan-card-desc">Cakupan lebih dalam untuk revisi dan<br>hubungan antarbab.</p>
-                  <div class="b18-plan-price-row" data-plan-price="pro">${renderPlanPriceMarkup('pro', initialDuration)}</div>
-                </div>
-
-                <div class="b18-plan-divider b18-plan-divider-pro"></div>
-
-                <ul class="b18-plan-features">
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>5 opsi judul</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Analisis risiko dan konsekuensi</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pemeriksaan utama: 3/hari · 10/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pembaruan AI: 4/hari · 16/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Pemrosesan berkas: 10/hari · 18/minggu</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Berkas hingga 30 MB</span>
-                  </li>
-                  <li>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    <span>Koleksi 50 sumber</span>
-                  </li>
-                </ul>
-
-                <div class="b18-plan-card-action">
-                  <button type="button" class="b18-plan-btn-upgrade" data-action="upgrade-plan:Pro">
-                    <span>Upgrade Paket</span>
-                  </button>
-                </div>
-              </div>
+            <div class="b18-plan-grid">${cardsHtml}
             </div>
           </div>
         </div>
@@ -273,7 +205,7 @@ function paketPage() {
 }
 
 Object.assign(ACTIONS, {
-  'select-plan-tab': (arg, btn) => {
+  'select-plan-tab': arg => {
     const dialog = $('#overlay-root .b18-plan-dialog');
     if (!dialog) return;
     const tab = String(arg || 'gratis').toLowerCase();
