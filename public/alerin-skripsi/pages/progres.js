@@ -1491,7 +1491,7 @@ function paCoverDetailPanel(item) {
             <span>Salin Contoh Penelitian</span>
           </button>
           ${
-            fit === 'yes' && !done
+            fit === 'yes' || done
               ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span><span aria-hidden="true">&rarr;</span></button>`
               : ''
           }
@@ -1525,7 +1525,7 @@ function paBabDetailPanel(item) {
   const nextChapterIdx = item.chapterNum < CHAPTERS.length ? item.chapterNum + 1 : 0;
 
   let nextStepBtnHtml = '';
-  if (!done) {
+  if (fit === 'yes' || done) {
     if (item.nextPending) {
       nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}"><span>Lanjut ke Tahap Berikutnya: ${e(item.nextPending.name)}</span><span aria-hidden="true">&rarr;</span></button>`;
     } else if (nextChapterIdx) {
@@ -2461,14 +2461,36 @@ Object.assign(ACTIONS, {
   'pa-fit': arg => {
     const [id, val] = arg.split('|');
     const map = ensureProgresMeta();
-    const nextFit = map[id]?.fit === val ? '' : val;
-    map[id] = { ...(map[id] || {}), fit: nextFit };
+    if (val === 'yes') {
+      map[id] = {
+        ...(map[id] || {}),
+        fit: 'yes',
+        applied: true,
+        confirmed: true,
+        appliedAt: new Date().toISOString(),
+      };
+      record('Progres ditandai sudah sesuai', id);
+      progressTab = 'selesai';
+      paSelectedId = id;
+      persist();
+      render();
+      toast('Bagian ditandai sudah sesuai dan dipindahkan ke Selesai Dikerjakan.');
+      return;
+    }
+    const nextFit = map[id]?.fit === 'no' ? '' : 'no';
+    map[id] = {
+      ...(map[id] || {}),
+      fit: nextFit,
+      ...(nextFit === 'no' ? { applied: false } : {}),
+    };
+    if (nextFit === 'no') {
+      progressTab = 'sedang';
+      paSelectedId = id;
+    }
     persist();
     render();
-    if (val === 'no' && nextFit === 'no') {
+    if (nextFit === 'no') {
       requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus());
-    } else if (val === 'yes' && nextFit === 'yes') {
-      toast('Masukan dicatat. Hasil ditandai sudah sesuai.');
     }
   },
   'pa-fit-reason-save': arg => {
@@ -2714,7 +2736,7 @@ Object.assign(ACTIONS, {
   },
   'pa-reopen': arg => {
     const map = ensureProgresMeta();
-    map[arg] = { ...(map[arg] || {}), applied: false };
+    map[arg] = { ...(map[arg] || {}), applied: false, fit: '' };
     persist();
     progressTab = 'sedang';
     paSelectedId = arg;
