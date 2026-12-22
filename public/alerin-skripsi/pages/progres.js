@@ -393,8 +393,14 @@ function buildProgresRecapItems() {
     if (!chParts.length) continue;
 
     const savedParts = chParts.filter(([pid]) => Boolean(S.guide?.saved?.[pid]));
-    const mulaiTasks = (S.tasks || []).filter(t => t.source === 'mulai' && t.part && PARTS[t.part]?.chapter === chIdx);
-    if (!savedParts.length && !mulaiTasks.length) continue;
+    const workedMulaiTasks = (S.tasks || []).filter(
+      t =>
+        t.source === 'mulai' &&
+        t.part &&
+        PARTS[t.part]?.chapter === chIdx &&
+        (t.status === 'done' || Boolean(t.approval) || Boolean(t.workDone) || Boolean(String(t.result || '').trim())),
+    );
+    if (!savedParts.length && !workedMulaiTasks.length) continue;
 
     const id = 'mulai-bab:' + chIdx;
     const meta = metaMap[id] || {};
