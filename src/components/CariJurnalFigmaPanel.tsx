@@ -13622,15 +13622,15 @@ export default function CariJurnalFigmaPanel({
             </button>
             <div className="min-w-0">
               <p className="truncate font-['Plus_Jakarta_Sans:Bold'] text-base font-bold leading-5 text-slate-900">Alerin Jurnal</p>
-              <div className="mt-0.5 flex items-center">
+              <div className="mt-1 flex items-center">
                 <button
                   type="button"
                   onClick={() => setUpgradeOpen(true)}
                   title="Lihat Pilihan Paket"
-                  className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white hover:border-blue-300 hover:bg-blue-50/60 active:scale-95 px-1.5 py-0.5 font-['Inter:Bold'] text-[7.5px] font-bold text-slate-900 leading-none cursor-pointer transition-all shadow-2xs"
+                  className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white hover:border-blue-300 hover:bg-blue-50/60 active:scale-95 px-2.5 py-[3px] font-['Inter:Bold'] text-[10.5px] font-bold text-slate-900 leading-none cursor-pointer transition-all shadow-2xs"
                 >
                   Plus
-                  <PlusBadgeIcon size={9} />
+                  <PlusBadgeIcon size={12} />
                 </button>
               </div>
             </div>
