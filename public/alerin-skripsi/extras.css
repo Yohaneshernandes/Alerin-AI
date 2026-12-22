@@ -16195,13 +16195,15 @@ body.dark .tg-btn-danger,
 }
 
 .pa-fit-btn.is-no {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: #186dd8;
+  border-color: #186dd8;
   color: #ffffff;
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.24);
 }
 
 .pa-fit-btn.is-no:hover {
-  background: #1e293b;
+  background: #125ab5;
+  border-color: #125ab5;
   color: #ffffff;
 }
 
@@ -16927,17 +16929,29 @@ body.dark .tg-btn-danger,
 }
 
 .pa-fit-no-outline.is-no {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: #186dd8;
+  border-color: #186dd8;
   color: #ffffff;
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.24);
 }
 
 .pa-cover-action-btns {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   padding-top: 2px;
+}
+
+.pa-cover-action-btns .pa-apply-btn,
+.pa-cover-action-btns .pa-copy-btn,
+.pa-cover-action-btns .pa-next-step-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .pa-cover-docx-btn,
@@ -17759,9 +17773,9 @@ body.dark .pa-fit-no-outline.is-no,
 .dark .pa-fit-no-outline.is-no,
 body.dark .pa-fit-btn.is-no,
 .dark .pa-fit-btn.is-no {
-  background: #f1f5f9;
-  border-color: #f1f5f9;
-  color: #0f172a;
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
 }
 
 body.dark .pa-badge-right,

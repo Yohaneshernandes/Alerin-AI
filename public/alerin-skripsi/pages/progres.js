@@ -1490,6 +1490,11 @@ function paCoverDetailPanel(item) {
             </svg>
             <span>Salin Contoh Penelitian</span>
           </button>
+          ${
+            fit === 'yes' && !done
+              ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span><span aria-hidden="true">&rarr;</span></button>`
+              : ''
+          }
         </div>
 
         ${
@@ -1655,9 +1660,8 @@ function paBabDetailPanel(item) {
             </svg>
             <span>Salin Contoh Penelitian</span>
           </button>
+          ${nextStepBtnHtml}
         </div>
-
-        ${nextStepBtnHtml}
 
         ${
           done
