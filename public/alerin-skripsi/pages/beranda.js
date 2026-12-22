@@ -91,7 +91,35 @@ function formatRelativeChangeLabel(isoStr, isSample = false) {
   return dateLong(targetDay);
 }
 
-function desktopProgressSummary(t) {
+function desktopProgressSummary(item) {
+  if (item && (item.kind === 'mulai' || item.kind === 'periksa')) {
+    const pill = item.kind === 'periksa' ? 'Periksa Skripsi' : 'Mulai Skripsi';
+    const title = item.detailTitle || item.title || 'Progres Skripsi Aktif';
+    const pct = typeof item.pct === 'number' ? item.pct : item.isDone ? 100 : 50;
+    const statusLabel = item.isCoverTask
+      ? item.badgeRight || 'Menunggu Tinjauan'
+      : item.badgeRight
+        ? `${item.badgeRight} · Sedang Dikerjakan`
+        : 'Sedang Dikerjakan';
+    const lastModified = formatRelativeChangeLabel(item.updatedAt || '');
+    let note = item.keselarasan || item.prioritySummary || 'Lanjutkan penyusunan tahap ini.';
+    if (item.isCoverTask && item.subtitle) {
+      note = `Judul aktif: ${item.subtitle}`;
+    } else if (Array.isArray(item.points) && item.points.length) {
+      const pt = item.points[0];
+      note = pt.tag ? `${pt.tag}: ${pt.text}` : pt.text;
+    }
+    return {
+      pill,
+      title,
+      pct,
+      statusLabel,
+      lastModified,
+      note: String(note || '').trim(),
+    };
+  }
+
+  const t = item;
   const allTasks = Array.isArray(S.tasks) ? S.tasks : [];
   const doneCount = allTasks.filter(x => x.status === 'done').length;
   const totalCrit = Array.isArray(t.criteria) ? t.criteria.length : 0;
@@ -137,9 +165,14 @@ function desktopProgressSummary(t) {
   };
 }
 
-function berandaDesktopProgressCardHtml(t) {
-  const info = desktopProgressSummary(t);
-  const ctaAction = t.id ? `home-work:${e(t.id)}` : 'nav:progres';
+function berandaDesktopProgressCardHtml(item) {
+  const info = desktopProgressSummary(item);
+  const ctaAction =
+    item && (item.kind === 'mulai' || item.kind === 'periksa')
+      ? `pa-open:${e(item.id)}`
+      : item?.id
+        ? `home-work:${e(item.id)}`
+        : 'nav:progres';
   return `
     <section class="bd-active-card" aria-label="Progres aktif: ${e(info.title)}">
       <div class="bd-active-head">
@@ -158,7 +191,7 @@ function berandaDesktopProgressCardHtml(t) {
         <p class="bd-active-note bd-active-note-mobile">Terakhir diubah: ${e(info.lastModified)} &bull; Catatan: ${e(info.note)}</p>
         <div class="bd-active-note-box">
           <span class="bd-active-note-ico">${DESKTOP_BERANDA_ICONS.squarePen}</span>
-          <p class="bd-active-note-text">Hal yang Dikerjakan: ${e(info.note)}</p>
+          <p class="bd-active-note-text">${item && (item.kind === 'mulai' || item.kind === 'periksa') ? e(info.note) : `Hal yang Dikerjakan: ${e(info.note)}`}</p>
         </div>
         <button type="button" class="bd-active-cta" data-action="${ctaAction}">
           <span>Lihat di Progres Aktif</span>
@@ -169,12 +202,8 @@ function berandaDesktopProgressCardHtml(t) {
   `;
 }
 
-function berandaDesktopActiveSection(actList, primary) {
-  const orderedTasks = [];
-  if (primary && actList.some(x => x.id === primary.id)) orderedTasks.push(primary);
-  actList.forEach(x => {
-    if (!orderedTasks.some(o => o.id === x.id)) orderedTasks.push(x);
-  });
+function berandaDesktopActiveSection(items) {
+  const orderedTasks = Array.isArray(items) ? items : [];
   if (!orderedTasks.length) return '';
 
   const isMulti = orderedTasks.length >= 2;
@@ -303,9 +332,9 @@ function bdCardIllustration(route) {
 
 function berandaView() {
   const userName = e(S.profile.name || 'Naya');
-  const activeList = activeTasks();
-  const activeTask = primaryTask();
-  const hasActiveProgress = activeList.length > 0 && !!activeTask;
+  const recapTabs = typeof progressLists === 'function' ? progressLists() : null;
+  const activeItems = recapTabs ? recapTabs.sedang || [] : activeTasks();
+  const hasActiveProgress = activeItems.length > 0;
   const subCopyDesktop = hasActiveProgress
     ? 'Draf skripsimu sudah tersimpan. Yuk, lanjutkan progres atau pilih langkah baru hari ini.'
     : 'Mau mulai perjalanan skripsimu dari mana hari ini? Pilih bantuan yang paling kamu butuhkan';
@@ -354,7 +383,7 @@ function berandaView() {
         <h1>Halo<span class="bd-mobile-comma">,</span> <button type="button" class="b18-naya-trigger" data-action="open-skripsi-limit" aria-label="Informasi batas penggunaan Alerin Skripsi" title="Lihat informasi batas penggunaan Alerin Skripsi" style="all:inherit;display:inline;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;border:0;background:transparent;">${userName}</button>.</h1>
         <p class="bd-hero-sub">${subCopyDesktop}</p>
       </div>
-      ${hasActiveProgress ? berandaDesktopActiveSection(activeList, activeTask) : ''}
+      ${hasActiveProgress ? berandaDesktopActiveSection(activeItems) : ''}
       <div class="bd-bento-grid">${cardsHtml}</div>
     </div>
   `;

@@ -381,6 +381,7 @@ function buildProgresRecapItems() {
         r.noteText ||
         (hasFile ? `Berkas terunggah: ${r.files.map(f => f.name).join(', ')}` : `Draf awal pada ${scopeText}.`),
       compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n') + `\n\nSaran: ${saran}`,
+      pct: meta.applied || allFindingsDone ? 100 : meta.confirmed ? 85 : meta.fit === 'yes' ? 75 : findings.length ? 35 : 50,
       isDone: Boolean(meta.applied) || allFindingsDone,
       meta,
     });
@@ -449,6 +450,7 @@ function buildProgresRecapItems() {
       viewAction: `pa-draft-preview:${id}`,
       compareBefore: `Isian Bab ${ch[0]} (${Math.max(1, doneCount)}/${chParts.length} subbagian tersimpan di Mulai Skripsi).`,
       compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n') + `\n\nSaran: ${nextPending ? `Lengkapi ${nextPending[1]}.` : 'Siap ditinjau pembimbing.'}`,
+      pct: Math.round((doneCount / Math.max(1, chParts.length)) * 100),
       isDone: Boolean(meta.applied) || (chParts.length > 0 && chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done'))),
       meta,
     });
@@ -495,6 +497,7 @@ function buildProgresRecapItems() {
       viewAction: `pa-cover-preview:${id}`,
       compareBefore: `Topik awal: ${chosenTitle}`,
       compareAfter: `Judul Skripsi: ${chosenTitle}\n` + points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n'),
+      pct: isDone ? 100 : meta.confirmed ? 90 : meta.fit === 'yes' ? 75 : 50,
       isDone,
       meta,
     });
@@ -2189,6 +2192,13 @@ Object.assign(ACTIONS, {
   'pa-select': arg => {
     paSelectedId = arg;
     render();
+  },
+  'pa-open': arg => {
+    progressTab = 'sedang';
+    paFilter = 'all';
+    paSelectedId = String(arg || '');
+    closeModal(true);
+    go('progres');
   },
   'pa-fit': arg => {
     const [id, val] = arg.split('|');

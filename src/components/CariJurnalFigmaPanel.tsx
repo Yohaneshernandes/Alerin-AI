@@ -12732,6 +12732,26 @@ export default function CariJurnalFigmaPanel({
   const [reviewYearTo, setReviewYearTo] = useState("2026");
   const [reviewCount, setReviewCount] = useState("100");
   const [showReviewLimitNotice, setShowReviewLimitNotice] = useState(false);
+  const [showTopicTooltip, setShowTopicTooltip] = useState(false);
+  const topicTooltipRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showTopicTooltip) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (topicTooltipRef.current && !topicTooltipRef.current.contains(event.target as Node)) {
+        setShowTopicTooltip(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowTopicTooltip(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showTopicTooltip]);
   const [resultMode, setResultMode] = useState<"search" | "analysis">("search");
   const [loadingSource, setLoadingSource] = useState<"search" | "collection" | "history">("search");
   const [isLongLoading, setIsLongLoading] = useState(false);
@@ -14493,7 +14513,35 @@ export default function CariJurnalFigmaPanel({
                     )}
 
                     <div className="mt-5">
-                      <p className="font-['Plus_Jakarta_Sans:SemiBold'] text-[13px] font-semibold text-slate-800 md:text-sm">Rekomendasi topik</p>
+                      <div ref={topicTooltipRef} className="relative inline-flex items-center gap-1.5">
+                        <p className="font-['Plus_Jakarta_Sans:SemiBold'] text-[13px] font-semibold text-slate-800 md:text-sm">Rekomendasi topik</p>
+                        <button
+                          type="button"
+                          onClick={() => setShowTopicTooltip(prev => !prev)}
+                          aria-expanded={showTopicTooltip}
+                          aria-label="Penjelasan rekomendasi topik"
+                          title="Penjelasan rekomendasi topik"
+                          className={`inline-flex h-5 w-5 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                            showTopicTooltip
+                              ? "border-sky-300 bg-sky-50 text-[#00629b]"
+                              : "border-slate-200 bg-slate-50 text-slate-500 hover:border-sky-300 hover:bg-sky-50 hover:text-[#00629b]"
+                          }`}
+                        >
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="16" x2="12" y2="12" />
+                            <line x1="12" y1="8" x2="12.01" y2="8" />
+                          </svg>
+                        </button>
+                        {showTopicTooltip && (
+                          <div
+                            role="tooltip"
+                            className="absolute left-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-48px)] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-700 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          >
+                            Rekomendasi topik diambil berdasarkan data jurusan di akun Anda
+                          </div>
+                        )}
+                      </div>
                       <div className="mt-3 grid gap-2">
                         {topicSuggestions.map(topic => {
                           const activeTopic = searchType === "map" ? mapTopic : literatureTopic;
