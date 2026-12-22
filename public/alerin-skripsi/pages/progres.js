@@ -1094,58 +1094,69 @@ function buildMulaiManuscriptData(focusChIdx = 1) {
   };
 }
 
+function paFormatDraftParagraphs(text) {
+  const lines = String(text || '')
+    .split(/\r?\n+/)
+    .map(line => line.trim())
+    .filter(Boolean);
+  if (!lines.length) return '';
+
+  const blocks = [];
+  let listItems = [];
+  const flushList = () => {
+    if (!listItems.length) return;
+    blocks.push(`<ol class="pa-draft-ol">${listItems.map(li => `<li>${e(li)}</li>`).join('')}</ol>`);
+    listItems = [];
+  };
+
+  for (const line of lines) {
+    const numMatch = line.match(/^\d+[.)]\s+(.*)$/);
+    if (numMatch) {
+      listItems.push(numMatch[1]);
+    } else {
+      flushList();
+      blocks.push(`<p class="pa-draft-prose">${e(line)}</p>`);
+    }
+  }
+  flushList();
+  return blocks.join('');
+}
+
 function renderMulaiDraftPreviewModalBody(ms) {
   const jumpPills = [
-    `<button type="button" class="pa-draft-jump-pill${ms.focusChIdx <= 0 ? ' is-active' : ''}" data-action="pa-draft-jump:cover">Judul &amp; Awal</button>`,
+    `<button type="button" class="pa-draft-jump-pill${ms.focusChIdx <= 0 ? ' is-active' : ''}" data-action="pa-draft-jump:cover">Sampul</button>`,
     ...ms.chapters.map(
       ch =>
         `<button type="button" class="pa-draft-jump-pill${ch.isFocused ? ' is-active' : ''}" data-action="pa-draft-jump:bab-${ch.chIdx}">Bab ${e(ch.roman)}</button>`,
     ),
   ].join('');
 
-  const metaParts = [ms.cover.name, ms.cover.nim, ms.cover.major, ms.cover.faculty, ms.cover.year].filter(Boolean);
-  const contextItems = [
-    ms.topic ? `<div><strong>Topik Penelitian:</strong> ${e(ms.topic)}</div>` : '',
-    ms.phenomenon ? `<div><strong>Fenomena / Masalah:</strong> ${e(ms.phenomenon)}</div>` : '',
-    ms.location ? `<div><strong>Subjek &amp; Lokasi:</strong> ${e(ms.location)}</div>` : '',
-    ms.method ? `<div><strong>Pendekatan:</strong> ${e(ms.method)}</div>` : '',
-  ]
-    .filter(Boolean)
-    .join('');
-
   const chaptersHtml = ms.chapters
     .map(
       ch => `
-      <section id="pa-draft-sec-bab-${ch.chIdx}" class="pa-draft-chapter${ch.isFocused ? ' is-focused' : ''}">
+      <section id="pa-draft-sec-bab-${ch.chIdx}" class="pa-draft-sheet pa-draft-chapter${ch.isFocused ? ' is-focused' : ''}">
         <div class="pa-draft-ch-head">
           <div class="pa-draft-ch-roman">BAB ${e(ch.roman)}</div>
           <div class="pa-draft-ch-name">${e(String(ch.title || '').toUpperCase())}</div>
-          <span class="pa-draft-ch-progress">${ch.chComposedCount}/${ch.totalParts} subbab tersusun</span>
         </div>
         ${ch.subs
           .map(
             sub => `
           <div class="pa-draft-sub">
-            <div class="pa-draft-sub-head">
-              <h4 class="pa-draft-sub-title">${e(sub.num)} ${e(sub.name)}</h4>
-              <span class="pa-draft-sub-tag ${sub.isComposed ? 'is-ok' : 'is-empty'}">${sub.isSaved ? 'Tersimpan' : sub.isComposed ? 'Sedang disusun' : 'Belum disusun'}</span>
-            </div>
+            <h4 class="pa-draft-sub-title">${e(sub.num)} ${e(sub.name)}</h4>
             ${
               sub.isComposed
                 ? `
-                  ${sub.draftText ? `<p class="pa-draft-prose">${e(sub.draftText)}</p>` : ''}
+                  ${sub.draftText ? paFormatDraftParagraphs(sub.draftText) : ''}
                   ${
                     sub.fieldPoints.length
-                      ? `<div class="pa-draft-points">${sub.fieldPoints
-                          .map(
-                            pt =>
-                              `<div class="pa-draft-point-item"><strong>${e(pt.label)}:</strong> ${e(pt.value)}</div>`,
-                          )
+                      ? `<div class="pa-draft-points-plain">${sub.fieldPoints
+                          .map(pt => `<p class="pa-draft-prose"><strong>${e(pt.label)}:</strong> ${e(pt.value)}</p>`)
                           .join('')}</div>`
                       : ''
                   }
                 `
-                : `<div class="pa-draft-sub-empty">Bagian ${e(sub.name)} belum disusun di Mulai Skripsi. Lengkapi bagian ini agar naskah Bab ${e(ch.roman)} tersusun utuh.</div>`
+                : `<p class="pa-draft-sub-empty">[Bagian ${e(sub.num)} ${e(sub.name)} belum disusun di Mulai Skripsi]</p>`
             }
           </div>
         `,
@@ -1168,11 +1179,8 @@ function renderMulaiDraftPreviewModalBody(ms) {
     </div>
     <div class="pa-draft-scroll">
       <article class="pa-draft-paper" aria-label="Pratinjau naskah skripsi">
-        <header id="pa-draft-sec-cover" class="pa-draft-cover-block">
-          <div class="pa-draft-doctype">${e(ms.cover.docType)}</div>
-          <h3 class="pa-draft-main-title">${e(ms.cover.title)}</h3>
-          <div class="pa-draft-meta-line">${e(metaParts.join(' · '))}</div>
-          ${contextItems ? `<div class="pa-draft-context-box">${contextItems}</div>` : ''}
+        <header id="pa-draft-sec-cover" class="pa-draft-sheet pa-draft-cover-sheet-wrap">
+          ${paCoverSheetHtml(ms.cover, ms.coverLogo, true)}
         </header>
         ${chaptersHtml}
       </article>
