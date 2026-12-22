@@ -1859,15 +1859,31 @@ Object.assign(ACTIONS, {
       fillSlots();
       record('Dijadikan Progres Aktif', t.title);
     }
+    const chNum = PARTS[id]?.chapter || 0;
+    let returnedFromDone = false;
+    if (chNum >= 1) {
+      if (!S.progresMeta || typeof S.progresMeta !== 'object') S.progresMeta = {};
+      const babKey = `mulai-bab:${chNum}`;
+      const prevBabMeta = S.progresMeta[babKey] || {};
+      returnedFromDone = Boolean(prevBabMeta.applied || prevBabMeta.fit === 'yes');
+      S.progresMeta[babKey] = {
+        ...prevBabMeta,
+        applied: false,
+        fit: '',
+        confirmed: false,
+      };
+    }
     S.guide.view = 'guide';
     persist();
     const i = activeTasks().indexOf(t);
     toast(
-      exist
-        ? 'Bagian ini sudah ada di Progres Aktif.'
-        : i >= 0
-          ? `“${t.title}” masuk ke Progres Aktif sebagai ${slotName(t)}.`
-          : `“${t.title}” masuk ke antrean Progres Aktif.`,
+      returnedFromDone
+        ? `“${t.title}” disimpan dan kartu Bab dikembalikan ke Sedang Dikerjakan.`
+        : exist
+          ? 'Bagian ini sudah ada di Progres Aktif.'
+          : i >= 0
+            ? `“${t.title}” masuk ke Progres Aktif sebagai ${slotName(t)}.`
+            : `“${t.title}” masuk ke antrean Progres Aktif.`,
     );
     focusTaskInProgres(t.id);
   },

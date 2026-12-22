@@ -435,7 +435,9 @@ function buildProgresRecapItems() {
     const hasPedoman = Boolean(S.files?.some(f => f.context === 'pedoman') || S.pedoman?.uploaded);
     const isDone =
       Boolean(meta.applied) ||
-      (chParts.length > 0 && chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done')));
+      (meta.applied !== false &&
+        chParts.length > 0 &&
+        chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done')));
     const statusBadge = isDone
       ? 'Sudah Diterapkan'
       : meta.fit === 'no'
@@ -1813,7 +1815,14 @@ function highlightTask(id) {
 }
 function focusTaskInProgres(id) {
   const t = S.tasks.find(x => x.id === id);
-  progressTab = t ? tabOfTask(t) : 'aktif';
+  const chNum = t?.source === 'mulai' && t?.part ? PARTS[t.part]?.chapter || 0 : 0;
+  if (chNum >= 1) {
+    progressTab = 'sedang';
+    paFilter = 'all';
+    paSelectedId = `mulai-bab:${chNum}`;
+  } else {
+    progressTab = t && t.status === 'done' ? 'selesai' : 'sedang';
+  }
   closeModal(true);
   if (route === 'progres' && location.hash === '#progres') {
     render();

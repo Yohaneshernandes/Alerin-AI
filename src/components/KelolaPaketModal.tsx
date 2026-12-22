@@ -308,8 +308,17 @@ export function KelolaPaketContent({
   onExplorePackages,
 }: KelolaPaketContentProps) {
   const [expandedId, setExpandedId] = useState<string | null>(initialExpandedId);
+  const [previewTierMap, setPreviewTierMap] = useState<Record<string, "plus" | "pro">>({});
   const [pendingCancelPkg, setPendingCancelPkg] = useState<ManagedPackageItem | null>(null);
   const [downloadedInvoiceId, setDownloadedInvoiceId] = useState<string | null>(null);
+
+  const toggleBenefitTier = (pkgItem: ManagedPackageItem) => {
+    setPreviewTierMap((prev) => {
+      const current = prev[pkgItem.id] ?? pkgItem.tier;
+      const next: "plus" | "pro" = current === "plus" ? "pro" : "plus";
+      return { ...prev, [pkgItem.id]: next };
+    });
+  };
 
   const triggerInvoiceDownload = (downloadKey: string, filename: string) => {
     try {
@@ -392,7 +401,8 @@ export function KelolaPaketContent({
         const tierLabel = TIER_LABEL[pkg.tier];
         const isExpanded = expandedId === pkg.id;
         const period = getFormattedPeriod(pkg.startDateIso, pkg.duration);
-        const benefits = FEATURE_BENEFITS[pkg.featureKey][pkg.tier] || [];
+        const activeBenefitTier = previewTierMap[pkg.id] ?? pkg.tier;
+        const benefits = FEATURE_BENEFITS[pkg.featureKey][activeBenefitTier] || [];
         const canUpgrade = pkg.tier === "gratis" || pkg.tier === "plus";
         const remainingPercent = Math.max(0, Math.min(100, pkg.remainingPercent ?? 100));
 
@@ -479,9 +489,16 @@ export function KelolaPaketContent({
                     ))}
                   </dl>
 
-                  {/* Benefit Paket (Dinamis per fitur & tier) */}
+                  {/* Benefit Paket (Dinamis per fitur & klik tulisan Keunggulan untuk beralih Plus/Pro) */}
                   <div className="mt-4">
-                    <p className="text-sm font-bold text-[#1D293D]">Keunggulan {tierLabel}</p>
+                    <button
+                      type="button"
+                      onClick={() => toggleBenefitTier(pkg)}
+                      title={`Klik untuk melihat Keunggulan ${activeBenefitTier === "plus" ? "Pro" : "Plus"}`}
+                      className="inline-flex cursor-pointer items-center text-left text-sm font-bold text-[#1D293D] transition-colors hover:text-[#1A73E8]"
+                    >
+                      Keunggulan {TIER_LABEL[activeBenefitTier]}
+                    </button>
                     <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
                       {benefits.map((benefit) => (
                         <div key={benefit} className="flex items-start gap-2 text-xs text-slate-600">
