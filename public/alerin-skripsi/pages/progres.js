@@ -1476,32 +1476,31 @@ function paCoverDetailPanel(item) {
 
         <div class="pa-cover-action-btns">
           <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="pa-download-cover:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>Unduh Draf Sampul &amp; Outline (.docx)</span>
+            <span>Unduh Draf (.docx)</span>
           </button>
           <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
-            <span>Salin Contoh Penelitian</span>
+            <span>Salin Draf</span>
           </button>
+          ${
+            done
+              ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
+              : ''
+          }
           ${
             fit === 'yes' || done
               ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span><span aria-hidden="true">&rarr;</span></button>`
               : ''
           }
         </div>
-
-        ${
-          done
-            ? `<div class="pa-cover-reopen-row"><button type="button" class="pa-inline-link" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button></div>`
-            : ''
-        }
 
         <div class="pa-review-footer-note">
           Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(item.id)}">Periksa &amp; Revisi</button>.
@@ -1646,28 +1645,27 @@ function paBabDetailPanel(item) {
 
         <div class="pa-cover-action-btns">
           <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="pa-download-bab-docx:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>Unduh Draf yang Tersimpan (.docx)</span>
+            <span>Unduh Draf (.docx)</span>
           </button>
           <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
-            <span>Salin Contoh Penelitian</span>
+            <span>Salin Draf</span>
           </button>
+          ${
+            done
+              ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
+              : ''
+          }
           ${nextStepBtnHtml}
         </div>
-
-        ${
-          done
-            ? `<div class="pa-cover-reopen-row"><button type="button" class="pa-inline-link" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button></div>`
-            : ''
-        }
 
         <div class="pa-review-footer-note">
           Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(item.id)}">Periksa &amp; Revisi</button>.
@@ -1736,33 +1734,26 @@ function paDetailPanel(item) {
       ${paFitReasonBoxHtml(item)}
 
       <div class="pa-confirm-box">
-        ${
-          done
-            ? `
-          <div class="pa-actions-row">
-            <div class="pa-actions-btns">
-              <button type="button" class="pa-apply-btn is-secondary" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>
-              <button type="button" class="pa-copy-btn" data-action="pa-copy:${e(item.id)}">Salin</button>
-            </div>
-            <span class="pa-actions-note">Tersimpan di Selesai Dikerjakan</span>
-          </div>
-        `
-            : `
-          <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
-            <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
-              ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-            </span>
-            <span>Saya sudah memastikan Rekomendasi Alerin sesuai kebutuhan saya.</span>
-          </button>
-          <div class="pa-actions-row">
-            <div class="pa-actions-btns">
-              <button type="button" class="pa-apply-btn${confirmed ? ' is-ready' : ''}" data-action="pa-apply:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>${e(item.applyLabel)}</button>
-              <button type="button" class="pa-copy-btn" data-action="pa-copy:${e(item.id)}">Salin</button>
-            </div>
-            <span class="pa-actions-note">Membuka perbandingan sebelum diterapkan</span>
-          </div>
-        `
-        }
+        <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
+          <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
+            ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </span>
+          <span>Saya sudah memastikan Rekomendasi Alerin sesuai kebutuhan saya.</span>
+        </button>
+        <div class="pa-cover-action-btns">
+          <button type="button" class="pa-apply-btn${confirmed ? ' is-ready' : ''}" data-action="pa-apply:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>${e(item.applyLabel)}</button>
+          <button type="button" class="pa-copy-btn" data-action="pa-copy:${e(item.id)}">Salin</button>
+          ${
+            done
+              ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
+              : ''
+          }
+          ${
+            fit === 'yes' || done
+              ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${item.chapterNum || 1}"><span>Lanjut ke Bab ${e(CHAPTERS[(item.chapterNum || 1) - 1]?.[0] || 'I')}</span><span aria-hidden="true">&rarr;</span></button>`
+              : ''
+          }
+        </div>
       </div>
     </section>
   `;

@@ -16287,14 +16287,15 @@ body.dark .tg-btn-danger,
 }
 
 .pa-apply-btn.is-ready {
-  background: #186dd8;
+  background: #ffffff;
   border-color: #186dd8;
-  color: #ffffff;
+  color: #186dd8;
 }
 
 .pa-apply-btn.is-ready:hover {
-  background: #125ab5;
+  background: #eff6ff;
   border-color: #125ab5;
+  color: #125ab5;
 }
 
 .pa-apply-btn.is-secondary {
@@ -16586,28 +16587,29 @@ body.dark .tg-btn-danger,
   color: #1e293b;
 }
 
-/* Lanjut ke Tahap Berikutnya Button */
+/* Lanjut ke Tahap Berikutnya Button (Always Highlighted Primary CTA) */
 .pa-next-step-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  align-self: flex-start;
-  min-height: 40px;
-  padding: 8px 18px;
-  border-radius: 10px;
-  border: 1px solid #bfdbfe;
-  background: #f8fbff;
-  color: #186dd8;
-  font-size: 13px;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid #186dd8;
+  background: #186dd8;
+  color: #ffffff;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.24);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pa-next-step-btn:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
+  background: #125ab5;
+  border-color: #125ab5;
+  box-shadow: 0 4px 12px rgba(24, 109, 216, 0.3);
 }
 
 .pa-check-row.is-attention {
@@ -16954,13 +16956,35 @@ body.dark .tg-btn-danger,
 
 .pa-cover-action-btns .pa-apply-btn,
 .pa-cover-action-btns .pa-copy-btn,
+.pa-cover-action-btns .pa-reopen-btn,
 .pa-cover-action-btns .pa-next-step-btn {
-  min-height: 40px;
-  padding: 8px 14px;
-  font-size: 12.5px;
-  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
   box-sizing: border-box;
+  cursor: pointer;
+}
+
+.pa-reopen-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pa-reopen-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
 }
 
 .pa-cover-docx-btn,
@@ -17446,17 +17470,40 @@ body.dark .tg-btn-danger,
   }
 
   .pa-cover-action-btns {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     width: 100%;
   }
 
-  .pa-cover-docx-btn,
-  .pa-cover-copy-btn {
+  .pa-cover-action-btns .pa-apply-btn,
+  .pa-cover-action-btns .pa-copy-btn {
     width: 100%;
     min-height: 42px;
+    height: auto;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    white-space: normal;
+  }
+
+  .pa-cover-action-btns .pa-reopen-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 42px;
+    height: auto;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+
+  .pa-cover-action-btns .pa-next-step-btn {
+    grid-column: 1 / -1;
+    order: -1;
+    width: 100%;
+    min-height: 44px;
+    height: auto;
+    padding: 10px 14px;
     font-size: 13px;
+    white-space: normal;
   }
 
   .pa-review-footer-note {
@@ -17517,8 +17564,7 @@ body.dark .tg-btn-danger,
   }
 
   .pa-reason-save-btn,
-  .pa-reason-goto-btn,
-  .pa-next-step-btn {
+  .pa-reason-goto-btn {
     width: 100%;
     min-height: 40px;
     justify-content: center;
@@ -17695,9 +17741,16 @@ body.dark .pa-apply-btn,
 
 body.dark .pa-apply-btn.is-ready,
 .dark .pa-apply-btn.is-ready {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #ffffff;
+  background: #132033;
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
+body.dark .pa-reopen-btn,
+.dark .pa-reopen-btn {
+  background: #132033;
+  border-color: #334966;
+  color: #cbd5e1;
 }
 
 body.dark .pa-card-sub,
@@ -17860,12 +17913,17 @@ body.dark .pa-reason-input,
 }
 
 body.dark .pa-reason-goto-btn,
-.dark .pa-reason-goto-btn,
-body.dark .pa-next-step-btn,
-.dark .pa-next-step-btn {
+.dark .pa-reason-goto-btn {
   background: #18273e;
   border-color: #334966;
   color: #93c5fd;
+}
+
+body.dark .pa-next-step-btn,
+.dark .pa-next-step-btn {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
 }
 
 body.dark .pa-reason-analysis-item,
