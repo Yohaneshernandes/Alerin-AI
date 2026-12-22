@@ -96,8 +96,19 @@ const NAV = [
 const NAV_HELP = [
   ['mentor', 'Dukungan Mentor', 'people'],
 ];
+function resolveProfilePlanRaw() {
+  let berandaRaw = '';
+  try {
+    berandaRaw =
+      localStorage.getItem('alerin_user_package') ||
+      localStorage.getItem('alerin_user_plan') ||
+      localStorage.getItem('alerin_profile_plan') ||
+      '';
+  } catch {}
+  return String(berandaRaw || S.plan || 'Pro').trim();
+}
 function profileTierMeta() {
-  const rawPlan = String(S.plan || 'Pro').trim();
+  const rawPlan = resolveProfilePlanRaw();
   const lowerPlan = rawPlan.toLowerCase();
   const tierIcon = lowerPlan.includes('pro+')
     ? '/assets/badge-pro-plus.png?v=1'
@@ -112,8 +123,18 @@ function profileTierMeta() {
       ? 'Pro'
       : lowerPlan.includes('plus')
         ? 'Plus'
-        : rawPlan || 'Gratis';
+        : lowerPlan.includes('gratis') || lowerPlan.includes('free')
+          ? 'Gratis'
+          : rawPlan || 'Gratis';
   return { tierIcon, tierLabel };
+}
+if (typeof window !== 'undefined' && !window._skProfilePlanSyncBound) {
+  window._skProfilePlanSyncBound = true;
+  window.addEventListener('storage', evt => {
+    if (!evt || ['alerin_user_package', 'alerin_user_plan', 'alerin_profile_plan'].includes(evt.key)) {
+      if (typeof render === 'function') render();
+    }
+  });
 }
 function shell(content) {
   const unread = notifUnread();
