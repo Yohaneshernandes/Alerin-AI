@@ -560,8 +560,14 @@ async function uploadFiles(files, context) {
           const docRes = await extractDocument(file, { maxPages: 12 });
           const docTxt = String(docRes?.text || '');
           const hasBab6 = /\bbab\s*(?:vi|6)\b/i.test(docTxt) || /\bkerangka\s+konseptual\s+dan\s+hipotesis\b/i.test(docTxt);
+          const hasDual5And6 =
+            hasBab6 &&
+            (/\b5\s*bab\b[\s\S]{0,60}\b6\s*bab\b|\b6\s*bab\b[\s\S]{0,60}\b5\s*bab\b/i.test(docTxt) ||
+              /\bbab\s*(?:v|5)\b[^\n]{0,40}\b(?:penutup|kesimpulan|simpulan)\b/i.test(docTxt));
+          const useSixChapters = hasBab6 && !hasDual5And6;
+          S.pedoman.chapterCount = useSixChapters ? 6 : 5;
           S.konteks ??= {};
-          S.konteks.susunan = hasBab6 ? 'konsep6' : 'umum';
+          S.konteks.susunan = useSixChapters ? 'konsep6' : 'umum';
           if (typeof applySusunan === 'function') applySusunan();
         } catch {}
       } else if (context === 'home-draft') {

@@ -55,6 +55,17 @@ function pedomanPage() {
   const activeFile = pedomanFiles.at(-1) || null;
   const hasFiles = !!activeFile;
   const fileExt = activeFile ? (activeFile.name.split('.').pop() || 'PDF').toUpperCase() : '';
+  const isSixChapter =
+    S.pedoman?.chapterCount === 6 ||
+    S.konteks?.susunan === 'bab6' ||
+    S.konteks?.susunan === 'konsep6' ||
+    (typeof CHAPTERS !== 'undefined' && CHAPTERS.length >= 6);
+  const ctaTitle = 'Lanjut kerjakan skripsimu';
+  const ctaDesc = hasFiles
+    ? isSixChapter
+      ? 'Alerin telah membaca pedoman kampusmu, struktur skripsi 6 bab dipilih sebagai acuan.'
+      : 'Alerin telah membaca pedoman kampusmu, struktur skripsi 5 bab dipilih sebagai acuan.'
+    : 'Alerin akan jadikan pedoman skripsi sebagai acuan penyusunan.';
 
   return `
     <div class="pdm-page">
@@ -143,8 +154,8 @@ function pedomanPage() {
         <!-- Kartu Kiri Bawah: Lanjut kerjakan skripsimu -->
         <section class="pdm-cta-card">
           <div class="pdm-cta-copy">
-            <h3 class="pdm-cta-title">Lanjut kerjakan skripsimu</h3>
-            <p class="pdm-cta-desc">Alerin akan jadikan pedoman skripsi sebagai acuan penyusunan.</p>
+            <h3 class="pdm-cta-title">${e(ctaTitle)}</h3>
+            <p class="pdm-cta-desc">${e(ctaDesc)}</p>
           </div>
           <button type="button" class="pdm-cta-btn" data-action="nav:mulai">
             <span>Mulai Skripsi</span>
@@ -168,6 +179,9 @@ if (typeof ACTIONS !== 'undefined') {
         return;
       }
       S.files = (S.files || []).filter(x => x.id !== arg);
+      if (f.context === 'pedoman') {
+        delete S.pedoman;
+      }
       persist();
       closeModal(true);
       refreshFileLists(f.context);
