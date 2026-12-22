@@ -851,47 +851,6 @@ function paCoverSheetHtml(cover, logoUrl, isModal = false) {
   `;
 }
 
-function renderSampleLogoPngDataUrl() {
-  const svgMarkup = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#1D4ED8"/>
-          <stop offset="100%" stop-color="#1E3A8A"/>
-        </linearGradient>
-      </defs>
-      <circle cx="120" cy="120" r="108" fill="#EFF6FF" stroke="url(#g)" stroke-width="6"/>
-      <circle cx="120" cy="120" r="92" fill="none" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 4"/>
-      <path d="M120 46L176 70V118C176 155 152 184 120 198C88 184 64 155 64 118V70L120 46Z" fill="url(#g)"/>
-      <path d="M88 94H117V146C106 141 96 140 88 144V94Z" fill="#FFFFFF"/>
-      <path d="M152 94H123V146C134 141 144 140 152 144V94Z" fill="#DBEAFE"/>
-      <circle cx="120" cy="76" r="9" fill="#FBBF24"/>
-    </svg>
-  `.trim();
-  const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
-  return new Promise(resolve => {
-    try {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 240;
-          canvas.height = 240;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, 240, 240);
-          resolve(canvas.toDataURL('image/png'));
-        } catch {
-          resolve(svgUrl);
-        }
-      };
-      img.onerror = () => resolve(svgUrl);
-      img.src = svgUrl;
-    } catch {
-      resolve(svgUrl);
-    }
-  });
-}
-
 function fileToCoverDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1450,7 +1409,7 @@ function paCoverDetailPanel(item) {
           ${
             logoUrl
               ? `<button type="button" class="pa-logo-remove-btn" data-action="pa-logo-remove:${e(item.id)}">Hapus Logo</button>`
-              : `<button type="button" class="pa-logo-link-btn" data-action="pa-logo-sample:${e(item.id)}">Gunakan Logo Contoh</button>`
+              : ''
           }
         </div>
       </div>
@@ -2604,19 +2563,27 @@ Object.assign(ACTIONS, {
     persist();
     go('periksa');
   },
-  'pa-logo-sample': async arg => {
-    const map = ensureProgresMeta();
-    const dataUrl = await renderSampleLogoPngDataUrl();
-    map[arg] = { ...(map[arg] || {}), coverLogo: dataUrl, coverLogoIsSample: true };
-    persist();
-    render();
-    toast('Logo contoh berhasil diterapkan ke halaman sampul.');
-  },
   'pa-logo-remove': arg => {
     const map = ensureProgresMeta();
-    if (!map[arg]) return;
+    if (!map[arg]?.coverLogo) return;
+    const titleHtml = `<span class="cfg-m-title-wrap"><span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span><span class="cfg-m-title-text">Hapus Logo Kampus?</span></span>`;
+    const body = `<div class="cfg-m-body">
+      <p class="cfg-m-lead">Logo kampus yang sudah diunggah akan dihapus dari pratinjau halaman sampul dan tidak tampil pada draf yang diunduh.</p>
+      <div class="cfg-m-note">${I('info')}<span>Kamu bisa mengunggah ulang logo kampus kapan saja melalui tombol <strong>Tambahkan Logo</strong>.</span></div>
+    </div>`;
+    const foot = `<button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-danger" data-action="pa-logo-remove-exec:${e(arg)}">Hapus Logo</button>`;
+    modal(titleHtml, body, foot, 'cfg-confirm-modal');
+  },
+  'pa-logo-remove-exec': arg => {
+    const map = ensureProgresMeta();
+    if (!map[arg]) {
+      closeModal(true);
+      return;
+    }
     delete map[arg].coverLogo;
     delete map[arg].coverLogoIsSample;
+    closeModal(true);
     persist();
     render();
     toast('Logo kampus dihapus dari pratinjau sampul.');
