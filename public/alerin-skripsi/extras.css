@@ -17618,23 +17618,9 @@ body.dark .tg-btn-danger,
   }
 
   .pa-review-footer-callout {
-    margin-top: 4px;
-    padding: 12px 0 0;
-    border: 0;
-    border-top: 1px solid #f1f5f9;
-    border-radius: 0;
-    background: transparent;
-    gap: 8px;
-  }
-
-  body.dark .pa-review-footer-callout,
-  .dark .pa-review-footer-callout {
-    background: transparent;
-    border-top-color: #273a52;
-  }
-
-  .pa-footer-ico {
-    display: none;
+    padding: 12px;
+    border-radius: 10px;
+    gap: 5px;
   }
 
   .pa-review-footer-note {
@@ -17643,7 +17629,7 @@ body.dark .tg-btn-danger,
   }
 
   .pa-review-disclaimer {
-    padding-left: 0;
+    padding-left: 22px;
     font-size: 11.5px;
     line-height: 1.45;
   }
