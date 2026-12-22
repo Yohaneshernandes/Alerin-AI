@@ -915,95 +915,113 @@ function dataUrlToUint8Array(dataUrl) {
   return bytes;
 }
 
+async function ensureDocxLibrary() {
+  if (typeof window !== 'undefined' && window.docx) return window.docx;
+  if (typeof docx !== 'undefined') return docx;
+  if (typeof loadScript === 'function') {
+    await loadScript('vendor/docx.js');
+  }
+  const lib = (typeof window !== 'undefined' && window.docx) || (typeof docx !== 'undefined' ? docx : null);
+  if (!lib) {
+    throw new Error('Pustaka DOCX belum dapat dimuat. Periksa koneksi lalu coba lagi.');
+  }
+  return lib;
+}
+
+function paDocxCoverParagraphs(cover, logoUrl, docxLib) {
+  const { Paragraph, TextRun, AlignmentType, ImageRun } = docxLib;
+  const center = (text, opts = {}, after = 160, before = 0) =>
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before, after },
+      children: [new TextRun({ text, font: 'Times New Roman', ...opts })],
+    });
+
+  let logoChildren = [];
+  const imgBytes = logoUrl && /^data:image\/(png|jpe?g)/i.test(logoUrl) ? dataUrlToUint8Array(logoUrl) : null;
+  if (imgBytes && ImageRun) {
+    const imgType = /^data:image\/jpe?g/i.test(logoUrl) ? 'jpg' : 'png';
+    try {
+      logoChildren = [
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 700, after: 700 },
+          children: [new ImageRun({ data: imgBytes, transformation: { width: 115, height: 115 }, type: imgType })],
+        }),
+      ];
+    } catch {
+      logoChildren = [center('[ Logo Kampus ]', { size: 22, color: '64748B', italics: true }, 900, 900)];
+    }
+  } else {
+    logoChildren = [center('[ Logo Kampus ]', { size: 22, color: '64748B', italics: true }, 900, 900)];
+  }
+
+  return [
+    center(cover.docType, { size: 28, bold: true }, 420, 200),
+    center(String(cover.title || '').toUpperCase(), { size: 28, bold: true }, 500, 120),
+    ...logoChildren,
+    center('Diajukan untuk memenuhi salah satu syarat memperoleh gelar akademik', { size: 22 }, 480, 100),
+    center('Disusun oleh:', { size: 22 }, 100, 100),
+    center(cover.name, { size: 24, bold: true }, 80, 0),
+    center(cover.nim, { size: 22 }, 900, 0),
+    center(cover.major, { size: 24, bold: true }, 60, 200),
+    center(cover.faculty, { size: 24, bold: true }, 60, 0),
+    ...(cover.campus ? [center(cover.campus, { size: 24, bold: true }, 60, 0)] : []),
+    center(cover.year, { size: 24, bold: true }, 120, 0),
+  ];
+}
+
 async function downloadCoverOutlineDocx(item) {
   const cover = paCoverData(item);
   const logoUrl = item.meta?.coverLogo || '';
   const safeName = (cover.title || 'Sampul_Outline_Skripsi').slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
   const filename = `Sampul_Outline_${safeName}.docx`;
 
-  if (typeof window !== 'undefined' && window.docx) {
-    const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, ImageRun, PageBreak } = window.docx;
-    const center = (text, opts = {}, after = 160, before = 0) =>
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { before, after },
-        children: [new TextRun({ text, font: 'Times New Roman', ...opts })],
-      });
+  const docxLib = await ensureDocxLibrary();
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, PageBreak } = docxLib;
+  const coverParagraphs = paDocxCoverParagraphs(cover, logoUrl, docxLib);
 
-    let logoChildren = [];
-    const pngBytes = logoUrl && /^data:image\/(png|jpe?g)/i.test(logoUrl) ? dataUrlToUint8Array(logoUrl) : null;
-    if (pngBytes && ImageRun) {
-      logoChildren = [
+  const bundle = typeof currentBundle === 'function' ? currentBundle(S.activeResearch?.index || 0) : null;
+  const outlineLines = bundle?.outline && typeof outlineText === 'function'
+    ? outlineText(bundle.outline).split('\n').filter(Boolean)
+    : (item.points || []).map((pt, i) => `${i + 1}. ${pt.tag}: ${pt.text}`);
+
+  const outlineParagraphs = [
+    new Paragraph({ children: [new PageBreak()] }),
+    new Paragraph({ text: 'Outline & Arah Penelitian Awal', heading: HeadingLevel.HEADING_1, spacing: { after: 200 } }),
+    new Paragraph({
+      spacing: { after: 180 },
+      children: [new TextRun({ text: 'Judul Terpilih: ', font: 'Times New Roman', bold: true }), new TextRun({ text: cover.title, font: 'Times New Roman' })],
+    }),
+    ...outlineLines.map(
+      line =>
         new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { before: 700, after: 700 },
-          children: [new ImageRun({ data: pngBytes, transformation: { width: 115, height: 115 } })],
+          spacing: { after: 120 },
+          children: [new TextRun({ text: line, font: 'Times New Roman' })],
         }),
-      ];
-    } else {
-      logoChildren = [center('[ Logo Kampus ]', { size: 22, color: '64748B', italics: true }, 900, 900)];
-    }
+    ),
+    new Paragraph({
+      spacing: { before: 220, after: 100 },
+      children: [new TextRun({ text: 'Analisa & Saran Alerin', font: 'Times New Roman', bold: true })],
+    }),
+    new Paragraph({
+      spacing: { after: 100 },
+      children: [new TextRun({ text: '• Fokus Judul: ', font: 'Times New Roman', bold: true }), new TextRun({ text: item.fokusText || '', font: 'Times New Roman' })],
+    }),
+    new Paragraph({
+      spacing: { after: 160 },
+      children: [new TextRun({ text: '• Saran Bimbingan: ', font: 'Times New Roman', bold: true }), new TextRun({ text: item.saranText || '', font: 'Times New Roman' })],
+    }),
+  ];
 
-    const coverParagraphs = [
-      center(cover.docType, { size: 28, bold: true }, 420, 200),
-      center(cover.title.toUpperCase(), { size: 28, bold: true }, 500, 120),
-      ...logoChildren,
-      center('Diajukan untuk memenuhi salah satu syarat memperoleh gelar akademik', { size: 22 }, 480, 100),
-      center('Disusun oleh:', { size: 22 }, 100, 100),
-      center(cover.name, { size: 24, bold: true }, 80, 0),
-      center(cover.nim, { size: 22 }, 900, 0),
-      center(cover.major, { size: 24, bold: true }, 60, 200),
-      center(cover.faculty, { size: 24, bold: true }, 60, 0),
-      ...(cover.campus ? [center(cover.campus, { size: 24, bold: true }, 60, 0)] : []),
-      center(cover.year, { size: 24, bold: true }, 120, 0),
-    ];
-
-    const bundle = typeof currentBundle === 'function' ? currentBundle(S.activeResearch?.index || 0) : null;
-    const outlineLines = bundle?.outline && typeof outlineText === 'function'
-      ? outlineText(bundle.outline).split('\n').filter(Boolean)
-      : (item.points || []).map((pt, i) => `${i + 1}. ${pt.tag}: ${pt.text}`);
-
-    const outlineParagraphs = [
-      new Paragraph({ children: [new PageBreak()] }),
-      new Paragraph({ text: 'Outline & Arah Penelitian Awal', heading: HeadingLevel.HEADING_1, spacing: { after: 200 } }),
-      new Paragraph({
-        spacing: { after: 180 },
-        children: [new TextRun({ text: 'Judul Terpilih: ', bold: true }), new TextRun({ text: cover.title })],
-      }),
-      ...outlineLines.map(
-        line =>
-          new Paragraph({
-            spacing: { after: 120 },
-            children: [new TextRun({ text: line })],
-          }),
-      ),
-      new Paragraph({
-        spacing: { before: 220, after: 100 },
-        children: [new TextRun({ text: 'Analisa & Saran Alerin', bold: true })],
-      }),
-      new Paragraph({
-        spacing: { after: 100 },
-        children: [new TextRun({ text: '• Fokus Judul: ', bold: true }), new TextRun({ text: item.fokusText || '' })],
-      }),
-      new Paragraph({
-        spacing: { after: 160 },
-        children: [new TextRun({ text: '• Saran Bimbingan: ', bold: true }), new TextRun({ text: item.saranText || '' })],
-      }),
-    ];
-
-    const blob = await Packer.toBlob(
-      new Document({
-        creator: 'Alerin Skripsi',
-        title: `Sampul & Outline - ${cover.title}`,
-        sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children: [...coverParagraphs, ...outlineParagraphs] }],
-      }),
-    );
-    saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    return;
-  }
-
-  const fallbackText = `${cover.docType}\n${cover.title.toUpperCase()}\n\nDisusun oleh:\n${cover.name} (${cover.nim})\n${cover.major}\n${cover.faculty}\n${cover.year}\n\n---\n${item.compareAfter || ''}`;
-  download(filename.replace(/\.docx$/, '.txt'), fallbackText);
+  const blob = await Packer.toBlob(
+    new Document({
+      creator: 'Alerin Skripsi',
+      title: `Sampul & Outline - ${cover.title}`,
+      sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children: [...coverParagraphs, ...outlineParagraphs] }],
+    }),
+  );
+  return await saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 
 function buildMulaiManuscriptData(focusChIdx = 1) {
@@ -1220,98 +1238,85 @@ function paDraftPreviewPlainText(ms) {
 async function downloadMulaiDraftDocx(ms) {
   const safeName = (ms.cover.title || 'Draf_Skripsi').slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
   const filename = `Draf_Skripsi_${safeName}.docx`;
-  if (typeof window !== 'undefined' && window.docx) {
-    const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = window.docx;
-    const children = [
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { before: 200, after: 220 },
-        children: [new TextRun({ text: ms.cover.docType, font: 'Times New Roman', size: 28, bold: true })],
-      }),
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 360 },
-        children: [new TextRun({ text: String(ms.cover.title || '').toUpperCase(), font: 'Times New Roman', size: 28, bold: true })],
-      }),
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 200 },
-        children: [new TextRun({ text: `${ms.cover.name} (${ms.cover.nim})`, font: 'Times New Roman', size: 24 })],
-      }),
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 400 },
-        children: [new TextRun({ text: `${ms.cover.major} · ${ms.cover.faculty} · ${ms.cover.year}`, font: 'Times New Roman', size: 24, bold: true })],
-      }),
-    ];
+  const docxLib = await ensureDocxLibrary();
+  const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = docxLib;
+  const children = [...paDocxCoverParagraphs(ms.cover, ms.coverLogo, docxLib)];
 
-    for (const ch of ms.chapters) {
-      children.push(new Paragraph({ children: [new PageBreak()] }));
+  for (const ch of ms.chapters) {
+    children.push(new Paragraph({ children: [new PageBreak()] }));
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 80 },
+        children: [new TextRun({ text: `BAB ${ch.roman}`, font: 'Times New Roman', size: 28, bold: true })],
+      }),
+    );
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 260 },
+        children: [new TextRun({ text: String(ch.title || '').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+      }),
+    );
+    for (const sub of ch.subs) {
       children.push(
         new Paragraph({
-          alignment: AlignmentType.CENTER,
-          heading: HeadingLevel.HEADING_1,
-          spacing: { after: 80 },
-          children: [new TextRun({ text: `BAB ${ch.roman}`, font: 'Times New Roman', size: 28, bold: true })],
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 180, after: 100 },
+          children: [new TextRun({ text: `${sub.num} ${sub.name}`, font: 'Times New Roman', size: 24, bold: true })],
         }),
       );
-      children.push(
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { after: 260 },
-          children: [new TextRun({ text: String(ch.title || '').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
-        }),
-      );
-      for (const sub of ch.subs) {
-        children.push(
-          new Paragraph({
-            heading: HeadingLevel.HEADING_2,
-            spacing: { before: 180, after: 100 },
-            children: [new TextRun({ text: `${sub.num} ${sub.name}`, font: 'Times New Roman', size: 24, bold: true })],
-          }),
-        );
-        if (sub.draftText) {
+      if (sub.draftText) {
+        const lines = String(sub.draftText)
+          .split(/\r?\n+/)
+          .map(l => l.trim())
+          .filter(Boolean);
+        for (const line of lines) {
+          const isNumbered = /^\d+[.)]\s+/.test(line);
           children.push(
             new Paragraph({
               alignment: AlignmentType.JUSTIFIED,
+              indent: isNumbered ? { left: 720 } : { firstLine: 720 },
               spacing: { after: 140, line: 360 },
-              children: [new TextRun({ text: sub.draftText, font: 'Times New Roman', size: 24 })],
-            }),
-          );
-        }
-        for (const pt of sub.fieldPoints) {
-          children.push(
-            new Paragraph({
-              spacing: { after: 100, line: 320 },
-              children: [
-                new TextRun({ text: `${pt.label}: `, font: 'Times New Roman', size: 22, bold: true }),
-                new TextRun({ text: pt.value, font: 'Times New Roman', size: 22 }),
-              ],
-            }),
-          );
-        }
-        if (!sub.isComposed) {
-          children.push(
-            new Paragraph({
-              spacing: { after: 120 },
-              children: [new TextRun({ text: `[Bagian ${sub.name} belum disusun di Mulai Skripsi]`, font: 'Times New Roman', size: 22, italics: true, color: '64748B' })],
+              children: [new TextRun({ text: line, font: 'Times New Roman', size: 24 })],
             }),
           );
         }
       }
+      for (const pt of sub.fieldPoints) {
+        children.push(
+          new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            indent: { firstLine: 720 },
+            spacing: { after: 120, line: 360 },
+            children: [
+              new TextRun({ text: `${pt.label}: `, font: 'Times New Roman', size: 24, bold: true }),
+              new TextRun({ text: pt.value, font: 'Times New Roman', size: 24 }),
+            ],
+          }),
+        );
+      }
+      if (!sub.isComposed) {
+        children.push(
+          new Paragraph({
+            indent: { firstLine: 720 },
+            spacing: { after: 120 },
+            children: [new TextRun({ text: `[Bagian ${sub.num} ${sub.name} belum disusun di Mulai Skripsi]`, font: 'Times New Roman', size: 22, italics: true, color: '64748B' })],
+          }),
+        );
+      }
     }
-
-    const blob = await Packer.toBlob(
-      new Document({
-        creator: 'Alerin Skripsi',
-        title: `Draf Skripsi - ${ms.cover.title}`,
-        sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children }],
-      }),
-    );
-    saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    return;
   }
-  download(filename.replace(/\.docx$/, '.txt'), paDraftPreviewPlainText(ms));
+
+  const blob = await Packer.toBlob(
+    new Document({
+      creator: 'Alerin Skripsi',
+      title: `Draf Skripsi - ${ms.cover.title}`,
+      sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children }],
+    }),
+  );
+  return await saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 
 function paFitReasonBoxHtml(item) {
@@ -2652,10 +2657,14 @@ Object.assign(ACTIONS, {
     toast('Seluruh pratinjau draf skripsi disalin ke papan klip.');
   },
   'pa-draft-docx': async arg => {
-    const focusChIdx = +String(arg || '').replace('mulai-bab:', '') || 1;
-    const ms = buildMulaiManuscriptData(focusChIdx);
-    await downloadMulaiDraftDocx(ms);
-    toast('Draf Skripsi (.docx) berhasil diunduh.');
+    try {
+      const focusChIdx = +String(arg || '').replace('mulai-bab:', '') || 1;
+      const ms = buildMulaiManuscriptData(focusChIdx);
+      const ok = await downloadMulaiDraftDocx(ms);
+      if (ok) toast('Draf Skripsi (.docx) berhasil diunduh.');
+    } catch (err) {
+      toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+    }
   },
   'pa-draft-goto-mulai': arg => {
     const chNum = +arg || 1;
@@ -2666,8 +2675,12 @@ Object.assign(ACTIONS, {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
-    await downloadCoverOutlineDocx(item);
-    toast('Draf Sampul & Outline (.docx) berhasil diunduh.');
+    try {
+      const ok = await downloadCoverOutlineDocx(item);
+      if (ok) toast('Draf Sampul & Outline (.docx) berhasil diunduh.');
+    } catch (err) {
+      toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+    }
   },
   'pa-download-cover': async arg => {
     const all = buildProgresRecapItems();
@@ -2679,7 +2692,13 @@ Object.assign(ACTIONS, {
       toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
       return;
     }
-    await downloadCoverOutlineDocx(item);
+    try {
+      const ok = await downloadCoverOutlineDocx(item);
+      if (!ok) return;
+    } catch (err) {
+      toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+      return;
+    }
     const map = ensureProgresMeta();
     map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
     record('Sampul & Outline diunduh', item.subtitle || item.title);
@@ -2700,7 +2719,13 @@ Object.assign(ACTIONS, {
       return;
     }
     const ms = buildMulaiManuscriptData(item.chapterNum || 1);
-    await downloadMulaiDraftDocx(ms);
+    try {
+      const ok = await downloadMulaiDraftDocx(ms);
+      if (!ok) return;
+    } catch (err) {
+      toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+      return;
+    }
     const map = ensureProgresMeta();
     map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
     record(`Draf Bab ${item.roman} diunduh`, item.subtitle || item.title);
