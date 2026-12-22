@@ -215,13 +215,11 @@ function berandaDesktopActiveSection(items) {
       <div class="bd-active-grid">
         ${visibleTasks.map(berandaDesktopProgressCardHtml).join('')}
       </div>
-      <div class="bd-active-more-wrap">
-        ${
-          canNavigateMore
-            ? `<button type="button" class="bd-active-more-btn" data-action="nav:progres"><span>Lihat Progres Selengkapnya (${orderedTasks.length})</span>${DESKTOP_BERANDA_ICONS.arrowRight}</button>`
-            : `<button type="button" class="bd-active-more-btn is-disabled" disabled aria-disabled="true"><span>Lihat Progres Selengkapnya</span>${DESKTOP_BERANDA_ICONS.arrowRight}</button>`
-        }
-      </div>
+      ${
+        canNavigateMore
+          ? `<div class="bd-active-more-wrap"><button type="button" class="bd-active-more-btn" data-action="nav:progres"><span>Lihat Progres Selengkapnya (${orderedTasks.length})</span>${DESKTOP_BERANDA_ICONS.arrowRight}</button></div>`
+          : ''
+      }
     `
     : berandaDesktopProgressCardHtml(orderedTasks[0]);
 
