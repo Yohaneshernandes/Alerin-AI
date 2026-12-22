@@ -1359,8 +1359,8 @@ function paFitReasonBoxHtml(item) {
       : `pa-goto-mulai:${item.chapterNum || 0}`;
   const gotoLabel = item.kind === 'periksa' ? 'Periksa Ulang' : 'Ubah di Mulai Skripsi';
   return `
-    <div class="pa-reason-box" role="region" aria-label="Alasan kurang sesuai">
-      <label class="pa-reason-label" for="pa-reason-${e(item.id)}">Bagian mana yang masih kurang sesuai?</label>
+    <div class="pa-reason-box" role="region" aria-label="Alasan belum sesuai">
+      <label class="pa-reason-label" for="pa-reason-${e(item.id)}">Bagian mana yang belum sesuai?</label>
       <textarea
         id="pa-reason-${e(item.id)}"
         class="pa-reason-input"
@@ -1461,8 +1461,8 @@ function paCoverDetailPanel(item) {
         </div>
 
         <div class="pa-review-fit-btns">
-          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Ya, sudah sesuai</button>
-          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Kurang, coba perbaiki</button>
+          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
+          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
         </div>
 
         ${paFitReasonBoxHtml(item)}
@@ -1626,8 +1626,8 @@ function paBabDetailPanel(item) {
         </div>
 
         <div class="pa-review-fit-btns">
-          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Ya, sudah sesuai</button>
-          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Kurang, coba perbaiki</button>
+          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
+          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
         </div>
 
         ${paFitReasonBoxHtml(item)}
@@ -1724,8 +1724,8 @@ function paDetailPanel(item) {
       <div class="pa-feedback-row">
         <span class="pa-feedback-q">Apakah hasilnya sudah sesuai?</span>
         <div class="pa-feedback-btns">
-          <button type="button" class="pa-fit-btn${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah Sesuai</button>
-          <button type="button" class="pa-fit-btn${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum Sesuai</button>
+          <button type="button" class="pa-fit-btn${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
+          <button type="button" class="pa-fit-btn${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
         </div>
       </div>
 
