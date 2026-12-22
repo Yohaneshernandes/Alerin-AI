@@ -2610,7 +2610,6 @@ Object.assign(ACTIONS, {
     const body = renderMulaiDraftPreviewModalBody(ms);
     const foot = `
       <button type="button" class="btn pa-draft-foot-btn" data-action="pa-draft-copy:${e(arg)}">Salin Draf</button>
-      <button type="button" class="btn pa-draft-foot-btn" data-action="pa-draft-goto-mulai:${focusChIdx}">Edit di Mulai Skripsi</button>
       <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Tutup</button>
     `;
     modal('Pratinjau Draf Skripsi', body, foot, 'wide pa-draft-preview-modal');
