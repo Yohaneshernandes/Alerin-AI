@@ -1369,6 +1369,62 @@ function paReviewFooterHtml(itemId) {
   `;
 }
 
+function paReviewSectionHtml({ item, fit, confirmed, done, subtitle, downloadAction, nextStepHtml }) {
+  return `
+      <div class="pa-review-section">
+        <div class="pa-review-eval-card">
+          <div class="pa-review-eval-top">
+            <div class="pa-review-head">
+              <h3 class="pa-review-title">Review Kembali Bagian Ini</h3>
+              <p class="pa-review-sub">${subtitle}</p>
+            </div>
+
+            <div class="pa-review-fit-btns">
+              <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
+              <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
+            </div>
+          </div>
+
+          ${paFitReasonBoxHtml(item)}
+        </div>
+
+        <div class="pa-review-action-card">
+          <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
+            <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
+              ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </span>
+            <span>Saya sudah mengecek semua bagian dan menyesuaikan draf ini dengan revisi dan juga arahan dari Dosen.</span>
+          </button>
+
+          <div class="pa-cover-action-btns">
+            <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="${downloadAction}:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Unduh Draf (.docx)</span>
+            </button>
+            <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Salin Draf</span>
+            </button>
+            ${
+              done
+                ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
+                : ''
+            }
+            ${nextStepHtml}
+          </div>
+        </div>
+
+        ${paReviewFooterHtml(item.id)}
+      </div>`;
+}
+
 function paCoverDetailPanel(item) {
   const meta = item.meta || {};
   const fit = meta.fit || '';
@@ -1442,56 +1498,18 @@ function paCoverDetailPanel(item) {
         </ul>
       </div>
 
-      <div class="pa-review-section">
-        <div class="pa-review-head">
-          <h3 class="pa-review-title">Review Kembali Bagian Ini</h3>
-          <p class="pa-review-sub">Apakah judul dan pratinjau halaman cover sudah sesuai?</p>
-        </div>
-
-        <div class="pa-review-fit-btns">
-          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
-          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
-        </div>
-
-        ${paFitReasonBoxHtml(item)}
-
-        <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
-          <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
-            ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-          </span>
-          <span>Saya sudah mengecek semua bagian dan menyesuaikan draf ini dengan revisi dan juga arahan dari Dosen.</span>
-        </button>
-
-        <div class="pa-cover-action-btns">
-          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="pa-download-cover:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Unduh Draf (.docx)</span>
-          </button>
-          <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span>Salin Draf</span>
-          </button>
-          ${
-            done
-              ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
-              : ''
-          }
-          ${
-            fit === 'yes' || done
-              ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span><span aria-hidden="true">&rarr;</span></button>`
-              : ''
-          }
-        </div>
-
-        ${paReviewFooterHtml(item.id)}
-      </div>
+      ${paReviewSectionHtml({
+        item,
+        fit,
+        confirmed,
+        done,
+        subtitle: 'Apakah judul dan pratinjau halaman cover sudah sesuai?',
+        downloadAction: 'pa-download-cover',
+        nextStepHtml:
+          fit === 'yes' || done
+            ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span><span aria-hidden="true">&rarr;</span></button>`
+            : '',
+      })}
     </section>
   `;
 }
@@ -1608,52 +1626,15 @@ function paBabDetailPanel(item) {
         }
       </div>
 
-      <div class="pa-review-section">
-        <div class="pa-review-head">
-          <h3 class="pa-review-title">Review Kembali Bagian Ini</h3>
-          <p class="pa-review-sub">Apakah hasil penyusunan Bab ${e(item.roman)} sudah sesuai?</p>
-        </div>
-
-        <div class="pa-review-fit-btns">
-          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
-          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
-        </div>
-
-        ${paFitReasonBoxHtml(item)}
-
-        <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
-          <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
-            ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-          </span>
-          <span>Saya sudah mengecek semua bagian dan menyesuaikan draf ini dengan revisi dan juga arahan dari Dosen.</span>
-        </button>
-
-        <div class="pa-cover-action-btns">
-          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="pa-download-bab-docx:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Unduh Draf (.docx)</span>
-          </button>
-          <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span>Salin Draf</span>
-          </button>
-          ${
-            done
-              ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
-              : ''
-          }
-          ${nextStepBtnHtml}
-        </div>
-
-        ${paReviewFooterHtml(item.id)}
-      </div>
+      ${paReviewSectionHtml({
+        item,
+        fit,
+        confirmed,
+        done,
+        subtitle: `Apakah hasil penyusunan Bab ${e(item.roman)} sudah sesuai?`,
+        downloadAction: 'pa-download-bab-docx',
+        nextStepHtml: nextStepBtnHtml,
+      })}
     </section>
   `;
 }
