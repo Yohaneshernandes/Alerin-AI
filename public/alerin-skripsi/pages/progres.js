@@ -359,13 +359,17 @@ function buildProgresRecapItems() {
     const allFindingsDone =
       findings.length > 0 && findings.every(f => f.resolved || (f.taskId && S.tasks?.find(t => t.id === f.taskId)?.status === 'done'));
 
+    const isDone = Boolean(meta.applied) || allFindingsDone;
+    const statusTone = meta.fit === 'no' ? 'warn' : isDone || meta.fit === 'yes' ? 'done' : 'blue';
+
     items.push({
       id,
       kind: 'periksa',
       sourceId: r.id,
       chapterNum: chNum,
       badgeLeft: 'Periksa & Revisi',
-      badgeRight,
+      badgeRight: meta.fit === 'no' ? 'Perlu Perbaikan' : badgeRight,
+      statusTone,
       title,
       detailTitle: title,
       updatedAt: r.date,
@@ -428,30 +432,62 @@ function buildProgresRecapItems() {
 
     const nextPending = chParts.find(([pid]) => !S.guide?.saved?.[pid]);
     const activeTitle = S.title || S.activeResearch?.title || S.draft?.topic || '';
+    const hasPedoman = Boolean(S.files?.some(f => f.context === 'pedoman') || S.pedoman?.uploaded);
+    const isDone =
+      Boolean(meta.applied) ||
+      (chParts.length > 0 && chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done')));
+    const statusBadge = isDone
+      ? 'Sudah Diterapkan'
+      : meta.fit === 'no'
+        ? 'Perlu Perbaikan'
+        : meta.fit === 'yes'
+          ? 'Sudah Sesuai'
+          : `${Math.max(1, doneCount)}/${chParts.length} Tahap Selesai`;
+    const statusTone = meta.fit === 'no' ? 'warn' : isDone || doneCount === chParts.length || meta.fit === 'yes' ? 'done' : 'blue';
+    const subParts = chParts.map(([pid, pName]) => {
+      const f = S.guide?.fields?.[pid] || {};
+      const val = String(f.draft || Object.values(f).find(v => String(v || '').trim()) || '').trim();
+      const saved = Boolean(S.guide?.saved?.[pid]) || S.tasks?.some(t => t.part === pid && t.status === 'done');
+      return {
+        id: pid,
+        name: PARTS[pid]?.name || pName,
+        isSaved: saved,
+        summary: val ? paClip(val, 115) : '',
+      };
+    });
 
     items.push({
       id,
       kind: 'mulai',
+      isMulaiBab: true,
+      hasPedoman,
       chapterNum: chIdx,
+      roman: ch[0],
+      chapterTitle: ch[1],
+      doneCount: Math.max(1, doneCount),
+      totalParts: chParts.length,
+      subParts,
+      nextPending: nextPending ? { id: nextPending[0], name: PARTS[nextPending[0]]?.name || nextPending[1] } : null,
       badgeLeft: `Bab ${ch[0]} · ${ch[1]}`,
-      badgeRight: `${Math.max(1, doneCount)}/${chParts.length} Tahap`,
+      badgeRight: statusBadge,
+      statusTone,
       title: `Hasil Penyusunan Bab ${ch[0]}`,
       subtitle: activeTitle,
-      detailTitle: `Hasil Penyusunan Bab ${ch[0]} · ${ch[1]}`,
+      detailTitle: `Hasil Penyusunan Bab ${ch[0]}`,
       updatedAt: latestIso,
       updatedLabel: paRelTime(latestIso),
       prioritySummary: `${chParts.length} bagian penyusunan · Progres ${Math.max(1, doneCount)}/${chParts.length} tahap`,
       points,
       keselarasan: `Penyusunan Bab ${ch[0]} (${ch[1]}) sudah mencakup ${Math.max(1, doneCount)} dari ${chParts.length} subbagian${activeTitle ? ` dan terarah ke fokus “${paClip(activeTitle, 52)}”` : ''}.`,
       saran: nextPending
-        ? `Lanjutkan melengkapi bagian ${nextPending[1]} agar kerangka Bab ${ch[0]} utuh sebelum masuk ke tahap bimbingan atau pemeriksaan.`
-        : `Seluruh subbagian utama Bab ${ch[0]} sudah tersusun. Tinjau ulang kesesuaian antarparagraf sebelum berlanjut ke bab berikutnya.`,
-      applyLabel: `Terapkan ke Bab ${ch[0]}`,
+        ? `Analisa keselarasan penuh Bab ${ch[0]} akan otomatis disusun Alerin setelah seluruh tahap (${chParts.filter(([pid]) => !S.guide?.saved?.[pid]).map(([pid, pName]) => PARTS[pid]?.name || pName).join(', ')}) selesai dilengkapi.`
+        : `Seluruh subbagian utama Bab ${ch[0]} sudah tersusun. Tinjau ulang kesesuaian antarparagraf sebelum berlanjut ke bimbingan.`,
+      applyLabel: `Unduh Draf Bab ${ch[0]} (.docx)`,
       viewAction: `pa-draft-preview:${id}`,
       compareBefore: `Isian Bab ${ch[0]} (${Math.max(1, doneCount)}/${chParts.length} subbagian tersimpan di Mulai Skripsi).`,
       compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n') + `\n\nSaran: ${nextPending ? `Lengkapi ${nextPending[1]}.` : 'Siap ditinjau pembimbing.'}`,
       pct: Math.round((doneCount / Math.max(1, chParts.length)) * 100),
-      isDone: Boolean(meta.applied) || (chParts.length > 0 && chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done'))),
+      isDone,
       meta,
     });
   }
@@ -470,6 +506,7 @@ function buildProgresRecapItems() {
         : meta.fit === 'yes'
           ? 'Sudah Sesuai'
           : 'Menunggu Tinjauan';
+    const statusTone = meta.fit === 'no' ? 'warn' : isDone || meta.fit === 'yes' ? 'done' : 'blue';
     const points = [
       { tag: 'Topik & Masalah', tone: 'blue', text: paClip(S.draft?.phenomenon || chosenTitle, 115) },
       { tag: 'Subjek & Lokasi', tone: 'slate', text: paClip(S.draft?.location || 'Subjek dan konteks penelitian pada rancangan awal.', 115) },
@@ -479,9 +516,11 @@ function buildProgresRecapItems() {
       id,
       kind: 'mulai',
       isCoverTask: true,
+      chapterNum: 0,
       hasPedoman,
       badgeLeft: 'Tahap 0 · Judul & Sampul',
       badgeRight: statusBadge,
+      statusTone,
       title: 'Penyusunan Judul Penelitian',
       subtitle: chosenTitle,
       detailTitle: 'Penyusunan Judul Penelitian',
@@ -1306,6 +1345,42 @@ async function downloadMulaiDraftDocx(ms) {
   download(filename.replace(/\.docx$/, '.txt'), paDraftPreviewPlainText(ms));
 }
 
+function paFitReasonBoxHtml(item) {
+  const meta = item.meta || {};
+  if (meta.fit !== 'no') return '';
+  const placeholder = item.isCoverTask
+    ? 'Contoh: Fokus judul masih terlalu umum, tambahkan konteks lokasi atau variabel utama...'
+    : item.isMulaiBab
+      ? `Contoh: Bagian subbab di Bab ${item.roman} perlu diperjelas arahnya atau disesuaikan dengan catatan dosen...`
+      : 'Contoh: Temuan perbaikan perlu difokuskan pada metode penelitian...';
+  const gotoAction =
+    item.kind === 'periksa'
+      ? `progres-to-periksa:${e(item.id)}`
+      : `pa-goto-mulai:${item.chapterNum || 0}`;
+  const gotoLabel = item.kind === 'periksa' ? 'Periksa Ulang' : 'Ubah di Mulai Skripsi';
+  return `
+    <div class="pa-reason-box" role="region" aria-label="Alasan kurang sesuai">
+      <label class="pa-reason-label" for="pa-reason-${e(item.id)}">Bagian mana yang masih kurang sesuai?</label>
+      <textarea
+        id="pa-reason-${e(item.id)}"
+        class="pa-reason-input"
+        data-pa-fit-reason="${e(item.id)}"
+        rows="2"
+        placeholder="${e(placeholder)}"
+      >${e(meta.fitReason || '')}</textarea>
+      <div class="pa-reason-actions">
+        <button type="button" class="pa-reason-save-btn" data-action="pa-fit-reason-save:${e(item.id)}">Simpan Catatan &amp; Perbarui Saran</button>
+        <button type="button" class="pa-reason-goto-btn" data-action="${gotoAction}">${gotoLabel} &rarr;</button>
+      </div>
+      ${
+        meta.fitReasonSavedAt && meta.fitReason
+          ? `<p class="pa-reason-saved-note">Catatan perbaikan tersimpan dan saran Alerin sudah disesuaikan.</p>`
+          : ''
+      }
+    </div>
+  `;
+}
+
 function paCoverDetailPanel(item) {
   const meta = item.meta || {};
   const fit = meta.fit || '';
@@ -1313,6 +1388,8 @@ function paCoverDetailPanel(item) {
   const done = Boolean(item.isDone);
   const cover = paCoverData(item);
   const logoUrl = meta.coverLogo || '';
+  const statusCls = item.statusTone === 'warn' ? ' is-warn' : done || item.statusTone === 'done' ? ' is-done' : '';
+  const customReason = meta.fitReasonSavedAt && meta.fitReason ? String(meta.fitReason).trim() : '';
 
   return `
     <section class="pa-detail-card pa-cover-detail-card" aria-label="${e(item.detailTitle)}">
@@ -1322,7 +1399,7 @@ function paCoverDetailPanel(item) {
             <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
             <div class="pa-cover-pills">
               <span class="pa-pill-stage">${e(item.badgeLeft)}</span>
-              <span class="pa-pill-status${done ? ' is-done' : ''}">${e(item.badgeRight)}</span>
+              <span class="pa-pill-status${statusCls}">${e(item.badgeRight)}</span>
             </div>
           </div>
           <div class="pa-cover-meta">
@@ -1345,7 +1422,7 @@ function paCoverDetailPanel(item) {
       </div>
 
       <div class="pa-logo-banner">
-        <p class="pa-logo-copy">Tambahkan logo kampus agar contoh halaman cover dan sesuaikan lagi dengan format kampusmu.</p>
+        <p class="pa-logo-copy">Tambahkan logo kampus agar pratinjau sampul sesuai dengan format kampusmu.</p>
         <div class="pa-logo-actions">
           <label class="pa-logo-upload-btn" tabindex="0">
             <input type="file" class="native-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-pa-logo-upload="${e(item.id)}">
@@ -1369,6 +1446,11 @@ function paCoverDetailPanel(item) {
         <ul class="pa-title-analysis-list">
           <li><strong>Fokus Judul:</strong> ${e(item.fokusText)}</li>
           <li><strong>Saran Bimbingan:</strong> ${e(item.saranText)}</li>
+          ${
+            customReason
+              ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Pertimbangkan untuk menajamkan fokus judul di Mulai Skripsi sebelum diajukan ke pembimbing.</li>`
+              : ''
+          }
         </ul>
       </div>
 
@@ -1382,6 +1464,8 @@ function paCoverDetailPanel(item) {
           <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Ya, sudah sesuai</button>
           <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Kurang, coba perbaiki</button>
         </div>
+
+        ${paFitReasonBoxHtml(item)}
 
         <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
           <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
@@ -1423,8 +1507,176 @@ function paCoverDetailPanel(item) {
   `;
 }
 
+function paBabDetailPanel(item) {
+  const meta = item.meta || {};
+  const fit = meta.fit || '';
+  const confirmed = Boolean(meta.confirmed);
+  const done = Boolean(item.isDone);
+  const statusCls = item.statusTone === 'warn' ? ' is-warn' : done || item.statusTone === 'done' ? ' is-done' : '';
+  const customReason = meta.fitReasonSavedAt && meta.fitReason ? String(meta.fitReason).trim() : '';
+  const subParts = Array.isArray(item.subParts) ? item.subParts : [];
+  const savedSubNames = subParts.filter(s => s.isSaved).map(s => s.name);
+  const isAllSubSaved = item.doneCount >= item.totalParts;
+  const nextChapterIdx = item.chapterNum < CHAPTERS.length ? item.chapterNum + 1 : 0;
+
+  let nextStepBtnHtml = '';
+  if (!done) {
+    if (item.nextPending) {
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}"><span>Lanjut ke Tahap Berikutnya: ${e(item.nextPending.name)}</span><span aria-hidden="true">&rarr;</span></button>`;
+    } else if (nextChapterIdx) {
+      const nextRoman = CHAPTERS[nextChapterIdx - 1]?.[0] || String(nextChapterIdx);
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${nextChapterIdx}"><span>Lanjut ke Bab Berikutnya: Bab ${e(nextRoman)}</span><span aria-hidden="true">&rarr;</span></button>`;
+    }
+  }
+
+  return `
+    <section class="pa-detail-card pa-cover-detail-card pa-bab-detail-card" aria-label="${e(item.detailTitle)}">
+      <div class="pa-cover-head">
+        <div class="pa-cover-head-top">
+          <div class="pa-detail-title-group">
+            <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
+            <div class="pa-cover-pills">
+              <span class="pa-pill-stage">${e(item.badgeLeft)}</span>
+              <span class="pa-pill-status${statusCls}">${e(item.badgeRight)}</span>
+            </div>
+          </div>
+          <div class="pa-cover-meta">
+            <span>${e(item.updatedLabel || 'Baru saja diperbarui')}</span>
+            <span aria-hidden="true">•</span>
+            <span>${item.hasPedoman ? 'Pedoman terunggah' : 'Format susunan standar'}</span>
+          </div>
+        </div>
+        <button type="button" class="pa-preview-link" data-action="pa-draft-preview:${e(item.id)}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Lihat pratinjau draf</span>
+        </button>
+      </div>
+
+      <div class="pa-bab-summary-box">
+        <div class="pa-bab-summary-top">
+          <div class="pa-bab-summary-title">${item.doneCount}/${item.totalParts} Subbab Tersusun</div>
+          <div class="pa-bab-mini-right">
+            <div class="pa-bab-mini-track" aria-hidden="true"><div class="pa-bab-mini-fill" style="width: ${item.pct || 0}%"></div></div>
+            <span class="pa-bab-mini-pct">${item.pct || 0}%</span>
+          </div>
+        </div>
+        <div class="pa-bab-chips">
+          ${subParts
+            .map(
+              sub => `
+            <button
+              type="button"
+              class="pa-bab-chip ${sub.isSaved ? 'is-saved' : 'is-pending'}"
+              data-action="guide-part:${e(sub.id)}"
+              title="${sub.isSaved ? `Lihat atau ubah ${e(sub.name)}` : `Susun ${e(sub.name)} di Mulai Skripsi`}"
+            >
+              <span class="pa-bab-chip-ico" aria-hidden="true">${
+                sub.isSaved
+                  ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+                  : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg>'
+              }</span>
+              <span>${e(sub.name)}</span>
+            </button>
+          `,
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="pa-title-analysis">
+        <h3 class="pa-title-analysis-head">Analisa &amp; Saran Alerin (Bab ${e(item.roman)})</h3>
+        ${
+          isAllSubSaved
+            ? `
+              <ul class="pa-title-analysis-list">
+                <li><strong>Keselarasan Bab ${e(item.roman)}:</strong> ${e(item.keselarasan)}</li>
+                <li><strong>Saran Bimbingan:</strong> ${e(item.saran)}</li>
+                ${
+                  customReason
+                    ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Fokuskan revisi Bab ${e(item.roman)} pada bagian tersebut di Mulai Skripsi sebelum bimbingan.</li>`
+                    : ''
+                }
+              </ul>
+            `
+            : `
+              <ul class="pa-title-analysis-list">
+                ${
+                  savedSubNames.length
+                    ? `<li><strong>Tersusun (${savedSubNames.length}/${item.totalParts}):</strong> ${e(savedSubNames.join(', '))}. ${e(item.points?.[0]?.text || '')}</li>`
+                    : ''
+                }
+                <li><strong>Kelengkapan Bab ${e(item.roman)}:</strong> ${e(item.saran)}</li>
+                ${
+                  customReason
+                    ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Sesuaikan kembali isian terkait di Mulai Skripsi agar alurnya tepat.</li>`
+                    : ''
+                }
+              </ul>
+            `
+        }
+      </div>
+
+      <div class="pa-review-section">
+        <div class="pa-review-head">
+          <h3 class="pa-review-title">Review Kembali Bagian Ini</h3>
+          <p class="pa-review-sub">Apakah hasil penyusunan Bab ${e(item.roman)} sudah sesuai?</p>
+        </div>
+
+        <div class="pa-review-fit-btns">
+          <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Ya, sudah sesuai</button>
+          <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Kurang, coba perbaiki</button>
+        </div>
+
+        ${paFitReasonBoxHtml(item)}
+
+        <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
+          <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
+            ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </span>
+          <span>Saya sudah mengecek semua bagian dan menyesuaikan draf ini dengan revisi dan juga arahan dari Dosen.</span>
+        </button>
+
+        <div class="pa-cover-action-btns">
+          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed || done ? ' is-ready' : ''}" data-action="pa-download-bab-docx:${e(item.id)}" ${confirmed || done ? '' : 'aria-disabled="true"'}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Unduh Draf yang Tersimpan (.docx)</span>
+          </button>
+          <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>Salin Contoh Penelitian</span>
+          </button>
+        </div>
+
+        ${nextStepBtnHtml}
+
+        ${
+          done
+            ? `<div class="pa-cover-reopen-row"><button type="button" class="pa-inline-link" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button></div>`
+            : ''
+        }
+
+        <div class="pa-review-footer-note">
+          Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(item.id)}">Periksa &amp; Revisi</button>.
+        </div>
+        <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri.</p>
+      </div>
+    </section>
+  `;
+}
+
 function paDetailPanel(item) {
   if (item.isCoverTask) return paCoverDetailPanel(item);
+  if (item.isMulaiBab) return paBabDetailPanel(item);
   const fit = item.meta?.fit || '';
   const confirmed = Boolean(item.meta?.confirmed);
   const done = Boolean(item.isDone);
@@ -1476,6 +1728,8 @@ function paDetailPanel(item) {
           <button type="button" class="pa-fit-btn${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum Sesuai</button>
         </div>
       </div>
+
+      ${paFitReasonBoxHtml(item)}
 
       <div class="pa-confirm-box">
         ${
@@ -1532,7 +1786,7 @@ function progresPage() {
             <button type="button" class="pa-list-card${selected && item.id === selected.id ? ' is-selected' : ''}" data-action="pa-select:${e(item.id)}" role="option" aria-selected="${Boolean(selected && item.id === selected.id)}">
               <div class="pa-card-badges">
                 <span class="pa-badge-left">${e(item.badgeLeft)}</span>
-                <span class="pa-badge-right">${e(item.badgeRight)}</span>
+                <span class="pa-badge-right${item.statusTone ? ` is-${item.statusTone}` : ''}">${e(item.badgeRight)}</span>
               </div>
               <div class="pa-card-title">${e(item.title)}</div>
               ${item.subtitle ? `<div class="pa-card-sub">${e(item.subtitle)}</div>` : ''}
@@ -2203,12 +2457,56 @@ Object.assign(ACTIONS, {
   'pa-fit': arg => {
     const [id, val] = arg.split('|');
     const map = ensureProgresMeta();
-    map[id] = { ...(map[id] || {}), fit: map[id]?.fit === val ? '' : val };
+    const nextFit = map[id]?.fit === val ? '' : val;
+    map[id] = { ...(map[id] || {}), fit: nextFit };
     persist();
     render();
-    if (val === 'no' && map[id].fit === 'no') {
-      toast('Masukan dicatat. Kamu bisa meninjau ulang poin perbaikan atau melihat hasil lengkapnya.');
+    if (val === 'no' && nextFit === 'no') {
+      requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus());
+    } else if (val === 'yes' && nextFit === 'yes') {
+      toast('Masukan dicatat. Hasil ditandai sudah sesuai.');
     }
+  },
+  'pa-fit-reason-save': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    const ta = typeof document !== 'undefined' ? document.getElementById(`pa-reason-${arg}`) : null;
+    const map = ensureProgresMeta();
+    const val = String(ta ? ta.value : map[arg]?.fitReason || '').trim();
+    if (!val) {
+      if (ta) {
+        ta.classList.add('is-invalid');
+        ta.focus();
+      }
+      toast('Tuliskan alasan atau bagian yang kurang sesuai terlebih dahulu.', 'warn');
+      return;
+    }
+    map[arg] = {
+      ...(map[arg] || {}),
+      fit: 'no',
+      fitReason: val,
+      fitReasonSavedAt: new Date().toISOString(),
+    };
+    record('Catatan perbaikan dicatat', `${item.title}: ${paClip(val, 60)}`);
+    persist();
+    render();
+    toast('Catatan perbaikan disimpan dan Analisa Alerin diperbarui.');
+  },
+  'pa-goto-mulai': arg => {
+    const chNum = +arg || 0;
+    if (chNum === 0) {
+      if (typeof ACTIONS['mulai-open-konteks'] === 'function') {
+        ACTIONS['mulai-open-konteks']();
+        return;
+      }
+      if (typeof ensureGuide === 'function') ensureGuide();
+      S.guide.view = typeof mulaiMinAllowedStep === 'function' && mulaiMinAllowedStep() >= 1 ? 'konteks' : 'idea';
+      persist();
+      go('mulai');
+      return;
+    }
+    ACTIONS['guide-bab']?.(String(chNum));
   },
   'pa-confirm-toggle': arg => {
     const map = ensureProgresMeta();
@@ -2220,6 +2518,12 @@ Object.assign(ACTIONS, {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
+    if (item.isMulaiBab) {
+      const ms = buildMulaiManuscriptData(item.chapterNum);
+      copyText(paDraftPreviewPlainText(ms));
+      toast(`Draf Bab ${item.roman} disalin ke papan klip.`);
+      return;
+    }
     copyText(item.compareAfter || item.title);
     toast('Rekomendasi disalin ke papan klip.');
   },
@@ -2334,6 +2638,8 @@ Object.assign(ACTIONS, {
     const item = all.find(x => x.id === arg);
     if (!item) return;
     if (!item.meta?.confirmed && !item.isDone) {
+      document.querySelector('.pa-check-row')?.classList.add('is-attention');
+      setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
       toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
       return;
     }
@@ -2346,6 +2652,27 @@ Object.assign(ACTIONS, {
     paSelectedId = item.id;
     render();
     toast('Draf Sampul & Outline (.docx) berhasil diunduh dan ditandai selesai.');
+  },
+  'pa-download-bab-docx': async arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    if (!item.meta?.confirmed && !item.isDone) {
+      document.querySelector('.pa-check-row')?.classList.add('is-attention');
+      setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
+      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
+      return;
+    }
+    const ms = buildMulaiManuscriptData(item.chapterNum || 1);
+    await downloadMulaiDraftDocx(ms);
+    const map = ensureProgresMeta();
+    map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
+    record(`Draf Bab ${item.roman} diunduh`, item.subtitle || item.title);
+    persist();
+    progressTab = 'selesai';
+    paSelectedId = item.id;
+    render();
+    toast(`Draf Bab ${item.roman} (.docx) berhasil diunduh dan dipindahkan ke Selesai Dikerjakan.`);
   },
   'pa-apply': arg => {
     const all = buildProgresRecapItems();

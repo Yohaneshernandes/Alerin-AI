@@ -15895,6 +15895,21 @@ body.dark .tg-btn-danger,
   color: #047857;
 }
 
+.pa-badge-right.is-blue {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.pa-badge-right.is-warn {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.pa-badge-right.is-done {
+  background: #ecfdf5;
+  color: #047857;
+}
+
 .pa-card-title {
   font-size: 14.5px;
   font-weight: 700;
@@ -16318,6 +16333,235 @@ body.dark .tg-btn-danger,
 .pa-pill-status.is-done {
   background: #ecfdf5;
   color: #047857;
+}
+
+.pa-pill-status.is-warn {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* Bab Summary Strip & Subbab Chips */
+.pa-bab-summary-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pa-bab-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pa-bab-summary-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pa-bab-mini-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pa-bab-mini-track {
+  width: 96px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.pa-bab-mini-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #186dd8;
+  transition: width 0.25s ease;
+}
+
+.pa-bab-mini-pct {
+  font-size: 12px;
+  font-weight: 700;
+  color: #186dd8;
+}
+
+.pa-bab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pa-bab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.pa-bab-chip:hover {
+  border-color: #93c5fd;
+  background: #f0f7ff;
+  color: #186dd8;
+}
+
+.pa-bab-chip.is-saved {
+  background: #ecfdf5;
+  border-color: #bbf7d0;
+  color: #047857;
+}
+
+.pa-bab-chip.is-saved:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+.pa-bab-chip-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Kolom Input Alasan (Kurang, coba perbaiki) */
+.pa-reason-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pa-reason-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.pa-reason-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #0f172a;
+  resize: vertical;
+  min-height: 64px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pa-reason-input:focus {
+  border-color: #186dd8;
+  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.12);
+}
+
+.pa-reason-input.is-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.pa-reason-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pa-reason-save-btn {
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid #186dd8;
+  background: #186dd8;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.pa-reason-save-btn:hover {
+  background: #125ab5;
+}
+
+.pa-reason-goto-btn {
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pa-reason-goto-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.pa-reason-saved-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #047857;
+}
+
+.pa-reason-analysis-item {
+  color: #92400e;
+}
+
+/* Lanjut ke Tahap Berikutnya Button */
+.pa-next-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: 1px solid #bfdbfe;
+  background: #f8fbff;
+  color: #186dd8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pa-next-step-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.pa-check-row.is-attention {
+  outline: 2px solid #f59e0b;
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .pa-cover-meta {
@@ -17139,6 +17383,64 @@ body.dark .tg-btn-danger,
   .pa-review-disclaimer {
     font-size: 11.5px;
   }
+
+  .pa-list-card {
+    padding: 12px 13px;
+    border-radius: 12px;
+    gap: 5px;
+  }
+
+  .pa-badge-left,
+  .pa-badge-right,
+  .pa-pill-stage,
+  .pa-pill-status {
+    font-size: 10.5px;
+    padding: 2.5px 8px;
+  }
+
+  .pa-bab-summary-box {
+    padding: 12px 13px;
+    gap: 9px;
+  }
+
+  .pa-bab-summary-title {
+    font-size: 12.5px;
+  }
+
+  .pa-bab-mini-track {
+    width: 64px;
+  }
+
+  .pa-bab-chips {
+    gap: 6px;
+  }
+
+  .pa-bab-chip {
+    font-size: 11.5px;
+    padding: 4.5px 10px;
+  }
+
+  .pa-reason-box {
+    padding: 12px 13px;
+  }
+
+  .pa-reason-input {
+    font-size: 16px;
+  }
+
+  .pa-reason-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pa-reason-save-btn,
+  .pa-reason-goto-btn,
+  .pa-next-step-btn {
+    width: 100%;
+    min-height: 40px;
+    justify-content: center;
+    font-size: 12.5px;
+  }
 }
 
 /* Dark Mode — Progres Aktif */
@@ -17385,6 +17687,75 @@ body.dark .pa-fit-no-outline,
   background: transparent;
   border-color: #3b82f6;
   color: #93c5fd;
+}
+
+body.dark .pa-badge-right.is-blue,
+.dark .pa-badge-right.is-blue {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+body.dark .pa-badge-right.is-warn,
+.dark .pa-badge-right.is-warn,
+body.dark .pa-pill-status.is-warn,
+.dark .pa-pill-status.is-warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+body.dark .pa-bab-summary-box,
+.dark .pa-bab-summary-box,
+body.dark .pa-reason-box,
+.dark .pa-reason-box {
+  background: #132033;
+  border-color: #273a52;
+}
+
+body.dark .pa-bab-summary-title,
+.dark .pa-bab-summary-title,
+body.dark .pa-reason-label,
+.dark .pa-reason-label {
+  color: #f1f5f9;
+}
+
+body.dark .pa-bab-mini-track,
+.dark .pa-bab-mini-track {
+  background: #1e2f47;
+}
+
+body.dark .pa-bab-chip,
+.dark .pa-bab-chip {
+  background: #18273e;
+  border-color: #334966;
+  color: #cbd5e1;
+}
+
+body.dark .pa-bab-chip.is-saved,
+.dark .pa-bab-chip.is-saved {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+body.dark .pa-reason-input,
+.dark .pa-reason-input {
+  background: #0f172a;
+  border-color: #334966;
+  color: #f1f5f9;
+}
+
+body.dark .pa-reason-goto-btn,
+.dark .pa-reason-goto-btn,
+body.dark .pa-next-step-btn,
+.dark .pa-next-step-btn {
+  background: #18273e;
+  border-color: #334966;
+  color: #93c5fd;
+}
+
+body.dark .pa-reason-analysis-item,
+.dark .pa-reason-analysis-item {
+  color: #fcd34d;
 }
 
 /* Pratinjau Draf Skripsi Menyeluruh (tombol Lihat Hasil di Progres Aktif) */

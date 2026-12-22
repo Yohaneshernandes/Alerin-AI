@@ -1803,7 +1803,8 @@ Object.assign(ACTIONS, {
     S.konteks.chapter = String(chNum);
     syncTasksForChapter(chNum);
     persist();
-    render();
+    if (typeof route !== 'undefined' && route !== 'mulai') go('mulai');
+    else render();
     $(`[data-action="guide-bab:${chNum}"]`)?.focus({ preventScroll: true });
   },
   'guide-part': arg => {

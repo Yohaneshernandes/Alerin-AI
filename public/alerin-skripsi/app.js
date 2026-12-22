@@ -124,6 +124,14 @@ document.addEventListener('input', ev => {
     (S.guide.fields[part] ??= {})[f] = el.value;
     unsaved = true;
   }
+  if (d.paFitReason) {
+    if (typeof ensureProgresMeta === 'function') {
+      const map = ensureProgresMeta();
+      map[d.paFitReason] = { ...(map[d.paFitReason] || {}), fitReason: el.value };
+      unsaved = true;
+    }
+    el.classList.remove('is-invalid');
+  }
   if (d.taskEvidence) {
     const t = S.tasks.find(x => x.id === d.taskEvidence);
     if (t) {
