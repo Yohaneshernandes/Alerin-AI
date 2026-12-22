@@ -1266,6 +1266,334 @@ document.addEventListener('change', async ev => {
   await handleSkipDraftUpload(chSpec, file);
 });
 
+const BANTUAN_BARU_DESC =
+  'Kamu baru saja menggunakan bantuan, cek dulu hasilnya atau tambahkan sendiri sesuai pemikiranmu. Jika kamu tetap ingin bantuan baru, maka isian yang lama akan terhapus seluruhnya.';
+
+function openBantuanBaruModal(confirmAction) {
+  modal(
+    `<span class="cfg-m-title-wrap"><span class="cfg-m-title-ico is-blue">${I('info')}</span><span class="cfg-m-title-text">Gunakan Bantuan Baru?</span></span>`,
+    `<p class="cfg-m-lead">${BANTUAN_BARU_DESC}</p>`,
+    `<button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button><button type="button" class="cfg-m-btn cfg-m-btn-primary" data-action="${e(confirmAction)}">Bantuan Baru</button>`,
+    'cfg-confirm-modal',
+  );
+}
+
+function buildBabBantuanFields(id, p, m, variantIndex) {
+  const presets = {
+    background: [
+      {
+        f0: 'Pemanfaatan film pendek dan dokumenter sebagai media belajar mandiri mahasiswa.',
+        f1: 'Intensitas konsumsi konten visual mendorong mahasiswa mencari materi pembelajaran di luar bahan ajar formal.',
+        f2: 'Masih perlu dijelaskan bagaimana mahasiswa memaknai film sebagai sarana belajar yang efektif dan relevan dengan studi.',
+        f3: 'Teori pembelajaran multimedia (Mayer) dan kajian literasi media pada audiens muda.',
+        draft: 'Perkembangan media audiovisual menghadirkan pola belajar mandiri baru di kalangan mahasiswa. Meski demikian, pemahaman mendalam mengenai cara film dimaknai sebagai sarana belajar masih perlu ditelusuri secara sistematis sesuai konteks penelitian.',
+      },
+      {
+        f0: 'Penggunaan tayangan audiovisual berdurasi pendek dan film edukatif oleh mahasiswa sebagai sumber belajar alternatif.',
+        f1: 'Mahasiswa semakin mengandalkan media visual untuk memahami konsep perkuliahan yang abstrak, tetapi efektivitas pemaknaannya belum terpetakan.',
+        f2: 'Perlu kajian empiris yang menjelaskan pola pemilihan tayangan serta faktor penguat pemahaman belajar mahasiswa.',
+        f3: 'Cognitive Theory of Multimedia Learning (Mayer) dan konsep pembelajaran reflektif.',
+        draft: 'Akses mudah terhadap konten audiovisual mengubah cara mahasiswa mempelajari topik akademik di luar kelas. Penelitian ini dibutuhkan untuk mengurai bagaimana tayangan film mendukung pemahaman konseptual serta refleksi belajar mandiri secara terarah.',
+      },
+    ],
+    questions: [
+      {
+        f0: 'Pengalaman dan pemaknaan mahasiswa dalam memanfaatkan film sebagai media belajar.',
+        f1: m === 'kuantitatif'
+          ? '1. Bagaimana tingkat intensitas pemanfaatan film sebagai media belajar pada responden?\n2. Apakah terdapat hubungan antara pemanfaatan film dan pemahaman materi?'
+          : '1. Bagaimana mahasiswa memilih dan menggunakan film sebagai media belajar?\n2. Bagaimana pemaknaan mahasiswa terhadap materi belajar melalui film?',
+        f2: 'Dibatasi pada mahasiswa aktif S1 sesuai fokus lokasi penelitian.',
+        draft: 'Berdasarkan latar belakang masalah, rumusan masalah dalam penelitian ini difokuskan pada bagaimana proses dan pemaknaan mahasiswa saat memanfaatkan film sebagai sarana belajar mandiri.',
+      },
+      {
+        f0: 'Pola pemanfaatan tayangan film edukatif dan hambatan pemahaman belajar mandiri.',
+        f1: m === 'kuantitatif'
+          ? '1. Seberapa besar pengaruh intensitas penggunaan film edukatif terhadap pemahaman konsep?\n2. Faktor apa yang paling dominan memengaruhi hasil belajar responden?'
+          : '1. Kriteria apa yang digunakan mahasiswa dalam memilih film sebagai bahan belajar?\n2. Kendala dan strategi apa yang muncul saat mengaitkan isi film dengan materi kuliah?',
+        f2: 'Fokus pertanyaan diarahkan pada pengalaman belajar pada semester berjalan.',
+        draft: 'Merujuk pada identifikasi masalah sebelumnya, rumusan masalah penelitian ini disusun untuk menelaah strategi pemilihan media film serta dampaknya terhadap pemaknaan materi kuliah mahasiswa.',
+      },
+    ],
+    objectives: [
+      {
+        f0: 'Menjawab rumusan masalah terkait proses pemanfaatan dan pemaknaan belajar melalui film.',
+        f1: '1. Mendeskripsikan pola pemilihan dan penggunaan film sebagai media belajar.\n2. Menganalisis pemaknaan pengalaman belajar mahasiswa dari tayangan film.',
+        draft: 'Penelitian ini bertujuan untuk mendeskripsikan proses penggunaan film serta menganalisis pemaknaan belajar yang dialami mahasiswa sesuai rumusan masalah yang telah ditetapkan.',
+      },
+      {
+        f0: 'Memperoleh gambaran utuh mengenai efektivitas dan refleksi belajar mahasiswa berbasis film.',
+        f1: '1. Mengidentifikasi strategi mahasiswa dalam mengolah informasi visual dan naratif film.\n2. Mengevaluasi kontribusi pemanfaatan film terhadap pemahaman materi akademik.',
+        draft: 'Tujuan penelitian ini adalah memetakan strategi pengolahan informasi dari tayangan film serta mengevaluasi peranannya dalam memperdalam pemahaman mahasiswa terhadap materi studi.',
+      },
+    ],
+    benefits: [
+      {
+        f0: 'Peneliti bidang komunikasi/pendidikan, mahasiswa, dan dosen pengampu mata kuliah.',
+        f1: 'Memberikan kontribusi pengembangan kajian literasi media dan teori pembelajaran multimedia.',
+        f2: 'Menjadi masukan bagi mahasiswa dan pendidik dalam memilih media audiovisual sebagai bahan belajar pendukung.',
+        draft: 'Secara teoretis penelitian ini memperkaya kajian literasi media audiovisual, sedangkan secara praktis memberikan gambaran pemanfaatan film yang terarah bagi mahasiswa dan dosen.',
+      },
+      {
+        f0: 'Mahasiswa S1, pengembang konten pembelajaran digital, dan akademisi kajian media.',
+        f1: 'Memperluas referensi empiris mengenai pemrosesan pesan audiovisual dalam konteks pembelajaran mandiri.',
+        f2: 'Membantu pengajar dan mahasiswa merancang pemanfaatan film yang lebih terstruktur sebagai bahan diskusi kelas.',
+        draft: 'Hasil penelitian diharapkan memberi kontribusi teoretis pada kajian komunikasi pendidikan serta manfaat praktis sebagai acuan pemilihan film edukatif dalam aktivitas belajar.',
+      },
+    ],
+    boundaries: [
+      {
+        f0: 'Mahasiswa aktif usia 18–23 tahun yang menggunakan film dokumenter/pendek untuk belajar dalam 3 bulan terakhir.',
+        f1: 'Tidak membahas aspek produksi film komersial maupun dampak psikologis klinis.',
+        draft: 'Agar pembahasan tetap terfokus, penelitian ini dibatasi pada pengalaman belajar mahasiswa aktif melalui film pendek dan dokumenter edukatif dalam periode penelitian yang ditetapkan.',
+      },
+    ],
+    theory: [
+      {
+        f0: 'Media pembelajaran audiovisual, pengalaman belajar mandiri, dan literasi visual.',
+        f1: 'Cognitive Theory of Multimedia Learning (Mayer) serta Uses and Gratifications Theory.',
+        f2: 'Mayer (2021) — Multimedia Learning; Rubin (2009) — Uses and Gratifications.',
+        draft: 'Landasan teori penelitian ini berpijak pada prinsip pemrosesan informasi ganda melalui saluran visual dan verbal yang menjelaskan bagaimana materi audiovisual membantu pemahaman konsep.',
+      },
+    ],
+    prior: [
+      {
+        f0: 'Minimal 3–5 artikel jurnal terindeks 5 tahun terakhir terkait media belajar audiovisual dan audiens muda.',
+        f1: 'Studi terdahulu cenderung mengukur efektivitas nilai tes kuantitatif di kelas formal.',
+        f2: 'Penelitian ini berfokus pada pemaknaan belajar mandiri di luar kelas formal pada konteks mahasiswa.',
+        draft: 'Berdasarkan penelusuran penelitian terdahulu, sebagian besar studi masih menyoroti penggunaan video di ruang kelas, sehingga pengalaman belajar mandiri melalui film perlu dikaji lebih lanjut.',
+      },
+    ],
+    framework: [
+      {
+        f0: 'Paparan film edukatif → pemrosesan pesan visual-auditori → pemaknaan dan refleksi belajar mandiri.',
+        f1: 'Mahasiswa memilih tayangan sesuai kebutuhan belajar, menafsirkan pesan visualnya, lalu mengaitkannya dengan materi kuliah.',
+        f2: 'Mengacu pada model pemrosesan kognitif multimedia dan teori penerimaan khalayak.',
+        draft: 'Kerangka berpikir ini menggambarkan alur bagaimana keterlibatan mahasiswa dengan film dokumenter atau pendek membentuk pemahaman mandiri yang relevan dengan studi mereka.',
+      },
+    ],
+    hypothesis: [
+      {
+        f0: 'Hubungan antara intensitas pemanfaatan film edukatif (X) dengan pemahaman konsep belajar (Y).',
+        f1: 'H1: Terdapat hubungan positif dan signifikan antara intensitas pemanfaatan film edukatif dan pemahaman konsep belajar.',
+        f2: 'Didukung oleh temuan awal dan Cognitive Theory of Multimedia Learning.',
+        draft: 'Berdasarkan landasan teori dan kerangka berpikir, hipotesis penelitian ini menyatakan adanya pengaruh positif pemanfaatan film sebagai media belajar terhadap peningkatan pemahaman mahasiswa.',
+      },
+    ],
+    design: [
+      {
+        f0: m === 'kuantitatif' ? 'Pendekatan kuantitatif.' : m === 'campuran' ? 'Pendekatan metode campuran (mixed methods).' : 'Pendekatan kualitatif.',
+        f1: m === 'kuantitatif' ? 'Survei deskriptif-korelasional dengan kuesioner terstruktur.' : 'Deskriptif kualitatif / studi kasus.',
+        f2: 'Dipilih untuk menjawab pertanyaan penelitian yang menuntut pemahaman mendalam sesuai konteks lapangan.',
+        draft: `Penelitian ini menggunakan pendekatan ${m === 'kuantitatif' ? 'kuantitatif dengan desain survei' : 'kualitatif dengan desain deskriptif'} karena sesuai dengan tujuan untuk menggali kondisi secara utuh.`,
+      },
+    ],
+    location: [
+      {
+        f0: 'Lingkungan kampus mahasiswa aktif di Kota Malang dan ruang diskusi daring.',
+        f1: 'Dilaksanakan selama ±2 bulan pada semester berjalan.',
+        f2: 'Memiliki populasi mahasiswa aktif yang relevan dan akses pengambilan data yang jelas.',
+        draft: 'Penelitian dilaksanakan di Kota Malang pada semester berjalan karena tersedianya informan atau responden yang sesuai dengan karakteristik topik.',
+      },
+    ],
+    population: [
+      {
+        f0: 'Mahasiswa aktif S1 usia 18–23 tahun yang memenuhi kriteria penggunaan media film.',
+        f1: 'Teknik purposive sampling berdasarkan kriteria pengalaman menggunakan film sebagai media belajar.',
+        f2: 'Jumlah responden ditentukan sesuai rancangan analisis dan batas minimal penelitian.',
+        draft: 'Populasi penelitian mencakup mahasiswa aktif yang memenuhi karakteristik studi, dengan penentuan sampel secara purposif agar data yang terkumpul relevan.',
+      },
+    ],
+    participants: [
+      {
+        f0: 'Mahasiswa aktif usia 18–23 tahun sebagai informan utama.',
+        f1: 'Pernah menggunakan film dokumenter/pendek sebagai referensi belajar mandiri minimal 3 kali dalam 3 bulan terakhir.',
+        f2: 'Direkrut secara purposif dan snowball melalui jaringan komunitas studi kampus.',
+        draft: 'Informan penelitian dipilih secara purposif dengan kriteria utama memiliki pengalaman langsung memanfaatkan film sebagai bahan belajar mandiri.',
+      },
+    ],
+    collection: [
+      {
+        f0: 'Data primer berupa transkrip pengalaman informan dan data sekunder berupa studi literatur terkait.',
+        f1: m === 'kuantitatif' ? 'Penyebaran kuesioner skala Likert dan dokumentasi pendukung.' : 'Wawancara mendalam semi-terstruktur dan studi dokumentasi.',
+        f2: 'Pedoman wawancara terstruktur berbasis indikator teori atau instrumen kuesioner yang telah diuji.',
+        draft: 'Pengumpulan data dilakukan menggunakan teknik yang selaras dengan instrumen penelitian untuk memastikan seluruh aspek pada rumusan masalah terjawab.',
+      },
+    ],
+    quality: [
+      {
+        f0: m === 'kuantitatif' ? 'Uji validitas konstruk dan reliabilitas (Cronbach’s Alpha).' : 'Triangulasi sumber/teknik serta member checking kepada informan.',
+        f1: 'Menyampaikan lembar persetujuan partisipasi (informed consent) secara tertulis.',
+        f2: 'Menggunakan inisial samaran dan menyimpan data penelitian secara aman.',
+        draft: 'Keabsahan data dijaga melalui teknik verifikasi yang sesuai pendekatan, disertai penerapan etika penelitian mulai dari izin hingga kerahasiaan identitas partisipan.',
+      },
+    ],
+    analysis: [
+      {
+        f0: 'Menjawab seluruh rumusan masalah penelitian secara terstruktur.',
+        f1: m === 'kuantitatif' ? 'Data numerik hasil skor kuesioner.' : 'Data teks hasil transkrip wawancara dan catatan lapangan.',
+        f2: m === 'kuantitatif' ? 'Analisis statistik deskriptif dan uji korelasi/regresi.' : 'Analisis tematik / model interaktif Miles, Huberman, dan Saldana (reduksi, penyajian, penarikan kesimpulan).',
+        draft: 'Data yang terkumpul dianalisis secara sistematis sesuai tahapannya hingga menghasilkan temuan yang langsung menjawab pertanyaan penelitian.',
+      },
+    ],
+    data: [
+      {
+        f0: 'Data dikumpulkan dari informan/responden terpilih pada periode penelitian aktual.',
+        f1: 'Jumlah data yang dianalisis telah memenuhi kecukupan informasi penelitian.',
+        f2: 'Mayoritas partisipan merupakan mahasiswa aktif semester pertengahan hingga akhir yang terbiasa mengakses media digital.',
+        draft: 'Gambaran umum data menyajikan profil aktual partisipan serta kelengkapan data lapangan yang telah diverifikasi sebelum masuk ke tahap analisis temuan.',
+      },
+    ],
+    results: [
+      {
+        f0: 'Rumusan masalah pertama dan kedua mengenai pola serta pemaknaan belajar.',
+        f1: 'Temuan utama menunjukkan adanya tiga pola pemanfaatan film sebagai media belajar mandiri.',
+        f2: 'Didukung kutipan wawancara/hasil olah data pada tabel/lampiran hasil.',
+        draft: 'Hasil penelitian dipaparkan secara terurut mengikuti masing-masing rumusan masalah beserta bukti pendukung yang diperoleh selama pengumpulan data.',
+      },
+    ],
+    discussion: [
+      {
+        f0: 'Pemaknaan pengalaman belajar dari temuan utama di Bab IV.',
+        f1: 'Dibandingkan dengan Cognitive Theory of Multimedia Learning dan hasil studi terdahulu.',
+        f2: 'Menjelaskan mengapa temuan lapangan selaras atau memiliki nuansa baru dibanding teori awal.',
+        draft: 'Pembahasan mengaitkan temuan empiris lapangan dengan landasan teori pada Bab II serta membandingkannya secara kritis dengan penelitian terdahulu.',
+      },
+    ],
+    conclusion: [
+      {
+        f0: 'Menjawab seluruh butir rumusan masalah pada Bab I.',
+        f1: 'Penelitian menyimpulkan bahwa film berperan sebagai pemicu pemahaman kontekstual dan refleksi belajar mandiri mahasiswa.',
+        draft: 'Berdasarkan hasil penelitian dan pembahasan, dapat ditarik kesimpulan utama yang menjawab secara ringkas dan akurat seluruh rumusan masalah.',
+      },
+    ],
+    recommendations: [
+      {
+        f0: 'Mahasiswa, dosen/pendidik, dan peneliti selanjutnya.',
+        f1: 'Mengacu langsung pada temuan penelitian dan keterbatasan yang ditemukan.',
+        f2: 'Penggunaan kurasi film edukatif yang lebih terstruktur dan eksplorasi desain penelitian komparatif di studi berikutnya.',
+        draft: 'Saran dirumuskan secara operasional bagi pihak terkait berdasarkan temuan nyata penelitian agar dapat ditindaklanjuti secara praktis maupun akademis.',
+      },
+    ],
+    limitations: [
+      {
+        f0: 'Cakupan partisipan yang masih berfokus pada satu wilayah studi dan rentang waktu singkat.',
+        f1: 'Temuan berfokus pada konteks kelompok studi tertentu sehingga perlu kehati-hatian bila digeneralisasi secara luas.',
+        draft: 'Penelitian ini memiliki beberapa keterbatasan dalam pelaksanaan di lapangan yang perlu dicatat sebagai bahan evaluasi bagi penelitian berikutnya.',
+      },
+    ],
+  };
+  const list = presets[id] || [];
+  const sample = list[variantIndex % Math.max(list.length, 1)] || {};
+  const targetFields = {};
+  p.fields.forEach((rawField, i) => {
+    const label = rawField.split('|')[0];
+    if (sample['f' + i]) {
+      targetFields['f' + i] =
+        variantIndex > 0 && list.length === 1
+          ? `${sample['f' + i].replace(/\.$/, '')} (pembaruan fokus penelitian).`
+          : sample['f' + i];
+    } else {
+      targetFields['f' + i] =
+        variantIndex > 0
+          ? `Pembaruan isian awal Alerin untuk ${label}.`
+          : `Contoh isian awal untuk ${label}.`;
+    }
+  });
+  const baseDraft = sample.draft || `Contoh paragraf awal untuk bagian ${p.name.toLowerCase()} yang dapat kamu kembangkan kembali.`;
+  targetFields.draft =
+    variantIndex > 0 && list.length === 1
+      ? `${baseDraft.replace(/\.$/, '')} sesuai arah penelitian terbaru.`
+      : baseDraft;
+  return targetFields;
+}
+
+function applyBabBantuan(id, isRenew = false) {
+  ensureGuide();
+  const safeId = PARTS[id] && partApplies(id) ? id : 'background';
+  const p = PARTS[safeId];
+  const m = methodKind();
+  S.guide.bantuanUsed ??= {};
+  S.guide.bantuanCount ??= {};
+  const nextCount = isRenew ? Number(S.guide.bantuanCount[safeId] || 1) + 1 : 1;
+  if (isRenew) S.guide.fields[safeId] = {};
+  S.guide.fields[safeId] = buildBabBantuanFields(safeId, p, m, nextCount - 1);
+  S.guide.bantuanUsed[safeId] = true;
+  S.guide.bantuanCount[safeId] = nextCount;
+  persist();
+  render();
+  toast(
+    isRenew
+      ? `Isian lama ${p.name} dihapus dan diperbarui dengan bantuan Alerin.`
+      : `Contoh isian awal ${p.name} ditambahkan. Sesuaikan kembali dengan penelitianmu.`,
+  );
+}
+
+const IDEA_BANTUAN_PRESETS = {
+  'Film sebagai media belajar': {
+    topic: 'Film sebagai media belajar',
+    phenomenon: 'Kondisi konsumsi video pendek dan konten visual yang intensif pada audiens muda membuat film dokumenter dan pendek semakin sering dipakai sebagai sarana belajar mandiri.',
+    location: 'Mahasiswa aktif usia 18–23 tahun di Kota Malang',
+    idea: 'Teori pembelajaran multimedia (Cognitive Theory of Multimedia Learning) dengan pendekatan kualitatif deskriptif.',
+  },
+  'Literasi informasi mahasiswa': {
+    topic: 'Literasi informasi mahasiswa',
+    phenomenon: 'Banyak mahasiswa masih mengandalkan ringkasan media sosial atau sumber sekunder tanpa memverifikasi keaslian referensi akademik saat menyusun tugas akhir.',
+    location: 'Mahasiswa semester akhir Program Studi Manajemen',
+    idea: 'Model literasi informasi ACRL dengan metode survei kuantitatif.',
+  },
+  'Komunikasi kesehatan digital': {
+    topic: 'Komunikasi kesehatan digital',
+    phenomenon: 'Penyebaran informasi kesehatan melalui konten pendek di media sosial memicu perbedaan pemahaman antara informasi berbasis bukti dan opini populer.',
+    location: 'Pengguna aktif Instagram dan TikTok usia 18–25 tahun',
+    idea: 'Health Belief Model dengan pendekatan kuantitatif korelasional.',
+  },
+  'Pengalaman audiens media sosial': {
+    topic: 'Pengalaman audiens media sosial',
+    phenomenon: 'Paparan algoritma konten video pendek secara berulang menimbulkan kejenuhan informasi (social media fatigue) dan memengaruhi pola konsumsi konten audiens muda.',
+    location: 'Pengguna aktif TikTok dan Instagram Reels usia 18–25 tahun di Kota Malang',
+    idea: 'Uses and Gratifications Theory dengan metode kualitatif fenomenologi.',
+  },
+};
+
+function applyIdeaBantuan(isRenew = false) {
+  const keys = Object.keys(IDEA_BANTUAN_PRESETS);
+  const prevCount = Number(S.draft?.bantuanCount || 0);
+  const cur = String(S.draft?.topic || '').trim();
+  if (isRenew) {
+    S.draft = {
+      ...(S.draft || {}),
+      topic: '',
+      phenomenon: '',
+      location: '',
+      idea: '',
+    };
+  }
+  const curIdx = keys.indexOf(cur);
+  const chosenKey = isRenew
+    ? keys[(curIdx >= 0 ? curIdx + 1 : prevCount) % keys.length]
+    : IDEA_BANTUAN_PRESETS[cur]
+      ? cur
+      : 'Film sebagai media belajar';
+  const chosen = IDEA_BANTUAN_PRESETS[chosenKey];
+  S.draft = {
+    ...(S.draft || {}),
+    topic: chosen.topic,
+    phenomenon: chosen.phenomenon,
+    location: chosen.location,
+    idea: chosen.idea,
+    bantuanUsed: true,
+    bantuanCount: isRenew ? prevCount + 1 : 1,
+  };
+  S.draftSample = false;
+  persist();
+  render();
+  toast(
+    isRenew
+      ? 'Isian lama dihapus dan diperbarui dengan bantuan Alerin.'
+      : 'Contoh isian awal ditambahkan. Sesuaikan kembali dengan ide skripsimu.',
+  );
+}
+
 Object.assign(ACTIONS, {
   'skip-guidance-dismiss': ch => {
     ensureGuide();
@@ -1495,192 +1823,27 @@ Object.assign(ACTIONS, {
   'bab-bantuan-alerin': () => {
     ensureGuide();
     const id = PARTS[S.guide.part] && partApplies(S.guide.part) ? S.guide.part : 'background';
-    const p = PARTS[id];
-    const m = methodKind();
-    const presets = {
-      background: {
-        f0: 'Pemanfaatan film pendek dan dokumenter sebagai media belajar mandiri mahasiswa.',
-        f1: 'Intensitas konsumsi konten visual mendorong mahasiswa mencari materi pembelajaran di luar bahan ajar formal.',
-        f2: 'Masih perlu dijelaskan bagaimana mahasiswa memaknai film sebagai sarana belajar yang efektif dan relevan dengan studi.',
-        f3: 'Teori pembelajaran multimedia (Mayer) dan kajian literasi media pada audiens muda.',
-        draft: 'Perkembangan media audiovisual menghadirkan pola belajar mandiri baru di kalangan mahasiswa. Meski demikian, pemahaman mendalam mengenai cara film dimaknai sebagai sarana belajar masih perlu ditelusuri secara sistematis sesuai konteks penelitian.',
-      },
-      questions: {
-        f0: 'Pengalaman dan pemaknaan mahasiswa dalam memanfaatkan film sebagai media belajar.',
-        f1: m === 'kuantitatif'
-          ? '1. Bagaimana tingkat intensitas pemanfaatan film sebagai media belajar pada responden?\n2. Apakah terdapat hubungan antara pemanfaatan film dan pemahaman materi?'
-          : '1. Bagaimana mahasiswa memilih dan menggunakan film sebagai media belajar?\n2. Bagaimana pemaknaan mahasiswa terhadap materi belajar melalui film?',
-        f2: 'Dibatasi pada mahasiswa aktif S1 sesuai fokus lokasi penelitian.',
-        draft: 'Berdasarkan latar belakang masalah, rumusan masalah dalam penelitian ini difokuskan pada bagaimana proses dan pemaknaan mahasiswa saat memanfaatkan film sebagai sarana belajar mandiri.',
-      },
-      objectives: {
-        f0: 'Menjawab rumusan masalah terkait proses pemanfaatan dan pemaknaan belajar melalui film.',
-        f1: '1. Mendeskripsikan pola pemilihan dan penggunaan film sebagai media belajar.\n2. Menganalisis pemaknaan pengalaman belajar mahasiswa dari tayangan film.',
-        draft: 'Penelitian ini bertujuan untuk mendeskripsikan proses penggunaan film serta menganalisis pemaknaan belajar yang dialami mahasiswa sesuai rumusan masalah yang telah ditetapkan.',
-      },
-      benefits: {
-        f0: 'Peneliti bidang komunikasi/pendidikan, mahasiswa, dan dosen pengampu mata kuliah.',
-        f1: 'Memberikan kontribusi pengembangan kajian literasi media dan teori pembelajaran multimedia.',
-        f2: 'Menjadi masukan bagi mahasiswa dan pendidik dalam memilih media audiovisual sebagai bahan belajar pendukung.',
-        draft: 'Secara teoretis penelitian ini memperkaya kajian literasi media audiovisual, sedangkan secara praktis memberikan gambaran pemanfaatan film yang terarah bagi mahasiswa dan dosen.',
-      },
-      boundaries: {
-        f0: 'Mahasiswa aktif usia 18–23 tahun yang menggunakan film dokumenter/pendek untuk belajar dalam 3 bulan terakhir.',
-        f1: 'Tidak membahas aspek produksi film komersial maupun dampak psikologis klinis.',
-        draft: 'Agar pembahasan tetap terfokus, penelitian ini dibatasi pada pengalaman belajar mahasiswa aktif melalui film pendek dan dokumenter edukatif dalam periode penelitian yang ditetapkan.',
-      },
-      theory: {
-        f0: 'Media pembelajaran audiovisual, pengalaman belajar mandiri, dan literasi visual.',
-        f1: 'Cognitive Theory of Multimedia Learning (Mayer) serta Uses and Gratifications Theory.',
-        f2: 'Mayer (2021) — Multimedia Learning; Rubin (2009) — Uses and Gratifications.',
-        draft: 'Landasan teori penelitian ini berpijak pada prinsip pemrosesan informasi ganda melalui saluran visual dan verbal yang menjelaskan bagaimana materi audiovisual membantu pemahaman konsep.',
-      },
-      prior: {
-        f0: 'Minimal 3–5 artikel jurnal terindeks 5 tahun terakhir terkait media belajar audiovisual dan audiens muda.',
-        f1: 'Studi terdahulu cenderung mengukur efektivitas nilai tes kuantitatif di kelas formal.',
-        f2: 'Penelitian ini berfokus pada pemaknaan belajar mandiri di luar kelas formal pada konteks mahasiswa.',
-        draft: 'Berdasarkan penelusuran penelitian terdahulu, sebagian besar studi masih menyoroti penggunaan video di ruang kelas, sehingga pengalaman belajar mandiri melalui film perlu dikaji lebih lanjut.',
-      },
-      framework: {
-        f0: 'Paparan film edukatif → pemrosesan pesan visual-auditori → pemaknaan dan refleksi belajar mandiri.',
-        f1: 'Mahasiswa memilih tayangan sesuai kebutuhan belajar, menafsirkan pesan visualnya, lalu mengaitkannya dengan materi kuliah.',
-        f2: 'Mengacu pada model pemrosesan kognitif multimedia dan teori penerimaan khalayak.',
-        draft: 'Kerangka berpikir ini menggambarkan alur bagaimana keterlibatan mahasiswa dengan film dokumenter atau pendek membentuk pemahaman mandiri yang relevan dengan studi mereka.',
-      },
-      hypothesis: {
-        f0: 'Hubungan antara intensitas pemanfaatan film edukatif (X) dengan pemahaman konsep belajar (Y).',
-        f1: 'H1: Terdapat hubungan positif dan signifikan antara intensitas pemanfaatan film edukatif dan pemahaman konsep belajar.',
-        f2: 'Didukung oleh temuan awal dan Cognitive Theory of Multimedia Learning.',
-        draft: 'Berdasarkan landasan teori dan kerangka berpikir, hipotesis penelitian ini menyatakan adanya pengaruh positif pemanfaatan film sebagai media belajar terhadap peningkatan pemahaman mahasiswa.',
-      },
-      design: {
-        f0: m === 'kuantitatif' ? 'Pendekatan kuantitatif.' : m === 'campuran' ? 'Pendekatan metode campuran (mixed methods).' : 'Pendekatan kualitatif.',
-        f1: m === 'kuantitatif' ? 'Survei deskriptif-korelasional dengan kuesioner terstruktur.' : 'Deskriptif kualitatif / studi kasus.',
-        f2: 'Dipilih untuk menjawab pertanyaan penelitian yang menuntut pemahaman mendalam sesuai konteks lapangan.',
-        draft: `Penelitian ini menggunakan pendekatan ${m === 'kuantitatif' ? 'kuantitatif dengan desain survei' : 'kualitatif dengan desain deskriptif'} karena sesuai dengan tujuan untuk menggali kondisi secara utuh.`,
-      },
-      location: {
-        f0: 'Lingkungan kampus mahasiswa aktif di Kota Malang dan ruang diskusi daring.',
-        f1: 'Dilaksanakan selama ±2 bulan pada semester berjalan.',
-        f2: 'Memiliki populasi mahasiswa aktif yang relevan dan akses pengambilan data yang jelas.',
-        draft: 'Penelitian dilaksanakan di Kota Malang pada semester berjalan karena tersedianya informan atau responden yang sesuai dengan karakteristik topik.',
-      },
-      population: {
-        f0: 'Mahasiswa aktif S1 usia 18–23 tahun yang memenuhi kriteria penggunaan media film.',
-        f1: 'Teknik purposive sampling berdasarkan kriteria pengalaman menggunakan film sebagai media belajar.',
-        f2: 'Jumlah responden ditentukan sesuai rancangan analisis dan batas minimal penelitian.',
-        draft: 'Populasi penelitian mencakup mahasiswa aktif yang memenuhi karakteristik studi, dengan penentuan sampel secara purposif agar data yang terkumpul relevan.',
-      },
-      participants: {
-        f0: 'Mahasiswa aktif usia 18–23 tahun sebagai informan utama.',
-        f1: 'Pernah menggunakan film dokumenter/pendek sebagai referensi belajar mandiri minimal 3 kali dalam 3 bulan terakhir.',
-        f2: 'Direkrut secara purposif dan snowball melalui jaringan komunitas studi kampus.',
-        draft: 'Informan penelitian dipilih secara purposif dengan kriteria utama memiliki pengalaman langsung memanfaatkan film sebagai bahan belajar mandiri.',
-      },
-      collection: {
-        f0: 'Data primer berupa transkrip pengalaman informan dan data sekunder berupa studi literatur terkait.',
-        f1: m === 'kuantitatif' ? 'Penyebaran kuesioner skala Likert dan dokumentasi pendukung.' : 'Wawancara mendalam semi-terstruktur dan studi dokumentasi.',
-        f2: 'Pedoman wawancara terstruktur berbasis indikator teori atau instrumen kuesioner yang telah diuji.',
-        draft: 'Pengumpulan data dilakukan menggunakan teknik yang selaras dengan instrumen penelitian untuk memastikan seluruh aspek pada rumusan masalah terjawab.',
-      },
-      quality: {
-        f0: m === 'kuantitatif' ? 'Uji validitas konstruk dan reliabilitas (Cronbach’s Alpha).' : 'Triangulasi sumber/teknik serta member checking kepada informan.',
-        f1: 'Menyampaikan lembar persetujuan partisipasi (informed consent) secara tertulis.',
-        f2: 'Menggunakan inisial samaran dan menyimpan data penelitian secara aman.',
-        draft: 'Keabsahan data dijaga melalui teknik verifikasi yang sesuai pendekatan, disertai penerapan etika penelitian mulai dari izin hingga kerahasiaan identitas partisipan.',
-      },
-      analysis: {
-        f0: 'Menjawab seluruh rumusan masalah penelitian secara terstruktur.',
-        f1: m === 'kuantitatif' ? 'Data numerik hasil skor kuesioner.' : 'Data teks hasil transkrip wawancara dan catatan lapangan.',
-        f2: m === 'kuantitatif' ? 'Analisis statistik deskriptif dan uji korelasi/regresi.' : 'Analisis tematik / model interaktif Miles, Huberman, dan Saldana (reduksi, penyajian, penarikan kesimpulan).',
-        draft: 'Data yang terkumpul dianalisis secara sistematis sesuai tahapannya hingga menghasilkan temuan yang langsung menjawab pertanyaan penelitian.',
-      },
-      data: {
-        f0: 'Data dikumpulkan dari informan/responden terpilih pada periode penelitian aktual.',
-        f1: 'Jumlah data yang dianalisis telah memenuhi kecukupan informasi penelitian.',
-        f2: 'Mayoritas partisipan merupakan mahasiswa aktif semester pertengahan hingga akhir yang terbiasa mengakses media digital.',
-        draft: 'Gambaran umum data menyajikan profil aktual partisipan serta kelengkapan data lapangan yang telah diverifikasi sebelum masuk ke tahap analisis temuan.',
-      },
-      results: {
-        f0: 'Rumusan masalah pertama dan kedua mengenai pola serta pemaknaan belajar.',
-        f1: 'Temuan utama menunjukkan adanya tiga pola pemanfaatan film sebagai media belajar mandiri.',
-        f2: 'Didukung kutipan wawancara/hasil olah data pada tabel/lampiran hasil.',
-        draft: 'Hasil penelitian dipaparkan secara terurut mengikuti masing-masing rumusan masalah beserta bukti pendukung yang diperoleh selama pengumpulan data.',
-      },
-      discussion: {
-        f0: 'Pemaknaan pengalaman belajar dari temuan utama di Bab IV.',
-        f1: 'Dibandingkan dengan Cognitive Theory of Multimedia Learning dan hasil studi terdahulu.',
-        f2: 'Menjelaskan mengapa temuan lapangan selaras atau memiliki nuansa baru dibanding teori awal.',
-        draft: 'Pembahasan mengaitkan temuan empiris lapangan dengan landasan teori pada Bab II serta membandingkannya secara kritis dengan penelitian terdahulu.',
-      },
-      conclusion: {
-        f0: 'Menjawab seluruh butir rumusan masalah pada Bab I.',
-        f1: 'Penelitian menyimpulkan bahwa film berperan sebagai pemicu pemahaman kontekstual dan refleksi belajar mandiri mahasiswa.',
-        draft: 'Berdasarkan hasil penelitian dan pembahasan, dapat ditarik kesimpulan utama yang menjawab secara ringkas dan akurat seluruh rumusan masalah.',
-      },
-      recommendations: {
-        f0: 'Mahasiswa, dosen/pendidik, dan peneliti selanjutnya.',
-        f1: 'Mengacu langsung pada temuan penelitian dan keterbatasan yang ditemukan.',
-        f2: 'Penggunaan kurasi film edukatif yang lebih terstruktur dan eksplorasi desain penelitian komparatif di studi berikutnya.',
-        draft: 'Saran dirumuskan secara operasional bagi pihak terkait berdasarkan temuan nyata penelitian agar dapat ditindaklanjuti secara praktis maupun akademis.',
-      },
-      limitations: {
-        f0: 'Cakupan partisipan yang masih berfokus pada satu wilayah studi dan rentang waktu singkat.',
-        f1: 'Temuan berfokus pada konteks kelompok studi tertentu sehingga perlu kehati-hatian bila digeneralisasi secara luas.',
-        draft: 'Penelitian ini memiliki beberapa keterbatasan dalam pelaksanaan di lapangan yang perlu dicatat sebagai bahan evaluasi bagi penelitian berikutnya.',
-      },
-    };
-    const sample = presets[id] || {};
-    const targetFields = {};
-    p.fields.forEach((_, i) => {
-      targetFields['f' + i] = sample['f' + i] || `Contoh isian awal untuk ${p.fields[i].split('|')[0]}.`;
-    });
-    targetFields.draft = sample.draft || `Contoh paragraf awal untuk bagian ${p.name.toLowerCase()} yang dapat kamu kembangkan kembali.`;
-    S.guide.fields[id] = targetFields;
-    persist();
-    render();
-    toast(`Contoh isian awal ${p.name} ditambahkan. Sesuaikan kembali dengan penelitianmu.`);
+    S.guide.bantuanUsed ??= {};
+    if (S.guide.bantuanUsed[id]) {
+      openBantuanBaruModal('bab-bantuan-alerin-confirm:' + id);
+      return;
+    }
+    applyBabBantuan(id, false);
+  },
+  'bab-bantuan-alerin-confirm': arg => {
+    closeModal(true);
+    applyBabBantuan(arg, true);
   },
   'idea-bantuan-alerin': () => {
-    const presets = {
-      'Film sebagai media belajar': {
-        topic: 'Film sebagai media belajar',
-        phenomenon: 'Kondisi konsumsi video pendek dan konten visual yang intensif pada audiens muda membuat film dokumenter dan pendek semakin sering dipakai sebagai sarana belajar mandiri.',
-        location: 'Mahasiswa aktif usia 18–23 tahun di Kota Malang',
-        idea: 'Teori pembelajaran multimedia (Cognitive Theory of Multimedia Learning) dengan pendekatan kualitatif deskriptif.',
-      },
-      'Literasi informasi mahasiswa': {
-        topic: 'Literasi informasi mahasiswa',
-        phenomenon: 'Banyak mahasiswa masih mengandalkan ringkasan media sosial atau sumber sekunder tanpa memverifikasi keaslian referensi akademik saat menyusun tugas akhir.',
-        location: 'Mahasiswa semester akhir Program Studi Manajemen',
-        idea: 'Model literasi informasi ACRL dengan metode survei kuantitatif.',
-      },
-      'Komunikasi kesehatan digital': {
-        topic: 'Komunikasi kesehatan digital',
-        phenomenon: 'Penyebaran informasi kesehatan melalui konten pendek di media sosial memicu perbedaan pemahaman antara informasi berbasis bukti dan opini populer.',
-        location: 'Pengguna aktif Instagram dan TikTok usia 18–25 tahun',
-        idea: 'Health Belief Model dengan pendekatan kuantitatif korelasional.',
-      },
-      'Pengalaman audiens media sosial': {
-        topic: 'Pengalaman audiens media sosial',
-        phenomenon: 'Paparan algoritma konten video pendek secara berulang menimbulkan kejenuhan informasi (social media fatigue) dan memengaruhi pola konsumsi konten audiens muda.',
-        location: 'Pengguna aktif TikTok dan Instagram Reels usia 18–25 tahun di Kota Malang',
-        idea: 'Uses and Gratifications Theory dengan metode kualitatif fenomenologi.',
-      },
-    };
-    const cur = String(S.draft?.topic || '').trim();
-    const chosen = presets[cur] || presets['Film sebagai media belajar'];
-    S.draft = {
-      ...(S.draft || {}),
-      topic: chosen.topic,
-      phenomenon: chosen.phenomenon,
-      location: chosen.location,
-      idea: chosen.idea,
-    };
-    S.draftSample = false;
-    persist();
-    render();
-    toast('Contoh isian awal ditambahkan. Sesuaikan kembali dengan ide skripsimu.');
+    if (S.draft?.bantuanUsed) {
+      openBantuanBaruModal('idea-bantuan-alerin-confirm');
+      return;
+    }
+    applyIdeaBantuan(false);
+  },
+  'idea-bantuan-alerin-confirm': () => {
+    closeModal(true);
+    applyIdeaBantuan(true);
   },
   'use-topic': arg => {
     S.draft.topic = arg;
