@@ -18739,12 +18739,12 @@ body.dark .pa-draft-foot-btn {
 @media (max-width: 760px) {
   .overlay:has(.sk-search-modal) {
     align-items: flex-start;
-    padding: max(18px, env(safe-area-inset-top)) 12px 16px;
+    padding: max(48px, env(safe-area-inset-top)) 14px 16px;
   }
 
   .modal.sk-search-modal {
     max-width: 100%;
-    max-height: calc(100dvh - 36px);
+    max-height: min(62dvh, 460px);
     border-radius: 18px;
   }
 
@@ -18757,16 +18757,31 @@ body.dark .pa-draft-foot-btn {
   }
 
   .modal.sk-search-modal .modal-body {
-    padding: 12px 14px 16px;
+    padding: 12px 14px 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sk-search-modal-body {
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
   }
 
   .sk-search-input-wrap {
-    height: 44px;
+    height: 42px;
     padding: 0 11px;
+    flex-shrink: 0;
   }
 
   #command-search {
     font-size: 16px;
+  }
+
+  #command-search::placeholder {
+    font-size: 12.5px;
   }
 
   .sk-search-kbd {
@@ -18774,13 +18789,39 @@ body.dark .pa-draft-foot-btn {
   }
 
   .sk-search-results {
-    max-height: calc(100dvh - 170px);
-    gap: 12px;
+    max-height: min(42dvh, 320px);
+    padding-top: 2px;
+    gap: 10px;
   }
 
   .sk-search-item {
-    padding: 8px 8px;
+    padding: 8px;
     gap: 10px;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sk-search-item:hover,
+  .sk-search-item:focus,
+  .sk-search-item:focus-visible {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .sk-search-item:hover .sk-search-item-ico,
+  .sk-search-item:focus .sk-search-item-ico,
+  .sk-search-item:focus-visible .sk-search-item-ico {
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .sk-search-item:hover .sk-search-item-chev,
+  .sk-search-item:focus .sk-search-item-chev,
+  .sk-search-item:focus-visible .sk-search-item-chev {
+    color: #94a3b8;
+    transform: none;
   }
 
   .sk-search-item-ico {
@@ -18864,6 +18905,22 @@ body.dark .sk-search-empty-reset {
   background: #1e2f47;
   border-color: #334966;
   color: #e2e8f0;
+}
+
+@media (max-width: 760px) {
+  body.dark .sk-search-item:hover,
+  body.dark .sk-search-item:focus,
+  body.dark .sk-search-item:focus-visible {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  body.dark .sk-search-item:hover .sk-search-item-ico,
+  body.dark .sk-search-item:focus .sk-search-item-ico,
+  body.dark .sk-search-item:focus-visible .sk-search-item-ico {
+    background: #1e2f47;
+    color: #93c5fd;
+  }
 }
 
 
