@@ -1475,7 +1475,7 @@ function paCoverDetailPanel(item) {
         </button>
 
         <div class="pa-cover-action-btns">
-          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed || done ? ' is-ready' : ''}" data-action="pa-download-cover:${e(item.id)}" ${confirmed || done ? '' : 'aria-disabled="true"'}>
+          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="pa-download-cover:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
@@ -1645,7 +1645,7 @@ function paBabDetailPanel(item) {
         </button>
 
         <div class="pa-cover-action-btns">
-          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed || done ? ' is-ready' : ''}" data-action="pa-download-bab-docx:${e(item.id)}" ${confirmed || done ? '' : 'aria-disabled="true"'}>
+          <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="pa-download-bab-docx:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
@@ -1756,7 +1756,7 @@ function paDetailPanel(item) {
           </button>
           <div class="pa-actions-row">
             <div class="pa-actions-btns">
-              <button type="button" class="pa-apply-btn${confirmed ? ' is-ready' : ''}" data-action="pa-apply:${e(item.id)}" ${confirmed ? '' : 'aria-disabled="true"'}>${e(item.applyLabel)}</button>
+              <button type="button" class="pa-apply-btn${confirmed ? ' is-ready' : ''}" data-action="pa-apply:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>${e(item.applyLabel)}</button>
               <button type="button" class="pa-copy-btn" data-action="pa-copy:${e(item.id)}">Salin</button>
             </div>
             <span class="pa-actions-note">Membuka perbandingan sebelum diterapkan</span>
@@ -2466,7 +2466,6 @@ Object.assign(ACTIONS, {
         ...(map[id] || {}),
         fit: 'yes',
         applied: true,
-        confirmed: true,
         appliedAt: new Date().toISOString(),
       };
       record('Progres ditandai sudah sesuai', id);
@@ -2536,9 +2535,39 @@ Object.assign(ACTIONS, {
   },
   'pa-confirm-toggle': arg => {
     const map = ensureProgresMeta();
-    map[arg] = { ...(map[arg] || {}), confirmed: !map[arg]?.confirmed };
+    if (map[arg]?.confirmed) {
+      map[arg] = { ...(map[arg] || {}), confirmed: false };
+      persist();
+      render();
+      return;
+    }
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    const titleHtml = `<span class="cfg-m-title-wrap"><span class="cfg-m-title-ico is-blue" aria-hidden="true">${I('check')}</span><span class="cfg-m-title-text">Konfirmasi Pengecekan Draf</span></span>`;
+    const body = `<div class="cfg-m-body">
+      <p class="cfg-m-lead">Apakah kamu yakin, semua rekapan dan revisi dari dosen sudah ada di dalam file ini?</p>
+      ${
+        item
+          ? `<div class="cfg-m-summary">
+              <span class="cfg-m-summary-kicker">${e(item.badgeLeft || 'Progres Skripsi')}</span>
+              <div class="cfg-m-summary-title">${e(item.detailTitle || item.title)}</div>
+              ${item.subtitle ? `<div class="cfg-m-summary-meta">${e(item.subtitle)}</div>` : ''}
+            </div>`
+          : ''
+      }
+      <div class="cfg-m-note">${I('info')}<span>Setelah kamu memilih <strong>Ya, yakin</strong>, tombol unduh akan aktif dan siap digunakan.</span></div>
+    </div>`;
+    const foot = `<button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Belum yakin</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-primary" data-action="pa-confirm-exec:${e(arg)}">Ya, yakin</button>`;
+    modal(titleHtml, body, foot, 'cfg-confirm-modal');
+  },
+  'pa-confirm-exec': arg => {
+    const map = ensureProgresMeta();
+    map[arg] = { ...(map[arg] || {}), confirmed: true, confirmedAt: new Date().toISOString() };
+    closeModal(true);
     persist();
     render();
+    toast('Pengecekan draf dikonfirmasi. Tombol unduh sekarang aktif.');
   },
   'pa-copy': arg => {
     const all = buildProgresRecapItems();
@@ -2661,7 +2690,7 @@ Object.assign(ACTIONS, {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
-    if (!item.meta?.confirmed && !item.isDone) {
+    if (!item.meta?.confirmed) {
       document.querySelector('.pa-check-row')?.classList.add('is-attention');
       setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
       toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
@@ -2681,7 +2710,7 @@ Object.assign(ACTIONS, {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
-    if (!item.meta?.confirmed && !item.isDone) {
+    if (!item.meta?.confirmed) {
       document.querySelector('.pa-check-row')?.classList.add('is-attention');
       setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
       toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
@@ -2736,7 +2765,7 @@ Object.assign(ACTIONS, {
   },
   'pa-reopen': arg => {
     const map = ensureProgresMeta();
-    map[arg] = { ...(map[arg] || {}), applied: false, fit: '' };
+    map[arg] = { ...(map[arg] || {}), applied: false, fit: '', confirmed: false };
     persist();
     progressTab = 'sedang';
     paSelectedId = arg;

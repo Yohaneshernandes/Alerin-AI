@@ -16277,6 +16277,15 @@ body.dark .tg-btn-danger,
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+.pa-apply-btn[disabled],
+.pa-apply-btn[aria-disabled='true'] {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+
 .pa-apply-btn.is-ready {
   background: #186dd8;
   border-color: #186dd8;
