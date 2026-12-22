@@ -505,7 +505,7 @@ function buildProgresRecapItems() {
         ? 'Perlu Perbaikan'
         : meta.fit === 'yes'
           ? 'Sudah Sesuai'
-          : 'Menunggu Tinjauan';
+          : '';
     const statusTone = meta.fit === 'no' ? 'warn' : isDone || meta.fit === 'yes' ? 'done' : 'blue';
     const points = [
       { tag: 'Topik & Masalah', tone: 'blue', text: paClip(S.draft?.phenomenon || chosenTitle, 115) },
@@ -518,7 +518,7 @@ function buildProgresRecapItems() {
       isCoverTask: true,
       chapterNum: 0,
       hasPedoman,
-      badgeLeft: 'Tahap 0 · Judul & Sampul',
+      badgeLeft: 'Penyusunan Judul - Cover Skripsi',
       badgeRight: statusBadge,
       statusTone,
       title: 'Penyusunan Judul Penelitian',
@@ -1372,7 +1372,7 @@ function paCoverDetailPanel(item) {
             <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
             <div class="pa-cover-pills">
               <span class="pa-pill-stage">${e(item.badgeLeft)}</span>
-              <span class="pa-pill-status${statusCls}">${e(item.badgeRight)}</span>
+              ${item.badgeRight ? `<span class="pa-pill-status${statusCls}">${e(item.badgeRight)}</span>` : ''}
             </div>
           </div>
           <div class="pa-cover-meta">
@@ -1511,7 +1511,7 @@ function paBabDetailPanel(item) {
             <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
             <div class="pa-cover-pills">
               <span class="pa-pill-stage">${e(item.badgeLeft)}</span>
-              <span class="pa-pill-status${statusCls}">${e(item.badgeRight)}</span>
+              ${item.badgeRight ? `<span class="pa-pill-status${statusCls}">${e(item.badgeRight)}</span>` : ''}
             </div>
           </div>
           <div class="pa-cover-meta">
@@ -1748,7 +1748,7 @@ function progresPage() {
             <button type="button" class="pa-list-card${selected && item.id === selected.id ? ' is-selected' : ''}" data-action="pa-select:${e(item.id)}" role="option" aria-selected="${Boolean(selected && item.id === selected.id)}">
               <div class="pa-card-badges">
                 <span class="pa-badge-left">${e(item.badgeLeft)}</span>
-                <span class="pa-badge-right${item.statusTone ? ` is-${item.statusTone}` : ''}">${e(item.badgeRight)}</span>
+                ${item.badgeRight ? `<span class="pa-badge-right${item.statusTone ? ` is-${item.statusTone}` : ''}">${e(item.badgeRight)}</span>` : ''}
               </div>
               <div class="pa-card-title">${e(item.title)}</div>
               ${item.subtitle ? `<div class="pa-card-sub">${e(item.subtitle)}</div>` : ''}
