@@ -14615,30 +14615,51 @@ body.dark .vl-btn-back:hover,
     line-height: 1.45;
   }
 
-  .pt-target-line {
-    font-size: 14px;
-  }
-
   .pt-target-row-top {
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 9px;
   }
 
-  .pt-target-row-main {
-    align-items: flex-start;
-    gap: 9px;
+  .pt-target-row-main,
+  .pt-target-copy {
+    display: contents;
+  }
+
+  .pt-target-pills {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
   }
 
   .pt-target-ico {
+    grid-column: 1;
+    grid-row: 2;
     width: 28px;
     height: 28px;
     min-width: 28px;
-    margin-top: 1px;
+    margin-top: 0;
+    align-self: center;
   }
 
-  .pt-target-copy {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+  .pt-target-line {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 14px;
+    align-self: center;
+  }
+
+  .pt-target-row-actions {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
   }
 
   .pt-target-date-pill,
