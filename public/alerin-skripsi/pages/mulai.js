@@ -264,7 +264,7 @@ function skipGuidanceCardHtml(curChapter) {
               <polyline points="17 8 12 3 7 8"/>
               <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
-            <span>Unggah Draf ${e(titleLabel)} <span class="ml-opt-pill">Opsional</span></span>
+            <span>Unggah Draf ${e(titleLabel)}</span>
             <input id="ml-skip-upload-${curChapter}" class="native-input" type="file" data-skip-draft-ch="${e(uploadChaptersArg)}" accept=".pdf,.docx">
           </label>
         </div>

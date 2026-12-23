@@ -19238,6 +19238,18 @@ body.dark .b18-ws-opt.ml-opt-pill {
   color: #94a3b8 !important;
 }
 
+/* Never show Opsional pill inside interactive buttons */
+button .ml-opt-pill,
+button .opt,
+[role="button"] .ml-opt-pill,
+[role="button"] .opt,
+.btn .ml-opt-pill,
+.btn .opt,
+[class*="-btn"] .ml-opt-pill,
+[class*="-btn"] .opt {
+  display: none !important;
+}
+
 
 
 
