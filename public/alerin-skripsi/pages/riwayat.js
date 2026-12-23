@@ -31,20 +31,8 @@ function historyCategory(h) {
 
 function rwFormatTime(iso) {
   if (!iso) return '';
-  try {
-    return (
-      new Date(iso).toLocaleString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Asia/Jakarta',
-      }) + ' WIB'
-    );
-  } catch {
-    return localTime(iso) + ' WIB';
-  }
+  const lt = localTime(iso);
+  return lt ? `${lt} WIB` : '';
 }
 
 function rwFilteredItems() {

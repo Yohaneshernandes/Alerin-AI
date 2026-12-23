@@ -781,7 +781,7 @@ function targetCard() {
                   <div class="b18-target-info-col">
                     <strong class="b18-target-item-title">${e(tg.text)}</strong>
                     <p class="small">
-                      ${tg.source === 'agenda' ? 'Agenda · ' : ''}${dateLong(tg.date)}${tg.time ? ' · ' + e(tg.time) + ' WIB' : ''}
+                      ${tg.source === 'agenda' ? 'Agenda · ' : ''}${formatDateAndOptionalTime(tg.date, tg.time)}
                     </p>
                     ${phase !== null ? `<p class="small muted">Tahap ${e(stageName(phase))}</p>` : ''}
                     ${linked ? `<p class="small b18-target-link">${I('link')}<span>Terkait: ${e(linked.title)}${linked.status === 'done' ? ' · sudah selesai' : ''}</span></p>` : ''}
@@ -874,7 +874,7 @@ function calPreviewModal() {
       },
     ).join(
       '',
-    )}</div><div class="qc14-calendar-agenda"><h3>Agenda bulan ini</h3>${events.length ? events.map(a => `<article><strong>${e(a.title)}</strong><p>${e(dateLong(a.date))}${a.time ? ' · ' + e(a.time) + ' WIB' : ''} · ${a.status}</p></article>`).join('') : '<p class="muted mt">Belum ada agenda pada bulan ini.</p>'}</div><p class="small muted mt">Pratinjau memakai agenda di perangkat ini. Sinkronisasi ke Kalender Alerin Induk belum terhubung, jadi belum ada pengingat yang dikirim dari kalender induk.</p>`,
+    )}</div><div class="qc14-calendar-agenda"><h3>Agenda bulan ini</h3>${events.length ? events.map(a => `<article><strong>${e(a.title)}</strong><p>${e(formatDateAndOptionalTime(a.date, a.time))} · ${a.status}</p></article>`).join('') : '<p class="muted mt">Belum ada agenda pada bulan ini.</p>'}</div><p class="small muted mt">Pratinjau memakai agenda di perangkat ini. Sinkronisasi ke Kalender Alerin Induk belum terhubung, jadi belum ada pengingat yang dikirim dari kalender induk.</p>`,
     B('Tutup', 'close-modal') +
       `<a class="btn primary" href="https://alerin.id/" target="_blank" rel="noopener noreferrer">Menuju Kalender Alerin ${I('external')}</a>`,
     true,

@@ -550,23 +550,8 @@ async function runPeriksa() {
 }
 
 function formatPkHistoryDate(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '-';
-  const datePart = d.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Asia/Jakarta',
-  });
-  const timePart = d
-    .toLocaleTimeString('id-ID', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'Asia/Jakarta',
-    })
-    .replace(':', '.');
-  return `${datePart} • ${timePart} WIB`;
+  const lt = localTime(iso);
+  return lt ? `${lt} WIB` : '-';
 }
 
 function periksaHistoryModal() {

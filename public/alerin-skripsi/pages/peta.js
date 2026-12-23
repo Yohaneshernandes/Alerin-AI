@@ -149,7 +149,7 @@ function stagePanel(i, d, tg, badgeClass, badgeText) {
         <div class="peta-subcard-item">
           <div class="peta-subcard-dot ${a.log ? 'done' : ''}"></div>
           <span class="peta-jadwal-title">${e(a.title)}</span>
-          <span class="peta-jadwal-meta">${dateLong(a.date)}${a.time ? ' • ' + e(a.time) + ' WIB' : ''}</span>
+          <span class="peta-jadwal-meta">${e(formatDateAndOptionalTime(a.date, a.time))}</span>
         </div>
       `,
       )
@@ -555,7 +555,7 @@ function petaPage() {
               <div class="pt-target-line">
                 <span class="pt-summary-text">${e(ag.title)}</span>
                 <span class="pt-target-sep" aria-hidden="true">·</span>
-                <span class="pt-target-date">${e(dateLong(ag.date))}${ag.time ? ' · ' + e(ag.time) + ' WIB' : ''}</span>
+                <span class="pt-target-date">${e(formatDateAndOptionalTime(ag.date, ag.time))}</span>
                 ${dText ? `<span class="pt-summary-days">(${e(dText)})</span>` : ''}
               </div>
             </div>

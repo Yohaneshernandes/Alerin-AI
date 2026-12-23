@@ -356,7 +356,7 @@ Object.assign(ACTIONS, {
     if (!a) return;
     modal(
       'Hapus agenda?',
-      `<p><strong>${e(a.title)}</strong> · ${dateLong(a.date)}${a.time ? ' · ' + e(a.time) + ' WIB' : ''}</p><p class="small muted">Agenda dihapus dari Kalender Alerin dan Peta Skripsi. Kalau agenda ini target terdekatmu, target berganti ke agenda berikutnya.</p>`,
+      `<p><strong>${e(a.title)}</strong> · ${e(formatDateAndOptionalTime(a.date, a.time))}</p><p class="small muted">Agenda dihapus dari Kalender Alerin dan Peta Skripsi. Kalau agenda ini target terdekatmu, target berganti ke agenda berikutnya.</p>`,
       B('Batal', 'cal-open:' + a.date, 'text') + B('Hapus agenda', 'cal-del-ok:' + a.id, 'danger', 'trash'),
     );
   },

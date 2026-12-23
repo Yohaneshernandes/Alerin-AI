@@ -21,14 +21,45 @@ function dateLong(date) {
     timeZone: 'Asia/Jakarta',
   });
 }
-function localTime(date) {
-  return new Date(date).toLocaleString('id-ID', {
-    day: 'numeric',
-    month: 'short',
+function dateNumeric(date) {
+  if (!date) return 'Belum ditentukan';
+  const src = String(date).trim();
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(src) ? new Date(src + 'T12:00:00') : new Date(src);
+  if (Number.isNaN(d.getTime())) return src;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).format(d);
+}
+function formatClockTime(timeOrDate) {
+  const s = String(timeOrDate || '').trim();
+  if (/^\d{1,2}[:.]\d{2}$/.test(s)) {
+    const [h, m] = s.split(/[:.]/);
+    return `${h.padStart(2, '0')}.${m}`;
+  }
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  const parts = new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
     minute: '2-digit',
+    hour12: false,
     timeZone: 'Asia/Jakarta',
-  });
+  }).formatToParts(d);
+  const hh = parts.find(p => p.type === 'hour')?.value || '00';
+  const mm = parts.find(p => p.type === 'minute')?.value || '00';
+  return `${hh}.${mm}`;
+}
+function localTime(date) {
+  if (!date) return '';
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${dateNumeric(d.toISOString())} • ${formatClockTime(d.toISOString())}`;
+}
+function formatDateAndOptionalTime(date, time = '') {
+  if (!date) return 'Belum ditentukan';
+  return time ? `${dateNumeric(date)} • ${formatClockTime(time)} WIB` : dateLong(date);
 }
 function daysLeft(date) {
   const today = new Intl.DateTimeFormat('en-CA', {
@@ -98,15 +129,7 @@ function fileSize(bytes) {
   return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB';
 }
 function savedStamp(iso) {
-  return iso
-    ? new Date(iso)
-        .toLocaleString('id-ID', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-          timeZone: 'Asia/Jakarta',
-        })
-        .replace(/\./g, '.') + ' WIB'
-    : '';
+  if (!iso) return '';
+  const lt = localTime(iso);
+  return lt ? `${lt} WIB` : '';
 }
