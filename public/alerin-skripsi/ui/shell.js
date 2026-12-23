@@ -216,38 +216,97 @@ const NOTIF_ICONS = {
   check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>'
 };
 
+function petaTargetNotifSources() {
+  const todayStr = typeof isoToday === 'function' ? isoToday() : new Date().toISOString().slice(0, 10);
+  const items = [];
+
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('alerin_calendar_events') : null;
+    const map = raw ? JSON.parse(raw) : {};
+    if (map && typeof map === 'object') {
+      for (const [dateKey, arr] of Object.entries(map)) {
+        if (!Array.isArray(arr) || dateKey < todayStr) continue;
+        arr.forEach(ev => {
+          const label = String(ev?.label || '').trim();
+          if (ev && ev.showInPeta === true && label) {
+            items.push({
+              id: `peta-cal-${dateKey}|${ev.time || ''}|${label}`,
+              date: dateKey,
+              time: ev.time || '',
+              label,
+            });
+          }
+        });
+      }
+    }
+  } catch {}
+
+  const customTargets = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
+  for (const t of customTargets) {
+    const label = String(t?.text || '').trim();
+    if (t?.date && t.date >= todayStr && label) {
+      items.push({
+        id: `peta-tg-${t.id || `${t.date}|${label}`}`,
+        date: t.date,
+        time: '',
+        label,
+      });
+    }
+  }
+
+  for (const ag of S.agendas || []) {
+    const label = String(ag?.title || '').trim();
+    if (ag?.date && ag.date >= todayStr && !ag.log && !ag.done && !ag.sample && ag.kind !== 'alerin' && label) {
+      items.push({
+        id: `peta-ag-${ag.id || `${ag.date}|${label}`}`,
+        date: ag.date,
+        time: ag.time || '',
+        label,
+      });
+    }
+  }
+
+  return items.sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
+}
+
 function notifItems() {
   const read = S.notificationReads || [];
-  const targetNotifs = [
-    {
-      id: 'target-notif-1',
-      icon: NOTIF_ICONS.target,
-      title: 'Target skripsimu 7 hari lagi',
-      detail: 'Cek jadwal target penyelesaian skripsimu di Peta Penelitian.',
-      time: '7 hari lagi',
+  const targets = petaTargetNotifSources();
+  return targets.map(t => {
+    const dLeft = typeof daysLeft === 'function' ? daysLeft(t.date) : 0;
+    const pillTime =
+      dLeft === 0
+        ? 'Hari ini'
+        : dLeft === 1
+          ? 'Besok'
+          : dLeft > 1
+            ? `${dLeft} hari lagi`
+            : `Lewat ${Math.abs(dLeft)} hari`;
+    const title =
+      dLeft === 0
+        ? `Hari ini target: ${t.label}`
+        : dLeft === 1
+          ? `Besok target: ${t.label}`
+          : dLeft > 1
+            ? `${dLeft} hari lagi: ${t.label}`
+            : `Target terlewat: ${t.label}`;
+    const whenText =
+      typeof formatDateAndOptionalTime === 'function'
+        ? formatDateAndOptionalTime(t.date, t.time)
+        : typeof dateLong === 'function'
+          ? dateLong(t.date)
+          : t.date;
+    const icon = dLeft <= 1 ? NOTIF_ICONS.check : dLeft <= 3 ? NOTIF_ICONS.alarm : NOTIF_ICONS.target;
+    return {
+      id: t.id,
+      icon,
+      title,
+      detail: `Target Terdekat di Peta Skripsi · ${whenText}. Ketuk untuk melihat jadwal di Peta Skripsi.`,
+      time: pillTime,
       action: 'peta-target-focus',
-    },
-    {
-      id: 'target-notif-2',
-      icon: NOTIF_ICONS.alarm,
-      title: '3 hari lagi menuju targetmu',
-      detail: 'Pastikan progres target terdekatmu berjalan sesuai rencana.',
-      time: '3 hari lagi',
-      action: 'peta-target-focus',
-    },
-    {
-      id: 'target-notif-3',
-      icon: NOTIF_ICONS.check,
-      title: 'Besok deadline bimbingan bab 1',
-      detail: 'Siapkan draf dan catatan sebelum jadwal bimbingan besok.',
-      time: 'Besok',
-      action: 'peta-target-focus',
-    },
-  ];
-  return targetNotifs.map(t => ({
-    ...t,
-    unread: !read.includes(t.id),
-  }));
+      unread: !read.includes(t.id),
+    };
+  });
 }
 
 const notifUnread = () => notifSimulatedEmpty ? 0 : notifItems().filter(n => !(S.notificationReads || []).includes(n.id)).length;
@@ -297,7 +356,7 @@ function notifsModal() {
                 </svg>
               </div>
               <h4 class="notif-empty-title">Tidak ada notifikasi</h4>
-              <p class="notif-empty-desc">Belum ada pengingat target penelitian untukmu saat ini.</p>
+              <p class="notif-empty-desc">Belum ada target dari Tambah Target di Peta Skripsi saat ini.</p>
             </div>
           ` : `
             <div class="notif-items-grid">
