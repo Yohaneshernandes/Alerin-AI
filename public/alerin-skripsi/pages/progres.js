@@ -1344,7 +1344,7 @@ function paFitReasonBoxHtml(item) {
       >${e(meta.fitReason || '')}</textarea>
       <div class="pa-reason-actions">
         <button type="button" class="pa-reason-save-btn" data-action="pa-fit-reason-save:${e(item.id)}">Simpan Catatan &amp; Perbarui Saran</button>
-        <button type="button" class="pa-reason-goto-btn" data-action="${gotoAction}">${gotoLabel} &rarr;</button>
+        <button type="button" class="pa-reason-goto-btn" data-action="${gotoAction}">${gotoLabel}</button>
       </div>
       ${
         meta.fitReasonSavedAt && meta.fitReason
@@ -1507,7 +1507,7 @@ function paCoverDetailPanel(item) {
         downloadAction: 'pa-download-cover',
         nextStepHtml:
           fit === 'yes' || done
-            ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span><span aria-hidden="true">&rarr;</span></button>`
+            ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span></button>`
             : '',
       })}
     </section>
@@ -1529,10 +1529,10 @@ function paBabDetailPanel(item) {
   let nextStepBtnHtml = '';
   if (fit === 'yes' || done) {
     if (item.nextPending) {
-      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}"><span>Lanjut ke Tahap Berikutnya: ${e(item.nextPending.name)}</span><span aria-hidden="true">&rarr;</span></button>`;
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}"><span>Lanjut ke Tahap Berikutnya: ${e(item.nextPending.name)}</span></button>`;
     } else if (nextChapterIdx) {
       const nextRoman = CHAPTERS[nextChapterIdx - 1]?.[0] || String(nextChapterIdx);
-      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${nextChapterIdx}"><span>Lanjut ke Bab Berikutnya: Bab ${e(nextRoman)}</span><span aria-hidden="true">&rarr;</span></button>`;
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${nextChapterIdx}"><span>Lanjut ke Bab Berikutnya: Bab ${e(nextRoman)}</span></button>`;
     }
   }
 
@@ -1713,7 +1713,7 @@ function paDetailPanel(item) {
           }
           ${
             fit === 'yes' || done
-              ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${item.chapterNum || 1}"><span>Lanjut ke Bab ${e(CHAPTERS[(item.chapterNum || 1) - 1]?.[0] || 'I')}</span><span aria-hidden="true">&rarr;</span></button>`
+              ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${item.chapterNum || 1}"><span>Lanjut ke Bab ${e(CHAPTERS[(item.chapterNum || 1) - 1]?.[0] || 'I')}</span></button>`
               : ''
           }
         </div>
