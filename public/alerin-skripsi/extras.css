@@ -19303,9 +19303,20 @@ button .opt,
   }
 }
 
-/* Mobile-only input label sizing (larger & clearer) and compact Opsional pill across Alerin Skripsi */
+/* Mobile-only input label sizing (larger & clearer) and single-line compact Opsional pill across Alerin Skripsi */
 @media (max-width: 768px) {
-  body .idea-page .idea-label,
+  body .idea-page .idea-label {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    max-width: 100% !important;
+    font-size: clamp(11.8px, 3.25vw, 13.5px) !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.02em !important;
+  }
+
   body .bab-editor-card .idea-label,
   body .pk-label-v2,
   body .b18-ws-field-label,
@@ -19315,12 +19326,14 @@ button .opt,
   body .pustaka-col-field label,
   body .pustaka-doi-label-row label,
   body .field > label {
-    display: inline !important;
-    white-space: normal !important;
-    font-size: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    font-size: clamp(12.5px, 3.4vw, 14px) !important;
     font-weight: 700 !important;
-    line-height: 1.4 !important;
-    letter-spacing: -0.01em !important;
+    line-height: 1.38 !important;
+    letter-spacing: -0.015em !important;
   }
 
   body .ml-draft-card .ml-field-group .ml-card-title {
@@ -19335,11 +19348,12 @@ button .opt,
   body .field label span.opt,
   body .pustaka-doi-label-row span.opt,
   body .b18-ws-opt.ml-opt-pill {
-    font-size: 10px !important;
+    flex-shrink: 0 !important;
+    font-size: 9.5px !important;
     padding: 1.5px 6px !important;
-    line-height: 1.25 !important;
-    margin-left: 5px !important;
-    margin-top: -1px !important;
+    line-height: 1.2 !important;
+    margin-left: 4px !important;
+    margin-top: 0 !important;
   }
 }
 
