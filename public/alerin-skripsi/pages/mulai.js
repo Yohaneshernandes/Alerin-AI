@@ -959,8 +959,7 @@ function workspaceView() {
     <div class="field idea-field bab-field">
       <div class="idea-label-row">
         <div class="idea-label-left">
-          <label for="${fid}" class="idea-label">${e(label)}</label>
-          ${opt ? '<span class="ml-opt-pill">Opsional</span>' : '<span class="idea-req">*</span>'}
+          <label for="${fid}" class="idea-label">${e(label)}${opt ? ' <span class="ml-opt-pill">Opsional</span>' : '<span class="idea-req">*</span>'}</label>
         </div>
         <span class="idea-count" data-count="${fid}">${String(val || '').length}/${max}</span>
       </div>
