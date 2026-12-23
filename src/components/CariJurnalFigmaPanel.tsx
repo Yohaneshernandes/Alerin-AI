@@ -1374,23 +1374,18 @@ function SlowSearchModal({
 type ExportFileFormat = "pdf" | "docx";
 
 /** Manage simulated running export progress for Literature Review PDF and DOCX downloads. */
-function useLiteratureExport(onShowToast?: (msg: string) => void) {
+function useLiteratureExport(_onShowToast?: (msg: string) => void) {
   const [exportState, setExportState] = useState<{
     open: boolean;
     format: ExportFileFormat;
     progress: number;
   }>({ open: false, format: "pdf", progress: 0 });
   const intervalRef = useRef<number | null>(null);
-  const closeTimeoutRef = useRef<number | null>(null);
 
   const clearTimers = useCallback(() => {
     if (intervalRef.current !== null) {
       window.clearInterval(intervalRef.current);
       intervalRef.current = null;
-    }
-    if (closeTimeoutRef.current !== null) {
-      window.clearTimeout(closeTimeoutRef.current);
-      closeTimeoutRef.current = null;
     }
   }, []);
 
@@ -1423,14 +1418,11 @@ function useLiteratureExport(onShowToast?: (msg: string) => void) {
             window.clearInterval(intervalRef.current);
             intervalRef.current = null;
           }
-          closeTimeoutRef.current = window.setTimeout(() => {
-            setExportState(prev => ({ ...prev, open: false, progress: 0 }));
-            onShowToast?.(`Dokumen berhasil diekspor ke ${format.toUpperCase()}.`);
-          }, 550);
+          setExportState(prev => (prev.open ? { ...prev, progress: 100 } : prev));
         }
       }, 45);
     },
-    [clearTimers, onShowToast],
+    [clearTimers],
   );
 
   return { exportState, startExport, cancelExport };
@@ -1442,11 +1434,16 @@ function LiteratureExportLoadingModal({
   format,
   progress,
   onCancel,
+  stepMessages = [
+    "Mengumpulkan struktur dan ringkasan literatur...",
+    "Menyusun sitasi dan daftar pustaka...",
+  ],
 }: {
   open: boolean;
   format: ExportFileFormat;
   progress: number;
   onCancel: () => void;
+  stepMessages?: [string, string];
 }) {
   if (!open) return null;
 
@@ -1457,9 +1454,9 @@ function LiteratureExportLoadingModal({
   const stepMessage = isDone
     ? `File ${formatLabel} selesai disiapkan.`
     : progress < 35
-      ? "Mengumpulkan struktur dan ringkasan literatur..."
+      ? stepMessages[0]
       : progress < 72
-        ? "Menyusun sitasi dan daftar pustaka..."
+        ? stepMessages[1]
         : isPdf
           ? "Memformat tata letak halaman PDF..."
           : "Memformat struktur dokumen DOCX...";
@@ -1474,10 +1471,24 @@ function LiteratureExportLoadingModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Menyiapkan file ${formatLabel}`}
-        className="w-full max-w-[360px] rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-150"
+        aria-label={isDone ? `File ${formatLabel} Siap` : `Menyiapkan file ${formatLabel}`}
+        className="relative w-full max-w-[360px] rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-150"
         onClick={event => event.stopPropagation()}
       >
+        {isDone && (
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Tutup popup selesai ekspor"
+            title="Tutup"
+            className="absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 active:scale-95 cursor-pointer"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        )}
         <div className="relative mx-auto flex h-14 w-14 items-center justify-center">
           {!isDone && (
             <span
@@ -1552,6 +1563,63 @@ function LiteratureExportLoadingModal({
         )}
       </div>
     </div>
+  );
+}
+
+/** Dropdown button to export analysis or review content to PDF or DOCX. */
+function ExportFileMenuButton({
+  onExport,
+  label = "Unduh",
+}: {
+  onExport: (format: ExportFileFormat) => void;
+  label?: string;
+}) {
+  return (
+    <details className="group relative shrink-0 [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 outline outline-1 outline-slate-200 transition-colors hover:bg-slate-50 md:px-4 md:py-2.5 md:text-sm">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-slate-600">
+          <path d="M2.5 10v3a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3" />
+          <path d="M8 2.5v7.5M5 7l3 3 3-3" />
+        </svg>
+        <span>{label}</span>
+        <svg width="12" height="7" viewBox="0 0 12 7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="transition-transform group-open:rotate-180">
+          <path d="M1 1l5 5 5-5" />
+        </svg>
+      </summary>
+      <div className="absolute right-0 top-full z-20 mt-2 w-40 overflow-hidden rounded-xl border border-slate-100 bg-white p-1.5 shadow-xl">
+        <button
+          type="button"
+          onClick={event => {
+            event.currentTarget.closest("details")?.removeAttribute("open");
+            onExport("pdf");
+          }}
+          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-red-600">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="9" y1="15" x2="15" y2="15" />
+          </svg>
+          <span className="font-semibold text-slate-800">Unduh PDF</span>
+        </button>
+        <button
+          type="button"
+          onClick={event => {
+            event.currentTarget.closest("details")?.removeAttribute("open");
+            onExport("docx");
+          }}
+          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-blue-600">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span className="font-semibold text-slate-800">Unduh DOCX</span>
+        </button>
+      </div>
+    </details>
   );
 }
 
@@ -2284,12 +2352,156 @@ function ProfileCard({
   );
 }
 
+type RiwayatCategoryFilter = "journal" | "review" | "map";
+
+const RIWAYAT_CATEGORIES: ReadonlyArray<{ key: RiwayatCategoryFilter; label: string }> = [
+  { key: "journal", label: "Cari Jurnal" },
+  { key: "review", label: "Literatur" },
+  { key: "map", label: "Peta Penelitian" },
+];
+
+/** Filter history entries by active category and search query while preserving original array indices. */
+function filterRiwayatEntries(
+  items: RiwayatItem[],
+  category: RiwayatCategoryFilter,
+  searchQuery: string,
+): Array<{ item: RiwayatItem; originalIndex: number }> {
+  const q = searchQuery.trim().toLowerCase();
+  return items
+    .map((item, originalIndex) => ({ item, originalIndex }))
+    .filter(({ item }) => {
+      if (item.type !== category) return false;
+      if (!q) return true;
+      return item.label.toLowerCase().includes(q) || item.query.toLowerCase().includes(q);
+    });
+}
+
+/** Reusable search input and 3-category bar for Alerin Jurnal history (desktop sidebar and mobile page). */
+function RiwayatFilterBar({
+  variant,
+  searchValue,
+  onSearchChange,
+  activeCategory,
+  onCategoryChange,
+  isDarkMode,
+}: {
+  variant: "sidebar" | "page";
+  searchValue: string;
+  onSearchChange: (next: string) => void;
+  activeCategory: RiwayatCategoryFilter;
+  onCategoryChange: (next: RiwayatCategoryFilter) => void;
+  isDarkMode?: boolean;
+}) {
+  const isSidebar = variant === "sidebar";
+  const dark = Boolean(isDarkMode);
+
+  return (
+    <div className={isSidebar ? "mt-2.5 shrink-0 px-2" : "mt-3.5"}>
+      <div
+        className={`flex items-center gap-2 transition-colors ${
+          isSidebar
+            ? `h-9 rounded-xl border px-2.5 ${
+                dark
+                  ? "border-slate-700 bg-slate-800/80 focus-within:border-sky-500"
+                  : "border-slate-200 bg-slate-50/80 focus-within:border-[#00629b] focus-within:bg-white"
+              }`
+            : `h-11 rounded-2xl border px-3.5 shadow-2xs ${
+                dark
+                  ? "border-slate-700 bg-slate-800/90 focus-within:border-sky-500"
+                  : "border-slate-200/90 bg-white focus-within:border-[#00629b] focus-within:ring-2 focus-within:ring-sky-500/15"
+              }`
+        }`}
+      >
+        <svg
+          width={isSidebar ? 13 : 15}
+          height={isSidebar ? 13 : 15}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="shrink-0 text-slate-400"
+        >
+          <circle cx="11" cy="11" r="7.5" />
+          <line x1="20.5" y1="20.5" x2="16.5" y2="16.5" />
+        </svg>
+        <input
+          type="text"
+          value={searchValue}
+          onChange={event => onSearchChange(event.target.value)}
+          placeholder="Cari riwayat..."
+          aria-label="Cari riwayat Alerin Jurnal"
+          className={`min-w-0 flex-1 border-0 bg-transparent outline-none placeholder:text-slate-400 ${
+            isSidebar ? "text-xs leading-4" : "text-xs leading-5 md:text-sm"
+          } ${dark ? "text-slate-100" : "text-slate-800"}`}
+        />
+        {searchValue.trim().length > 0 && (
+          <button
+            type="button"
+            onClick={() => onSearchChange("")}
+            aria-label="Hapus pencarian riwayat"
+            className={`flex shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer ${
+              isSidebar ? "h-4 w-4 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700" : "h-5 w-5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            }`}
+          >
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M2 2l8 8M10 2l-8 8" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Kategori riwayat Alerin Jurnal"
+        className={`mt-2 ${
+          isSidebar
+            ? `flex items-center justify-between gap-0.5 rounded-xl p-1 ${dark ? "bg-slate-800/80" : "bg-slate-100"}`
+            : `grid grid-cols-3 gap-1 rounded-xl p-1 ${dark ? "bg-slate-800/80" : "bg-slate-100"}`
+        }`}
+      >
+        {RIWAYAT_CATEGORIES.map(cat => {
+          const isActive = activeCategory === cat.key;
+          return (
+            <button
+              key={cat.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onCategoryChange(cat.key)}
+              className={`rounded-lg font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                isSidebar
+                  ? "px-2 py-1.5 text-[10px] leading-tight"
+                  : "px-2 py-2 text-xs leading-tight"
+              } ${
+                isActive
+                  ? "bg-[#00629b] text-white shadow-2xs"
+                  : dark
+                    ? "text-slate-300 hover:text-white"
+                    : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Sidebar({
   view,
   onView,
   onUpgrade,
   onOpenRiwayat,
   riwayatItems,
+  riwayatSearchQuery,
+  onRiwayatSearchChange,
+  riwayatCategoryFilter,
+  onRiwayatCategoryChange,
   onRenameRiwayat,
   onDeleteRiwayat,
   onTogglePinRiwayat,
@@ -2305,6 +2517,10 @@ function Sidebar({
   onUpgrade: () => void;
   onOpenRiwayat: (item: RiwayatItem) => void;
   riwayatItems: RiwayatItem[];
+  riwayatSearchQuery: string;
+  onRiwayatSearchChange: (next: string) => void;
+  riwayatCategoryFilter: RiwayatCategoryFilter;
+  onRiwayatCategoryChange: (next: RiwayatCategoryFilter) => void;
   onRenameRiwayat: (index: number, label: string) => void;
   onDeleteRiwayat: (index: number) => void;
   onTogglePinRiwayat: (index: number) => void;
@@ -2318,7 +2534,11 @@ function Sidebar({
   const assets = view === "collection" ? collectionAssets : searchAssets;
   const homeIcon = view === "collection" ? "62b0b.svg" : "b4a91.svg";
   const collectionIcon = view === "collection" ? "57aea.svg" : "6f1a2.svg";
-  const items = riwayatItems.map(item => item.label);
+  const filteredEntries = useMemo(
+    () => filterRiwayatEntries(riwayatItems, riwayatCategoryFilter, riwayatSearchQuery),
+    [riwayatItems, riwayatCategoryFilter, riwayatSearchQuery],
+  );
+  const activeCategoryLabel = RIWAYAT_CATEGORIES.find(c => c.key === riwayatCategoryFilter)?.label ?? "Riwayat";
   const [menuIndex, setMenuIndex] = useState<number | null>(null);
   const [menuCoords, setMenuCoords] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
   const [hapusRiwayatIndex, setHapusRiwayatIndex] = useState<number | null>(null);
@@ -2442,6 +2662,22 @@ function Sidebar({
       {!collapsed && (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <p className="mt-6 shrink-0 px-4 font-['Inter:Bold'] text-sm font-bold uppercase leading-5 tracking-wide text-slate-400">Riwayat</p>
+          <RiwayatFilterBar
+            variant="sidebar"
+            searchValue={riwayatSearchQuery}
+            onSearchChange={next => {
+              setMenuIndex(null);
+              setMenuCoords(null);
+              onRiwayatSearchChange(next);
+            }}
+            activeCategory={riwayatCategoryFilter}
+            onCategoryChange={next => {
+              setMenuIndex(null);
+              setMenuCoords(null);
+              onRiwayatCategoryChange(next);
+            }}
+            isDarkMode={isDarkMode}
+          />
           <div
             onScroll={() => {
               if (menuIndex !== null) {
@@ -2451,18 +2687,26 @@ function Sidebar({
             }}
             className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-        {items.map((item, index) => {
-          const itemKey = `${riwayatItems[index].type}:${riwayatItems[index].query.trim().toLowerCase()}`;
+        {filteredEntries.length === 0 ? (
+          <p className="px-4 py-6 text-center text-[11px] leading-4 text-slate-400">
+            {riwayatSearchQuery.trim()
+              ? "Tidak ada riwayat yang cocok."
+              : `Belum ada riwayat ${activeCategoryLabel}.`}
+          </p>
+        ) : (
+        filteredEntries.map(({ item: entry, originalIndex }) => {
+          const item = entry.label;
+          const itemKey = `${entry.type}:${entry.query.trim().toLowerCase()}`;
           const isItemActive = Boolean(activeRiwayatKey && activeRiwayatKey === itemKey);
-          const isMenuOpen = menuIndex === index;
+          const isMenuOpen = menuIndex === originalIndex;
           return (
             <div
-              key={`${index}-${item}`}
+              key={`${originalIndex}-${item}`}
               onClick={() => {
                 setMenuIndex(null);
                 setMenuCoords(null);
                 onSelectRiwayatKey(itemKey);
-                onOpenRiwayat(riwayatItems[index]);
+                onOpenRiwayat(entry);
               }}
               className={`group relative flex w-full items-center justify-between gap-2 rounded-xl py-2 px-4 text-left text-xs leading-4 transition-colors cursor-pointer select-none outline-none focus:outline-none ring-0 focus:ring-0 border ${
                 isItemActive
@@ -2472,7 +2716,7 @@ function Sidebar({
             >
               {/* Judul Riwayat di Kiri + Ikon Sematan */}
               <span className="min-w-0 flex-1 truncate pr-1 text-xs leading-4 flex items-center gap-1.5">
-                {riwayatItems[index]?.pinned && (
+                {entry.pinned && (
                   <svg
                     width="12"
                     height="12"
@@ -2502,9 +2746,9 @@ function Sidebar({
                       : "bg-sky-50 text-sky-700"
                   }`}
                 >
-                  {riwayatItems[index].type === "review"
+                  {entry.type === "review"
                     ? "Literature Review"
-                    : riwayatItems[index].type === "map"
+                    : entry.type === "map"
                       ? "Peta Penelitian"
                       : "Cari Jurnal"}
                 </span>
@@ -2537,7 +2781,7 @@ function Sidebar({
                           right: rightOffset,
                         });
                       }
-                      setMenuIndex(index);
+                      setMenuIndex(originalIndex);
                     }
                   }}
                   className={`flex items-center justify-center rounded-md transition-all focus:outline-none outline-none ring-0 ${
@@ -2553,7 +2797,7 @@ function Sidebar({
                   </svg>
                 </button>
               </div>
-            {menuIndex === index && menuCoords && (
+            {menuIndex === originalIndex && menuCoords && (
               <>
                 <div
                   className="fixed inset-0 z-[490]"
@@ -2577,7 +2821,7 @@ function Sidebar({
                   <button
                     type="button"
                     onClick={() => {
-                      setGantiNamaRiwayatIndex(index);
+                      setGantiNamaRiwayatIndex(originalIndex);
                       setMenuIndex(null);
                       setMenuCoords(null);
                     }}
@@ -2592,7 +2836,7 @@ function Sidebar({
                   <button
                     type="button"
                     onClick={() => {
-                      onTogglePinRiwayat(index);
+                      onTogglePinRiwayat(originalIndex);
                       setMenuIndex(null);
                       setMenuCoords(null);
                     }}
@@ -2602,24 +2846,24 @@ function Sidebar({
                       width="15"
                       height="15"
                       viewBox="0 0 24 24"
-                      fill={riwayatItems[index]?.pinned ? "#0070ba" : "none"}
+                      fill={entry.pinned ? "#0070ba" : "none"}
                       stroke="currentColor"
                       strokeWidth="1.7"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
-                      className={riwayatItems[index]?.pinned ? "text-[#0070ba]" : "text-slate-400"}
+                      className={entry.pinned ? "text-[#0070ba]" : "text-slate-400"}
                     >
                       <line x1="12" y1="17" x2="12" y2="22" />
                       <path d="M5 17h14v-1.76a2 2 0 0 0-.89-1.66l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1v3.76a2 2 0 0 1-.33.92l-1.78.9A2 2 0 0 0 5 15.24Z" />
                     </svg>
-                    {riwayatItems[index]?.pinned ? "Lepas sematan" : "Sematkan"}
+                    {entry.pinned ? "Lepas sematan" : "Sematkan"}
                   </button>
                   <div className="mx-3 my-1 border-t border-slate-100" />
                   <button
                     type="button"
                     onClick={() => {
-                      setHapusRiwayatIndex(index);
+                      setHapusRiwayatIndex(originalIndex);
                       setMenuIndex(null);
                       setMenuCoords(null);
                     }}
@@ -2637,7 +2881,8 @@ function Sidebar({
             )}
           </div>
           );
-        })}
+        })
+        )}
           </div>
         </div>
       )}
@@ -2684,7 +2929,7 @@ function Sidebar({
 
       <HapusRiwayatModal
         open={hapusRiwayatIndex !== null}
-        title={hapusRiwayatIndex !== null ? items[hapusRiwayatIndex] : ""}
+        title={hapusRiwayatIndex !== null ? riwayatItems[hapusRiwayatIndex]?.label ?? "" : ""}
         onClose={() => setHapusRiwayatIndex(null)}
         onConfirm={() => {
           if (hapusRiwayatIndex !== null) {
@@ -2700,7 +2945,7 @@ function Sidebar({
 
       <GantiNamaRiwayatModal
         open={gantiNamaRiwayatIndex !== null}
-        currentName={gantiNamaRiwayatIndex !== null ? items[gantiNamaRiwayatIndex] : ""}
+        currentName={gantiNamaRiwayatIndex !== null ? riwayatItems[gantiNamaRiwayatIndex]?.label ?? "" : ""}
         onClose={() => setGantiNamaRiwayatIndex(null)}
         onSave={newName => {
           if (gantiNamaRiwayatIndex !== null) {
@@ -6925,6 +7170,7 @@ function DesktopLiteratureReview({
 }) {
   const docNavRows = literatureDocSections;
   const sectionNames = literatureDocSections.map(s => s.title);
+  const activeTopic = (query.trim() || "Resiliensi perempuan dalam menghadapi bencana dan krisis").replace(/\s+/g, " ");
   const is12345 = (query || "").trim() === "12345";
   const [localOpenedJournals, setLocalOpenedJournals] = useState<string[]>([]);
   const [localUpgradeConfirmOpen, setLocalUpgradeConfirmOpen] = useState(false);
@@ -7244,10 +7490,23 @@ function DesktopLiteratureReview({
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-2.5 shadow-sm">
+      <div className="rounded-2xl bg-white p-4 shadow-sm space-y-3">
+        <div className="rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 via-blue-50/50 to-indigo-50/40 px-4 py-3 text-left">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold text-[#0284c7] shadow-2xs">
+              Literature Review
+            </span>
+            <span className="text-xs font-medium text-slate-500">Hari ini</span>
+          </div>
+          <p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Topik yang dianalisis</p>
+          <h2 className="mt-0.5 font-['Plus_Jakarta_Sans:Bold'] text-base font-bold leading-snug text-[#075985]">
+            {activeTopic}
+          </h2>
+        </div>
+
         <div className="grid grid-cols-4 divide-x divide-slate-200/80">
           {stats.map(stat => (
-            <div key={stat.label} className="px-6 py-4 text-center">
+            <div key={stat.label} className="px-6 py-3.5 text-center">
               <p className="text-base font-medium leading-6 text-slate-500">{stat.label}</p>
               <p className={`mt-2 text-2xl font-extrabold leading-8 ${stat.tone}`}>
                 {stat.value} <span className="text-xl font-extrabold">artikel</span>
@@ -11093,13 +11352,16 @@ function DesktopResearchMap({
       </section>
 
       <section className="rounded-2xl bg-white p-4 shadow-sm md:p-6">
-        <div>
-          <h2 className="text-lg font-semibold leading-7 text-slate-900">
-            {mode === "kepadatan" ? "Analisis Peta Kepadatan" : mode === "perkembangan" ? "Analisis Peta Perkembangan" : "Analisis Peta Jaringan"}
-          </h2>
-          <p className="mt-1 text-sm leading-5 text-slate-500">
-            Ringkasan otomatis berdasarkan parameter peta yang sedang ditampilkan.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-semibold leading-7 text-slate-900">
+              {mode === "kepadatan" ? "Analisis Peta Kepadatan" : mode === "perkembangan" ? "Analisis Peta Perkembangan" : "Analisis Peta Jaringan"}
+            </h2>
+            <p className="mt-1 text-sm leading-5 text-slate-500">
+              Ringkasan otomatis berdasarkan parameter peta yang sedang ditampilkan.
+            </p>
+          </div>
+          <ExportFileMenuButton onExport={startExport} label="Unduh" />
         </div>
         <div className="mt-4 flex flex-col gap-3">
           {analysisRows.map((item, index) => {
@@ -11445,6 +11707,17 @@ function DesktopResearchMap({
           setLocalUpgradeConfirmOpen(false);
           onUpgrade?.();
         }}
+      />
+
+      <LiteratureExportLoadingModal
+        open={exportState.open}
+        format={exportState.format}
+        progress={exportState.progress}
+        onCancel={cancelExport}
+        stepMessages={[
+          "Mengumpulkan parameter dan hasil analisis peta...",
+          "Menyusun ringkasan interpretasi dan implikasi...",
+        ]}
       />
     </div>
   );
@@ -13081,6 +13354,8 @@ export default function CariJurnalFigmaPanel({
   const [desktopStage, setDesktopStage] = useState<"home" | "loading" | "results">("home");
   const [searchType, setSearchType] = useState<"journal" | "review" | "map">("journal");
   const [activeRiwayatKey, setActiveRiwayatKey] = useState<string | null>(null);
+  const [riwayatSearchQuery, setRiwayatSearchQuery] = useState("");
+  const [riwayatCategoryFilter, setRiwayatCategoryFilter] = useState<RiwayatCategoryFilter>("journal");
   const [literatureTopic, setLiteratureTopic] = useState("");
   const [mapTopic, setMapTopic] = useState("");
   const [reviewYearFrom, setReviewYearFrom] = useState("2020");
@@ -13658,6 +13933,7 @@ export default function CariJurnalFigmaPanel({
   }, [riwayatItems]);
 
   const addRiwayat = (item: { label: string; query: string; type: RiwayatItem["type"] }) => {
+    setRiwayatCategoryFilter(item.type);
     setRiwayatItems(list => {
       const exists = list.some(
         existing =>
@@ -13970,6 +14246,10 @@ export default function CariJurnalFigmaPanel({
         onUpgrade={() => setUpgradeOpen(true)}
         onOpenRiwayat={openRiwayatPencarian}
         riwayatItems={riwayatItems}
+        riwayatSearchQuery={riwayatSearchQuery}
+        onRiwayatSearchChange={setRiwayatSearchQuery}
+        riwayatCategoryFilter={riwayatCategoryFilter}
+        onRiwayatCategoryChange={setRiwayatCategoryFilter}
         onRenameRiwayat={(index, label) => setRiwayatItems(list => list.map((item, i) => (i === index ? { ...item, label } : item)))}
         onDeleteRiwayat={index => setRiwayatItems(list => list.filter((_, i) => i !== index))}
         onTogglePinRiwayat={handleTogglePinRiwayat}
@@ -14912,13 +15192,13 @@ export default function CariJurnalFigmaPanel({
                           aria-expanded={showTopicTooltip}
                           aria-label="Penjelasan rekomendasi topik"
                           title="Penjelasan rekomendasi topik"
-                          className={`inline-flex h-5 w-5 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                          className={`inline-flex items-center justify-center border-0 bg-transparent p-0 transition-colors cursor-pointer ${
                             showTopicTooltip
-                              ? "border-sky-300 bg-sky-50 text-[#00629b]"
-                              : "border-slate-200 bg-slate-50 text-slate-500 hover:border-sky-300 hover:bg-sky-50 hover:text-[#00629b]"
+                              ? "text-[#00629b]"
+                              : "text-slate-500 hover:text-[#00629b]"
                           }`}
                         >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10" />
                             <line x1="12" y1="16" x2="12" y2="12" />
                             <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -15395,7 +15675,10 @@ export default function CariJurnalFigmaPanel({
                 </div>
               </aside>
             </div>
-          ) : view === "riwayat" ? (
+          ) : view === "riwayat" ? (() => {
+            const filteredMobileEntries = filterRiwayatEntries(riwayatItems, riwayatCategoryFilter, riwayatSearchQuery);
+            const activeCategoryLabel = RIWAYAT_CATEGORIES.find(c => c.key === riwayatCategoryFilter)?.label ?? "Riwayat";
+            return (
             <div className="mx-auto max-w-[1160px]">
               <div className="-mt-1 md:max-w-2xl">
                 <h1 className="font-['Plus_Jakarta_Sans:Bold'] text-lg font-bold tracking-[-0.27px] text-[#0f172a]">
@@ -15404,14 +15687,25 @@ export default function CariJurnalFigmaPanel({
                 </h1>
                 <p className="mt-1 text-xs leading-5 text-[#64748b] md:text-sm">Pencarian yang pernah kamu lakukan di Alerin Jurnal.</p>
 
-                <div className="mt-4 space-y-3">
-                  {riwayatItems.length === 0 ? (
+                <RiwayatFilterBar
+                  variant="page"
+                  searchValue={riwayatSearchQuery}
+                  onSearchChange={setRiwayatSearchQuery}
+                  activeCategory={riwayatCategoryFilter}
+                  onCategoryChange={setRiwayatCategoryFilter}
+                  isDarkMode={isDarkMode}
+                />
+
+                <div className="mt-3.5 space-y-3">
+                  {filteredMobileEntries.length === 0 ? (
                     <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-xs text-slate-500">
-                      Belum ada riwayat pencarian.
+                      {riwayatSearchQuery.trim()
+                        ? "Tidak ada riwayat yang cocok dengan pencarianmu."
+                        : `Belum ada riwayat ${activeCategoryLabel}.`}
                     </div>
                   ) : (
-                    riwayatItems.map((item, index) => (
-                      <article key={`${item.type}-${item.query}-${index}`} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                    filteredMobileEntries.map(({ item, originalIndex }) => (
+                      <article key={`${item.type}-${item.query}-${originalIndex}`} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
                       <div
                         onClick={() => openRiwayatPencarian(item)}
                         className="flex items-start justify-between gap-3 cursor-pointer select-none"
@@ -15434,7 +15728,7 @@ export default function CariJurnalFigmaPanel({
                               type="button"
                               onClick={e => {
                                 e.stopPropagation();
-                                setMobileGantiNamaTarget({ index, label: item.label });
+                                setMobileGantiNamaTarget({ index: originalIndex, label: item.label });
                               }}
                               className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 active:scale-90 transition-all cursor-pointer"
                               title="Ganti nama"
@@ -15472,7 +15766,7 @@ export default function CariJurnalFigmaPanel({
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleTogglePinRiwayat(index)}
+                          onClick={() => handleTogglePinRiwayat(originalIndex)}
                           className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
                             item.pinned
                               ? "border-sky-300 bg-sky-50 text-[#00629b] hover:bg-sky-100 font-bold"
@@ -15499,7 +15793,7 @@ export default function CariJurnalFigmaPanel({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setMobileHapusTarget({ type: "riwayat", index, label: item.label })}
+                          onClick={() => setMobileHapusTarget({ type: "riwayat", index: originalIndex, label: item.label })}
                           className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-[#64748b] hover:bg-slate-50 active:scale-95 transition-all"
                         >
                           Hapus
@@ -15510,7 +15804,8 @@ export default function CariJurnalFigmaPanel({
                 </div>
               </div>
             </div>
-          ) : (
+            );
+          })() : (
             <>
             <div className="-mt-4 md:hidden">
               <div className="px-1 py-[9px]">
