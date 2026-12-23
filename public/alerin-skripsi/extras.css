@@ -2165,6 +2165,9 @@ body.dark .pz-footnote {
   .pdm-card-side {
     grid-row: 3;
   }
+  .pdm-layout:not(:has(.pdm-cta-card)) .pdm-card-side {
+    grid-row: 2;
+  }
   .pdm-card-header {
     flex-wrap: wrap;
     gap: 12px;

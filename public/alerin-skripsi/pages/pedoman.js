@@ -151,7 +151,10 @@ function pedomanPage() {
           </div>
         </aside>
 
-        <!-- Kartu Kiri Bawah: Lanjut kerjakan skripsimu -->
+        <!-- Kartu Kiri Bawah: Lanjut kerjakan skripsimu (tampil setelah pedoman diunggah) -->
+        ${
+          hasFiles
+            ? `
         <section class="pdm-cta-card">
           <div class="pdm-cta-copy">
             <h3 class="pdm-cta-title">${e(ctaTitle)}</h3>
@@ -161,7 +164,9 @@ function pedomanPage() {
             <span>Mulai Skripsi</span>
             ${I('arrow')}
           </button>
-        </section>
+        </section>`
+            : ''
+        }
       </div>
     </div>
   `;
