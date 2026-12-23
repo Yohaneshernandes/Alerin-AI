@@ -1013,7 +1013,7 @@ function revEditModal(id) {
     `<p class="small muted mb">Catatan asli dosen tidak ikut berubah.</p>${field('ru-maksud', 'Maksud arahan', u.maksud, '', 400, 'textarea', '', false)}${revPartSelect('ru-part', r.part || '', false)}${field('ru-bagian', 'Bagian terdampak', u.bagian, '', 200, 'textarea', '', false)}${field('ru-langkah', 'Langkah perbaikan', u.langkah, '', 500, 'textarea', '', false)}<fieldset class="rv-crit-edit"><legend>Kriteria selesai <span>Dipakai saat melapor dan di Tinjauan Alerin</span></legend>${[0, 1, 2]
       .map(
         i =>
-          `<div class="field"><label for="ru-k${i}">Kriteria ${i + 1}${i ? ' <span>Opsional</span>' : ' <span class="required-label">Wajib</span>'}</label><input id="ru-k${i}" type="text" maxlength="160" value="${e(crit[i] || '')}"></div>`,
+          `<div class="field"><label for="ru-k${i}">Kriteria ${i + 1}${i ? ' <span class="ml-opt-pill">Opsional</span>' : ' <span class="required-label">Wajib</span>'}</label><input id="ru-k${i}" type="text" maxlength="160" value="${e(crit[i] || '')}"></div>`,
       )
       .join('')}</fieldset><label class="checkbox mt"><input type="checkbox" id="ru-ok" checked>Simpan dan setujui pemahaman ini</label>`,
     B('Batal', 'close-modal') + B('Simpan Pemahaman', 'rev-edit-save:' + id, 'primary'),

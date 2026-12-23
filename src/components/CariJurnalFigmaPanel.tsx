@@ -2510,7 +2510,6 @@ function Sidebar({
   isDarkMode,
   onToggleDarkMode,
   onOpenLimitModal,
-  onOpenSearch,
 }: {
   view: JournalView;
   onView: (view: JournalView) => void;
@@ -2529,7 +2528,6 @@ function Sidebar({
   isDarkMode: boolean;
   onToggleDarkMode: () => void;
   onOpenLimitModal: () => void;
-  onOpenSearch: () => void;
 }) {
   const assets = view === "collection" ? collectionAssets : searchAssets;
   const homeIcon = view === "collection" ? "62b0b.svg" : "b4a91.svg";
@@ -2591,42 +2589,23 @@ function Sidebar({
           </div>
         )}
         {!collapsed && (
-          <div className="flex shrink-0 items-center gap-0.5">
-            <button
-              type="button"
-              aria-label="Cari jurnal"
-              title="Cari jurnal"
-              onClick={() => {
-                setMenuIndex(null);
-                onOpenSearch();
-              }}
-              className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors ${
-                isDarkMode ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-              }`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7.5" />
-                <line x1="20.5" y1="20.5" x2="16.5" y2="16.5" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              aria-label="Perkecil sidebar"
-              title="Perkecil sidebar"
-              onClick={() => {
-                setMenuIndex(null);
-                setCollapsed(true);
-              }}
-              className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors ${
-                isDarkMode ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-              }`}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                <rect x="1.5" y="2.5" width="13" height="11" rx="2" />
-                <path d="M6 2.5v11" />
-              </svg>
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label="Perkecil sidebar"
+            title="Perkecil sidebar"
+            onClick={() => {
+              setMenuIndex(null);
+              setCollapsed(true);
+            }}
+            className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors ${
+              isDarkMode ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+            }`}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="2" />
+              <path d="M6 2.5v11" />
+            </svg>
+          </button>
         )}
       </div>
 
@@ -14258,7 +14237,6 @@ export default function CariJurnalFigmaPanel({
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
         onOpenLimitModal={() => setJurnalLimitModalOpen(true)}
-        onOpenSearch={() => setJurnalSearchModalOpen(true)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -14287,26 +14265,7 @@ export default function CariJurnalFigmaPanel({
               </div>
             </div>
           </div>
-          <div className="relative flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileProfileMenuOpen(false);
-                setJurnalSearchModalOpen(true);
-              }}
-              aria-label="Cari jurnal"
-              title="Cari jurnal"
-              className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors active:scale-95 ${
-                isDarkMode
-                  ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white"
-                  : "border-slate-200/80 bg-slate-50/80 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
-              }`}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7.5" />
-                <line x1="20.5" y1="20.5" x2="16.5" y2="16.5" />
-              </svg>
-            </button>
+          <div className="relative">
             <button
               type="button"
               aria-haspopup="menu"

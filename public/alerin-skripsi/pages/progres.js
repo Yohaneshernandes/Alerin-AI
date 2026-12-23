@@ -2004,7 +2004,7 @@ function showTask(id, alasan = '') {
         const fid = 'guide-' + t.part + '-' + i;
         return `
           <div class="b18-ws-field">
-            <label class="b18-ws-field-label" for="${fid}">${e(label)}${opt ? ' <span class="b18-ws-opt">(Opsional)</span>' : '<span class="b18-ws-req-star">*</span>'}</label>
+            <label class="b18-ws-field-label" for="${fid}">${e(label)}${opt ? ' <span class="b18-ws-opt ml-opt-pill">Opsional</span>' : '<span class="b18-ws-req-star">*</span>'}</label>
             <textarea id="${fid}" maxlength="1500" data-guide="${t.part}:f${i}" rows="3" class="b18-ws-textarea">${e(v['f' + i] || '')}</textarea>
             <div class="b18-ws-field-meta">
               <span>${opt ? 'Boleh dilengkapi kemudian.' : ''}</span>
@@ -2197,7 +2197,7 @@ function approvalModal(id) {
   if (!t) return;
   modal(
     'Catat persetujuan dosen',
-    `<p><strong>${e(t.title)}</strong></p><p class="small muted">Catat hanya setelah dosen benar-benar mengonfirmasi. Status Selesai Dikerjakan tidak sama dengan persetujuan dosen.</p><div class="field"><label for="ap-date">Tanggal konfirmasi <span class="required-label">Wajib</span></label><input id="ap-date" type="date" max="${isoToday()}" value="${isoToday()}"></div><div class="field"><label for="ap-note">Catatan konfirmasi <span>Opsional</span></label><textarea id="ap-note" rows="2" maxlength="300" placeholder="Misalnya: disetujui saat bimbingan, lanjut ke bab berikutnya."></textarea></div><label class="check"><input type="checkbox" id="ap-ok"><span>Dosen sudah mengonfirmasi pekerjaan ini</span></label>`,
+    `<p><strong>${e(t.title)}</strong></p><p class="small muted">Catat hanya setelah dosen benar-benar mengonfirmasi. Status Selesai Dikerjakan tidak sama dengan persetujuan dosen.</p><div class="field"><label for="ap-date">Tanggal konfirmasi <span class="required-label">Wajib</span></label><input id="ap-date" type="date" max="${isoToday()}" value="${isoToday()}"></div><div class="field"><label for="ap-note">Catatan konfirmasi <span class="ml-opt-pill">Opsional</span></label><textarea id="ap-note" rows="2" maxlength="300" placeholder="Misalnya: disetujui saat bimbingan, lanjut ke bab berikutnya."></textarea></div><label class="check"><input type="checkbox" id="ap-ok"><span>Dosen sudah mengonfirmasi pekerjaan ini</span></label>`,
     B('Batal', 'close-modal') + B('Simpan Persetujuan', 'approve-save:' + id, 'primary', 'check'),
   );
 }

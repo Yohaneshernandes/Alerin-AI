@@ -19133,6 +19133,111 @@ body #overlay-root textarea::placeholder {
   }
 }
 
+/* Unified required red asterisk (zero gap, uniform red), info icon gap (~1 space), and Opsional pill across all Alerin Skripsi features */
+body .req,
+body .required-star,
+body .b18-ws-req-star,
+body .mulai-req,
+body .idea-req,
+body .idea-page .idea-req,
+body .idea-page .idea-label span.idea-req,
+body .bab-editor-card .idea-req,
+body .pk-required-star-v2,
+body .tg-req,
+body label .req,
+body .field label span.req,
+body .field label span.required-star,
+body .field label span.b18-ws-req-star,
+body .field label span.mulai-req,
+body .field label span.idea-req,
+body .field label span.pk-required-star-v2,
+body .pustaka-field-row label .req,
+body .pustaka-col-field label .req,
+body .pustaka-card label .req,
+body .folder-modal-label .required-star,
+body .b18-ws-field-label .b18-ws-req-star,
+body .mulai-label .mulai-req,
+body .idea-label .idea-req,
+body .rv-modal-label .req,
+body .mentor-field .req,
+body .mentor-field label .req,
+body .mentor-field label.mentor-field-label .req,
+body .mentor-field label.mentor-v2-label .req,
+body .mentor-v2-label-text .req {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  color: #dc2626 !important;
+  font-weight: 700 !important;
+}
+
+body .required-label,
+body span[class*="req"],
+body span[class*="star"] {
+  color: #dc2626 !important;
+  font-weight: 700 !important;
+}
+
+body .required-star.required-label {
+  margin-left: 0 !important;
+  font-size: inherit !important;
+}
+
+body .pk-text-label-left,
+body .pk-dt-output-label-row {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+
+body .pk-info-tip-wrap {
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body .pk-info-tip-btn {
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+}
+
+body .ml-opt-pill,
+body .idea-page .idea-label span.ml-opt-pill,
+body .bab-editor-card .idea-label-left .ml-opt-pill,
+body .pk-label-v2 .ml-opt-pill,
+body .field label span.opt,
+body .pustaka-doi-label-row span.opt,
+body .b18-ws-opt.ml-opt-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  vertical-align: middle !important;
+  margin-left: 5px !important;
+  margin-top: 0 !important;
+  padding: 2px 9px !important;
+  border-radius: 9999px !important;
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+}
+
+body.dark .ml-opt-pill,
+body.dark .idea-page .idea-label span.ml-opt-pill,
+body.dark .bab-editor-card .idea-label-left .ml-opt-pill,
+body.dark .pk-label-v2 .ml-opt-pill,
+body.dark .field label span.opt,
+body.dark .pustaka-doi-label-row span.opt,
+body.dark .b18-ws-opt.ml-opt-pill {
+  background: #1e293b !important;
+  color: #94a3b8 !important;
+}
+
 
 
 

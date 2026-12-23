@@ -192,7 +192,7 @@ function periksaPage() {
 
               <div class="field pk-field-v2">
                 <div class="pk-label-row-v2">
-                  <label for="periksa-part" class="pk-label-v2">Subbagian (Opsional)</label>
+                  <label for="periksa-part" class="pk-label-v2">Subbagian <span class="ml-opt-pill">Opsional</span></label>
                 </div>
                 <div class="pk-select-wrap-v2">
                   <select id="periksa-part" data-periksa="part" class="pk-select-v2" ${ch ? '' : 'disabled'}>
@@ -211,15 +211,7 @@ function periksaPage() {
           <div class="pk-section-v2 pk-section-materials">
             <div class="field pk-field-v2 pk-text-field-wrap">
               <div class="pk-label-row-v2">
-                <div class="pk-label-left-v2 pk-text-label-left">
-                  <label for="periksa-text" class="pk-label-v2">Tambahkan Catatan Pemeriksaan</label>
-                  <span class="pk-info-tip-wrap">
-                    <button type="button" class="pk-dt-info-btn pk-info-tip-btn" data-action="pk-text-info-toggle" aria-label="Informasi pengisian teks bahan pemeriksaan" aria-describedby="pk-text-tooltip" aria-expanded="false">
-                      ${I('info')}
-                    </button>
-                    <span id="pk-text-tooltip" class="pk-info-popover" role="tooltip">Wajib diisi jika kamu tidak melampirkan file untuk diperiksa.</span>
-                  </span>
-                </div>
+                <div class="pk-label-left-v2 pk-text-label-left"><label for="periksa-text" class="pk-label-v2">Tambahkan Catatan Pemeriksaan</label><span class="pk-info-tip-wrap"><button type="button" class="pk-dt-info-btn pk-info-tip-btn" data-action="pk-text-info-toggle" aria-label="Informasi pengisian teks bahan pemeriksaan" aria-describedby="pk-text-tooltip" aria-expanded="false">${I('info')}</button><span id="pk-text-tooltip" class="pk-info-popover" role="tooltip">Wajib diisi jika kamu tidak melampirkan file untuk diperiksa.</span></span></div>
                 <span class="pk-counter-v2 pk-dt-only" data-count="periksa-text" data-format="id">${textLength.toLocaleString('id-ID')}/20.000</span>
               </div>
               <div class="pk-textarea-box">

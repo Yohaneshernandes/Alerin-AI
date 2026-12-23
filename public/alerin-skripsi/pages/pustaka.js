@@ -376,26 +376,26 @@ function pustakaPage() {
       ${journal ? `
       <div class="pustaka-three-fields">
         <div class="field pustaka-col-field">
-          <label for="dp-volume">Volume <span class="opt">Opsional</span></label>
+          <label for="dp-volume">Volume <span class="opt ml-opt-pill">Opsional</span></label>
           <input id="dp-volume" data-dp="volume" data-nocap="1" type="text" value="${e(f.volume ?? '')}" maxlength="20" class="pustaka-input">
         </div>
         <div class="field pustaka-col-field">
-          <label for="dp-issue">Nomor <span class="opt">Opsional</span></label>
+          <label for="dp-issue">Nomor <span class="opt ml-opt-pill">Opsional</span></label>
           <input id="dp-issue" data-dp="issue" data-nocap="1" type="text" value="${e(f.issue ?? '')}" maxlength="20" class="pustaka-input">
         </div>
         <div class="field pustaka-col-field">
-          <label for="dp-pages">Halaman <span class="opt">Opsional</span></label>
+          <label for="dp-pages">Halaman <span class="opt ml-opt-pill">Opsional</span></label>
           <input id="dp-pages" data-dp="pages" data-nocap="1" type="text" value="${e(f.pages ?? '')}" placeholder="12–24" maxlength="30" class="pustaka-input">
         </div>
       </div>
       ` : pagesOnly ? `
       <div class="field pustaka-col-field" style="margin-top:14px;">
-        <label for="dp-pages">Halaman <span class="opt">Opsional</span></label>
+        <label for="dp-pages">Halaman <span class="opt ml-opt-pill">Opsional</span></label>
         <input id="dp-pages" data-dp="pages" data-nocap="1" type="text" value="${e(f.pages ?? '')}" placeholder="101–120" maxlength="30" class="pustaka-input">
       </div>
       ` : withCity ? `
       <div class="field pustaka-col-field" style="margin-top:14px;">
-        <label for="dp-city">Kota terbit <span class="opt">Opsional</span></label>
+        <label for="dp-city">Kota terbit <span class="opt ml-opt-pill">Opsional</span></label>
         <input id="dp-city" data-dp="city" data-nocap="1" type="text" value="${e(f.city ?? '')}" placeholder="Mis. Yogyakarta" maxlength="80" class="pustaka-input">
       </div>
       ` : ''}
@@ -404,7 +404,7 @@ function pustakaPage() {
       <div class="field pustaka-doi-group">
         <div class="pustaka-doi-label-row">
           <label for="dp-url">Tautan Sumber</label>
-          <span class="opt">Opsional</span>
+          <span class="opt ml-opt-pill">Opsional</span>
         </div>
         <input id="dp-url" data-dp="url" data-nocap="1" type="url" value="${e(f.url ?? '')}" placeholder="https://…" maxlength="400" class="pustaka-input">
       </div>
@@ -412,7 +412,7 @@ function pustakaPage() {
       <div class="field pustaka-doi-group">
         <div class="pustaka-doi-label-row">
           <label for="dp-doi" class="pustaka-doi-label">DOI</label>
-          <span class="opt">Opsional</span>
+          <span class="opt ml-opt-pill">Opsional</span>
         </div>
         <div class="pustaka-doi-box">
           <input id="dp-doi" data-dp="doi" data-nocap="1" type="text" value="${e(f.doi ?? '')}" placeholder="10.xxxx/xxxxx" maxlength="200">

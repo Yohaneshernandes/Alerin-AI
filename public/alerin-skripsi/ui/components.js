@@ -5,8 +5,8 @@ const B = (text, action, cls = '', icon = '', extra = '') =>
 const badge = (text, cls = '') => `<span class="pill ${cls}">${e(text)}</span>`;
 const note = (text, cls = '') =>
   `<div class="note ${cls}">${I(cls === 'amber' ? 'warning' : 'info')}<span>${text}</span></div>`;
-function selectField(id, label, options, value, bind = '') {
-  return `<div class="field"><label for="${e(id)}">${e(label)}</label><select id="${e(id)}" ${bind ? `data-bind="${e(bind)}"` : ''}>${options
+function selectField(id, label, options, value, bind = '', optional = false) {
+  return `<div class="field"><label for="${e(id)}">${e(label)}${optional ? ' <span class="ml-opt-pill">Opsional</span>' : ''}</label><select id="${e(id)}" ${bind ? `data-bind="${e(bind)}"` : ''}>${options
     .map((o, i) => {
       const v = Array.isArray(o) ? o[0] : o,
         n = Array.isArray(o) ? o[1] : o;
@@ -475,11 +475,11 @@ function field(id, label, value, placeholder = '', max = 0, type = 'textarea', b
     type === 'textarea'
       ? `<textarea ${attrs} placeholder="${e(placeholder)}" rows="3">${e(value)}</textarea>`
       : `<input ${attrs} type="${e(type)}" value="${e(value)}" placeholder="${e(placeholder)}">`;
-  return `<div class="field"><label for="${e(id)}">${e(label)}${optional ? ' <span>Opsional</span>' : ' <span class="required-label">Wajib</span>'}</label>${input}${max ? `<div class="field-meta"><span>${optional ? 'Boleh dilengkapi kemudian.' : ''}</span><span data-count="${e(id)}">${String(value || '').length}/${max}</span></div>` : ''}</div>`;
+  return `<div class="field"><label for="${e(id)}">${e(label)}${optional ? ' <span class="ml-opt-pill">Opsional</span>' : ' <span class="required-label">Wajib</span>'}</label>${input}${max ? `<div class="field-meta"><span>${optional ? 'Boleh dilengkapi kemudian.' : ''}</span><span data-count="${e(id)}">${String(value || '').length}/${max}</span></div>` : ''}</div>`;
 }
 /* Label kolom: penanda Wajib/Opsional seperti site GPT. */
 const REQ = ' <span class="required-label">Wajib</span>',
-  OPT = ' <span>Opsional</span>';
+  OPT = ' <span class="ml-opt-pill">Opsional</span>';
 function pageHead(title, desc, action = '', label = '', ico = 'plus', eyebrow = '', cls = 'primary') {
   return `<div class="page-head"><div class="eyebrow">${eyebrow}</div><div class="between"><div><h1>${title}</h1><p>${desc}</p></div>${action ? B(label, action, cls, ico) : ''}</div></div>`;
 }

@@ -138,7 +138,7 @@ function agendaModal(date, a = null, phase) {
   const judul = a ? a.title.replace(/^Catatan bimbingan · /, '') : '';
   modal(
     a ? 'Ubah agenda' : 'Tambah agenda',
-    `<div class="field"><label for="agenda-title">Judul agenda <span class="required-label">Wajib</span></label><input id="agenda-title" type="text" maxlength="120" placeholder="Contoh: Bimbingan Bab I" value="${e(judul)}"></div><div class="field-grid"><div class="field"><label for="agenda-date">Tanggal <span class="required-label">Wajib</span></label><input id="agenda-date" type="date" max="${DATE_MAX}" value="${e(tanggal)}"></div><div class="field"><label for="agenda-time">Jam <span>Opsional</span></label><input id="agenda-time" type="time" value="${e((a?.time || '').replace('.', ':'))}"></div></div><div class="field"><label for="agenda-phase">Tahap terkait <span>Opsional</span></label><select id="agenda-phase">${tahap}</select><p class="small muted">Agenda yang dikaitkan tampil di tahap itu pada Peta Skripsi.</p></div><div class="field"><label for="agenda-note">Catatan <span>Opsional</span></label><textarea id="agenda-note" rows="2" maxlength="300" placeholder="Hal yang perlu disiapkan.">${e(a?.note || '')}</textarea></div><label class="check"><input type="checkbox" id="agenda-remind" ${!a || a.remind !== false ? 'checked' : ''}><span>Ingatkan aku lewat Alerin Chat</span></label>`,
+    `<div class="field"><label for="agenda-title">Judul agenda <span class="required-label">Wajib</span></label><input id="agenda-title" type="text" maxlength="120" placeholder="Contoh: Bimbingan Bab I" value="${e(judul)}"></div><div class="field-grid"><div class="field"><label for="agenda-date">Tanggal <span class="required-label">Wajib</span></label><input id="agenda-date" type="date" max="${DATE_MAX}" value="${e(tanggal)}"></div><div class="field"><label for="agenda-time">Jam <span class="ml-opt-pill">Opsional</span></label><input id="agenda-time" type="time" value="${e((a?.time || '').replace('.', ':'))}"></div></div><div class="field"><label for="agenda-phase">Tahap terkait <span class="ml-opt-pill">Opsional</span></label><select id="agenda-phase">${tahap}</select><p class="small muted">Agenda yang dikaitkan tampil di tahap itu pada Peta Skripsi.</p></div><div class="field"><label for="agenda-note">Catatan <span class="ml-opt-pill">Opsional</span></label><textarea id="agenda-note" rows="2" maxlength="300" placeholder="Hal yang perlu disiapkan.">${e(a?.note || '')}</textarea></div><label class="check"><input type="checkbox" id="agenda-remind" ${!a || a.remind !== false ? 'checked' : ''}><span>Ingatkan aku lewat Alerin Chat</span></label>`,
     (agendaFrom === 'beranda' ? B('Batal', 'close-modal') : B('Kembali', 'calendar')) +
       B(a ? 'Simpan perubahan' : 'Simpan agenda', a ? 'cal-save:' + a.id : 'cal-save', 'primary'),
   );
@@ -221,7 +221,7 @@ function targetModal(pre = {}) {
     linkId = pre.taskId ?? tg.taskId ?? '',
     link =
       (pre.link || tg.taskId) && act.length
-        ? selectField('target-task', 'Tautkan ke pekerjaan aktif (opsional)', [['', 'Tidak ditautkan'], ...act.map(t => [t.id, t.title])], linkId)
+        ? selectField('target-task', 'Tautkan ke pekerjaan aktif', [['', 'Tidak ditautkan'], ...act.map(t => [t.id, t.title])], linkId, '', true)
         : '';
   const headingText = pre.title || (matched ? 'Ubah Target' : 'Target Terdekat');
   const placeholderText = pre.placeholder || 'Selesaikan draf Bab I';
@@ -232,13 +232,13 @@ function targetModal(pre = {}) {
     <div class="tg-form">
       <div class="field tg-field">
         <div class="tg-label-row">
-          <label for="target-text">Yang ingin dicapai <span class="required-star">*</span></label>
+          <label for="target-text">Yang ingin dicapai<span class="required-star">*</span></label>
         </div>
         <textarea id="target-text" rows="3" maxlength="200" spellcheck="false" placeholder="Contoh: ${e(placeholderText)}">${e(initialText)}</textarea>
       </div>
       <div class="field tg-field">
         <div class="tg-label-row">
-          <label for="target-date">Tanggal target <span class="required-star">*</span></label>
+          <label for="target-date">Tanggal target<span class="required-star">*</span></label>
         </div>
         <input id="target-date" type="date" min="${isoToday()}" max="${DATE_MAX}" value="${e(initialDate)}">
       </div>

@@ -264,7 +264,7 @@ function skipGuidanceCardHtml(curChapter) {
               <polyline points="17 8 12 3 7 8"/>
               <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
-            <span>Unggah Draf ${e(titleLabel)} (Opsional)</span>
+            <span>Unggah Draf ${e(titleLabel)} <span class="ml-opt-pill">Opsional</span></span>
             <input id="ml-skip-upload-${curChapter}" class="native-input" type="file" data-skip-draft-ch="${e(uploadChaptersArg)}" accept=".pdf,.docx">
           </label>
         </div>
@@ -638,7 +638,7 @@ function konteksView() {
             <!-- 3. Judul Skripsi & Draf skripsi -->
             <section class="ml-card ml-draft-card">
               <div class="ml-field-group">
-                <label for="mulai-title-input" class="ml-card-title">Judul Skripsi <span class="idea-req" aria-hidden="true">*</span></label>
+                <label for="mulai-title-input" class="ml-card-title">Judul Skripsi<span class="idea-req" aria-hidden="true">*</span></label>
                 <textarea
                   id="mulai-title-input"
                   rows="1"
@@ -1146,8 +1146,7 @@ function workspaceView() {
         <div class="field bab-field">
           <div class="idea-label-row">
             <div class="idea-label-left">
-              <label for="guide-method" class="idea-label">Pendekatan penelitian</label>
-              <span class="idea-req">*</span>
+              <label for="guide-method" class="idea-label">Pendekatan penelitian<span class="idea-req">*</span></label>
             </div>
           </div>
           <div class="bab-select-wrap">
