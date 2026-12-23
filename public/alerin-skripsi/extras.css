@@ -19353,6 +19353,368 @@ button .opt,
   }
 }
 
+/* ================================
+   Combined Milestone Draft Cards (Progres Aktif -> Selesai Dikerjakan)
+   Strictly Blue + Monochrome Palette
+   ================================ */
+.pa-milestone-card {
+  background: #ffffff;
+  border: 1.5px solid #2563eb;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(24, 109, 216, 0.08);
+  margin-bottom: 18px;
+}
+
+.pa-milestone-card.is-full {
+  border-color: #186dd8;
+}
+
+.pa-milestone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #f4f8ff;
+  border-bottom: 1px solid #dbeafe;
+}
+
+.pa-milestone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+.pa-milestone-badge.is-full {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.pa-milestone-guideline {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.pa-milestone-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pa-milestone-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.pa-milestone-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: #1e293b;
+  max-width: 560px;
+  letter-spacing: -0.015em;
+}
+
+.pa-milestone-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pa-milestone-preview-btn,
+.pa-milestone-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pa-milestone-preview-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.pa-milestone-preview-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #1e293b;
+}
+
+.pa-milestone-download-btn {
+  background: #186dd8;
+  border: 1px solid #186dd8;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(24, 109, 216, 0.2);
+}
+
+.pa-milestone-download-btn:hover {
+  background: #145cc0;
+  border-color: #145cc0;
+}
+
+.pa-milestone-contents {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pa-milestone-contents-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.pa-milestone-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pa-ms-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.pa-ms-chip.is-cover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.pa-milestone-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.pa-milestone-note-ico {
+  flex-shrink: 0;
+  color: #186dd8;
+  display: inline-flex;
+  margin-top: 2px;
+}
+
+.pa-draft-topbar-clean {
+  justify-content: flex-start;
+}
+
+.pa-draft-disclaimer-sheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.pa-draft-disclaimer-sheet .pa-draft-prose {
+  text-indent: 0;
+  text-align: center;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+@media (max-width: 760px) {
+  .pa-milestone-card {
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+
+  .pa-milestone-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 11px 14px;
+  }
+
+  .pa-milestone-badge {
+    font-size: 11.5px;
+    padding: 4px 10px;
+  }
+
+  .pa-milestone-guideline {
+    font-size: 11.5px;
+  }
+
+  .pa-milestone-body {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .pa-milestone-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .pa-milestone-title {
+    font-size: 15px;
+    line-height: 1.42;
+    max-width: none;
+  }
+
+  .pa-milestone-actions {
+    flex-direction: column-reverse;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .pa-milestone-preview-btn,
+  .pa-milestone-download-btn {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+    padding: 9px 14px;
+  }
+
+  .pa-milestone-contents {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .pa-milestone-chips {
+    gap: 6px;
+  }
+
+  .pa-ms-chip {
+    font-size: 11.5px;
+    padding: 4px 9px;
+  }
+
+  .pa-milestone-note {
+    padding: 9px 11px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    gap: 8px;
+  }
+}
+
+body.dark .pa-milestone-card,
+.dark .pa-milestone-card {
+  background: #182538;
+  border-color: #3b82f6;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.25);
+}
+
+body.dark .pa-milestone-top,
+.dark .pa-milestone-top {
+  background: #132033;
+  border-bottom-color: #273a52;
+}
+
+body.dark .pa-milestone-badge,
+.dark .pa-milestone-badge {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+body.dark .pa-milestone-badge.is-full,
+.dark .pa-milestone-badge.is-full {
+  background: rgba(37, 99, 235, 0.24);
+  border-color: rgba(96, 165, 250, 0.45);
+  color: #bfdbfe;
+}
+
+body.dark .pa-milestone-guideline,
+.dark .pa-milestone-guideline {
+  color: #94a3b8;
+}
+
+body.dark .pa-milestone-title,
+.dark .pa-milestone-title {
+  color: #f1f5f9;
+}
+
+body.dark .pa-milestone-preview-btn,
+.dark .pa-milestone-preview-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+body.dark .pa-milestone-preview-btn:hover,
+.dark .pa-milestone-preview-btn:hover {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+body.dark .pa-milestone-contents-label,
+.dark .pa-milestone-contents-label {
+  color: #94a3b8;
+}
+
+body.dark .pa-ms-chip,
+.dark .pa-ms-chip {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+body.dark .pa-ms-chip.is-cover,
+.dark .pa-ms-chip.is-cover {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+body.dark .pa-milestone-note,
+.dark .pa-milestone-note {
+  background: #0f172a;
+  border-color: #273a52;
+  color: #cbd5e1;
+}
+
+body.dark .pa-milestone-note-ico,
+.dark .pa-milestone-note-ico {
+  color: #60a5fa;
+}
+
 
 
 

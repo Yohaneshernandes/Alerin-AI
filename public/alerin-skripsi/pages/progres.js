@@ -466,8 +466,10 @@ function buildProgresRecapItems() {
       chapterNum: chIdx,
       roman: ch[0],
       chapterTitle: ch[1],
+      rawDoneCount: doneCount,
       doneCount: Math.max(1, doneCount),
       totalParts: chParts.length,
+      allSubPartsDone: chParts.length > 0 && doneCount >= chParts.length,
       subParts,
       nextPending: nextPending ? { id: nextPending[0], name: PARTS[nextPending[0]]?.name || nextPending[1] } : null,
       badgeLeft: `Bab ${ch[0]} · ${ch[1]}`,
@@ -825,7 +827,8 @@ function paCoverData(item) {
   };
 }
 
-function paCoverSheetHtml(cover, logoUrl, isModal = false) {
+function paCoverSheetHtml(cover, logoUrl, isModal = false, opts = {}) {
+  const hideNim = Boolean(opts && opts.hideNim);
   return `
     <div class="pa-cover-sheet${isModal ? ' is-modal' : ''}">
       <div class="pa-cover-top-label">${e(cover.docType)}</div>
@@ -841,7 +844,7 @@ function paCoverSheetHtml(cover, logoUrl, isModal = false) {
       <div class="pa-cover-author-block">
         <span class="pa-cover-author-by">Disusun oleh:</span>
         <strong class="pa-cover-author-name">${e(cover.name)}</strong>
-        <span class="pa-cover-author-nim">${e(cover.nim)}</span>
+        ${hideNim ? '' : `<span class="pa-cover-author-nim">${e(cover.nim)}</span>`}
       </div>
       <div class="pa-cover-footer">
         <div>${e(cover.major)}</div>
@@ -928,13 +931,14 @@ async function ensureDocxLibrary() {
   return lib;
 }
 
-function paDocxCoverParagraphs(cover, logoUrl, docxLib) {
+function paDocxCoverParagraphs(cover, logoUrl, docxLib, opts = {}) {
   const { Paragraph, TextRun, AlignmentType, ImageRun } = docxLib;
-  const center = (text, opts = {}, after = 160, before = 0) =>
+  const hideNim = Boolean(opts && opts.hideNim);
+  const center = (text, optsRun = {}, after = 160, before = 0) =>
     new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { before, after },
-      children: [new TextRun({ text, font: 'Times New Roman', ...opts })],
+      children: [new TextRun({ text, font: 'Times New Roman', ...optsRun })],
     });
 
   let logoChildren = [];
@@ -962,8 +966,8 @@ function paDocxCoverParagraphs(cover, logoUrl, docxLib) {
     ...logoChildren,
     center('Diajukan untuk memenuhi salah satu syarat memperoleh gelar akademik', { size: 22 }, 480, 100),
     center('Disusun oleh:', { size: 22 }, 100, 100),
-    center(cover.name, { size: 24, bold: true }, 80, 0),
-    center(cover.nim, { size: 22 }, 900, 0),
+    center(cover.name, { size: 24, bold: true }, hideNim ? 900 : 80, 0),
+    ...(hideNim ? [] : [center(cover.nim, { size: 22 }, 900, 0)]),
     center(cover.major, { size: 24, bold: true }, 60, 200),
     center(cover.faculty, { size: 24, bold: true }, 60, 0),
     ...(cover.campus ? [center(cover.campus, { size: 24, bold: true }, 60, 0)] : []),
@@ -1317,6 +1321,403 @@ async function downloadMulaiDraftDocx(ms) {
     }),
   );
   return await saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
+const PA_MAIN_DISCLAIMER_TEXT =
+  'Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman kampus yang berlaku.';
+
+function paGuidelineStructureLabel() {
+  const hasPedoman = Boolean(S.files?.some(f => f.context === 'pedoman') || S.pedoman?.uploaded);
+  const chCount = CHAPTERS.length;
+  const sus = typeof susunanId === 'function' ? susunanId() : 'umum';
+  if (hasPedoman) {
+    return `Mengikuti Pedoman Kampus (${chCount} Bab)`;
+  }
+  if (sus === 'hasil6') {
+    return 'Mengikuti Struktur 6 Bab (Hasil Terpisah)';
+  }
+  if (sus === 'konsep6') {
+    return 'Mengikuti Struktur 6 Bab (Kerangka Terpisah)';
+  }
+  return `Mengikuti Struktur Umum (${chCount} Bab)`;
+}
+
+function paCombinedMilestoneState(allItems) {
+  const items = Array.isArray(allItems) ? allItems : buildProgresRecapItems();
+  const babMap = new Map();
+  let coverItem = null;
+  for (const item of items) {
+    if (item.id === 'mulai-judul') coverItem = item;
+    else if (item.isMulaiBab && item.chapterNum) babMap.set(item.chapterNum, item);
+  }
+
+  const allChapterNums = CHAPTERS
+    .map((_, idx) => idx + 1)
+    .filter(chIdx => CHAPTERS[chIdx - 1][2].some(x => partApplies(x[0])));
+
+  const rawProposalNums =
+    typeof proposalChapters === 'function'
+      ? proposalChapters().filter(chIdx => allChapterNums.includes(chIdx))
+      : allChapterNums.slice(0, 3);
+  const proposalNums = rawProposalNums.length ? rawProposalNums : allChapterNums.slice(0, 3);
+
+  const isChapterReady = chIdx => {
+    const it = babMap.get(chIdx);
+    if (!it || !it.isDone) return false;
+    const chParts = CHAPTERS[chIdx - 1]?.[2]?.filter(x => partApplies(x[0])) || [];
+    if (!chParts.length) return false;
+    return typeof it.allSubPartsDone === 'boolean'
+      ? it.allSubPartsDone
+      : chParts.every(([pid]) => Boolean(S.guide?.saved?.[pid]) || S.tasks?.some(t => t.part === pid && t.status === 'done'));
+  };
+
+  const fullReady = allChapterNums.length > 0 && allChapterNums.every(isChapterReady);
+  const proposalReady = proposalNums.length > 0 && proposalNums.every(isChapterReady);
+
+  if (!fullReady && !proposalReady) return null;
+
+  const kind = fullReady ? 'naskah' : 'proposal';
+  const chapterNums = fullReady ? allChapterNums : proposalNums;
+  const includeCover = Boolean(coverItem && coverItem.isDone);
+  const guidelineLabel = paGuidelineStructureLabel();
+
+  return {
+    kind,
+    chapterNums,
+    chaptersMeta: chapterNums.map(chIdx => ({
+      chIdx,
+      roman: CHAPTERS[chIdx - 1]?.[0] || String(chIdx),
+      title: CHAPTERS[chIdx - 1]?.[1] || `Bab ${chIdx}`,
+    })),
+    includeCover,
+    guidelineLabel,
+    badgeLabel: kind === 'naskah' ? 'Keseluruhan Naskah Siap Diunduh' : 'Draf Proposal Siap Diunduh',
+    headline:
+      kind === 'naskah'
+        ? 'Selamat, kamu telah menyelesaikan draf skripsimu! Download drafnya di bawah ini'
+        : 'Selamat, kamu telah menyelesaikan draf proposal skripsi! Download drafnya di bawah ini',
+    downloadLabel: kind === 'naskah' ? 'Unduh Keseluruhan Naskah' : 'Unduh Draf Proposal',
+  };
+}
+
+function buildCombinedManuscriptData(kindOrState) {
+  const state = typeof kindOrState === 'object' && kindOrState ? kindOrState : paCombinedMilestoneState();
+  if (!state) return null;
+  const resolved =
+    kindOrState === 'proposal' && state.kind === 'naskah'
+      ? {
+          ...state,
+          kind: 'proposal',
+          chapterNums: (typeof proposalChapters === 'function' ? proposalChapters() : [1, 2, 3]).filter(Boolean),
+        }
+      : state;
+
+  const cover = paCoverData(null);
+  const metaMap = ensureProgresMeta();
+  const coverMeta = metaMap['mulai-judul'] || {};
+  const allowedSet = new Set(resolved.chapterNums);
+
+  const chapters = [];
+  for (let idx = 0; idx < CHAPTERS.length; idx++) {
+    const chIdx = idx + 1;
+    if (!allowedSet.has(chIdx)) continue;
+    const ch = CHAPTERS[idx];
+    const chParts = ch[2].filter(x => partApplies(x[0]));
+    if (!chParts.length) continue;
+
+    const subs = chParts.map(([pid, pName, fieldDefs], subIdx) => {
+      const fields = S.guide?.fields?.[pid] || {};
+      const draftText = String(fields.draft || '').trim();
+      const fieldPoints = (fieldDefs || [])
+        .map((fDef, fi) => {
+          const label = String(fDef || '').split('|')[0];
+          const val = String(fields['f' + fi] || '').trim();
+          return val ? { label, value: val } : null;
+        })
+        .filter(Boolean);
+      const fallbackStep = String(STEP_BY_PART?.[pid] || '').trim();
+      return {
+        id: pid,
+        num: `${chIdx}.${subIdx + 1}`,
+        name: PARTS[pid]?.name || pName,
+        draftText: draftText || (!fieldPoints.length && fallbackStep ? fallbackStep : ''),
+        fieldPoints,
+      };
+    });
+
+    chapters.push({
+      chIdx,
+      roman: ch[0],
+      title: ch[1],
+      subs,
+    });
+  }
+
+  return {
+    kind: resolved.kind,
+    includeCover: resolved.includeCover,
+    guidelineLabel: resolved.guidelineLabel,
+    cover,
+    coverLogo: coverMeta.coverLogo || '',
+    chapters,
+    disclaimerText: PA_MAIN_DISCLAIMER_TEXT,
+  };
+}
+
+function renderCombinedDraftPreviewModalBody(ms) {
+  const jumpPills = [
+    ...(ms.includeCover
+      ? [`<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:cover">Halaman Sampul</button>`]
+      : []),
+    ...ms.chapters.map(
+      (ch, i) =>
+        `<button type="button" class="pa-draft-jump-pill${!ms.includeCover && i === 0 ? ' is-active' : ''}" data-action="pa-draft-jump:bab-${ch.chIdx}">Bab ${e(ch.roman)}</button>`,
+    ),
+    `<button type="button" class="pa-draft-jump-pill" data-action="pa-draft-jump:disclaimer">Disclaimer</button>`,
+  ].join('');
+
+  const coverHtml = ms.includeCover
+    ? `<header id="pa-draft-sec-cover" class="pa-draft-sheet pa-draft-cover-sheet-wrap">
+        ${paCoverSheetHtml(ms.cover, ms.coverLogo, true, { hideNim: true })}
+      </header>`
+    : '';
+
+  const chaptersHtml = ms.chapters
+    .map(
+      ch => `
+      <section id="pa-draft-sec-bab-${ch.chIdx}" class="pa-draft-sheet pa-draft-chapter">
+        <div class="pa-draft-ch-head">
+          <div class="pa-draft-ch-roman">BAB ${e(ch.roman)}</div>
+          <div class="pa-draft-ch-name">${e(String(ch.title || '').toUpperCase())}</div>
+        </div>
+        ${ch.subs
+          .map(
+            sub => `
+          <div class="pa-draft-sub">
+            <h4 class="pa-draft-sub-title">${e(sub.num)} ${e(sub.name)}</h4>
+            ${sub.draftText ? paFormatDraftParagraphs(sub.draftText) : ''}
+            ${
+              sub.fieldPoints.length
+                ? `<div class="pa-draft-points-plain">${sub.fieldPoints
+                    .map(pt => `<p class="pa-draft-prose"><strong>${e(pt.label)}:</strong> ${e(pt.value)}</p>`)
+                    .join('')}</div>`
+                : ''
+            }
+          </div>
+        `,
+          )
+          .join('')}
+      </section>
+    `,
+    )
+    .join('');
+
+  const disclaimerHtml = `
+    <section id="pa-draft-sec-disclaimer" class="pa-draft-sheet pa-draft-disclaimer-sheet">
+      <div class="pa-draft-ch-head">
+        <div class="pa-draft-ch-roman">DISCLAIMER UTAMA ALERIN</div>
+      </div>
+      <p class="pa-draft-prose">${e(ms.disclaimerText)}</p>
+    </section>
+  `;
+
+  return `
+    <div class="pa-draft-topbar pa-draft-topbar-clean">
+      <div class="pa-draft-jump-bar" role="navigation" aria-label="Navigasi pratinjau naskah gabungan">
+        ${jumpPills}
+      </div>
+    </div>
+    <div class="pa-draft-scroll">
+      <article class="pa-draft-paper" aria-label="Pratinjau naskah gabungan ala Microsoft Word">
+        ${coverHtml}
+        ${chaptersHtml}
+        ${disclaimerHtml}
+      </article>
+    </div>
+  `;
+}
+
+function paCombinedDraftPlainText(ms) {
+  const lines = [];
+  if (ms.includeCover) {
+    lines.push(
+      ms.cover.docType,
+      String(ms.cover.title || '').toUpperCase(),
+      `${ms.cover.name} · ${ms.cover.major} · ${ms.cover.faculty}${ms.cover.campus ? ` · ${ms.cover.campus}` : ''} · ${ms.cover.year}`,
+      '',
+    );
+  }
+  for (const ch of ms.chapters) {
+    lines.push(`BAB ${ch.roman}`, String(ch.title || '').toUpperCase(), '');
+    for (const sub of ch.subs) {
+      lines.push(`${sub.num} ${sub.name}`);
+      if (sub.draftText) lines.push(sub.draftText);
+      for (const pt of sub.fieldPoints) {
+        lines.push(`- ${pt.label}: ${pt.value}`);
+      }
+      lines.push('');
+    }
+  }
+  lines.push('DISCLAIMER UTAMA ALERIN', ms.disclaimerText);
+  return lines.join('\n').trim();
+}
+
+async function downloadCombinedDraftDocx(ms) {
+  const prefix = ms.kind === 'naskah' ? 'Keseluruhan_Naskah_Skripsi' : 'Draf_Proposal_Skripsi';
+  const safeName = (ms.cover.title || prefix).slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
+  const filename = `${prefix}_${safeName}.docx`;
+  const docxLib = await ensureDocxLibrary();
+  const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = docxLib;
+
+  const children = ms.includeCover ? [...paDocxCoverParagraphs(ms.cover, ms.coverLogo, docxLib, { hideNim: true })] : [];
+
+  ms.chapters.forEach((ch, idx) => {
+    if (ms.includeCover || idx > 0) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+    }
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 80 },
+        children: [new TextRun({ text: `BAB ${ch.roman}`, font: 'Times New Roman', size: 28, bold: true })],
+      }),
+    );
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 260 },
+        children: [new TextRun({ text: String(ch.title || '').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+      }),
+    );
+    for (const sub of ch.subs) {
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 180, after: 100 },
+          children: [new TextRun({ text: `${sub.num} ${sub.name}`, font: 'Times New Roman', size: 24, bold: true })],
+        }),
+      );
+      if (sub.draftText) {
+        const lines = String(sub.draftText)
+          .split(/\r?\n+/)
+          .map(l => l.trim())
+          .filter(Boolean);
+        for (const line of lines) {
+          const isNumbered = /^\d+[.)]\s+/.test(line);
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              indent: isNumbered ? { left: 720 } : { firstLine: 720 },
+              spacing: { after: 140, line: 360 },
+              children: [new TextRun({ text: line, font: 'Times New Roman', size: 24 })],
+            }),
+          );
+        }
+      }
+      for (const pt of sub.fieldPoints) {
+        children.push(
+          new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            indent: { firstLine: 720 },
+            spacing: { after: 120, line: 360 },
+            children: [
+              new TextRun({ text: `${pt.label}: `, font: 'Times New Roman', size: 24, bold: true }),
+              new TextRun({ text: pt.value, font: 'Times New Roman', size: 24 }),
+            ],
+          }),
+        );
+      }
+    }
+  });
+
+  children.push(new Paragraph({ children: [new PageBreak()] }));
+  children.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      heading: HeadingLevel.HEADING_1,
+      spacing: { after: 200 },
+      children: [new TextRun({ text: 'DISCLAIMER UTAMA ALERIN', font: 'Times New Roman', size: 26, bold: true })],
+    }),
+  );
+  children.push(
+    new Paragraph({
+      alignment: AlignmentType.JUSTIFIED,
+      spacing: { after: 160, line: 360 },
+      children: [new TextRun({ text: ms.disclaimerText, font: 'Times New Roman', size: 24 })],
+    }),
+  );
+
+  const blob = await Packer.toBlob(
+    new Document({
+      creator: 'Alerin Skripsi',
+      title: `${ms.kind === 'naskah' ? 'Keseluruhan Naskah' : 'Draf Proposal'} - ${ms.cover.title}`,
+      sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children }],
+    }),
+  );
+  return await saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
+function paMilestoneCardHtml(milestone) {
+  if (!milestone) return '';
+  const isNaskah = milestone.kind === 'naskah';
+  const chipsHtml = [
+    ...(milestone.includeCover ? ['<span class="pa-ms-chip is-cover">Halaman Sampul (Hal. 1)</span>'] : []),
+    ...milestone.chaptersMeta.map(ch => `<span class="pa-ms-chip">Bab ${e(ch.roman)}</span>`),
+  ].join('');
+
+  return `
+    <section class="pa-milestone-card${isNaskah ? ' is-full' : ' is-proposal'}" aria-label="${e(milestone.badgeLabel)}">
+      <div class="pa-milestone-top">
+        <span class="pa-milestone-badge${isNaskah ? ' is-full' : ' is-proposal'}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>${e(milestone.badgeLabel)}</span>
+        </span>
+        <span class="pa-milestone-guideline">${e(milestone.guidelineLabel)}</span>
+      </div>
+
+      <div class="pa-milestone-body">
+        <div class="pa-milestone-main">
+          <h2 class="pa-milestone-title">${e(milestone.headline)}</h2>
+          <div class="pa-milestone-actions">
+            <button type="button" class="pa-milestone-preview-btn" data-action="pa-combined-preview:${e(milestone.kind)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>Lihat Pratinjau</span>
+            </button>
+            <button type="button" class="pa-milestone-download-btn" data-action="pa-combined-download:${e(milestone.kind)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>${e(milestone.downloadLabel)}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pa-milestone-contents">
+          <span class="pa-milestone-contents-label">Isi gabungan:</span>
+          <div class="pa-milestone-chips">${chipsHtml}</div>
+        </div>
+
+        <div class="pa-milestone-note">
+          <span class="pa-milestone-note-ico" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+          </span>
+          <span>File ini menggabungkan draf bab yang sudah selesai. Periksa kembali tata letak akhir (margin, nomor halaman, daftar isi, dan daftar pustaka) di Microsoft Word.</span>
+        </div>
+      </div>
+    </section>
+  `;
 }
 
 function paFitReasonBoxHtml(item) {
@@ -1723,12 +2124,18 @@ function paDetailPanel(item) {
 }
 
 function progresPage() {
-  const tabs = progressLists();
+  const allItems = buildProgresRecapItems();
+  const tabs = {
+    sedang: allItems.filter(item => !item.isDone),
+    selesai: allItems.filter(item => item.isDone),
+  };
   if (!['sedang', 'selesai'].includes(progressTab)) progressTab = 'sedang';
   if (!['all', 'mulai', 'periksa'].includes(paFilter)) paFilter = 'all';
   const rawList = tabs[progressTab];
   const list = paFilter === 'all' ? rawList : rawList.filter(item => item.kind === paFilter);
   const totalCount = tabs.sedang.length + tabs.selesai.length;
+  const milestone = progressTab === 'selesai' && paFilter !== 'periksa' ? paCombinedMilestoneState(allItems) : null;
+  const milestoneHtml = milestone ? paMilestoneCardHtml(milestone) : '';
 
   let selected = list.find(x => x.id === paSelectedId) || list[0] || null;
   if (selected) paSelectedId = selected.id;
@@ -1736,6 +2143,7 @@ function progresPage() {
   const contentHtml = !list.length
     ? paEmptyView(progressTab, totalCount, paFilter)
     : `
+      ${milestoneHtml}
       <div class="pa-layout">
         <div class="pa-list" role="listbox" aria-label="Daftar progres ${progressTab === 'sedang' ? 'sedang dikerjakan' : 'selesai dikerjakan'}">
           ${list
@@ -2642,6 +3050,43 @@ Object.assign(ACTIONS, {
       const ms = buildMulaiManuscriptData(focusChIdx);
       const ok = await downloadMulaiDraftDocx(ms);
       if (ok) toast('Draf Skripsi (.docx) berhasil diunduh.');
+    } catch (err) {
+      toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+    }
+  },
+  'pa-combined-preview': arg => {
+    const ms = buildCombinedManuscriptData(arg);
+    if (!ms) {
+      toast('Lengkapi dan selesaikan seluruh bab syarat terlebih dahulu.', 'warn');
+      return;
+    }
+    const modalTitle = ms.kind === 'naskah' ? 'Pratinjau Keseluruhan Naskah' : 'Pratinjau Draf Proposal Skripsi';
+    const body = renderCombinedDraftPreviewModalBody(ms);
+    const foot = `
+      <button type="button" class="btn pa-draft-foot-btn" data-action="pa-combined-copy:${e(ms.kind)}">Salin Naskah</button>
+      <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Tutup</button>
+    `;
+    modal(modalTitle, body, foot, 'wide pa-draft-preview-modal');
+  },
+  'pa-combined-copy': arg => {
+    const ms = buildCombinedManuscriptData(arg);
+    if (!ms) return;
+    copyText(paCombinedDraftPlainText(ms));
+    toast('Seluruh naskah gabungan disalin ke papan klip.');
+  },
+  'pa-combined-download': async arg => {
+    const ms = buildCombinedManuscriptData(arg);
+    if (!ms) {
+      toast('Lengkapi dan selesaikan seluruh bab syarat terlebih dahulu.', 'warn');
+      return;
+    }
+    try {
+      const ok = await downloadCombinedDraftDocx(ms);
+      if (!ok) return;
+      const label = ms.kind === 'naskah' ? 'Keseluruhan Naskah Skripsi (.docx)' : 'Draf Proposal Skripsi (.docx)';
+      record(`${label} diunduh`, ms.cover.title);
+      persist();
+      toast(`${label} berhasil diunduh (0 kredit).`);
     } catch (err) {
       toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
     }
