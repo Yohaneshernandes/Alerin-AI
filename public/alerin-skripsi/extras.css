@@ -9316,7 +9316,7 @@ body.dark .tahap-btn-cancel:hover {
 
   .main,
   #main {
-    padding: 15px 16px 80px !important;
+    padding: 15px 16px 16px !important;
     width: 100% !important;
     max-width: 100vw !important;
     box-sizing: border-box !important;
@@ -19014,6 +19014,49 @@ body.dark .sk-search-empty-reset {
   body.dark .sk-search-item:focus-visible .sk-search-item-ico {
     background: #1e2f47;
     color: #93c5fd;
+  }
+}
+
+/* Unified bottom scroll spacing matching left/right margins across all Alerin Skripsi tabs */
+@media (min-width: 769px) {
+  .main,
+  #main {
+    padding-bottom: 34px !important;
+  }
+
+  .rw-page,
+  .ml-page,
+  .idea-page,
+  .hasil-awal-container,
+  .bts-page,
+  .pa-page,
+  .cfg-page,
+  .pdm-page,
+  .pz-page,
+  .pk-page-v2,
+  .hp-v2-page {
+    padding-bottom: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .main,
+  #main {
+    padding: 15px 16px 16px !important;
+  }
+
+  .rw-page,
+  .ml-page,
+  .idea-page,
+  .hasil-awal-container,
+  .bts-page,
+  .pa-page,
+  .cfg-page,
+  .pdm-page,
+  .pz-page,
+  .pk-page-v2,
+  .hp-v2-page {
+    padding-bottom: 0 !important;
   }
 }
 
