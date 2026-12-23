@@ -17205,6 +17205,7 @@ function FiturTab({ onChat, openFeatureKey, onFeatureOpened }: { onChat: (prompt
               onToast={onToast}
               openedFrom={opts?.openedFrom ?? "beranda"}
               onCalendarChanged={opts?.onCalendarChanged}
+              initialEditTarget={opts?.initialEditTarget ?? null}
             />
           ) : null
         }
@@ -20171,11 +20172,13 @@ export function CalendarModal({
   onToast,
   openedFrom = "beranda",
   onCalendarChanged,
+  initialEditTarget = null,
 }: {
   onClose: () => void;
   onToast: (m: string) => void;
   openedFrom?: "beranda" | "peta";
   onCalendarChanged?: () => void;
+  initialEditTarget?: { dateKey: string; index: number } | null;
 }) {
   const today = useMemo(() => new Date(), []);
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
@@ -20579,6 +20582,31 @@ export function CalendarModal({
     setMobileTimePickerOpen(false);
     switchDesktopView(true);
   };
+
+  useEffect(() => {
+    if (!initialEditTarget?.dateKey) return;
+    const evList = customEvents[initialEditTarget.dateKey] ?? [];
+    const targetEv = evList[initialEditTarget.index];
+    if (!targetEv) return;
+
+    const parts = initialEditTarget.dateKey.split("-").map(Number);
+    if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
+      const targetDate = new Date(parts[0], parts[1] - 1, parts[2]);
+      setSelected(targetDate);
+      setCursor(new Date(parts[0], parts[1] - 1, 1));
+    }
+
+    openEditAgendaModal(initialEditTarget.dateKey, {
+      label: targetEv.label,
+      time: targetEv.time,
+      notes: targetEv.notes,
+      reminder: targetEv.reminder,
+      reminderOffset: targetEv.reminderOffset,
+      source: "custom",
+      sourceIndex: initialEditTarget.index,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialEditTarget]);
 
   const handleDeleteAgenda = (key: string, source: "preset" | "custom", sourceIndex: number) => {
     if (source === "custom") {

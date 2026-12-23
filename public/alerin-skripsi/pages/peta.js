@@ -575,7 +575,7 @@ function petaPage() {
         dateText: formatDateAndOptionalTime(calItem.date, calItem.time),
         dLeft: daysLeft(calItem.date),
         actionsHtml: `
-          <button type="button" class="pt-row-icon-btn" data-action="open-alerin-kalender" aria-label="Kelola target ${e(calItem.text)} di Alerin Kalender" title="Ubah di Alerin Kalender">${I('edit')}</button>
+          <button type="button" class="pt-row-icon-btn" data-action="peta-cal-edit:${e(calItem.calKey)}|${calItem.calIndex}" aria-label="Ubah target ${e(calItem.text)}" title="Ubah target">${I('edit')}</button>
           <button type="button" class="pt-row-icon-btn is-del" data-action="peta-cal-del-confirm:${e(calItem.calKey)}|${calItem.calIndex}" aria-label="Hapus target ${e(calItem.text)}" title="Hapus target">${I('trash')}</button>
         `,
       }),
@@ -696,6 +696,22 @@ Object.assign(ACTIONS, {
   'open-alerin-kalender': () => {
     if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'openAlerinCalendar', source: 'peta' }, '*');
+      return;
+    }
+    if (typeof calendarModal === 'function') calendarModal();
+  },
+  'peta-cal-edit': arg => {
+    const [dateKey, idxStr] = String(arg || '').split('|');
+    const index = Number(idxStr);
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: 'openAlerinCalendar',
+          source: 'peta',
+          editTarget: { dateKey, index: Number.isFinite(index) ? index : 0 },
+        },
+        '*',
+      );
       return;
     }
     if (typeof calendarModal === 'function') calendarModal();
