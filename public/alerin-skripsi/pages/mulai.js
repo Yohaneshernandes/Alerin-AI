@@ -98,17 +98,17 @@ function isMulaiChapterCompleted(chNum) {
   if (!parts.length) return false;
   return parts.every(id => (S.tasks || []).some(t => t.part === id && t.status === 'done'));
 }
+function hasActiveJudul() {
+  const c = ensureKonteks();
+  return Boolean(String(S.title || '').trim() || String(c.title || '').trim());
+}
+function isJudulStepLocked() {
+  return hasActiveJudul();
+}
 function mulaiMinAllowedStep() {
   ensureGuide();
-  const c = ensureKonteks();
   let minStep = 0;
-  const inGuideBab =
-    S.guide.view === 'guide' ||
-    S.guide.lastView === 'guide' ||
-    c.entryMode === 'sudah' ||
-    Object.keys(S.guide.saved || {}).length > 0 ||
-    (S.tasks || []).some(t => t.source === 'mulai' && t.part && PARTS[t.part]);
-  if (inGuideBab) minStep = 1;
+  if (hasActiveJudul()) minStep = 1;
   const initCh = Number(S.guide.initialChapter || 0);
   if (initCh >= 3) minStep = Math.max(minStep, Math.min(initCh - 1, CHAPTERS.length));
   let completedCh = 0;
@@ -352,7 +352,7 @@ function chapterNav(view) {
     p = PARTS[id],
     cur = view === 'guide' && p ? CHAPTERS[p.chapter - 1] : null,
     minStep = mulaiMinAllowedStep(),
-    isJudulLocked = minStep >= 1;
+    isJudulLocked = isJudulStepLocked();
   const select = cur
     ? `<label for="part-select">Subbagian Bab ${cur[0]} · ${e(cur[1])}</label><select id="part-select" data-part-select="1">${cur[2]
         .filter(x => partApplies(x[0]))
@@ -363,7 +363,7 @@ function chapterNav(view) {
         .join('')}</select>`
     : `<p class="small muted v4-map-hint">Pilih bab untuk melihat subbagiannya.</p>`;
   const judulBtn = isJudulLocked
-    ? '<button type="button" class="btn soft" disabled aria-disabled="true" title="Judul penelitian tidak dapat dipilih setelah masuk penyusunan Bab">Penyusunan Judul Penelitian</button>'
+    ? '<button type="button" class="btn soft" disabled aria-disabled="true" title="Judul penelitian tidak dapat dipilih karena kamu sudah memiliki judul penelitian aktif">Penyusunan Judul Penelitian</button>'
     : B('Penyusunan Judul Penelitian', 'guide-view:idea', view === 'idea' ? 'primary' : 'soft');
   return `<section class="card v4-map-picker"><span class="eyebrow">PETA SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${judulBtn}${CHAPTERS.map((c, ci) => {
     const chNum = ci + 1;
@@ -1037,19 +1037,19 @@ function workspaceView() {
     `
     : '';
 
-  const isJudulLocked = minAllowedStep >= 1;
+  const isJudulLocked = isJudulStepLocked();
   const step0Html = isJudulLocked
-    ? `<div class="idea-step-item is-locked" aria-disabled="true" tabindex="-1" title="Judul penelitian tidak dapat dipilih setelah masuk penyusunan Bab" aria-label="Tahap 0: Penyusunan Judul Penelitian (terkunci)">
+    ? `<div class="idea-step-item is-locked" aria-disabled="true" tabindex="-1" title="Judul penelitian tidak dapat dipilih karena kamu sudah memiliki judul penelitian aktif" aria-label="Tahap 0: Penyusunan Judul Penelitian (terkunci)">
             <div class="idea-step-circle is-locked">
               <span>0</span>
             </div>
             <div class="idea-step-label is-locked"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
           </div>`
     : `<div class="idea-step-item" data-action="guide-view:idea" role="button" tabindex="0" aria-label="Tahap 0: Penyusunan Judul Penelitian">
-            <div class="idea-step-circle completed">
+            <div class="idea-step-circle">
               <span>0</span>
             </div>
-            <div class="idea-step-label active"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
+            <div class="idea-step-label"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
           </div>`;
 
   return `
@@ -2430,8 +2430,8 @@ Object.assign(ACTIONS, {
   'guide-view': arg => {
     ensureGuide();
     const nextView = ['konteks', 'idea', 'guide', 'saran'].includes(arg) ? arg : 'konteks';
-    if (nextView === 'idea' && mulaiMinAllowedStep() >= 1) {
-      toast('Penyusunan Judul Penelitian tidak dapat dipilih karena kamu sudah masuk penyusunan Bab.', 'info');
+    if (nextView === 'idea' && isJudulStepLocked()) {
+      toast('Penyusunan Judul Penelitian tidak dapat dipilih karena kamu sudah memiliki judul penelitian aktif.', 'info');
       return;
     }
     if (nextView === 'konteks' && hasMulaiProgress() && !mulaiChangingTitle) {
