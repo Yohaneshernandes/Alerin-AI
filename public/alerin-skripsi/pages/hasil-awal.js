@@ -932,7 +932,7 @@ function hasilAwalPage() {
       <div class="hasil-awal-head">
         <div class="hasil-awal-head-left">
           <h2 class="hasil-awal-title">Arah penelitian awal</h2>
-          <p class="hasil-awal-subtitle">Tinjau rancangan, bandingkan judul, lalu pilih arah yang akan dikembangkan.</p>
+          <p class="hasil-awal-subtitle">Tinjau rancangan, bandingkan judul, lalu pilih arah yang <br class="ha-sub-mobile-break" />akan dikembangkan.</p>
         </div>
       </div>
 
