@@ -538,91 +538,73 @@ function petaPage() {
     .filter(a => a.date >= isoToday() && !a.log && !a.done && !a.sample && a.kind !== 'alerin')
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const targetItemsHtml = [];
-  for (const calItem of calPetaTargets) {
-    const dLeft = daysLeft(calItem.date);
-    const dText = formatDaysLabel(dLeft);
+  const renderTargetRow = ({ text, dateText, dLeft, isAgenda = false, actionsHtml = '' }) => {
+    const dLabel = formatDaysLabel(dLeft);
     const pct = dLeft <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(dLeft, 60) * 1.35)));
-    targetItemsHtml.push(`
-      <div class="pt-target-item">
+    const calIco =
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+    return `
+      <div class="pt-target-item${isAgenda ? ' is-agenda' : ''}">
         <div class="pt-target-row-top">
           <div class="pt-target-row-main">
-            <span class="pt-target-dot is-user" aria-hidden="true"></span>
+            <span class="pt-target-ico" aria-hidden="true">${I('target')}</span>
             <div class="pt-target-copy">
               <div class="pt-target-line">
-                <span class="pt-summary-text">${e(calItem.text)}</span>
-                <span class="pt-target-sep" aria-hidden="true">·</span>
-                <span class="pt-target-date">${e(formatDateAndOptionalTime(calItem.date, calItem.time))}</span>
-                ${dText ? `<span class="pt-summary-days">(${e(dText)})</span>` : ''}
+                <span class="pt-summary-text">${e(text)}</span>
+              </div>
+              <div class="pt-target-pills">
+                <span class="pt-target-date-pill">${calIco}<span>${e(dateText)}</span></span>
+                ${dLabel ? `<span class="pt-target-days-pill">${e(dLabel)}</span>` : ''}
               </div>
             </div>
           </div>
-          <div class="pt-target-row-actions">
-            <button type="button" class="pt-row-icon-btn" data-action="open-alerin-kalender" aria-label="Kelola target ${e(calItem.text)} di Alerin Kalender" title="Ubah di Alerin Kalender">${I('edit')}</button>
-            <button type="button" class="pt-row-icon-btn is-del" data-action="peta-cal-del-confirm:${e(calItem.calKey)}|${calItem.calIndex}" aria-label="Hapus target ${e(calItem.text)}" title="Hapus target">${I('trash')}</button>
-          </div>
+          ${actionsHtml ? `<div class="pt-target-row-actions">${actionsHtml}</div>` : ''}
         </div>
         <div class="pt-bar-track" aria-hidden="true">
           <div class="pt-bar-fill" style="width: ${pct}%"></div>
         </div>
       </div>
-    `);
+    `;
+  };
+
+  const targetItemsHtml = [];
+  for (const calItem of calPetaTargets) {
+    targetItemsHtml.push(
+      renderTargetRow({
+        text: calItem.text,
+        dateText: formatDateAndOptionalTime(calItem.date, calItem.time),
+        dLeft: daysLeft(calItem.date),
+        actionsHtml: `
+          <button type="button" class="pt-row-icon-btn" data-action="open-alerin-kalender" aria-label="Kelola target ${e(calItem.text)} di Alerin Kalender" title="Ubah di Alerin Kalender">${I('edit')}</button>
+          <button type="button" class="pt-row-icon-btn is-del" data-action="peta-cal-del-confirm:${e(calItem.calKey)}|${calItem.calIndex}" aria-label="Hapus target ${e(calItem.text)}" title="Hapus target">${I('trash')}</button>
+        `,
+      }),
+    );
   }
 
   for (const tItem of customTargets) {
-    const dLeft = daysLeft(tItem.date);
-    const dText = formatDaysLabel(dLeft);
-    const pct = dLeft <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(dLeft, 60) * 1.35)));
-    targetItemsHtml.push(`
-      <div class="pt-target-item">
-        <div class="pt-target-row-top">
-          <div class="pt-target-row-main">
-            <span class="pt-target-dot is-user" aria-hidden="true"></span>
-            <div class="pt-target-copy">
-              <div class="pt-target-line">
-                <span class="pt-summary-text">${e(tItem.text)}</span>
-                <span class="pt-target-sep" aria-hidden="true">·</span>
-                <span class="pt-target-date">${e(dateLong(tItem.date))}</span>
-                ${dText ? `<span class="pt-summary-days">(${e(dText)})</span>` : ''}
-              </div>
-            </div>
-          </div>
-          <div class="pt-target-row-actions">
-            <button type="button" class="pt-row-icon-btn" data-action="target-edit:${e(tItem.id)}" aria-label="Ubah target ${e(tItem.text)}" title="Ubah target">${I('edit')}</button>
-            <button type="button" class="pt-row-icon-btn is-del" data-action="target-del-confirm:${e(tItem.id)}" aria-label="Hapus target ${e(tItem.text)}" title="Hapus target">${I('trash')}</button>
-          </div>
-        </div>
-        <div class="pt-bar-track" aria-hidden="true">
-          <div class="pt-bar-fill" style="width: ${pct}%"></div>
-        </div>
-      </div>
-    `);
+    targetItemsHtml.push(
+      renderTargetRow({
+        text: tItem.text,
+        dateText: dateLong(tItem.date),
+        dLeft: daysLeft(tItem.date),
+        actionsHtml: `
+          <button type="button" class="pt-row-icon-btn" data-action="target-edit:${e(tItem.id)}" aria-label="Ubah target ${e(tItem.text)}" title="Ubah target">${I('edit')}</button>
+          <button type="button" class="pt-row-icon-btn is-del" data-action="target-del-confirm:${e(tItem.id)}" aria-label="Hapus target ${e(tItem.text)}" title="Hapus target">${I('trash')}</button>
+        `,
+      }),
+    );
   }
 
   for (const ag of upcomingAgendas) {
-    const dLeft = daysLeft(ag.date);
-    const dText = formatDaysLabel(dLeft);
-    const pct = dLeft <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(dLeft, 60) * 1.35)));
-    targetItemsHtml.push(`
-      <div class="pt-target-item is-agenda">
-        <div class="pt-target-row-top">
-          <div class="pt-target-row-main">
-            <span class="pt-target-dot is-agenda" aria-hidden="true"></span>
-            <div class="pt-target-copy">
-              <div class="pt-target-line">
-                <span class="pt-summary-text">${e(ag.title)}</span>
-                <span class="pt-target-sep" aria-hidden="true">·</span>
-                <span class="pt-target-date">${e(formatDateAndOptionalTime(ag.date, ag.time))}</span>
-                ${dText ? `<span class="pt-summary-days">(${e(dText)})</span>` : ''}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="pt-bar-track" aria-hidden="true">
-          <div class="pt-bar-fill" style="width: ${pct}%"></div>
-        </div>
-      </div>
-    `);
+    targetItemsHtml.push(
+      renderTargetRow({
+        text: ag.title,
+        dateText: formatDateAndOptionalTime(ag.date, ag.time),
+        dLeft: daysLeft(ag.date),
+        isAgenda: true,
+      }),
+    );
   }
 
   const hasAnyTarget = targetItemsHtml.length > 0;
