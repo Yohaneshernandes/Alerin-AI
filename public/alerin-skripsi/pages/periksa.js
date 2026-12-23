@@ -44,6 +44,27 @@ let pkAudioEl = null;
 let pkAudioId = '';
 let pkAudioUrl = '';
 
+function resetPeriksaFormState() {
+  stopPkAudio();
+  if (typeof window !== 'undefined') window.pkProgresSuggest = null;
+  S.periksa = {
+    mode: 'bab',
+    chapter: '1',
+    part: '',
+    prep: 'sempro',
+    text: '',
+    focus: '',
+    title: S.title || '',
+    outputFormat: 'txt',
+    scopeV: 3,
+  };
+  S.files = (S.files || []).filter(f => f.context !== 'periksa');
+  if (typeof document !== 'undefined') {
+    const fileInput = document.getElementById('upload-periksa');
+    if (fileInput) fileInput.value = '';
+  }
+}
+
 function formatPkAudioSec(sec) {
   if (!Number.isFinite(sec) || sec < 0) return '00:00';
   const s = Math.floor(sec);
@@ -521,6 +542,7 @@ async function runPeriksa() {
     if (p.title && !S.title) S.review.title = p.title;
     record('Pemeriksaan selesai', `${scope} · ${findings.length} hal perlu diperbaiki, ${strengths.length} sudah kuat`);
     synchronizeResearch();
+    resetPeriksaFormState();
     persist();
     go('hasil-periksa');
     },
@@ -877,20 +899,7 @@ Object.assign(ACTIONS, {
     await runPeriksa();
   },
   'periksa-back-fresh': () => {
-    stopPkAudio();
-    if (typeof window !== 'undefined') window.pkProgresSuggest = null;
-    S.periksa = {
-      mode: 'bab',
-      chapter: '1',
-      part: '',
-      prep: 'sempro',
-      text: '',
-      focus: '',
-      title: S.title || '',
-      outputFormat: 'txt',
-      scopeV: 3,
-    };
-    S.files = (S.files || []).filter(f => f.context !== 'periksa');
+    resetPeriksaFormState();
     persist();
     go('periksa');
   },
