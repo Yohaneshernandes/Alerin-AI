@@ -7,7 +7,7 @@ function profilPage() {
 
   const nama = p.name && p.name !== 'Naya' ? p.name : 'Putra Andhika';
   const kampus = p.campus || 'Universitas Brawijaya (UB)';
-  const jurusan = p.major && p.major !== 'Manajemen' ? p.major : 'Ilmu Komunikasi';
+  const jurusan = typeof resolveUserMajor === 'function' ? resolveUserMajor() : p.major || 'Manajemen';
   const jenjang = (p.level === 'S1' ? 'Sarjana' : p.level) || 'Sarjana';
   const kondisiLabel = k?.label || 'Penyusunan proposal';
   const tahapLabel = akun === null || akun === undefined ? 'Tahap 02 · Penyusunan Proposal' : 'Tahap ' + stageName(akun);

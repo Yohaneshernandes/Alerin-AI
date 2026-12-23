@@ -527,7 +527,9 @@ function mulaiPedomanBannerHtml() {
 function konteksView() {
   const c = ensureKonteks();
   const curTitle = c.title || '';
-  const prodiVal = S.profile?.major || 'Manajemen';
+  const prodiVal = typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen';
+  const majorTopics = topicPresetsForMajor(prodiVal);
+  const topicPlaceholder = majorTopics[0]?.topic || 'Strategi pemasaran digital UMKM';
   const topicVal = c.topic || '';
   const draftFiles = (S.files || []).filter(f => f.context === 'home-draft').slice(-1);
 
@@ -619,7 +621,7 @@ function konteksView() {
                   data-bind="konteks.topic"
                   maxlength="150"
                   value="${e(topicVal)}"
-                  placeholder="Contoh: Film sebagai media belajar"
+                  placeholder="Contoh: ${e(topicPlaceholder)}"
                 >
               </div>
 
@@ -800,12 +802,10 @@ function bantuanBannerHtml(action, descHtml) {
 function ideaPageView() {
   ensureGuide();
   const d = S.draft || {};
-  const topics = [
-    'Film sebagai media belajar',
-    'Literasi informasi mahasiswa',
-    'Komunikasi kesehatan digital',
-    'Pengalaman audiens media sosial',
-  ];
+  const activeMajor = typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen';
+  const majorPresets = topicPresetsForMajor(activeMajor);
+  const topics = majorPresets.map(x => x.topic);
+  const defaultTopicPlaceholder = topics[0] || 'Strategi pemasaran digital UMKM';
 
   const curTopic = String(d.topic || '').trim();
 
@@ -877,7 +877,7 @@ function ideaPageView() {
               <span class="idea-count idea-count-desktop" data-count="draft-topic">${String(d.topic || '').length}/150</span>
             </div>
             <div class="idea-textarea-wrap">
-              <textarea id="draft-topic" maxlength="150" data-bind="draft.topic" placeholder="Contoh: Pengaruh konten pendek terhadap minat beli UMKM" class="idea-textarea" rows="2" aria-required="true">${e(d.topic || '')}</textarea>
+              <textarea id="draft-topic" maxlength="150" data-bind="draft.topic" placeholder="Contoh: ${e(defaultTopicPlaceholder)}" class="idea-textarea" rows="2" aria-required="true">${e(d.topic || '')}</textarea>
               <span class="idea-count idea-count-mobile" data-count="draft-topic">${String(d.topic || '').length}/150</span>
             </div>
           </div>
@@ -1528,35 +1528,605 @@ function applyBabBantuan(id, isRenew = false) {
   );
 }
 
-const IDEA_BANTUAN_PRESETS = {
-  'Film sebagai media belajar': {
-    topic: 'Film sebagai media belajar',
-    phenomenon: 'Kondisi konsumsi video pendek dan konten visual yang intensif pada audiens muda membuat film dokumenter dan pendek semakin sering dipakai sebagai sarana belajar mandiri.',
-    location: 'Mahasiswa aktif usia 18–23 tahun di Kota Malang',
-    idea: 'Teori pembelajaran multimedia (Cognitive Theory of Multimedia Learning) dengan pendekatan kualitatif deskriptif.',
-  },
-  'Literasi informasi mahasiswa': {
-    topic: 'Literasi informasi mahasiswa',
-    phenomenon: 'Banyak mahasiswa masih mengandalkan ringkasan media sosial atau sumber sekunder tanpa memverifikasi keaslian referensi akademik saat menyusun tugas akhir.',
-    location: 'Mahasiswa semester akhir Program Studi Manajemen',
-    idea: 'Model literasi informasi ACRL dengan metode survei kuantitatif.',
-  },
-  'Komunikasi kesehatan digital': {
-    topic: 'Komunikasi kesehatan digital',
-    phenomenon: 'Penyebaran informasi kesehatan melalui konten pendek di media sosial memicu perbedaan pemahaman antara informasi berbasis bukti dan opini populer.',
-    location: 'Pengguna aktif Instagram dan TikTok usia 18–25 tahun',
-    idea: 'Health Belief Model dengan pendekatan kuantitatif korelasional.',
-  },
-  'Pengalaman audiens media sosial': {
-    topic: 'Pengalaman audiens media sosial',
-    phenomenon: 'Paparan algoritma konten video pendek secara berulang menimbulkan kejenuhan informasi (social media fatigue) dan memengaruhi pola konsumsi konten audiens muda.',
-    location: 'Pengguna aktif TikTok dan Instagram Reels usia 18–25 tahun di Kota Malang',
-    idea: 'Uses and Gratifications Theory dengan metode kualitatif fenomenologi.',
-  },
+const MAJOR_TOPIC_SETS = {
+  manajemen: [
+    {
+      topic: 'Strategi pemasaran digital UMKM',
+      phenomenon: 'Pelaku UMKM lokal mulai mengandalkan konten pendek dan iklan media sosial, namun tingkat konversi penjualan antarkanal digital masih belum konsisten.',
+      location: 'Pelaku UMKM kuliner dan fesyen usia 20–35 tahun di perkotaan',
+      idea: 'Bauran pemasaran digital dan Theory of Planned Behavior dengan pendekatan kuantitatif survei.',
+    },
+    {
+      topic: 'Kepuasan kerja dan retensi karyawan',
+      phenomenon: 'Tingginya pergantian tenaga kerja muda (Gen Z) membuat perusahaan mengevaluasi ulang fleksibilitas kerja, kompensasi, dan iklim organisasi.',
+      location: 'Karyawan tetap sektor jasa berusia 21–30 tahun',
+      idea: 'Model Social Exchange Theory dengan analisis regresi atau SEM-PLS.',
+    },
+    {
+      topic: 'Keputusan pembelian di e-commerce',
+      phenomenon: 'Fitur live shopping, ulasan pembeli, dan promo ongkir memengaruhi keputusan impulsif maupun terencana konsumen saat berbelanja daring.',
+      location: 'Mahasiswa pengguna aktif lokapasar daring',
+      idea: 'Model Stimulus-Organism-Response (SOR) dengan pendekatan kuantitatif korelasional.',
+    },
+    {
+      topic: 'Efektivitas kepemimpinan transformasional',
+      phenomenon: 'Perubahan target bisnis yang cepat menuntut gaya kepemimpinan adaptif untuk menjaga keterlibatan tim dan produktivitas kerja.',
+      location: 'Karyawan tim operasional dan pemasaran perusahaan rintisan',
+      idea: 'Teori kepemimpinan transformasional dengan pendekatan kuantitatif deskriptif-verifikatif.',
+    },
+  ],
+  komunikasi: [
+    {
+      topic: 'Film sebagai media belajar',
+      phenomenon: 'Kondisi konsumsi video pendek dan konten visual yang intensif pada audiens muda membuat film dokumenter dan pendek semakin sering dipakai sebagai sarana belajar mandiri.',
+      location: 'Mahasiswa aktif usia 18–23 tahun di Kota Malang',
+      idea: 'Teori pembelajaran multimedia (Cognitive Theory of Multimedia Learning) dengan pendekatan kualitatif deskriptif.',
+    },
+    {
+      topic: 'Literasi informasi mahasiswa',
+      phenomenon: 'Banyak mahasiswa masih mengandalkan ringkasan media sosial atau sumber sekunder tanpa memverifikasi keaslian referensi akademik saat menyusun tugas akhir.',
+      location: 'Mahasiswa semester akhir perguruan tinggi',
+      idea: 'Model literasi informasi ACRL dengan metode survei kuantitatif.',
+    },
+    {
+      topic: 'Komunikasi kesehatan digital',
+      phenomenon: 'Penyebaran informasi kesehatan melalui konten pendek di media sosial memicu perbedaan pemahaman antara informasi berbasis bukti dan opini populer.',
+      location: 'Pengguna aktif Instagram dan TikTok usia 18–25 tahun',
+      idea: 'Health Belief Model dengan pendekatan kuantitatif korelasional.',
+    },
+    {
+      topic: 'Pengalaman audiens media sosial',
+      phenomenon: 'Paparan algoritma konten video pendek secara berulang menimbulkan kejenuhan informasi (social media fatigue) dan memengaruhi pola konsumsi konten audiens muda.',
+      location: 'Pengguna aktif TikTok dan Instagram Reels usia 18–25 tahun',
+      idea: 'Uses and Gratifications Theory dengan metode kualitatif fenomenologi.',
+    },
+  ],
+  akuntansi: [
+    {
+      topic: 'Kualitas laporan keuangan UMKM',
+      phenomenon: 'Banyak UMKM masih mencampur keuangan pribadi dan usaha sehingga penyusunan laporan sesuai SAK EMKM belum berjalan optimal.',
+      location: 'Pemilik dan pengelola UMKM terdaftar binaan daerah',
+      idea: 'Evaluasi kepatuhan SAK EMKM dan literasi akuntansi dengan metode kualitatif atau regresi.',
+    },
+    {
+      topic: 'Tata kelola dan nilai perusahaan',
+      phenomenon: 'Investor semakin memperhatikan praktik Good Corporate Governance dan keterbukaan ESG dalam menilai stabilitas kinerja jangka panjang.',
+      location: 'Perusahaan manufaktur terdaftar di Bursa Efek Indonesia',
+      idea: 'Agency Theory menggunakan analisis data panel laporan tahunan.',
+    },
+    {
+      topic: 'Determinan kepatuhan pajak digital',
+      phenomenon: 'Penerapan sistem pelaporan pajak elektronik mempermudah administrasi, namun tingkat kepatuhan wajib pajak orang pribadi dan UMKM masih bervariasi.',
+      location: 'Wajib pajak UMKM pengguna layanan Coretax / e-Filing',
+      idea: 'Technology Acceptance Model dan Theory of Planned Behavior.',
+    },
+    {
+      topic: 'Audit internal dan pencegahan fraud',
+      phenomenon: 'Transaksi digital bervolume tinggi menuntut pengendalian internal dan audit berkelanjutan guna menekan risiko kecurangan pelaporan.',
+      location: 'Divisi keuangan dan auditor internal perusahaan jasa keuangan',
+      idea: 'Fraud Hexagon Theory dengan pendekatan studi kasus atau survei.',
+    },
+  ],
+  hukum: [
+    {
+      topic: 'Perlindungan hukum konsumen e-commerce',
+      phenomenon: 'Kasus barang tidak sesuai deskripsi dan sulitnya pengembalian dana masih sering merugikan pembeli di transaksi lokapasar daring.',
+      location: 'Konsumen platform e-commerce dan regulasi UU Perlindungan Konsumen',
+      idea: 'Pendekatan yuridis normatif-empiris terkait tanggung jawab pelaku usaha dan platform.',
+    },
+    {
+      topic: 'Penegakan hukum kejahatan siber',
+      phenomenon: 'Modus penipuan rekayasa sosial dan peretasan akun perbankan digital terus meningkat dan menantang pembuktian di peradilan.',
+      location: 'Perkara tindak pidana siber pada lingkup hukum pidana Indonesia',
+      idea: 'Kajian UU ITE dan UU PDP dengan metode penelitian hukum normatif.',
+    },
+    {
+      topic: 'Perlindungan data pribadi digital',
+      phenomenon: 'Kebocoran data pengguna di aplikasi pinjaman dan layanan daring menuntut kepastian mekanisme ganti rugi serta kepatuhan pengendali data.',
+      location: 'Penyelenggara sistem elektronik dan pengguna aplikasi layanan keuangan',
+      idea: 'Analisis implementasi UU Pelindungan Data Pribadi di Indonesia.',
+    },
+    {
+      topic: 'Sengketa transaksi elektronik',
+      phenomenon: 'Ketidaksesuaian kontrak baku digital sering menimbulkan sengketa perdata yang membutuhkan mekanisme penyelesaian sengketa daring yang cepat.',
+      location: 'Putusan BPSK atau pengadilan terkait sengketa niaga elektronik',
+      idea: 'Pendekatan perundang-undangan (statute approach) dan studi putusan.',
+    },
+  ],
+  psikologi: [
+    {
+      topic: 'Burnout akademik pada mahasiswa',
+      phenomenon: 'Beban tugas akhir, tuntutan kemandirian, dan ketidakpastian kelulusan memicu kelelahan emosional serta penurunan efikasi diri mahasiswa tingkat akhir.',
+      location: 'Mahasiswa tingkat akhir yang sedang menyusun skripsi',
+      idea: 'Skala Maslach Burnout Inventory dengan pendekatan kuantitatif korelasional.',
+    },
+    {
+      topic: 'Kesejahteraan psikologis pekerja muda',
+      phenomenon: 'Budaya selalu terhubung secara digital di dunia kerja mengaburkan batas jam istirahat dan memengaruhi kepuasan hidup pekerja muda.',
+      location: 'Pekerja muda usia 22–30 tahun pada lingkungan kerja hibrida',
+      idea: 'Psychological Well-Being Scale Ryff dengan analisis regresi mediasi.',
+    },
+    {
+      topic: 'Regulasi emosi pengguna media sosial',
+      phenomenon: 'Paparan perbandingan sosial dan komentar negatif di platform digital kerap memicu kecemasan serta fluktuasi suasana hati pada dewasa awal.',
+      location: 'Pengguna aktif media sosial usia 18–25 tahun',
+      idea: 'Emotion Regulation Questionnaire dan Fear of Missing Out Scale.',
+    },
+    {
+      topic: 'Dukungan sosial dan stres akademik',
+      phenomenon: 'Kehadiran dukungan teman sebaya dan keluarga berperan menjaga resiliensi mahasiswa saat menghadapi hambatan revisi tugas akhir.',
+      location: 'Mahasiswa perguruan tinggi negeri dan swasta',
+      idea: 'Multidimensional Scale of Perceived Social Support (MSPSS).',
+    },
+  ],
+  informatika: [
+    {
+      topic: 'Deteksi sentimen ulasan produk digital',
+      phenomenon: 'Banyaknya ulasan berbahasa gaul dan campuran pada aplikasi belanja membuat klasifikasi opini otomatis masih sering keliru memetakan sentimen.',
+      location: 'Dataset ulasan pengguna aplikasi atau lokapasar berbahasa Indonesia',
+      idea: 'Perbandingan model IndoBERT dan SVM pada analisis sentimen aspek.',
+    },
+    {
+      topic: 'Sistem rekomendasi berbasis preferensi',
+      phenomenon: 'Masalah cold-start pada pengguna baru menurunkan relevansi rekomendasi konten atau materi belajar pada platform edukasi.',
+      location: 'Data interaksi pengguna platform pembelajaran atau katalog digital',
+      idea: 'Hybrid Collaborative Filtering berbasis konten dan evaluasi metrik NDCG/RMSE.',
+    },
+    {
+      topic: 'Klasifikasi citra untuk deteksi kualitas',
+      phenomenon: 'Pemeriksaan visual secara manual memakan waktu dan rentan tidak konsisten, sehingga diperlukan model pengenalan citra yang ringan dan akurat.',
+      location: 'Dataset citra produk pertanian, medis, atau manufaktur terbuka',
+      idea: 'Arsitektur Convolutional Neural Network (MobileNet/EfficientNet) dengan augmentasi data.',
+    },
+    {
+      topic: 'Keamanan autentikasi aplikasi web modern',
+      phenomenon: 'Celah pada manajemen sesi dan validasi token masih menjadi titik rawan pengambilalihan akun pada aplikasi berbasis API.',
+      location: 'Aplikasi web berbasis arsitektur REST API / Single Page Application',
+      idea: 'Evaluasi OWASP Top 10 dan implementasi mitigasi autentikasi berbasis token aman.',
+    },
+  ],
+  sistemInformasi: [
+    {
+      topic: 'Evaluasi usability sistem informasi kampus',
+      phenomenon: 'Mahasiswa kerap mengalami kebingungan alur pengisian KRS dan pelaporan nilai pada portal akademik saat masa akses tinggi.',
+      location: 'Mahasiswa pengguna sistem informasi akademik perguruan tinggi',
+      idea: 'System Usability Scale (SUS) dan evaluasi heuristik antarmuka.',
+    },
+    {
+      topic: 'Adopsi aplikasi layanan publik digital',
+      phenomenon: 'Walaupun layanan kependudukan sudah tersedia secara daring, sebagian masyarakat masih kembali mengurus berkas secara manual.',
+      location: 'Masyarakat pengguna aplikasi layanan pemerintah daerah',
+      idea: 'Model UTAUT2 untuk menganalisis niat dan perilaku penggunaan.',
+    },
+    {
+      topic: 'Dashboard pemantauan kinerja operasional',
+      phenomenon: 'Data penjualan dan stok yang tersebar di banyak spreadsheet menghambat pengambilan keputusan harian manajer operasional.',
+      location: 'Perusahaan distribusi atau UMKM skala menengah',
+      idea: 'Perancangan Business Intelligence Dashboard berbasis KPI terstruktur.',
+    },
+    {
+      topic: 'Kualitas layanan aplikasi mobile pelanggan',
+      phenomenon: 'Gangguan sinkronisasi status pesanan memengaruhi kepercayaan dan tingkat penggunaan ulang aplikasi layanan pelanggan.',
+      location: 'Pengguna aktif aplikasi layanan konsumen selama minimal 3 bulan',
+      idea: 'Model DeLone & McLean IS Success untuk mengukur kepuasan pengguna.',
+    },
+  ],
+  pendidikan: [
+    {
+      topic: 'Media pembelajaran interaktif di kelas',
+      phenomenon: 'Penyampaian materi abstrak secara ceramah satu arah membuat partisipasi siswa menurun selama jam pelajaran berlangsung.',
+      location: 'Siswa sekolah dasar/menengah pada mata pelajaran inti',
+      idea: 'Penelitian pengembangan (R&D) model ADDIE atau kuasi-eksperimen.',
+    },
+    {
+      topic: 'Motivasi belajar siswa era digital',
+      phenomenon: 'Kebiasaan menggunakan gawai di luar kelas berpotensi mengalihkan fokus belajar jika tidak diimbangi strategi pengajaran aktif.',
+      location: 'Peserta didik kelas V–IX pada sekolah mitra',
+      idea: 'Penerapan gamifikasi pembelajaran dengan metode eksperimen pretest-posttest.',
+    },
+    {
+      topic: 'Strategi pembelajaran berbasis proyek',
+      phenomenon: 'Kemampuan berpikir kritis dan kolaborasi siswa perlu dilatih melalui proyek kontekstual yang dekat dengan masalah sehari-hari.',
+      location: 'Kelas pembelajaran aktif menggunakan Kurikulum Merdeka',
+      idea: 'Project-Based Learning (PjBL) dengan pendekatan Penelitian Tindakan Kelas.',
+    },
+    {
+      topic: 'Literasi numerasi dan pemahaman siswa',
+      phenomenon: 'Siswa sering mampu menghitung rumus prosedural, namun kesulitan memahami soal cerita kontekstual yang membutuhkan penalaran.',
+      location: 'Peserta didik jenjang sekolah dasar atau menengah pertama',
+      idea: 'Analisis kesalahan pemecahan masalah berbasis indikator literasi numerasi.',
+    },
+  ],
+  publik: [
+    {
+      topic: 'Kualitas pelayanan publik berbasis digital',
+      phenomenon: 'Digitalisasi layanan perizinan dan administrasi warga masih menghadapi kendala kecepatan respons serta kesenjangan literasi digital pengguna.',
+      location: 'Kantor pelayanan publik daerah dan warga pengguna layanan',
+      idea: 'Dimensi kualitas layanan e-GovQual dengan pendekatan deskriptif kualitatif atau survei.',
+    },
+    {
+      topic: 'Implementasi kebijakan smart city daerah',
+      phenomenon: 'Integrasi data antarinstansi pemerintah daerah belum sepenuhnya berjalan selaras sehingga beberapa aplikasi daerah berjalan terpisah.',
+      location: 'Organisasi perangkat daerah pengelola layanan kota cerdas',
+      idea: 'Model implementasi kebijakan Edward III atau Van Meter & Van Horn.',
+    },
+    {
+      topic: 'Partisipasi publik dalam kebijakan lokal',
+      phenomenon: 'Keterlibatan warga dalam musyawarah perencanaan pembangunan belum merata sehingga usulan prioritas sering didominasi kelompok tertentu.',
+      location: 'Pemerintah kelurahan/kecamatan dan forum masyarakat lokal',
+      idea: 'Analisis tata kelola kolaboratif (Collaborative Governance).',
+    },
+    {
+      topic: 'Transparansi tata kelola pemerintahan daerah',
+      phenomenon: 'Keterbukaan informasi anggaran di portal resmi daerah masih bervariasi kemudahannya bagi publik untuk dipantau dan dievaluasi.',
+      location: 'Portal keterbukaan informasi publik pemerintah daerah',
+      idea: 'Kajian akuntabilitas publik dan evaluasi keterbukaan informasi.',
+    },
+  ],
+  ekonomi: [
+    {
+      topic: 'Inklusi keuangan dan pertumbuhan UMKM',
+      phenomenon: 'Akses pembiayaan formal dan penggunaan QRIS memperluas pencatatan transaksi usaha mikro, namun dampaknya terhadap pendapatan bervariasi.',
+      location: 'Pelaku usaha mikro dan kecil sektor perdagangan',
+      idea: 'Analisis ekonometrika regresi berganda atau data panel wilayah.',
+    },
+    {
+      topic: 'Adopsi layanan keuangan syariah digital',
+      phenomenon: 'Pertumbuhan pengguna muda mobile banking syariah terus naik, namun preferensi fitur transaksi harian masih bersaing ketat dengan bank konvensional.',
+      location: 'Nasabah generasi muda pengguna perbankan syariah digital',
+      idea: 'Analisis kepatuhan prinsip syariah, kepercayaan, dan niat adopsi.',
+    },
+    {
+      topic: 'Dampak ekonomi pariwisata lokal',
+      phenomenon: 'Pengembangan desa wisata meningkatkan kunjungan wisatawan, namun distribusi manfaat ekonomi ke masyarakat sekitar belum sepenuhnya merata.',
+      location: 'Pelaku usaha wisata dan pengelola desa wisata setempat',
+      idea: 'Analisis multiplier effect dan pemberdayaan ekonomi lokal.',
+    },
+    {
+      topic: 'Efisiensi pembiayaan usaha mikro daerah',
+      phenomenon: 'Fluktuasi biaya bahan baku dan akses kredit modal kerja memengaruhi ketahanan margin usaha kecil di daerah.',
+      location: 'UMKM binaan lembaga keuangan mikro daerah',
+      idea: 'Pendekatan kuantitatif pengaruh modal kerja dan literasi keuangan.',
+    },
+  ],
+  bisnisDigital: [
+    {
+      topic: 'Optimasi konten pendek untuk konversi',
+      phenomenon: 'Tingginya penayangan video promosi belum selalu berbanding lurus dengan tingkat klik keranjang dan pembelian pelanggan.',
+      location: 'Pengguna aktif social commerce usia 18–30 tahun',
+      idea: 'Content Marketing Funnel dan AIDA dengan pendekatan kuantitatif.',
+    },
+    {
+      topic: 'Pengalaman pelanggan di aplikasi belanja',
+      phenomenon: 'Desain navigasi, kejelasan biaya pengiriman, dan kecepatan checkout menentukan tingkat pengabaian keranjang belanja daring.',
+      location: 'Pengguna aktif aplikasi retail dan lokapasar',
+      idea: 'Customer Experience Quality dan analisis jalur (path analysis).',
+    },
+    {
+      topic: 'Model bisnis platform commerce lokal',
+      phenomenon: 'Platform agregator produk lokal menghadapi tantangan menjaga loyalitas mitra penjual sekaligus efisiensi subsidi promo.',
+      location: 'Mitra penjual dan pengelola bisnis digital lokal',
+      idea: 'Analisis Business Model Canvas dan strategi pertumbuhan berkelanjutan.',
+    },
+    {
+      topic: 'Retensi pelanggan bisnis berlangganan',
+      phenomenon: 'Banyak pengguna berhenti memperpanjang layanan digital setelah masa promo awal berakhir akibat persepsi nilai manfaat yang menurun.',
+      location: 'Pelanggan layanan berlangganan digital di Indonesia',
+      idea: 'Customer Perceived Value dan analisis faktor churn.',
+    },
+  ],
+  kesehatan: [
+    {
+      topic: 'Edukasi gizi seimbang pada remaja',
+      phenomenon: 'Kebiasaan konsumsi minuman manis dan makanan siap saji di kalangan pelajar meningkatkan risiko gangguan status gizi sejak usia muda.',
+      location: 'Siswa sekolah menengah atau mahasiswa tahun pertama',
+      idea: 'Intervensi edukasi media visual dengan desain pretest-posttest.',
+    },
+    {
+      topic: 'Faktor kepatuhan pasien dalam pengobatan',
+      phenomenon: 'Lupa jadwal minum obat dan kurangnya pemahaman durasi terapi sering menurunkan keberhasilan pengendalian penyakit kronis.',
+      location: 'Pasien rawat jalan fasilitas kesehatan tingkat pertama',
+      idea: 'Health Belief Model dengan pendekatan kuantitatif analitik.',
+    },
+    {
+      topic: 'Perilaku hidup bersih lingkungan kampus',
+      phenomenon: 'Tingkat pengetahuan mengenai kebersihan lingkungan tidak selalu diikuti oleh praktik konsisten di area fasilitas umum.',
+      location: 'Mahasiswa aktif pada lingkungan asrama atau kampus',
+      idea: 'Hubungan pengetahuan dan sikap terhadap praktik PHBS (cross-sectional).',
+    },
+    {
+      topic: 'Mutu pelayanan kesehatan fasilitas primer',
+      phenomenon: 'Waktu tunggu pelayanan dan kejelasan komunikasi tenaga kesehatan menjadi penentu utama kepuasan pasien di puskesmas.',
+      location: 'Pasien pengguna layanan rawat jalan puskesmas',
+      idea: 'Metode SERVQUAL dan Importance-Performance Analysis (IPA).',
+    },
+  ],
+  farmasi: [
+    {
+      topic: 'Kepatuhan swamedikasi obat bebas',
+      phenomenon: 'Masyarakat sering membeli obat bebas tanpa membaca aturan pakai atau memahami potensi interaksi obat secara tepat.',
+      location: 'Pasien pengunjung apotek komunitas',
+      idea: 'Evaluasi tingkat pengetahuan dan rasionalitas swamedikasi.',
+    },
+    {
+      topic: 'Formulasi sediaan bahan alam lokal',
+      phenomenon: 'Ekstrak tanaman herbal lokal berpotensi menjadi sediaan topikal atau oral yang stabil apabila formulasi dan basisnya terstandar.',
+      location: 'Pengujian laboratorium formulasi farmasetika skala penelitian',
+      idea: 'Uji mutu fisik, stabilitas sediaan, dan aktivitas ekstrak bahan alam.',
+    },
+    {
+      topic: 'Evaluasi penggunaan antibiotik rasional',
+      phenomenon: 'Penggunaan antibiotik yang tidak tepat indikasi dan durasi meningkatkan risiko resistensi mikroba di masyarakat.',
+      location: 'Rekam resep pasien di fasilitas pelayanan kesehatan',
+      idea: 'Evaluasi kualitatif menggunakan metode Gyssens atau ATC/DDD.',
+    },
+    {
+      topic: 'Kepatuhan konsumsi obat pasien kronis',
+      phenomenon: 'Terapi jangka panjang menuntut pendampingan apoteker agar pasien memahami efek samping serta jadwal minum obat.',
+      location: 'Pasien hipertensi atau diabetes melitus rawat jalan',
+      idea: 'Kuesioner kepatuhan MMAS-8 dengan pendekatan analitik korelasional.',
+    },
+  ],
+  teknikSipilArsitektur: [
+    {
+      topic: 'Efisiensi material konstruksi ramah lingkungan',
+      phenomenon: 'Kebutuhan konstruksi berbiaya efisien mendorong pemanfaatan material alternatif serta limbah industri sebagai campuran beton.',
+      location: 'Pengujian kuat tekan dan mutu material di laboratorium struktur',
+      idea: 'Eksperimen variasi komposisi campuran ramah lingkungan sesuai SNI.',
+    },
+    {
+      topic: 'Evaluasi kapasitas drainase kawasan padat',
+      phenomenon: 'Pertumbuhan kawasan terbangun mempercepat aliran limpasan permukaan sehingga saluran drainase eksisting kerap meluap saat hujan lebat.',
+      location: 'Sub-sistem jaringan drainase kawasan perkotaan',
+      idea: 'Simulasi hidrologi-hidrolika curah hujan rencana dengan SWMM/HEC-RAS.',
+    },
+    {
+      topic: 'Perencanaan ruang terbuka hijau perkotaan',
+      phenomenon: 'Berkurangnya tutupan vegetasi di pusat kota memicu efek pulau bahang perkotaan serta menurunnya kenyamanan termal warga.',
+      location: 'Kawasan koridor perkotaan atau taman publik daerah',
+      idea: 'Analisis kebutuhan ruang terbuka hijau dan kualitas mikroklimat.',
+    },
+    {
+      topic: 'Desain bangunan hemat energi tropis',
+      phenomenon: 'Desain selubung bangunan yang kurang memperhatikan orientasi matahari meningkatkan beban pendinginan udara dalam ruang.',
+      location: 'Bangunan fasilitas pendidikan atau kantor skala menengah',
+      idea: 'Evaluasi pencahayaan alami dan ventilasi silang berbasis simulasi termal.',
+    },
+  ],
+  teknikIndustriRekayasa: [
+    {
+      topic: 'Optimalisasi alur produksi dan mutu',
+      phenomenon: 'Tingginya waktu tunggu antarstasiun kerja serta tingkat cacat produk menurunkan kapasitas produksi harian lini pabrik.',
+      location: 'Lini produksi industri manufaktur skala kecil atau menengah',
+      idea: 'Pendekatan Lean Manufacturing dan Seven Tools pengendalian kualitas.',
+    },
+    {
+      topic: 'Sistem pemantauan energi berbasis IoT',
+      phenomenon: 'Pemborosan konsumsi daya sering tidak terdeteksi karena pencatatan beban listrik peralatan masih dilakukan secara manual berkala.',
+      location: 'Prototipe pemantauan beban daya fasilitas gedung atau laboratorium',
+      idea: 'Perancangan sensor monitoring real-time dan analisis efisiensi daya.',
+    },
+    {
+      topic: 'Analisis risiko keselamatan kerja industri',
+      phenomenon: 'Aktivitas operasional alat berat dan proses kimia memiliki potensi bahaya kerja yang perlu dipetakan langkah mitigasinya.',
+      location: 'Area kerja bengkel produksi atau unit utilitas industri',
+      idea: 'Metode HIRARC (Hazard Identification, Risk Assessment, and Risk Control).',
+    },
+    {
+      topic: 'Efisiensi proses dan pengurangan limbah',
+      phenomenon: 'Sisa material proses yang belum dikelola sistematis meningkatkan biaya produksi sekaligus berdampak pada lingkungan.',
+      location: 'Proses operasional industri pengolahan bahan atau manufaktur',
+      idea: 'Value Stream Mapping dan evaluasi efisiensi sumber daya produksi.',
+    },
+  ],
+  dkvSeniMedia: [
+    {
+      topic: 'Perancangan identitas visual UMKM lokal',
+      phenomenon: 'Banyak produk lokal berkualitas belum memiliki kemasan dan identitas merek konsisten sehingga kalah bersaing di rak ritel.',
+      location: 'UMKM produk lokal binaan kota atau komunitas kreatif',
+      idea: 'Metode Design Thinking untuk perancangan identitas visual dan kemasan.',
+    },
+    {
+      topic: 'Antarmuka aplikasi ramah pengguna muda',
+      phenomenon: 'Struktur menu yang terlalu padat dan inkonsistensi tipografi membuat pengguna baru cepat meninggalkan aplikasi edukasi atau layanan.',
+      location: 'Pengguna target usia 18–25 tahun untuk aplikasi mobile',
+      idea: 'Pendekatan User-Centered Design dengan uji Usability Testing.',
+    },
+    {
+      topic: 'Media kampanye visual isu lingkungan',
+      phenomenon: 'Pesan kampanye pengurangan plastik sering lewat begitu saja apabila visualisasinya kurang menggugah kebiasaan audiens urban.',
+      location: 'Audiens muda di ruang publik kota dan media sosial visual',
+      idea: 'Analisis semiotika visual dan perancangan media kampanye sosial terpadu.',
+    },
+    {
+      topic: 'Animasi pendek sebagai media edukasi',
+      phenomenon: 'Informasi kompleks sulit dicerna bila hanya disajikan lewat teks panjang sehingga diperlukan penceritaan visual yang ringkas.',
+      location: 'Siswa atau audiens muda pengguna konten edukasi digital',
+      idea: 'Perancangan motion graphic dengan uji efektivitas pemahaman audiens.',
+    },
+  ],
+  sosialBudaya: [
+    {
+      topic: 'Perubahan interaksi sosial komunitas digital',
+      phenomenon: 'Aktivitas komunitas kini banyak berpindah ke grup daring dan memengaruhi solidaritas serta cara penyelesaian konflik antaranggota.',
+      location: 'Komunitas hobi atau warga aktif pada platform digital',
+      idea: 'Pendekatan kualitatif studi etnografi digital atau sosiologi komunikasi.',
+    },
+    {
+      topic: 'Pola adaptasi sosial mahasiswa perantau',
+      phenomenon: 'Perbedaan budaya lokal dan tuntutan kemandirian memengaruhi proses adaptasi sosial mahasiswa tahun pertama di kota tujuan.',
+      location: 'Mahasiswa perantau semester awal di perguruan tinggi',
+      idea: 'Teori adaptasi lintas budaya dengan metode wawancara mendalam.',
+    },
+    {
+      topic: 'Pelestarian tradisi budaya era modern',
+      phenomenon: 'Minat generasi muda terhadap kesenian dan upacara adat cenderung menurun di tengah gempuran hiburan digital global.',
+      location: 'Komunitas adat, sanggar budaya, dan generasi muda setempat',
+      idea: 'Pendekatan kualitatif deskriptif mengenai strategi pewarisan budaya.',
+    },
+    {
+      topic: 'Modal sosial dalam pemberdayaan warga',
+      phenomenon: 'Keberhasilan program ekonomi atau lingkungan berbasis masyarakat sangat bergantung pada kepercayaan dan jejaring antarwarga.',
+      location: 'Kelompok swadaya masyarakat dan tokoh penggerak lingkungan',
+      idea: 'Konsep modal sosial Putnam/Bourdieu dengan pendekatan studi kasus.',
+    },
+  ],
+  sastraBahasa: [
+    {
+      topic: 'Representasi nilai budaya karya sastra',
+      phenomenon: 'Karya sastra modern mengangkat dinamika identitas dan nilai sosial masyarakat yang berubah di tengah arus globalisasi.',
+      location: 'Novel, antologi cerpen, atau naskah drama pilihan',
+      idea: 'Pendekatan sosiologi sastra dan analisis strukturalisme teks.',
+    },
+    {
+      topic: 'Analisis wacana pada berita daring',
+      phenomenon: 'Pemilihan diksi dan pembingkaian judul berita daring memengaruhi cara pembaca memahami isu sosial atau kebijakan publik.',
+      location: 'Korpus artikel berita daring nasional pada periode isu tertentu',
+      idea: 'Analisis Wacana Kritis (Fairclough / Van Dijk) secara deskriptif-kualitatif.',
+    },
+    {
+      topic: 'Strategi penerjemahan ungkapan idiomatis',
+      phenomenon: 'Penerjemahan teks budaya atau subtitel film sering menghadapi kendala mempertahankan nuansa makna idiom bahasa sumber ke sasaran.',
+      location: 'Teks terjemahan buku, artikel, atau takarir karya audiovisual',
+      idea: 'Klasifikasi teknik penerjemahan Molina-Albir dan uji keberterimaan makna.',
+    },
+    {
+      topic: 'Gaya bahasa persuasif kampanye digital',
+      phenomenon: 'Penggunaan tuturan persuasif, metafora, dan tindak tutur di media sosial membentuk daya tarik tersendiri bagi audiens target.',
+      location: 'Konten teks kampanye merek atau edukasi publik berbahasa terkait',
+      idea: 'Kajian pragmatik tindak tutur ilokusi dan gaya bahasa retoris.',
+    },
+  ],
+  agro: [
+    {
+      topic: 'Pemasaran hasil pertanian secara digital',
+      phenomenon: 'Petani lokal masih bergantung pada rantai tengkulak panjang sehingga margin keuntungan di tingkat produsen cenderung tipis.',
+      location: 'Kelompok tani dan pelaku agribisnis komoditas unggulan daerah',
+      idea: 'Analisis saluran pemasaran, farmer’s share, dan integrasi pasar digital.',
+    },
+    {
+      topic: 'Efisiensi rantai pasok komoditas lokal',
+      phenomenon: 'Susut pascapanen dan keterlambatan distribusi menurunkan mutu produk segar sebelum sampai ke konsumen akhir.',
+      location: 'Pelaku distribusi dan gudang komoditas pertanian/perikanan daerah',
+      idea: 'Evaluasi kinerja rantai pasok (Supply Chain Performance) dan nilai tambah.',
+    },
+    {
+      topic: 'Adopsi teknologi budidaya berkelanjutan',
+      phenomenon: 'Biaya input dan kekhawatiran risiko hasil membuat sebagian petani ragu mengadopsi metode pemupukan ramah lingkungan atau irigasi hemat air.',
+      location: 'Petani atau pembudidaya aktif di sentra produksi wilayah',
+      idea: 'Faktor persepsi manfaat dan pendampingan penyuluh dalam adopsi inovasi.',
+    },
+    {
+      topic: 'Nilai tambah produk olahan hasil tani',
+      phenomenon: 'Penjualan bahan mentah tanpa pengolahan rentan menghadapi anjloknya harga saat musim panen raya tiba.',
+      location: 'Unit pengolahan mikro hasil pertanian, perikanan, atau peternakan',
+      idea: 'Analisis kelayakan finansial (R/C ratio) dan metode nilai tambah Hayami.',
+    },
+  ],
+  mipa: [
+    {
+      topic: 'Pemodelan prediktif data deret waktu',
+      phenomenon: 'Fluktuasi data historis yang dipengaruhi tren musiman membutuhkan model prediksi akurat dengan tingkat galat paling rendah.',
+      location: 'Dataset deret waktu keuangan, iklim, atau konsumsi energi terbuka',
+      idea: 'Perbandingan performa metode statistik (ARIMA/SARIMA) dan pembelajaran mesin.',
+    },
+    {
+      topic: 'Keragaman hayati kawasan konservasi',
+      phenomenon: 'Perubahan tata guna lahan di sekitar kawasan lindung berpotensi memengaruhi komposisi spesies dan kelestarian habitat alami.',
+      location: 'Kawasan hutan konservasi, taman nasional, atau ekosistem pesisir',
+      idea: 'Pengukuran indeks keanekaragaman spesies Shannon-Wiener dan analisis habitat.',
+    },
+    {
+      topic: 'Uji kualitas air dan cemaran',
+      phenomenon: 'Aktivitas domestik dan industri di sekitar daerah aliran sungai dapat mengubah parameter fisika-kimia air di atas ambang baku mutu.',
+      location: 'Titik sampel perairan sungai atau muara setempat',
+      idea: 'Analisis parameter laboratorium fisika-kimia dan penentuan status mutu air.',
+    },
+    {
+      topic: 'Optimasi metode analisis sampel',
+      phenomenon: 'Pengukuran kadar senyawa aktif atau polutan memerlukan validasi metode yang sensitif, presisi, serta efisien penggunaan reagen.',
+      location: 'Pengujian sampel skala laboratorium riset',
+      idea: 'Validasi parameter linearitas, akurasi, presisi, LOD, dan LOQ.',
+    },
+  ],
 };
 
+function majorTopicGroupKey(majorRaw) {
+  const m = String(majorRaw || '').toLowerCase().trim();
+  if (!m) return 'manajemen';
+  if (/akuntansi|keuangan|\bperbankan\b/.test(m) && !/syariah/.test(m)) return 'akuntansi';
+  if (/syariah|ekonomi/.test(m)) return 'ekonomi';
+  if (/bisnis digital|administrasi bisnis|kewirausahaan/.test(m)) return 'bisnisDigital';
+  if (/manajemen/.test(m)) return 'manajemen';
+  if (/hukum|kriminologi/.test(m)) return 'hukum';
+  if (/psikologi|bimbingan konseling/.test(m)) return 'psikologi';
+  if (/komunikasi|penyiaran/.test(m)) return 'komunikasi';
+  if (/sistem informasi|perpustakaan/.test(m)) return 'sistemInformasi';
+  if (/informatika|komputer|data science|kecerdasan buatan|cyber/.test(m)) return 'informatika';
+  if (/pgsd|pendidikan|keguruan|paud/.test(m)) return 'pendidikan';
+  if (/administrasi negara|administrasi publik|ilmu politik|hubungan internasional|pemerintahan/.test(m)) return 'publik';
+  if (/farmasi/.test(m)) return 'farmasi';
+  if (/kesehatan|gizi|kedokteran|keperawatan|kebidanan/.test(m)) return 'kesehatan';
+  if (/sipil|arsitektur|perencanaan wilayah/.test(m)) return 'teknikSipilArsitektur';
+  if (/teknik/.test(m)) return 'teknikIndustriRekayasa';
+  if (/dkv|desain|seni|multimedia|animasi|musik/.test(m)) return 'dkvSeniMedia';
+  if (/sosiologi|antropologi|sejarah/.test(m)) return 'sosialBudaya';
+  if (/sastra|bahasa/.test(m)) return 'sastraBahasa';
+  if (/agribisnis|agroteknologi|pertanian|peternakan|perikanan|kehutanan|kelautan/.test(m)) return 'agro';
+  if (/biologi|kimia|fisika|matematika|statistika/.test(m)) return 'mipa';
+  return '';
+}
+
+function buildFallbackPresetsForMajor(majorName) {
+  const m = String(majorName || 'Program Studi').trim() || 'Program Studi';
+  return [
+    {
+      topic: `Inovasi layanan bidang ${m}`,
+      phenomenon: `Perkembangan kebutuhan pengguna dan standar profesional menuntut pembaruan cara kerja serta kualitas layanan di bidang ${m}.`,
+      location: `Praktisi atau mahasiswa aktif program studi ${m}`,
+      idea: `Pendekatan kualitatif deskriptif atau survei evaluasi praktik di bidang ${m}.`,
+    },
+    {
+      topic: `Transformasi digital praktik ${m}`,
+      phenomenon: `Pemanfaatan teknologi digital mulai mengubah alur kerja utama di bidang ${m}, namun tingkat kesiapan penggunanya masih beragam.`,
+      location: `Organisasi atau unit layanan yang menerapkan praktik ${m}`,
+      idea: `Analisis faktor adopsi teknologi serta dampaknya terhadap efisiensi kinerja.`,
+    },
+    {
+      topic: `Analisis kinerja bidang ${m}`,
+      phenomenon: `Masih terdapat kesenjangan antara standar capaian ideal dengan hasil implementasi operasional di lapangan pada lingkup ${m}.`,
+      location: `Objek studi atau responden yang relevan dengan kajian ${m}`,
+      idea: `Pendekatan kuantitatif korelasional untuk menguji faktor yang paling berpengaruh.`,
+    },
+    {
+      topic: `Tantangan implementasi studi ${m}`,
+      phenomenon: `Berbagai kendala sumber daya, regulasi, maupun koordinasi kerap menghambat penerapan konsep ${m} secara konsisten.`,
+      location: `Pemangku kepentingan dan pelaku lapangan terkait kajian ${m}`,
+      idea: `Studi kasus evaluatif untuk merumuskan rekomendasi perbaikan yang aplikatif.`,
+    },
+  ];
+}
+
+function topicPresetsForMajor(majorRaw) {
+  const key = majorTopicGroupKey(majorRaw);
+  if (key && MAJOR_TOPIC_SETS[key]) return MAJOR_TOPIC_SETS[key];
+  return buildFallbackPresetsForMajor(majorRaw);
+}
+
+const IDEA_BANTUAN_PRESETS = Object.fromEntries(
+  Object.values(MAJOR_TOPIC_SETS)
+    .flat()
+    .map(item => [item.topic, item]),
+);
+
 function applyIdeaBantuan(isRenew = false) {
-  const keys = Object.keys(IDEA_BANTUAN_PRESETS);
+  const activeMajor = typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen';
+  const majorPresets = topicPresetsForMajor(activeMajor);
+  const presetMap = {
+    ...IDEA_BANTUAN_PRESETS,
+    ...Object.fromEntries(majorPresets.map(item => [item.topic, item])),
+  };
+  const keys = majorPresets.map(item => item.topic);
   const prevCount = Number(S.draft?.bantuanCount || 0);
   const cur = String(S.draft?.topic || '').trim();
   if (isRenew) {
@@ -1571,10 +2141,10 @@ function applyIdeaBantuan(isRenew = false) {
   const curIdx = keys.indexOf(cur);
   const chosenKey = isRenew
     ? keys[(curIdx >= 0 ? curIdx + 1 : prevCount) % keys.length]
-    : IDEA_BANTUAN_PRESETS[cur]
+    : presetMap[cur]
       ? cur
-      : 'Film sebagai media belajar';
-  const chosen = IDEA_BANTUAN_PRESETS[chosenKey];
+      : keys[0];
+  const chosen = presetMap[chosenKey] || majorPresets[0];
   S.draft = {
     ...(S.draft || {}),
     topic: chosen.topic,

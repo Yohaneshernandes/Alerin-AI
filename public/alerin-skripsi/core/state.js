@@ -24,12 +24,45 @@ function loadState() {
   if (!data || data.version !== 1 || !Array.isArray(data.tasks)) return initialState();
   return data;
 }
+function readMainRegistrationProfile() {
+  try {
+    const raw = localStorage.getItem('alerin-registration-profile');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function syncProfileFromParent(profileObj) {
+  if (!profileObj || typeof profileObj !== 'object') return profileObj;
+  const reg = readMainRegistrationProfile();
+  if (!reg || typeof reg !== 'object') return profileObj;
+  const cleanName = String(reg.nama || '').trim();
+  const cleanCampus = String(reg.universitas || '').trim();
+  const cleanLevel = String(reg.jenjang || '').trim();
+  const cleanMajor = String(reg.prodi || '').trim();
+  const semMatch = String(reg.semester || '').match(/\d+/);
+  if (cleanName) profileObj.name = cleanName;
+  if (cleanCampus) profileObj.campus = cleanCampus;
+  if (cleanLevel) profileObj.level = cleanLevel;
+  if (cleanMajor) profileObj.major = cleanMajor;
+  if (semMatch?.[0]) profileObj.semester = semMatch[0];
+  return profileObj;
+}
+function resolveUserMajor() {
+  const reg = readMainRegistrationProfile();
+  const regProdi = String(reg?.prodi || '').trim();
+  if (regProdi) return regProdi;
+  const profMajor = String((typeof S !== 'undefined' && S?.profile?.major) || '').trim();
+  return profMajor || 'Manajemen';
+}
 /* Lengkapi data lama supaya cocok dengan bentuk data sekarang. Aman dijalankan berulang. */
 function normalizeState() {
   if (!S.v6 && S.sample) {
     S = initialState(true);
     return;
   }
+  S.profile ??= {};
+  syncProfileFromParent(S.profile);
   S.profile.kondisi ??= '';
   S.profile.deadline ??= addDaysIso(110);
   S.settings.theme ??= 'light';
@@ -183,6 +216,7 @@ function initialState(empty = true) {
     situation: null,
     v6: true,
   };
+  syncProfileFromParent(base.profile);
   if (empty) return base;
   const s = clone(base);
   s.sample = true;
