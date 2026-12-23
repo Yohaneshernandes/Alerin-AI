@@ -19250,6 +19250,59 @@ button .opt,
   display: none !important;
 }
 
+/* Desktop-only layout for Catatan Konteks Bab (skip-guidance card) in Mulai Skripsi */
+@media (min-width: 761px) {
+  .ml-skip-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    row-gap: 6px;
+    align-items: center;
+    padding: 15px 18px;
+  }
+
+  .ml-skip-card .ml-skip-head,
+  .ml-skip-card .ml-skip-body {
+    display: contents;
+  }
+
+  .ml-skip-card .ml-skip-head-left {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .ml-skip-card .ml-skip-desc {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 0;
+    margin: 0;
+    align-self: start;
+  }
+
+  .ml-skip-card .ml-skip-actions {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    justify-self: end;
+    flex-wrap: nowrap;
+  }
+
+  .ml-skip-card .ml-skip-upload-btn {
+    white-space: nowrap;
+    min-height: 38px;
+    padding: 0 15px;
+  }
+
+  .ml-skip-card .ml-skip-close {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    align-self: center;
+    justify-self: end;
+  }
+}
+
 
 
 
