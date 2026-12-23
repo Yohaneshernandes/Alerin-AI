@@ -19060,6 +19060,79 @@ body.dark .sk-search-empty-reset {
   }
 }
 
+/* Unified non-scrollable text inputs & full placeholder visibility across all Alerin Skripsi features */
+body textarea,
+body textarea.idea-textarea,
+body textarea.pa-reason-input,
+body textarea.pk-textarea-v2,
+body textarea.b18-ws-textarea,
+body textarea.mentor-textarea,
+body textarea.rv-modal-textarea,
+body textarea.ml-title-textarea,
+body #periksa-text.pk-textarea-v2,
+body #mentor-note.mentor-textarea,
+body .idea-page .idea-textarea,
+body .bab-editor-card .idea-textarea,
+body .mentor-field textarea.mentor-textarea,
+body .modal.target-modal .tg-field textarea,
+body #overlay-root textarea {
+  resize: none !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto;
+  scrollbar-width: none;
+}
+
+body textarea::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body textarea::placeholder,
+body .pa-reason-input::placeholder,
+body #periksa-text.pk-textarea-v2::placeholder,
+body .pk-textarea-v2::placeholder,
+body .idea-page .idea-textarea::placeholder,
+body .bab-editor-card .idea-textarea::placeholder,
+body .mentor-field textarea.mentor-textarea::placeholder,
+body .ml-draft-card .ml-title-input::placeholder,
+body .modal.target-modal .tg-field textarea::placeholder,
+body .rv-modal-textarea::placeholder,
+body .b18-ws-textarea::placeholder,
+body #overlay-root textarea::placeholder {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 768px) {
+  body textarea::placeholder,
+  body .pa-reason-input::placeholder,
+  body #periksa-text.pk-textarea-v2::placeholder,
+  body .pk-textarea-v2::placeholder,
+  body .idea-page .idea-textarea::placeholder,
+  body .bab-editor-card .idea-textarea::placeholder,
+  body .mentor-field textarea.mentor-textarea::placeholder,
+  body .ml-draft-card .ml-title-input::placeholder,
+  body .modal.target-modal .tg-field textarea::placeholder,
+  body .rv-modal-textarea::placeholder,
+  body .b18-ws-textarea::placeholder,
+  body #overlay-root textarea::placeholder,
+  body input[type="text"]::placeholder,
+  body input[type="search"]::placeholder,
+  body input[type="url"]::placeholder,
+  body input:not([type])::placeholder,
+  body #overlay-root input::placeholder {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+}
+
 
 
 

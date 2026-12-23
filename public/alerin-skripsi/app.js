@@ -48,6 +48,7 @@ document.addEventListener('click', async ev => {
       console.error('Alerin interaction error', error);
       toast('Aksi belum selesai. Coba ulangi; data tersimpan tetap tersedia.', 'error');
     }
+    scheduleTextareaSync();
     return;
   }
   if (ev.target.matches('[data-overlay]') && !modalBusy) closeModal();
@@ -63,6 +64,7 @@ document.addEventListener('click', async ev => {
   if (selWrap) {
     selWrap.classList.toggle('is-open');
   }
+  if (ev.target.closest('summary,[role="tab"]')) scheduleTextareaSync();
 });
 
 document.addEventListener('focusout', ev => {
@@ -83,9 +85,8 @@ function scheduleSave() {
 document.addEventListener('input', ev => {
   const el = ev.target;
   const d = el.dataset;
-  if (el.id === 'mulai-title-input') {
-    el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
+  if (el.tagName === 'TEXTAREA') {
+    syncTextareaHeight(el);
   }
   if (d.bind) {
     const [group, k] = d.bind.split('.');
@@ -176,9 +177,8 @@ document.addEventListener('change', async ev => {
     refreshSusunanField();
     return;
   }
-  if (el.id === 'mulai-title-input') {
-    el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
+  if (el.tagName === 'TEXTAREA') {
+    syncTextareaHeight(el);
   }
   if (d.bind) {
     const [group, k] = d.bind.split('.');
@@ -338,12 +338,131 @@ window.addEventListener('beforeunload', () => {
   if (unsaved) persist();
 });
 
+let _textareaMirror = null;
+function getTextareaMirror() {
+  if (_textareaMirror && _textareaMirror.isConnected) return _textareaMirror;
+  const d = document.createElement('div');
+  d.setAttribute('aria-hidden', 'true');
+  d.style.cssText =
+    'position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;z-index:-1;' +
+    'white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;height:auto;min-height:0;max-height:none;';
+  document.body.appendChild(d);
+  _textareaMirror = d;
+  return d;
+}
+
+function measurePlaceholderHeight(el, cs, widthPx) {
+  const placeholder = typeof el.placeholder === 'string' ? el.placeholder : '';
+  if (!placeholder.trim()) return 0;
+  const mirror = getTextareaMirror();
+  let pcs = null;
+  try {
+    pcs = getComputedStyle(el, '::placeholder');
+  } catch {
+    pcs = null;
+  }
+  const hasPcsFont = pcs && pcs.fontSize && pcs.fontSize !== '0px';
+  mirror.style.boxSizing = 'border-box';
+  mirror.style.width = widthPx + 'px';
+  mirror.style.paddingTop = cs.paddingTop;
+  mirror.style.paddingRight = cs.paddingRight;
+  mirror.style.paddingBottom = cs.paddingBottom;
+  mirror.style.paddingLeft = cs.paddingLeft;
+  mirror.style.borderTopWidth = cs.borderTopWidth;
+  mirror.style.borderRightWidth = cs.borderRightWidth;
+  mirror.style.borderBottomWidth = cs.borderBottomWidth;
+  mirror.style.borderLeftWidth = cs.borderLeftWidth;
+  mirror.style.borderStyle = 'solid';
+  mirror.style.fontFamily = (hasPcsFont && pcs.fontFamily) || cs.fontFamily;
+  mirror.style.fontSize = (hasPcsFont && pcs.fontSize) || cs.fontSize;
+  mirror.style.fontWeight = (hasPcsFont && pcs.fontWeight) || cs.fontWeight;
+  mirror.style.fontStyle = (hasPcsFont && pcs.fontStyle) || cs.fontStyle;
+  mirror.style.letterSpacing =
+    pcs && pcs.letterSpacing && pcs.letterSpacing !== 'normal' ? pcs.letterSpacing : cs.letterSpacing;
+  mirror.style.wordSpacing =
+    pcs && pcs.wordSpacing && pcs.wordSpacing !== 'normal' ? pcs.wordSpacing : cs.wordSpacing;
+  const phLineHeight = pcs && pcs.lineHeight && pcs.lineHeight !== 'normal' ? pcs.lineHeight : cs.lineHeight;
+  mirror.style.lineHeight = phLineHeight;
+  mirror.style.wordBreak = cs.wordBreak || 'normal';
+  mirror.style.textIndent = cs.textIndent || '0px';
+  mirror.textContent = placeholder;
+
+  const rawHeight = Math.ceil(mirror.getBoundingClientRect().height);
+  const padBottom = parseFloat(cs.paddingBottom) || 0;
+  /* Beri ruang napas bawah yang pas dari akhir teks contoh ke batas bawah kolom agar tidak mepet atau terlalu panjang. */
+  const extraSpace = padBottom < 26 ? Math.max(14, Math.round(28 - padBottom)) : 8;
+  return rawHeight + extraSpace;
+}
+
+function syncTextareaHeight(el) {
+  if (!el || el.tagName !== 'TEXTAREA' || !el.isConnected) return;
+  const rect = el.getBoundingClientRect();
+  if (!rect.width) return;
+
+  const cs = getComputedStyle(el);
+  const borderV = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  const padBottom = parseFloat(cs.paddingBottom) || 0;
+  const minForPlaceholder = measurePlaceholderHeight(el, cs, rect.width);
+
+  let valueHeight = 0;
+  if (el.value && el.value.length > 0) {
+    const winY = window.scrollY;
+    const modalBody = el.closest('.modal-body');
+    const modalScroll = modalBody ? modalBody.scrollTop : 0;
+    const prevHeight = el.style.height;
+    el.style.minHeight = '0px';
+    el.style.height = 'auto';
+    valueHeight = Math.ceil(el.scrollHeight + (cs.boxSizing === 'border-box' ? borderV : 0));
+    if (padBottom < 20) valueHeight += 6;
+    if (prevHeight) el.style.height = prevHeight;
+    if (modalBody && modalBody.scrollTop !== modalScroll) modalBody.scrollTop = modalScroll;
+    if (window.scrollY !== winY) window.scrollTo({ top: winY, behavior: 'instant' });
+  }
+
+  const fallbackMin = el.placeholder && el.placeholder.trim() ? 58 : 76;
+  const targetHeight = Math.max(fallbackMin, minForPlaceholder, valueHeight);
+  el.style.overflowY = 'hidden';
+  el.style.overflowX = 'hidden';
+  el.style.minHeight = '0px';
+  el.style.height = targetHeight + 'px';
+}
+
+let _textareaSyncRaf = 0;
+function syncAllTextareas() {
+  document.querySelectorAll('textarea').forEach(syncTextareaHeight);
+}
+function scheduleTextareaSync() {
+  if (_textareaSyncRaf) cancelAnimationFrame(_textareaSyncRaf);
+  _textareaSyncRaf = requestAnimationFrame(() => {
+    _textareaSyncRaf = 0;
+    syncAllTextareas();
+  });
+}
+
 window.addEventListener('resize', () => {
   if (!matchMedia('(max-width:768px)').matches) document.body.classList.remove('sidebar-open');
+  scheduleTextareaSync();
 });
+
+const _textareaDomObserver =
+  typeof MutationObserver !== 'undefined'
+    ? new MutationObserver(() => scheduleTextareaSync())
+    : null;
+if (_textareaDomObserver) {
+  ['#app', '#overlay-root'].forEach(sel => {
+    const target = document.querySelector(sel);
+    if (target) _textareaDomObserver.observe(target, { childList: true, subtree: true });
+  });
+}
+if (typeof ResizeObserver !== 'undefined' && document.body) {
+  new ResizeObserver(() => scheduleTextareaSync()).observe(document.body);
+}
+document.fonts?.ready?.then(scheduleTextareaSync);
 
 S = loadState();
 normalizeState();
 applySusunan();
 synchronizeResearch();
 render();
+syncAllTextareas();
+scheduleTextareaSync();
