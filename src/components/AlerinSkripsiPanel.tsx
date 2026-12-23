@@ -43,7 +43,7 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat, renderCalendarM
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [calendarOpenedFrom, setCalendarOpenedFrom] = useState<"beranda" | "peta">("peta");
   const [calToast, setCalToast] = useState<string | null>(null);
-  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p114`);
+  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p115`);
 
   const notifyIframeCalendarChanged = useCallback(() => {
     try {

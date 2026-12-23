@@ -19303,6 +19303,46 @@ button .opt,
   }
 }
 
+/* Mobile-only input label sizing (larger & clearer) and compact Opsional pill across Alerin Skripsi */
+@media (max-width: 768px) {
+  body .idea-page .idea-label,
+  body .bab-editor-card .idea-label,
+  body .pk-label-v2,
+  body .b18-ws-field-label,
+  body .rv-modal-label,
+  body .tg-label-row label,
+  body .pustaka-field-row label,
+  body .pustaka-col-field label,
+  body .pustaka-doi-label-row label,
+  body .field > label {
+    display: inline !important;
+    white-space: normal !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  body .ml-draft-card .ml-field-group .ml-card-title {
+    font-size: 14.5px !important;
+    line-height: 1.4 !important;
+  }
+
+  body .ml-opt-pill,
+  body .idea-page .idea-label span.ml-opt-pill,
+  body .bab-editor-card .idea-label-left .ml-opt-pill,
+  body .pk-label-v2 .ml-opt-pill,
+  body .field label span.opt,
+  body .pustaka-doi-label-row span.opt,
+  body .b18-ws-opt.ml-opt-pill {
+    font-size: 10px !important;
+    padding: 1.5px 6px !important;
+    line-height: 1.25 !important;
+    margin-left: 5px !important;
+    margin-top: -1px !important;
+  }
+}
+
 
 
 
