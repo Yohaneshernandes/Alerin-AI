@@ -272,7 +272,8 @@ function periksaPage() {
           </div>
 
           <!-- Tombol Aksi -->
-          <div class="pk-dt-bottom-row">
+          <div class="pk-dt-bottom-row" id="pk-submit-row">
+            <div id="periksa-submit-err-slot" class="pk-submit-err-slot" aria-live="polite"></div>
             <div class="pk-dt-submit-col">
               <button type="button" class="btn primary pk-dt-submit-btn" data-action="run-periksa">Periksa &amp; Perbaiki</button>
             </div>
@@ -314,6 +315,10 @@ function periksaPage() {
 if (typeof window !== 'undefined') {
   document.addEventListener('input', ev => {
     const el = ev.target;
+    if (el?.id === 'periksa-text') {
+      const slot = document.getElementById('periksa-submit-err-slot');
+      if (slot) slot.innerHTML = '';
+    }
     const seekId = el?.dataset?.audioSeek;
     if (!seekId || !pkAudioEl || pkAudioId !== seekId || !pkAudioEl.duration) return;
     const pct = Number(el.value || 0) / 100;
@@ -437,17 +442,24 @@ async function runPeriksa() {
   /* Semua cakupan selain Judul butuh bahan, termasuk kesiapan seminar dan sidang. */
   if (!titleOnly && !hasFile && p.text.length < 80) {
     ok = false;
-    $('details.paste')?.setAttribute('open', '');
-    fieldError(
-      'periksa-text',
-      p.text ? 'Teksnya terlalu pendek untuk diperiksa. Tulis minimal satu paragraf.' : 'Unggah file atau tulis teks bahan pemeriksaan terlebih dahulu.',
-    );
+    if (!p.text) {
+      const errSlot = document.getElementById('periksa-submit-err-slot');
+      if (errSlot) {
+        errSlot.innerHTML = '<p class="field-error pk-submit-error" role="alert">Unggah file atau tulis teks bahan pemeriksaan terlebih dahulu.</p>';
+      } else {
+        fieldError('periksa-text', 'Unggah file atau tulis teks bahan pemeriksaan terlebih dahulu.');
+      }
+    } else {
+      $('details.paste')?.setAttribute('open', '');
+      fieldError('periksa-text', 'Teksnya terlalu pendek untuk diperiksa. Tulis minimal satu paragraf.');
+    }
   } else if (!titleOnly && p.text && isAsal(p.text.slice(0, 200))) {
     $('details.paste')?.setAttribute('open', '');
     ok = fieldError('periksa-text', 'Isiannya belum bisa Alerin pahami. Coba tulis dengan kalimat biasa.');
   }
   if (!ok) {
-    document.querySelector('.pk-text-field-wrap.invalid')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    (document.getElementById('periksa-submit-err-slot')?.querySelector('.field-error') ||
+      document.querySelector('.pk-text-field-wrap.invalid'))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     return false;
   }
   let kurang = null;

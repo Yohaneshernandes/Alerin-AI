@@ -19850,6 +19850,36 @@ body.dark .pa-milestone-note-ico,
   color: #60a5fa;
 }
 
+.pk-submit-err-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.pk-submit-err-slot:empty {
+  display: none;
+}
+
+.pk-submit-error {
+  margin: 0 !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #dc2626;
+}
+
+@media (max-width: 760px) {
+  .pk-submit-err-slot {
+    width: 100%;
+  }
+
+  .pk-submit-error {
+    font-size: 12.5px;
+  }
+}
+
 
 
 
