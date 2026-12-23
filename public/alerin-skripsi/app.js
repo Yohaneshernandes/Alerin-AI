@@ -444,6 +444,18 @@ window.addEventListener('resize', () => {
   scheduleTextareaSync();
 });
 
+window.addEventListener('message', ev => {
+  if (ev.data === 'alerinCalendarChanged' || ev.data?.type === 'alerinCalendarChanged') {
+    if (typeof render === 'function') render();
+  }
+});
+
+window.addEventListener('storage', evt => {
+  if (!evt || evt.key === 'alerin_calendar_events') {
+    if (typeof render === 'function') render();
+  }
+});
+
 const _textareaDomObserver =
   typeof MutationObserver !== 'undefined'
     ? new MutationObserver(() => scheduleTextareaSync())

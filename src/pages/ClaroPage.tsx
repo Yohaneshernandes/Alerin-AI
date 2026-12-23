@@ -17198,8 +17198,15 @@ function FiturTab({ onChat, openFeatureKey, onFeatureOpened }: { onChat: (prompt
           setShowSkripsi(false);
           onChat();
         }}
-        renderCalendarModal={(open, onClose, onToast) =>
-          open ? <CalendarModal onClose={onClose} onToast={onToast} /> : null
+        renderCalendarModal={(open, onClose, onToast, opts) =>
+          open ? (
+            <CalendarModal
+              onClose={onClose}
+              onToast={onToast}
+              openedFrom={opts?.openedFrom ?? "beranda"}
+              onCalendarChanged={opts?.onCalendarChanged}
+            />
+          ) : null
         }
       />
     );
@@ -20159,7 +20166,17 @@ function MobileTimeColumn({
   );
 }
 
-export function CalendarModal({ onClose, onToast }: { onClose: () => void; onToast: (m: string) => void }) {
+export function CalendarModal({
+  onClose,
+  onToast,
+  openedFrom = "beranda",
+  onCalendarChanged,
+}: {
+  onClose: () => void;
+  onToast: (m: string) => void;
+  openedFrom?: "beranda" | "peta";
+  onCalendarChanged?: () => void;
+}) {
   const today = useMemo(() => new Date(), []);
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState<Date | null>(() => new Date(today.getFullYear(), today.getMonth(), today.getDate()));
@@ -20252,7 +20269,7 @@ export function CalendarModal({ onClose, onToast }: { onClose: () => void; onToa
     } catch {}
     return {};
   });
-  const [customEvents, setCustomEvents] = useState<Record<string, { label: string; time: string; color: string; notes?: string; reminder?: boolean; reminderOffset?: string }[]>>(() => {
+  const [customEvents, setCustomEvents] = useState<Record<string, { label: string; time: string; color: string; notes?: string; reminder?: boolean; reminderOffset?: string; showInPeta?: boolean }[]>>(() => {
     try {
       const saved = localStorage.getItem("alerin_calendar_events");
       if (saved) return JSON.parse(saved);
@@ -20570,6 +20587,8 @@ export function CalendarModal({ onClose, onToast }: { onClose: () => void; onToa
       if (nextList.length === 0) delete nextMap[key];
       setCustomEvents(nextMap);
       try { localStorage.setItem("alerin_calendar_events", JSON.stringify(nextMap)); } catch {}
+      try { window.dispatchEvent(new Event("alerin_calendar_change")); } catch {}
+      onCalendarChanged?.();
     } else {
       const nextHidden = {
         ...hiddenPresetMap,
@@ -20709,12 +20728,19 @@ export function CalendarModal({ onClose, onToast }: { onClose: () => void; onToa
       return;
     }
 
+    const existingItem =
+      editingAgenda && editingAgenda.source === "custom"
+        ? customEvents[editingAgenda.key]?.[editingAgenda.index]
+        : undefined;
+    const preservePeta = Boolean(existingItem?.showInPeta) || (openedFrom === "peta" && !editingAgenda);
+
     const savedItem = {
       label: trimmed,
       time: normalizedTime,
       color: "#2563eb",
       ...(agendaNotes.trim() ? { notes: agendaNotes.trim() } : {}),
       ...(agendaReminder ? { reminder: true, reminderOffset: agendaReminderOffset } : {}),
+      ...(preservePeta ? { showInPeta: true } : {}),
     };
 
     let nextMap = { ...customEvents };
@@ -20737,6 +20763,8 @@ export function CalendarModal({ onClose, onToast }: { onClose: () => void; onToa
 
     setCustomEvents(nextMap);
     try { localStorage.setItem("alerin_calendar_events", JSON.stringify(nextMap)); } catch {}
+    try { window.dispatchEvent(new Event("alerin_calendar_change")); } catch {}
+    onCalendarChanged?.();
     const wasEditing = Boolean(editingAgenda);
     setEditingAgenda(null);
     setInitialEditValues(null);

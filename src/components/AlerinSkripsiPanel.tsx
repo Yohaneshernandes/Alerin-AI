@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import FeatureLimitModal, { type FeatureLimitCopy } from "./FeatureLimitModal";
 import AlerinToast from "./AlerinToast";
@@ -9,7 +9,8 @@ interface AlerinSkripsiPanelProps {
   renderCalendarModal?: (
     open: boolean,
     onClose: () => void,
-    onToast: (msg: string) => void
+    onToast: (msg: string) => void,
+    opts?: { openedFrom?: "beranda" | "peta"; onCalendarChanged?: () => void }
   ) => React.ReactNode;
 }
 
@@ -36,11 +37,19 @@ const SKRIPSI_LIMIT_COPY: FeatureLimitCopy = {
 
 export default function AlerinSkripsiPanel({ onBack, onOpenChat, renderCalendarModal }: AlerinSkripsiPanelProps) {
   const navigate = useNavigate();
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarOpenedFrom, setCalendarOpenedFrom] = useState<"beranda" | "peta">("peta");
   const [calToast, setCalToast] = useState<string | null>(null);
-  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p111`);
+  const [iframeSrc] = useState(() => `/alerin-skripsi/index.html?v=20261221p112`);
+
+  const notifyIframeCalendarChanged = useCallback(() => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage({ type: "alerinCalendarChanged" }, "*");
+    } catch {}
+  }, []);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -52,6 +61,7 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat, renderCalendarM
       } else if (event.data === "openSkripsiLimitModal" || event.data?.type === "openSkripsiLimitModal") {
         setLimitModalOpen(true);
       } else if (event.data === "openAlerinCalendar" || event.data?.type === "openAlerinCalendar") {
+        setCalendarOpenedFrom(event.data?.source === "beranda" ? "beranda" : "peta");
         setCalendarOpen(true);
       } else if (event.data === "openUpgrade" || event.data?.type === "openUpgrade" || event.data?.action === "upgrade") {
         const tier = event.data?.tier === "pro" ? "pro" : "plus";
@@ -76,13 +86,22 @@ export default function AlerinSkripsiPanel({ onBack, onOpenChat, renderCalendarM
         </div>
       )}
       <iframe
+        ref={iframeRef}
         src={iframeSrc}
         title="Alerin Skripsi"
         onLoad={() => setLoading(false)}
         className="w-full h-full border-none flex-1"
         allow="clipboard-write; clipboard-read"
       />
-      {renderCalendarModal?.(calendarOpen, () => setCalendarOpen(false), (msg) => setCalToast(msg))}
+      {renderCalendarModal?.(
+        calendarOpen,
+        () => {
+          setCalendarOpen(false);
+          notifyIframeCalendarChanged();
+        },
+        (msg) => setCalToast(msg),
+        { openedFrom: calendarOpenedFrom, onCalendarChanged: notifyIframeCalendarChanged }
+      )}
       {calToast && <AlerinToast msg={calToast} onDone={() => setCalToast(null)} />}
       <FeatureLimitModal
         open={limitModalOpen}
