@@ -515,6 +515,7 @@ async function runPeriksa() {
     S.reviews = [r, ...(S.reviews || [])].slice(0, 12);
     S.activeReviewId = r.id;
     S.reviewReady = true;
+    S.hasilOpenedFromProgres = false;
     /* Pemeriksaan baru menjawab catatan "judul aktif berubah". */
     S.needsReview = false;
     if (p.title && !S.title) S.review.title = p.title;
@@ -839,10 +840,12 @@ Object.assign(ACTIONS, {
     toast('File berhasil dihapus dari daftar.');
   },
   'open-review-item': arg => {
-    const match = (S.reviews || []).find(x => x.id === arg);
+    const [revId, source] = String(arg || '').split('|');
+    const match = (S.reviews || []).find(x => x.id === revId);
     if (!match) return;
     S.activeReviewId = match.id;
     S.reviewReady = true;
+    S.hasilOpenedFromProgres = source === 'progres' || route === 'progres';
     persist();
     closeModal(true);
     go('hasil-periksa');

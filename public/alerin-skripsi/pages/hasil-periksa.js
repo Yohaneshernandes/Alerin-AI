@@ -256,6 +256,24 @@ function hasilPeriksaPage() {
     .join('');
 
   const syncIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>`;
+  const alreadyInProgres =
+    Boolean(r.sentToProgres) ||
+    Boolean(S.hasilOpenedFromProgres) ||
+    (Array.isArray(r.findings) && r.findings.length > 0 && r.findings.every(f => Boolean(f.taskId)));
+  const syncCardHtml = alreadyInProgres
+    ? ''
+    : `
+      <section class="card hp-v2-sync-card" aria-label="Lanjutkan Perbaikan di Progres Aktif">
+        <div class="hp-v2-sync-copy">
+          <div class="hp-v2-sync-title-row">
+            <span class="hp-v2-sync-ico" aria-hidden="true">${syncIconSvg}</span>
+            <h3 class="hp-v2-sync-title">Lanjutkan Perbaikan di Progres Aktif</h3>
+          </div>
+          <p class="hp-v2-sync-desc">Temuan yang perlu diperbaiki akan ditambahkan sebagai pekerjaan di Progres Aktif. <br class="pk-dt-only">Buka pekerjaan tersebut untuk melihat bagian yang perlu diperbaiki dan mulai kerjakan.</p>
+        </div>
+        <button type="button" class="btn primary hp-v2-sync-btn" data-action="hp-send-to-progres">Kirim ke Progres Aktif</button>
+      </section>
+    `;
 
   return `
     <div class="pk-page-v2 hp-v2-page">
@@ -269,16 +287,7 @@ function hasilPeriksaPage() {
         <div class="hp-v2-list">${rowsHtml}</div>
       </section>
 
-      <section class="card hp-v2-sync-card" aria-label="Lanjutkan Perbaikan di Progres Aktif">
-        <div class="hp-v2-sync-copy">
-          <div class="hp-v2-sync-title-row">
-            <span class="hp-v2-sync-ico" aria-hidden="true">${syncIconSvg}</span>
-            <h3 class="hp-v2-sync-title">Lanjutkan Perbaikan di Progres Aktif</h3>
-          </div>
-          <p class="hp-v2-sync-desc">Temuan yang perlu diperbaiki akan ditambahkan sebagai pekerjaan di Progres Aktif. <br class="pk-dt-only">Buka pekerjaan tersebut untuk melihat bagian yang perlu diperbaiki dan mulai kerjakan.</p>
-        </div>
-        <button type="button" class="btn primary hp-v2-sync-btn" data-action="hp-send-to-progres">Kirim ke Progres Aktif</button>
-      </section>
+      ${syncCardHtml}
     </div>
   `;
 }
@@ -376,6 +385,7 @@ Object.assign(ACTIONS, {
         }
       });
     }
+    r.sentToProgres = true;
     S.periksaSentToProgres = true;
     if (added) {
       record('Hasil pemeriksaan dikirim ke Progres Aktif', r.scope || 'Periksa Skripsi');

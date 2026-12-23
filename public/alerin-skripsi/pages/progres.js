@@ -379,7 +379,7 @@ function buildProgresRecapItems() {
       keselarasan,
       saran,
       applyLabel: chRoman ? `Terapkan ke Bab ${chRoman}` : 'Terapkan Perubahan',
-      viewAction: `open-review-item:${r.id}`,
+      viewAction: `open-review-item:${r.id}|progres`,
       compareBefore:
         r.docExcerpt ||
         r.noteText ||
