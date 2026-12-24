@@ -1138,7 +1138,9 @@ function workspaceView() {
 
       ${bantuanBannerHtml(
         'bab-bantuan-alerin',
-        `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(p.name)}</strong> berdasarkan judul penelitianmu.`,
+        trimDot(S.title || S.activeResearch?.title || ensureKonteks().title || '')
+          ? `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(p.name)}</strong> berdasarkan judul penelitianmu dan jurusan <strong>${e(typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen')}</strong>.`
+          : `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(p.name)}</strong> sesuai saran jurusan <strong>${e(typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen')}</strong>.`,
       )}
 
       <div class="idea-fields-group">
@@ -1276,232 +1278,330 @@ function openBantuanBaruModal(confirmAction) {
   );
 }
 
+function babBantuanContext(variantIndex = 0) {
+  const activeMajor =
+    String(
+      (typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major) || 'Manajemen',
+    ).trim() || 'Manajemen';
+  const majorPresets = topicPresetsForMajor(activeMajor);
+  const rawTitle = trimDot(S.title || S.activeResearch?.title || ensureKonteks().title || '');
+  const hasTitle = Boolean(rawTitle);
+  const draftTopic = trimDot(S.draft?.topic || '');
+  const draftPhenom = trimDot(S.draft?.phenomenon || '');
+  const draftLoc = trimDot(S.draft?.location || '');
+  const draftIdea = trimDot(S.draft?.idea || '');
+
+  const matchedPreset =
+    majorPresets.find(x => x.topic.toLowerCase() === draftTopic.toLowerCase()) ||
+    majorPresets[variantIndex % majorPresets.length] ||
+    buildFallbackPresetsForMajor(activeMajor)[0];
+
+  const c = hasTitle && typeof researchCtx === 'function' ? researchCtx() : null;
+  const hasXY = Boolean(c && c.xs && c.xs.length > 0 && c.yCore);
+  const alt = variantIndex % 2 === 1;
+
+  if (hasTitle) {
+    const fokus = hasXY
+      ? `${rawTitle} (variabel ${c.joinX} dan ${c.yCoreL})`
+      : rawTitle;
+    const topikObjek = `${rawTitle}${draftLoc ? ` pada ${draftLoc.replace(/^(pada|di)\s+/i, '')}` : ''}`;
+    const rawSubj =
+      c?.obj ||
+      draftLoc ||
+      (c?.subjFull && c.subjFull !== 'responden' ? c.subjFull : matchedPreset.location);
+    const subjek = String(rawSubj || '').replace(/\b(konsumen|mahasiswa|siswa|karyawan|pegawai|guru|pelaku usaha|masyarakat)\s+\1\b/gi, '$1');
+    const fenomena =
+      draftPhenom ||
+      (hasXY
+        ? `Dinamika ${c.joinX} pada ${subjek} menunjukkan variasi yang memengaruhi ${c.yCoreL} dalam kajian ${activeMajor}.`
+        : `Perkembangan praktik di bidang ${activeMajor} terkait ${rawTitle.toLowerCase()} memunculkan kondisi lapangan yang beragam dan perlu dikaji lebih mendalam.`);
+    const masalah = hasXY
+      ? `Belum terpetakannya secara terukur bagaimana ${c.joinX} memengaruhi ${c.yCoreL} pada ${subjek}.`
+      : `Masih diperlukan penjelasan empiris dan sistematis mengenai aspek utama pada “${rawTitle}” di lingkup ${activeMajor}.`;
+    const teoriRef =
+      draftIdea ||
+      (hasXY
+        ? `Kajian konsep ${c.joinX} serta ${c.yCoreL} dalam disiplin ilmu ${activeMajor} dan artikel jurnal terindeks 5 tahun terakhir.`
+        : `Teori utama bidang ${activeMajor} yang relevan dengan “${rawTitle}” serta referensi jurnal 5 tahun terakhir.`);
+    const xPertama = hasXY ? c.xs[0] : rawTitle;
+    const yUtama = hasXY ? c.yCoreL : `fokus kajian ${activeMajor}`;
+    return {
+      activeMajor,
+      hasTitle,
+      hasXY,
+      rawTitle,
+      fokus,
+      topikObjek,
+      subjek,
+      fenomena,
+      masalah,
+      teoriRef,
+      xPertama,
+      yUtama,
+      c,
+      alt,
+    };
+  }
+
+  const preset =
+    variantIndex === 0 && draftTopic
+      ? {
+          topic: draftTopic,
+          phenomenon: draftPhenom || matchedPreset.phenomenon,
+          location: draftLoc || matchedPreset.location,
+          idea: draftIdea || matchedPreset.idea,
+        }
+      : majorPresets[variantIndex % majorPresets.length] || matchedPreset;
+
+  const topikLower = preset.topic.charAt(0).toLowerCase() + preset.topic.slice(1);
+  return {
+    activeMajor,
+    hasTitle: false,
+    hasXY: false,
+    rawTitle: preset.topic,
+    fokus: preset.topic,
+    topikObjek: `${preset.topic} pada lingkup ${activeMajor} (${preset.location}).`,
+    subjek: preset.location,
+    fenomena: preset.phenomenon,
+    masalah: `Masih terdapat kesenjangan antara harapan ideal pada kajian ${activeMajor} dan praktik nyata di lapangan terkait ${topikLower}.`,
+    teoriRef: `${preset.idea} serta referensi jurnal bidang ${activeMajor} 5 tahun terakhir.`,
+    xPertama: preset.topic,
+    yUtama: `capaian praktik ${activeMajor.toLowerCase()}`,
+    c: null,
+    alt,
+  };
+}
+
 function buildBabBantuanFields(id, p, m, variantIndex) {
+  const ctx = babBantuanContext(variantIndex);
+  const {
+    activeMajor,
+    hasTitle,
+    hasXY,
+    rawTitle,
+    fokus,
+    topikObjek,
+    subjek,
+    fenomena,
+    masalah,
+    teoriRef,
+    xPertama,
+    yUtama,
+    c,
+    alt,
+  } = ctx;
+  const konteksLabel = hasTitle ? `penelitian “${rawTitle}”` : `kajian ${activeMajor} mengenai ${rawTitle.toLowerCase()}`;
+  const isQuan = m === 'kuantitatif';
+  const isMix = m === 'campuran';
+
   const presets = {
     background: [
       {
-        f0: 'Pemanfaatan film pendek dan dokumenter sebagai media belajar mandiri mahasiswa.',
-        f1: 'Intensitas konsumsi konten visual mendorong mahasiswa mencari materi pembelajaran di luar bahan ajar formal.',
-        f2: 'Masih perlu dijelaskan bagaimana mahasiswa memaknai film sebagai sarana belajar yang efektif dan relevan dengan studi.',
-        f3: 'Teori pembelajaran multimedia (Mayer) dan kajian literasi media pada audiens muda.',
-        draft: 'Perkembangan media audiovisual menghadirkan pola belajar mandiri baru di kalangan mahasiswa. Meski demikian, pemahaman mendalam mengenai cara film dimaknai sebagai sarana belajar masih perlu ditelusuri secara sistematis sesuai konteks penelitian.',
-      },
-      {
-        f0: 'Penggunaan tayangan audiovisual berdurasi pendek dan film edukatif oleh mahasiswa sebagai sumber belajar alternatif.',
-        f1: 'Mahasiswa semakin mengandalkan media visual untuk memahami konsep perkuliahan yang abstrak, tetapi efektivitas pemaknaannya belum terpetakan.',
-        f2: 'Perlu kajian empiris yang menjelaskan pola pemilihan tayangan serta faktor penguat pemahaman belajar mahasiswa.',
-        f3: 'Cognitive Theory of Multimedia Learning (Mayer) dan konsep pembelajaran reflektif.',
-        draft: 'Akses mudah terhadap konten audiovisual mengubah cara mahasiswa mempelajari topik akademik di luar kelas. Penelitian ini dibutuhkan untuk mengurai bagaimana tayangan film mendukung pemahaman konseptual serta refleksi belajar mandiri secara terarah.',
+        f0: topikObjek,
+        f1: fenomena,
+        f2: masalah,
+        f3: teoriRef,
+        draft: alt
+          ? `Dalam kajian ${activeMajor}, isu mengenai ${rawTitle.toLowerCase()} menjadi perhatian penting seiring dinamika pada ${subjek}. ${fenomena} Oleh karena itu, penelitian ini diarahkan untuk mengurai permasalahan tersebut secara sistematis.`
+          : `Penelitian ini berfokus pada ${konteksLabel} dengan sasaran ${subjek}. ${fenomena} Meski demikian, ${masalah.charAt(0).toLowerCase() + masalah.slice(1)}`,
       },
     ],
     questions: [
       {
-        f0: 'Pengalaman dan pemaknaan mahasiswa dalam memanfaatkan film sebagai media belajar.',
-        f1: m === 'kuantitatif'
-          ? '1. Bagaimana tingkat intensitas pemanfaatan film sebagai media belajar pada responden?\n2. Apakah terdapat hubungan antara pemanfaatan film dan pemahaman materi?'
-          : '1. Bagaimana mahasiswa memilih dan menggunakan film sebagai media belajar?\n2. Bagaimana pemaknaan mahasiswa terhadap materi belajar melalui film?',
-        f2: 'Dibatasi pada mahasiswa aktif S1 sesuai fokus lokasi penelitian.',
-        draft: 'Berdasarkan latar belakang masalah, rumusan masalah dalam penelitian ini difokuskan pada bagaimana proses dan pemaknaan mahasiswa saat memanfaatkan film sebagai sarana belajar mandiri.',
-      },
-      {
-        f0: 'Pola pemanfaatan tayangan film edukatif dan hambatan pemahaman belajar mandiri.',
-        f1: m === 'kuantitatif'
-          ? '1. Seberapa besar pengaruh intensitas penggunaan film edukatif terhadap pemahaman konsep?\n2. Faktor apa yang paling dominan memengaruhi hasil belajar responden?'
-          : '1. Kriteria apa yang digunakan mahasiswa dalam memilih film sebagai bahan belajar?\n2. Kendala dan strategi apa yang muncul saat mengaitkan isi film dengan materi kuliah?',
-        f2: 'Fokus pertanyaan diarahkan pada pengalaman belajar pada semester berjalan.',
-        draft: 'Merujuk pada identifikasi masalah sebelumnya, rumusan masalah penelitian ini disusun untuk menelaah strategi pemilihan media film serta dampaknya terhadap pemaknaan materi kuliah mahasiswa.',
+        f0: hasXY ? `${c.joinX} dan ${c.yCoreL} pada ${subjek}.` : `${rawTitle} pada ${subjek} dalam lingkup ${activeMajor}.`,
+        f1: isQuan
+          ? hasXY
+            ? `1. Bagaimana pengaruh ${c.joinX} secara parsial maupun simultan terhadap ${c.yCoreL} pada ${subjek}?\n2. Aspek atau variabel manakah yang memberikan kontribusi paling dominan terhadap ${c.yCoreL}?`
+            : `1. Bagaimana gambaran tingkat ${rawTitle.toLowerCase()} pada ${subjek}?\n2. Faktor apa yang paling signifikan memengaruhi ${rawTitle.toLowerCase()} dalam konteks ${activeMajor}?`
+          : `1. Bagaimana kondisi dan pelaksanaan ${rawTitle.toLowerCase()} pada ${subjek}?\n2. Faktor pendukung serta hambatan apa yang memengaruhi pelaksanaan ${rawTitle.toLowerCase()}?`,
+        f2: `Dibatasi pada ${subjek} selama periode pengumpulan data penelitian berlangsung.`,
+        draft: alt
+          ? `Merujuk pada uraian latar belakang di bidang ${activeMajor}, rumusan masalah disusun untuk menelaah secara terfokus ${rawTitle.toLowerCase()} pada ${subjek}.`
+          : `Berdasarkan latar belakang masalah, rumusan masalah penelitian ini difokuskan pada pertanyaan yang menjawab fokus ${konteksLabel} di ${subjek}.`,
       },
     ],
     objectives: [
       {
-        f0: 'Menjawab rumusan masalah terkait proses pemanfaatan dan pemaknaan belajar melalui film.',
-        f1: '1. Mendeskripsikan pola pemilihan dan penggunaan film sebagai media belajar.\n2. Menganalisis pemaknaan pengalaman belajar mahasiswa dari tayangan film.',
-        draft: 'Penelitian ini bertujuan untuk mendeskripsikan proses penggunaan film serta menganalisis pemaknaan belajar yang dialami mahasiswa sesuai rumusan masalah yang telah ditetapkan.',
-      },
-      {
-        f0: 'Memperoleh gambaran utuh mengenai efektivitas dan refleksi belajar mahasiswa berbasis film.',
-        f1: '1. Mengidentifikasi strategi mahasiswa dalam mengolah informasi visual dan naratif film.\n2. Mengevaluasi kontribusi pemanfaatan film terhadap pemahaman materi akademik.',
-        draft: 'Tujuan penelitian ini adalah memetakan strategi pengolahan informasi dari tayangan film serta mengevaluasi peranannya dalam memperdalam pemahaman mahasiswa terhadap materi studi.',
+        f0: `Menjawab seluruh rumusan masalah terkait ${konteksLabel}.`,
+        f1: isQuan
+          ? hasXY
+            ? `1. Menganalisis pengaruh ${c.joinX} terhadap ${c.yCoreL} pada ${subjek}.\n2. Mengidentifikasi faktor dominan yang paling berkontribusi terhadap ${c.yCoreL}.`
+            : `1. Mengukur dan mendeskripsikan kondisi ${rawTitle.toLowerCase()} pada ${subjek}.\n2. Menganalisis determinan utama yang memengaruhi ${rawTitle.toLowerCase()}.`
+          : `1. Mendeskripsikan pelaksanaan dan dinamika ${rawTitle.toLowerCase()} pada ${subjek}.\n2. Menganalisis faktor pendukung, kendala, dan implikasinya dalam kajian ${activeMajor}.`,
+        draft: `Penelitian ini bertujuan untuk memperoleh jawaban empiris yang terukur atas rumusan masalah mengenai ${konteksLabel} pada ${subjek}.`,
       },
     ],
     benefits: [
       {
-        f0: 'Peneliti bidang komunikasi/pendidikan, mahasiswa, dan dosen pengampu mata kuliah.',
-        f1: 'Memberikan kontribusi pengembangan kajian literasi media dan teori pembelajaran multimedia.',
-        f2: 'Menjadi masukan bagi mahasiswa dan pendidik dalam memilih media audiovisual sebagai bahan belajar pendukung.',
-        draft: 'Secara teoretis penelitian ini memperkaya kajian literasi media audiovisual, sedangkan secara praktis memberikan gambaran pemanfaatan film yang terarah bagi mahasiswa dan dosen.',
-      },
-      {
-        f0: 'Mahasiswa S1, pengembang konten pembelajaran digital, dan akademisi kajian media.',
-        f1: 'Memperluas referensi empiris mengenai pemrosesan pesan audiovisual dalam konteks pembelajaran mandiri.',
-        f2: 'Membantu pengajar dan mahasiswa merancang pemanfaatan film yang lebih terstruktur sebagai bahan diskusi kelas.',
-        draft: 'Hasil penelitian diharapkan memberi kontribusi teoretis pada kajian komunikasi pendidikan serta manfaat praktis sebagai acuan pemilihan film edukatif dalam aktivitas belajar.',
+        f0: `Akademisi dan mahasiswa ${activeMajor}, praktisi terkait di ${subjek}, serta peneliti selanjutnya.`,
+        f1: `Memperkaya kajian teoretis bidang ${activeMajor} khususnya mengenai ${fokus.toLowerCase()}.`,
+        f2: `Memberikan masukan operasional bagi pihak terkait pada ${subjek} dalam mengambil keputusan dan memperbaiki praktik terkait ${rawTitle.toLowerCase()}.`,
+        draft: `Secara teoretis penelitian ini diharapkan memperluas rujukan ilmiah di bidang ${activeMajor}, sedangkan secara praktis hasilnya dapat menjadi acuan evaluatif bagi ${subjek}.`,
       },
     ],
     boundaries: [
       {
-        f0: 'Mahasiswa aktif usia 18–23 tahun yang menggunakan film dokumenter/pendek untuk belajar dalam 3 bulan terakhir.',
-        f1: 'Tidak membahas aspek produksi film komersial maupun dampak psikologis klinis.',
-        draft: 'Agar pembahasan tetap terfokus, penelitian ini dibatasi pada pengalaman belajar mahasiswa aktif melalui film pendek dan dokumenter edukatif dalam periode penelitian yang ditetapkan.',
+        f0: `Fokus kajian hanya mencakup ${fokus} dengan sasaran utama ${subjek} pada periode penelitian berjalan.`,
+        f1: `Tidak membahas faktor lain di luar cakupan ${rawTitle.toLowerCase()} serta tidak menggeneralisasi hasil ke luar populasi ${subjek}.`,
+        draft: `Agar pembahasan tetap tajam dan terkelola, ruang lingkup penelitian dibatasi pada ${fokus} dengan responden atau informan utama dari ${subjek}.`,
       },
     ],
     theory: [
       {
-        f0: 'Media pembelajaran audiovisual, pengalaman belajar mandiri, dan literasi visual.',
-        f1: 'Cognitive Theory of Multimedia Learning (Mayer) serta Uses and Gratifications Theory.',
-        f2: 'Mayer (2021) — Multimedia Learning; Rubin (2009) — Uses and Gratifications.',
-        draft: 'Landasan teori penelitian ini berpijak pada prinsip pemrosesan informasi ganda melalui saluran visual dan verbal yang menjelaskan bagaimana materi audiovisual membantu pemahaman konsep.',
+        f0: hasXY ? `${c.joinX}, ${c.yCore}, dan konsep pendukung bidang ${activeMajor}.` : `${rawTitle} dan konsep kunci dalam disiplin ilmu ${activeMajor}.`,
+        f1: teoriRef,
+        f2: `Literatur buku teks utama ${activeMajor} dan minimal 5 artikel jurnal terindeks 5 tahun terakhir terkait ${rawTitle.toLowerCase()}.`,
+        draft: `Landasan teori pada penelitian ini memaparkan definisi konseptual, dimensi, dan indikator dari variabel atau tema utama dalam ${konteksLabel}.`,
       },
     ],
     prior: [
       {
-        f0: 'Minimal 3–5 artikel jurnal terindeks 5 tahun terakhir terkait media belajar audiovisual dan audiens muda.',
-        f1: 'Studi terdahulu cenderung mengukur efektivitas nilai tes kuantitatif di kelas formal.',
-        f2: 'Penelitian ini berfokus pada pemaknaan belajar mandiri di luar kelas formal pada konteks mahasiswa.',
-        draft: 'Berdasarkan penelusuran penelitian terdahulu, sebagian besar studi masih menyoroti penggunaan video di ruang kelas, sehingga pengalaman belajar mandiri melalui film perlu dikaji lebih lanjut.',
+        f0: `Minimal 3–5 artikel jurnal terbaru (5 tahun terakhir) bidang ${activeMajor} yang membahas ${rawTitle.toLowerCase()}.`,
+        f1: `Perbandingan metode, objek studi, variabel yang digunakan, serta temuan utama dari peneliti terdahulu.`,
+        f2: `Penelitian ini menghadirkan konteks spesifik pada ${subjek} sesuai kondisi terkini di bidang ${activeMajor}.`,
+        draft: `Peninjauan penelitian terdahulu memetakan kesamaan konsep dan celah penelitian (research gap) yang membedakan studi mengenai ${rawTitle.toLowerCase()} ini dari kajian sebelumnya.`,
       },
     ],
     framework: [
       {
-        f0: 'Paparan film edukatif → pemrosesan pesan visual-auditori → pemaknaan dan refleksi belajar mandiri.',
-        f1: 'Mahasiswa memilih tayangan sesuai kebutuhan belajar, menafsirkan pesan visualnya, lalu mengaitkannya dengan materi kuliah.',
-        f2: 'Mengacu pada model pemrosesan kognitif multimedia dan teori penerimaan khalayak.',
-        draft: 'Kerangka berpikir ini menggambarkan alur bagaimana keterlibatan mahasiswa dengan film dokumenter atau pendek membentuk pemahaman mandiri yang relevan dengan studi mereka.',
+        f0: hasXY ? `${c.joinX} → ${c.yCoreL} pada ${subjek}.` : `Kondisi awal ${subjek} → pelaksanaan ${rawTitle.toLowerCase()} → capaian hasil bidang ${activeMajor}.`,
+        f1: hasXY
+          ? `Perubahan atau penguatan pada ${c.joinX} dihipotesiskan mendorong peningkatan ${c.yCoreL} secara terarah sesuai indikator teori.`
+          : `Faktor pendorong dan kendala di lapangan membentuk alur implementasi ${rawTitle.toLowerCase()} yang dapat ditelaah melalui indikator teori ${activeMajor}.`,
+        f2: teoriRef,
+        draft: `Kerangka berpikir ini merumuskan alur logis keterkaitan antar konsep dalam ${konteksLabel} berdasarkan landasan teori dan studi terdahulu.`,
       },
     ],
     hypothesis: [
       {
-        f0: 'Hubungan antara intensitas pemanfaatan film edukatif (X) dengan pemahaman konsep belajar (Y).',
-        f1: 'H1: Terdapat hubungan positif dan signifikan antara intensitas pemanfaatan film edukatif dan pemahaman konsep belajar.',
-        f2: 'Didukung oleh temuan awal dan Cognitive Theory of Multimedia Learning.',
-        draft: 'Berdasarkan landasan teori dan kerangka berpikir, hipotesis penelitian ini menyatakan adanya pengaruh positif pemanfaatan film sebagai media belajar terhadap peningkatan pemahaman mahasiswa.',
+        f0: hasXY ? `Pengaruh ${c.joinX} terhadap ${c.yCoreL} pada ${subjek}.` : `Hubungan faktor utama dengan ${yUtama} pada konteks ${rawTitle.toLowerCase()}.`,
+        f1: hasXY
+          ? `H1: Terdapat pengaruh positif dan signifikan antara ${xPertama} terhadap ${c.yCoreL} pada ${subjek}.`
+          : `H1: Terdapat keterkaitan positif antara faktor implementasi ${rawTitle.toLowerCase()} dan ${yUtama}.`,
+        f2: teoriRef,
+        draft: `Berdasarkan kajian teori dan kerangka berpikir di bidang ${activeMajor}, disusun dugaan sementara mengenai arah hubungan antarvariabel yang diuji.`,
       },
     ],
     design: [
       {
-        f0: m === 'kuantitatif' ? 'Pendekatan kuantitatif.' : m === 'campuran' ? 'Pendekatan metode campuran (mixed methods).' : 'Pendekatan kualitatif.',
-        f1: m === 'kuantitatif' ? 'Survei deskriptif-korelasional dengan kuesioner terstruktur.' : 'Deskriptif kualitatif / studi kasus.',
-        f2: 'Dipilih untuk menjawab pertanyaan penelitian yang menuntut pemahaman mendalam sesuai konteks lapangan.',
-        draft: `Penelitian ini menggunakan pendekatan ${m === 'kuantitatif' ? 'kuantitatif dengan desain survei' : 'kualitatif dengan desain deskriptif'} karena sesuai dengan tujuan untuk menggali kondisi secara utuh.`,
+        f0: isQuan ? 'Pendekatan kuantitatif.' : isMix ? 'Pendekatan metode campuran (mixed methods).' : 'Pendekatan kualitatif.',
+        f1: isQuan ? `Survei analitik-korelasional pada ${subjek}.` : isMix ? 'Explanatory sequential (survei diikuti wawancara mendalam).' : `Deskriptif kualitatif / studi kasus terkait ${rawTitle.toLowerCase()}.`,
+        f2: `Desain dipilih agar sesuai dengan rumusan masalah dan karakteristik data pada ${konteksLabel}.`,
+        draft: `Penelitian ini menerapkan pendekatan ${isQuan ? 'kuantitatif dengan desain survei' : isMix ? 'metode campuran' : 'kualitatif dengan desain deskriptif'} untuk menjawab pertanyaan penelitian tentang ${rawTitle.toLowerCase()} secara objektif.`,
       },
     ],
     location: [
       {
-        f0: 'Lingkungan kampus mahasiswa aktif di Kota Malang dan ruang diskusi daring.',
-        f1: 'Dilaksanakan selama ±2 bulan pada semester berjalan.',
-        f2: 'Memiliki populasi mahasiswa aktif yang relevan dan akses pengambilan data yang jelas.',
-        draft: 'Penelitian dilaksanakan di Kota Malang pada semester berjalan karena tersedianya informan atau responden yang sesuai dengan karakteristik topik.',
+        f0: subjek,
+        f1: 'Dilaksanakan selama ±2 bulan pada semester berjalan sesuai jadwal pengumpulan data.',
+        f2: `Memiliki relevansi langsung dengan isu ${rawTitle.toLowerCase()} di bidang ${activeMajor} serta akses data yang jelas.`,
+        draft: `Penelitian dilaksanakan pada lingkup ${subjek} selama periode berjalan karena karakteristik subjek sesuai dengan fokus ${konteksLabel}.`,
       },
     ],
     population: [
       {
-        f0: 'Mahasiswa aktif S1 usia 18–23 tahun yang memenuhi kriteria penggunaan media film.',
-        f1: 'Teknik purposive sampling berdasarkan kriteria pengalaman menggunakan film sebagai media belajar.',
-        f2: 'Jumlah responden ditentukan sesuai rancangan analisis dan batas minimal penelitian.',
-        draft: 'Populasi penelitian mencakup mahasiswa aktif yang memenuhi karakteristik studi, dengan penentuan sampel secara purposif agar data yang terkumpul relevan.',
+        f0: `${subjek} yang memenuhi kriteria topik ${rawTitle.toLowerCase()}.`,
+        f1: isQuan ? 'Teknik purposive sampling atau probability sampling sesuai ukuran populasi terjangkau.' : 'Teknik purposive sampling berdasarkan keterkaitan langsung dengan tema studi.',
+        f2: 'Penentuan jumlah sampel mengacu pada rumus statistik / panduan jumlah sampel yang berlaku di pedoman.',
+        draft: `Populasi dan sampel penelitian diarahkan secara spesifik pada ${subjek} dengan teknik penarikan sampel yang menjamin keterwakilan data untuk kajian ${activeMajor}.`,
       },
     ],
     participants: [
       {
-        f0: 'Mahasiswa aktif usia 18–23 tahun sebagai informan utama.',
-        f1: 'Pernah menggunakan film dokumenter/pendek sebagai referensi belajar mandiri minimal 3 kali dalam 3 bulan terakhir.',
-        f2: 'Direkrut secara purposif dan snowball melalui jaringan komunitas studi kampus.',
-        draft: 'Informan penelitian dipilih secara purposif dengan kriteria utama memiliki pengalaman langsung memanfaatkan film sebagai bahan belajar mandiri.',
+        f0: `Pihak utama atau pelaku langsung pada ${subjek} sebagai informan kunci.`,
+        f1: `Memiliki keterlibatan aktif dan pengalaman relevan terkait ${rawTitle.toLowerCase()}.`,
+        f2: 'Direkrut melalui purposive sampling yang dapat dilanjutkan dengan snowball sampling sesuai kebutuhan saturasi data.',
+        draft: `Informan penelitian dipilih secara purposif dari lingkup ${subjek} agar mampu memberikan informasi mendalam mengenai ${rawTitle.toLowerCase()}.`,
       },
     ],
     collection: [
       {
-        f0: 'Data primer berupa transkrip pengalaman informan dan data sekunder berupa studi literatur terkait.',
-        f1: m === 'kuantitatif' ? 'Penyebaran kuesioner skala Likert dan dokumentasi pendukung.' : 'Wawancara mendalam semi-terstruktur dan studi dokumentasi.',
-        f2: 'Pedoman wawancara terstruktur berbasis indikator teori atau instrumen kuesioner yang telah diuji.',
-        draft: 'Pengumpulan data dilakukan menggunakan teknik yang selaras dengan instrumen penelitian untuk memastikan seluruh aspek pada rumusan masalah terjawab.',
+        f0: isQuan ? `Data primer skor kuesioner indikator ${fokus} dan data sekunder profil ${subjek}.` : `Data primer hasil wawancara/observasi mengenai ${rawTitle.toLowerCase()} serta data dokumen pendukung.`,
+        f1: isQuan ? 'Penyebaran kuesioner terstruktur berbasis skala Likert dan studi dokumentasi.' : 'Wawancara mendalam semi-terstruktur, observasi lapangan, dan studi dokumentasi.',
+        f2: isQuan ? `Kisi-kisi dan kuesioner terstruktur indikator ${activeMajor}.` : 'Pedoman wawancara semi-terstruktur dan lembar pencatatan observasi.',
+        draft: `Pengumpulan data dilakukan melalui instrumen yang dirancang sesuai indikator ${konteksLabel} agar seluruh pertanyaan penelitian terjawab akurat.`,
       },
     ],
     quality: [
       {
-        f0: m === 'kuantitatif' ? 'Uji validitas konstruk dan reliabilitas (Cronbach’s Alpha).' : 'Triangulasi sumber/teknik serta member checking kepada informan.',
-        f1: 'Menyampaikan lembar persetujuan partisipasi (informed consent) secara tertulis.',
-        f2: 'Menggunakan inisial samaran dan menyimpan data penelitian secara aman.',
-        draft: 'Keabsahan data dijaga melalui teknik verifikasi yang sesuai pendekatan, disertai penerapan etika penelitian mulai dari izin hingga kerahasiaan identitas partisipan.',
+        f0: isQuan ? 'Uji validitas konstruk dan uji reliabilitas instrumen (Cronbach’s Alpha).' : 'Triangulasi sumber dan teknik serta member checking dengan informan.',
+        f1: 'Menyampaikan lembar persetujuan partisipasi (informed consent) sebelum pengambilan data.',
+        f2: 'Menjaga kerahasiaan identitas responden/informan serta menyimpan data riset secara aman.',
+        draft: `Kualitas dan etika penelitian dijaga melalui prosedur pemeriksaan data sesuai pendekatan ${isQuan ? 'kuantitatif' : 'kualitatif'} serta perlindungan penuh atas persetujuan partisipan di ${subjek}.`,
       },
     ],
     analysis: [
       {
-        f0: 'Menjawab seluruh rumusan masalah penelitian secara terstruktur.',
-        f1: m === 'kuantitatif' ? 'Data numerik hasil skor kuesioner.' : 'Data teks hasil transkrip wawancara dan catatan lapangan.',
-        f2: m === 'kuantitatif' ? 'Analisis statistik deskriptif dan uji korelasi/regresi.' : 'Analisis tematik / model interaktif Miles, Huberman, dan Saldana (reduksi, penyajian, penarikan kesimpulan).',
-        draft: 'Data yang terkumpul dianalisis secara sistematis sesuai tahapannya hingga menghasilkan temuan yang langsung menjawab pertanyaan penelitian.',
+        f0: `Menjawab seluruh rumusan masalah terkait ${konteksLabel}.`,
+        f1: isQuan ? 'Data kuantitatif berupa skor hasil kuesioner responden.' : 'Data deskriptif berupa transkrip wawancara, catatan observasi, dan dokumen lapangan.',
+        f2: isQuan ? 'Analisis statistik deskriptif, uji asumsi klasik, dan analisis regresi / SEM.' : 'Analisis tematik interaktif (reduksi data, penyajian data, dan penarikan kesimpulan).',
+        draft: `Teknik analisis data disusun selaras dengan jenis data dan tujuan penelitian ${activeMajor} agar menghasilkan simpulan yang valid terhadap ${rawTitle.toLowerCase()}.`,
       },
     ],
     data: [
       {
-        f0: 'Data dikumpulkan dari informan/responden terpilih pada periode penelitian aktual.',
-        f1: 'Jumlah data yang dianalisis telah memenuhi kecukupan informasi penelitian.',
-        f2: 'Mayoritas partisipan merupakan mahasiswa aktif semester pertengahan hingga akhir yang terbiasa mengakses media digital.',
-        draft: 'Gambaran umum data menyajikan profil aktual partisipan serta kelengkapan data lapangan yang telah diverifikasi sebelum masuk ke tahap analisis temuan.',
+        f0: `Data aktual yang dikumpulkan dari ${subjek} pada periode penelitian berjalan.`,
+        f1: 'Seluruh berkas kuesioner/transkrip yang memenuhi syarat verifikasi dan kelayakan analisis.',
+        f2: `Karakteristik responden/informan dikelompokkan berdasarkan latar peran mereka di ${subjek}.`,
+        draft: `Bagian gambaran data memaparkan karakteristik aktual partisipan dari ${subjek} serta kelengkapan data sebelum dilakukan pengujian atau analisis temuan.`,
       },
     ],
     results: [
       {
-        f0: 'Rumusan masalah pertama dan kedua mengenai pola serta pemaknaan belajar.',
-        f1: 'Temuan utama menunjukkan adanya tiga pola pemanfaatan film sebagai media belajar mandiri.',
-        f2: 'Didukung kutipan wawancara/hasil olah data pada tabel/lampiran hasil.',
-        draft: 'Hasil penelitian dipaparkan secara terurut mengikuti masing-masing rumusan masalah beserta bukti pendukung yang diperoleh selama pengumpulan data.',
+        f0: `Seluruh butir rumusan masalah mengenai ${rawTitle.toLowerCase()}.`,
+        f1: isQuan
+          ? `Temuan utama memaparkan statistik deskriptif dan hasil pengujian hubungan/pengaruh pada ${konteksLabel} berdasarkan data yang diolah.`
+          : `Temuan lapangan mengelompokkan pola utama, faktor pendukung, dan kendala terkait ${rawTitle.toLowerCase()} pada ${subjek}.`,
+        f2: 'Tabel ringkasan hasil olah data, kutipan wawancara, dan lampiran bukti lapangan.',
+        draft: `Hasil penelitian menyajikan temuan nyata dari ${subjek} secara runtut mengikuti urutan rumusan masalah dengan dukungan data yang dapat ditelusuri.`,
       },
     ],
     discussion: [
       {
-        f0: 'Pemaknaan pengalaman belajar dari temuan utama di Bab IV.',
-        f1: 'Dibandingkan dengan Cognitive Theory of Multimedia Learning dan hasil studi terdahulu.',
-        f2: 'Menjelaskan mengapa temuan lapangan selaras atau memiliki nuansa baru dibanding teori awal.',
-        draft: 'Pembahasan mengaitkan temuan empiris lapangan dengan landasan teori pada Bab II serta membandingkannya secara kritis dengan penelitian terdahulu.',
+        f0: `Temuan empiris mengenai ${rawTitle.toLowerCase()} yang telah dipaparkan pada subbab Hasil.`,
+        f1: `Dibandingkan dengan ${teoriRef} serta temuan studi terdahulu bidang ${activeMajor}.`,
+        f2: `Menjelaskan kesesuaian maupun perbedaan kondisi lapangan di ${subjek} terhadap kerangka teori awal.`,
+        draft: `Pembahasan menafsirkan temuan penelitian mengenai ${rawTitle.toLowerCase()} dengan mengaitkannya pada landasan teori dan hasil studi terdahulu di bidang ${activeMajor}.`,
       },
     ],
     conclusion: [
       {
-        f0: 'Menjawab seluruh butir rumusan masalah pada Bab I.',
-        f1: 'Penelitian menyimpulkan bahwa film berperan sebagai pemicu pemahaman kontekstual dan refleksi belajar mandiri mahasiswa.',
-        draft: 'Berdasarkan hasil penelitian dan pembahasan, dapat ditarik kesimpulan utama yang menjawab secara ringkas dan akurat seluruh rumusan masalah.',
+        f0: `Menjawab setiap rumusan masalah terkait ${konteksLabel}.`,
+        f1: `Simpulan dirumuskan langsung dari bukti hasil analisis pada ${subjek} sesuai temuan Bab IV.`,
+        draft: `Kesimpulan merangkum jawaban inti atas seluruh rumusan masalah mengenai ${rawTitle.toLowerCase()} secara ringkas, objektif, dan konsisten dengan hasil temuan.`,
       },
     ],
     recommendations: [
       {
-        f0: 'Mahasiswa, dosen/pendidik, dan peneliti selanjutnya.',
-        f1: 'Mengacu langsung pada temuan penelitian dan keterbatasan yang ditemukan.',
-        f2: 'Penggunaan kurasi film edukatif yang lebih terstruktur dan eksplorasi desain penelitian komparatif di studi berikutnya.',
-        draft: 'Saran dirumuskan secara operasional bagi pihak terkait berdasarkan temuan nyata penelitian agar dapat ditindaklanjuti secara praktis maupun akademis.',
+        f0: `Pihak terkait pada ${subjek}, pemangku kepentingan bidang ${activeMajor}, dan peneliti berikutnya.`,
+        f1: `Mengacu langsung pada temuan penelitian mengenai ${rawTitle.toLowerCase()} serta keterbatasan studi ini.`,
+        f2: `Langkah perbaikan praktis yang dapat diterapkan pada ${subjek} dan pengembangan variabel/metode untuk studi lanjutan.`,
+        draft: `Saran operasional disusun bagi pihak di ${subjek} serta akademisi ${activeMajor} berdasarkan bukti temuan nyata untuk tindak lanjut yang relevan.`,
       },
     ],
     limitations: [
       {
-        f0: 'Cakupan partisipan yang masih berfokus pada satu wilayah studi dan rentang waktu singkat.',
-        f1: 'Temuan berfokus pada konteks kelompok studi tertentu sehingga perlu kehati-hatian bila digeneralisasi secara luas.',
-        draft: 'Penelitian ini memiliki beberapa keterbatasan dalam pelaksanaan di lapangan yang perlu dicatat sebagai bahan evaluasi bagi penelitian berikutnya.',
+        f0: `Keterbatasan cakupan ${subjek}, rentang waktu pengumpulan data, dan variabel atau fokus yang diteliti dalam ${rawTitle.toLowerCase()}.`,
+        f1: `Hasil penelitian perlu ditafsirkan secara kontekstual pada lingkup ${subjek} sebelum digeneralisasi ke populasi yang lebih luas.`,
+        draft: `Penelitian ini mencatat batasan ruang lingkup, akses data pada ${subjek}, dan periode kajian agar penafsiran hasil tetap akurat serta proporsional.`,
       },
     ],
   };
+
   const list = presets[id] || [];
   const sample = list[variantIndex % Math.max(list.length, 1)] || {};
   const targetFields = {};
   p.fields.forEach((rawField, i) => {
     const label = rawField.split('|')[0];
     if (sample['f' + i]) {
-      targetFields['f' + i] =
-        variantIndex > 0 && list.length === 1
-          ? `${sample['f' + i].replace(/\.$/, '')} (pembaruan fokus penelitian).`
-          : sample['f' + i];
+      targetFields['f' + i] = sample['f' + i];
     } else {
-      targetFields['f' + i] =
-        variantIndex > 0
-          ? `Pembaruan isian awal Alerin untuk ${label}.`
-          : `Contoh isian awal untuk ${label}.`;
+      targetFields['f' + i] = `Isian awal Alerin untuk ${label} terkait ${rawTitle.toLowerCase()}.`;
     }
   });
-  const baseDraft = sample.draft || `Contoh paragraf awal untuk bagian ${p.name.toLowerCase()} yang dapat kamu kembangkan kembali.`;
   targetFields.draft =
-    variantIndex > 0 && list.length === 1
-      ? `${baseDraft.replace(/\.$/, '')} sesuai arah penelitian terbaru.`
-      : baseDraft;
+    sample.draft ||
+    `Contoh paragraf awal untuk bagian ${p.name.toLowerCase()} pada ${konteksLabel} yang dapat kamu kembangkan kembali.`;
   return targetFields;
 }
 
@@ -2644,22 +2744,29 @@ Object.assign(ACTIONS, {
     const loc = $('#draft-location')?.value?.trim() || '';
     const idea = $('#draft-idea')?.value?.trim() || '';
 
+    const fallbackMajor =
+      (typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major) || 'Manajemen';
+    const fallbackPreset = topicPresetsForMajor(fallbackMajor)[0] || buildFallbackPresetsForMajor(fallbackMajor)[0];
+
     if (t) S.draft.topic = t;
     else if (!S.draft.topic) {
-      S.draft.topic = 'Pengaruh algoritma konten video pendek (TikTok/Reels) terhadap fenomena social media fatigue dan pola konsumsi informasi audiens muda.';
+      S.draft.topic = fallbackPreset.topic;
     }
 
     if (p) S.draft.phenomenon = p;
     else if (!S.draft.phenomenon) {
-      S.draft.phenomenon = 'Kondisi konsumsi video pendek yang intensif pada audiens muda.';
+      S.draft.phenomenon = fallbackPreset.phenomenon;
     }
 
     if (loc) S.draft.location = loc;
     else if (!S.draft.location) {
-      S.draft.location = 'Pengguna Aktif Tiktok dan Instagram Reels Usia 18–25 Tahun (mahasiswa atau Pekerja Awal) di Kota Malang';
+      S.draft.location = fallbackPreset.location;
     }
 
     if (idea) S.draft.idea = idea;
+    else if (!S.draft.idea) {
+      S.draft.idea = fallbackPreset.idea;
+    }
 
     S.draftReady = true;
     S.draftSample = false;
