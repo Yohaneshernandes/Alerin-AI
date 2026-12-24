@@ -81,7 +81,7 @@ const MENTOR_EXAMPLE_TEXT =
 const MENTOR_PLACEHOLDER = 'Tuliskan kendala atau pertanyaan skripsimu di sini...';
 
 const MENTOR_MAX_LEN = 1000;
-let mentorExampleOpen = true;
+let mentorExampleOpen = false;
 
 const MENTOR_EMPTY_ERROR =
   'Harap isi kolom dengan benar agar Minma (Admin Class Program) bisa mencarikan Mentor sesuai kebutuhanmu.';
@@ -96,16 +96,6 @@ function mentorPage() {
       <p>Sampaikan kendala skripsimu untuk mendapat bimbingan langsung dari Mentor Class Program.</p>
     </div>
     <section class="mentor-card">
-      <div class="mentor-info-banner" role="note">
-        <span class="mentor-info-banner-ico" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-            <path d="M6 12v5c3 3 9 3 12 0v-5" />
-          </svg>
-        </span>
-        <p class="mentor-info-banner-text">Mentor Class Program akan membimbing dan mendampingi kamu dalam menemukan solusi terbaik dari kendala skripsimu saat ini.</p>
-      </div>
-
       <div class="field mentor-field">
         <div class="mentor-field-label-row mentor-v2-label-row">
           <label for="mentor-note" class="mentor-field-label mentor-v2-label">
@@ -118,46 +108,44 @@ function mentorPage() {
             </span>
             <span class="mentor-v2-label-text">Tulis kendala skripsimu di sini<span class="req">*</span></span>
           </label>
-        </div>
-
-        <div class="mentor-example-box${mentorExampleOpen ? ' is-open' : ''}">
-          <button type="button" class="mentor-example-toggle" data-action="mentor-example-toggle" aria-expanded="${mentorExampleOpen}" aria-controls="mentor-example-panel">
-            <span class="mentor-example-toggle-left">
-              <span class="mentor-example-bulb" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
-                  <path d="M9 18h6" />
-                  <path d="M10 22h4" />
-                </svg>
-              </span>
-              <span>Lihat Contoh Redaksi</span>
-            </span>
-            <svg class="mentor-example-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-          ${
-            mentorExampleOpen
-              ? `
-            <div id="mentor-example-panel" class="mentor-example-body">
-              <p class="mentor-example-text">${e(MENTOR_EXAMPLE_TEXT)}</p>
-              <button type="button" class="mentor-example-copy-btn" data-action="mentor-copy-example">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                <span>Salin Teks</span>
-              </button>
-            </div>
-          `
-              : ''
-          }
+          <span id="mentor-note-count" class="mentor-counter">${note.length} / ${MENTOR_MAX_LEN}</span>
         </div>
 
         <textarea id="mentor-note" data-mentor="1" maxlength="${MENTOR_MAX_LEN}" placeholder="${e(MENTOR_PLACEHOLDER)}" class="mentor-textarea">${e(note)}</textarea>
-        <div class="mentor-counter-row">
-          <span id="mentor-note-count" class="mentor-counter">${note.length} / ${MENTOR_MAX_LEN}</span>
-        </div>
+      </div>
+
+      <div class="mentor-example-box${mentorExampleOpen ? ' is-open' : ''}">
+        <button type="button" class="mentor-example-toggle" data-action="mentor-example-toggle" aria-expanded="${mentorExampleOpen}" aria-controls="mentor-example-panel">
+          <span class="mentor-example-toggle-left">
+            <span class="mentor-example-bulb" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+                <path d="M9 18h6" />
+                <path d="M10 22h4" />
+              </svg>
+            </span>
+            <span>Lihat Contoh</span>
+          </span>
+          <svg class="mentor-example-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        ${
+          mentorExampleOpen
+            ? `
+          <div id="mentor-example-panel" class="mentor-example-body">
+            <p class="mentor-example-text">${e(MENTOR_EXAMPLE_TEXT)}</p>
+            <button type="button" class="mentor-example-copy-btn" data-action="mentor-copy-example">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Salin Teks</span>
+            </button>
+          </div>
+        `
+            : ''
+        }
       </div>
       <div class="mentor-actions">
         <a class="mentor-btn-wa" id="mentor-link" href="${waLink(msg)}" target="_blank" rel="noopener">

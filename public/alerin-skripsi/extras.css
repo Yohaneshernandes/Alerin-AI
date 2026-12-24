@@ -19982,12 +19982,20 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
   color: #1e293b;
 }
 
+.mentor-field-label-row.mentor-v2-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
 .mentor-example-box {
   border: 1px solid #dbe4f0;
   border-radius: 12px;
   background: #f8fafc;
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-top: 14px;
+  margin-bottom: 0;
   transition: border-color 0.15s ease;
 }
 
@@ -20033,7 +20041,7 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #186dd8;
+  color: #52647d;
   flex-shrink: 0;
 }
 
@@ -20131,7 +20139,8 @@ body #mentor-note.mentor-textarea {
 
   .mentor-example-box {
     border-radius: 11px;
-    margin-bottom: 12px;
+    margin-top: 12px;
+    margin-bottom: 0;
   }
 
   .mentor-example-toggle {
@@ -20202,7 +20211,7 @@ body.dark .mentor-example-box.is-open .mentor-example-toggle,
 
 body.dark .mentor-example-bulb,
 .dark .mentor-example-bulb {
-  color: #60a5fa;
+  color: #94a3b8;
 }
 
 body.dark .mentor-example-chevron,
