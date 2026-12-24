@@ -17525,6 +17525,7 @@ body.dark .tg-btn-danger,
     gap: 8px;
   }
 
+  .pa-mobile-accordion-body .pa-cover-head-top,
   .pa-mobile-accordion-body .pa-detail-title-group {
     display: none;
   }
