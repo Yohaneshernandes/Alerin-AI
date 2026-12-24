@@ -17457,6 +17457,102 @@ body.dark .tg-btn-danger,
     gap: 5px;
   }
 
+  .pa-acc-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pa-acc-item.is-open {
+    border: 1.5px solid #186dd8;
+    box-shadow: 0 6px 18px rgba(24, 109, 216, 0.09);
+  }
+
+  .pa-acc-trigger {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 13px 14px;
+  }
+
+  .pa-card-foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .pa-acc-chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    flex-shrink: 0;
+    transition: transform 0.18s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .pa-acc-item.is-open .pa-acc-chev {
+    transform: rotate(180deg);
+    background: #eff6ff;
+    color: #186dd8;
+  }
+
+  .pa-mobile-accordion-body {
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+  }
+
+  .pa-mobile-accordion-body .pa-detail-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 13px 14px 15px;
+    gap: 13px;
+  }
+
+  .pa-mobile-accordion-body .pa-cover-head {
+    border-bottom: 0;
+    padding-bottom: 0;
+    gap: 8px;
+  }
+
+  .pa-mobile-accordion-body .pa-detail-title-group {
+    display: none;
+  }
+
+  body.dark .pa-acc-item {
+    background: #182538;
+    border-color: #2c3f58;
+  }
+
+  body.dark .pa-acc-item.is-open {
+    border-color: #3b82f6;
+  }
+
+  body.dark .pa-acc-chev {
+    background: #0f172a;
+    color: #94a3b8;
+  }
+
+  body.dark .pa-acc-item.is-open .pa-acc-chev {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+  }
+
+  body.dark .pa-mobile-accordion-body {
+    border-top-color: #2c3f58;
+    background: #182538;
+  }
+
   .pa-card-title {
     font-size: 14px;
   }

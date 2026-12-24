@@ -283,6 +283,20 @@ const PA_FILTERS = [
 ];
 let paFilter = 'all';
 let paSelectedId = '';
+let paMobileOpenId = '';
+
+const isPaMobileViewport = () =>
+  typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth <= 760;
+
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !window.__paMediaBound) {
+  window.__paMediaBound = true;
+  const mq = window.matchMedia('(max-width: 760px)');
+  const onMqChange = () => {
+    if (typeof route !== 'undefined' && route === 'progres' && typeof render === 'function') render();
+  };
+  if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onMqChange);
+  else if (typeof mq.addListener === 'function') mq.addListener(onMqChange);
+}
 
 function paRelTime(iso) {
   if (!iso) return 'Baru saja diperbarui';
@@ -2432,8 +2446,29 @@ function progresPage() {
   const milestone = progressTab === 'selesai' && paFilter !== 'periksa' ? paCombinedMilestoneState(allItems) : null;
   const milestoneHtml = milestone ? paMilestoneCardHtml(milestone) : '';
 
-  let selected = list.find(x => x.id === paSelectedId) || list[0] || null;
-  if (selected) paSelectedId = selected.id;
+  const isMobile = isPaMobileViewport();
+  const selected = isMobile ? list.find(x => x.id === paMobileOpenId) || null : list.find(x => x.id === paSelectedId) || list[0] || null;
+  if (!isMobile && selected) paSelectedId = selected.id;
+  if (isMobile && paMobileOpenId && !selected) paMobileOpenId = '';
+
+  const cardInnerHtml = (item, isActive, includeChevron = false) => `
+    <div class="pa-card-badges">
+      <span class="pa-badge-left">${e(item.badgeLeft)}</span>
+      ${item.badgeRight ? `<span class="pa-badge-right${item.statusTone ? ` is-${item.statusTone}` : ''}">${e(item.badgeRight)}</span>` : ''}
+    </div>
+    <div class="pa-card-title">${e(item.title)}</div>
+    ${item.subtitle ? `<div class="pa-card-sub">${e(item.subtitle)}</div>` : ''}
+    ${
+      includeChevron
+        ? `<div class="pa-card-foot-row">
+            <div class="pa-card-meta">${e(item.updatedLabel)}</div>
+            <span class="pa-acc-chev" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </div>`
+        : `<div class="pa-card-meta">${e(item.updatedLabel)}</div>`
+    }
+  `;
 
   const contentHtml = !list.length
     ? paEmptyView(progressTab, totalCount, paFilter)
@@ -2442,24 +2477,34 @@ function progresPage() {
       <div class="pa-layout">
         <div class="pa-list" role="listbox" aria-label="Daftar progres ${progressTab === 'sedang' ? 'sedang dikerjakan' : 'selesai dikerjakan'}">
           ${list
-            .map(
-              item => `
-            <button type="button" class="pa-list-card${selected && item.id === selected.id ? ' is-selected' : ''}" data-action="pa-select:${e(item.id)}" role="option" aria-selected="${Boolean(selected && item.id === selected.id)}">
-              <div class="pa-card-badges">
-                <span class="pa-badge-left">${e(item.badgeLeft)}</span>
-                ${item.badgeRight ? `<span class="pa-badge-right${item.statusTone ? ` is-${item.statusTone}` : ''}">${e(item.badgeRight)}</span>` : ''}
-              </div>
-              <div class="pa-card-title">${e(item.title)}</div>
-              ${item.subtitle ? `<div class="pa-card-sub">${e(item.subtitle)}</div>` : ''}
-              <div class="pa-card-meta">${e(item.updatedLabel)}</div>
-            </button>
-          `,
-            )
+            .map(item => {
+              const isOpen = Boolean(selected && item.id === selected.id);
+              if (isMobile) {
+                return `
+                  <div class="pa-acc-item${isOpen ? ' is-open' : ''}">
+                    <button
+                      type="button"
+                      class="pa-list-card${isOpen ? ' is-selected' : ''} pa-acc-trigger"
+                      data-action="pa-select:${e(item.id)}"
+                      role="option"
+                      aria-selected="${isOpen}"
+                      aria-expanded="${isOpen}"
+                    >
+                      ${cardInnerHtml(item, isOpen, true)}
+                    </button>
+                    ${isOpen ? `<div class="pa-mobile-accordion-body">${paDetailPanel(item)}</div>` : ''}
+                  </div>
+                `;
+              }
+              return `
+                <button type="button" class="pa-list-card${isOpen ? ' is-selected' : ''}" data-action="pa-select:${e(item.id)}" role="option" aria-selected="${isOpen}">
+                  ${cardInnerHtml(item, isOpen, false)}
+                </button>
+              `;
+            })
             .join('')}
         </div>
-        <div class="pa-detail-col">
-          ${selected ? paDetailPanel(selected) : ''}
-        </div>
+        ${isMobile ? '' : `<div class="pa-detail-col">${selected ? paDetailPanel(selected) : ''}</div>`}
       </div>
     `;
 
@@ -2517,6 +2562,7 @@ function focusTaskInProgres(id) {
     progressTab = 'sedang';
     paFilter = 'all';
     paSelectedId = `mulai-bab:${chNum}`;
+    paMobileOpenId = paSelectedId;
   } else {
     progressTab = t && t.status === 'done' ? 'selesai' : 'sedang';
   }
@@ -3104,21 +3150,29 @@ Object.assign(ACTIONS, {
   'pa-tab': arg => {
     progressTab = arg === 'selesai' ? 'selesai' : 'sedang';
     paSelectedId = '';
+    paMobileOpenId = '';
     render();
   },
   'pa-filter': arg => {
     paFilter = ['mulai', 'periksa'].includes(arg) ? arg : 'all';
     paSelectedId = '';
+    paMobileOpenId = '';
     render();
   },
   'pa-select': arg => {
-    paSelectedId = arg;
+    if (isPaMobileViewport()) {
+      paMobileOpenId = paMobileOpenId === arg ? '' : arg;
+      paSelectedId = paMobileOpenId;
+    } else {
+      paSelectedId = arg;
+    }
     render();
   },
   'pa-open': arg => {
     progressTab = 'sedang';
     paFilter = 'all';
     paSelectedId = String(arg || '');
+    paMobileOpenId = paSelectedId;
     closeModal(true);
     go('progres');
   },
@@ -3135,6 +3189,7 @@ Object.assign(ACTIONS, {
       record('Progres ditandai sudah sesuai', id);
       progressTab = 'selesai';
       paSelectedId = id;
+      paMobileOpenId = id;
       persist();
       render();
       toast('Bagian ditandai sudah sesuai dan dipindahkan ke Selesai Dikerjakan.');
@@ -3149,6 +3204,7 @@ Object.assign(ACTIONS, {
     if (nextFit === 'no') {
       progressTab = 'sedang';
       paSelectedId = id;
+      paMobileOpenId = id;
     }
     persist();
     render();
@@ -3466,6 +3522,7 @@ Object.assign(ACTIONS, {
     persist();
     progressTab = 'selesai';
     paSelectedId = item.id;
+    paMobileOpenId = item.id;
     render();
     toast('Draf Sampul & Outline (.docx) berhasil diunduh dan ditandai selesai.');
   },
@@ -3548,6 +3605,7 @@ Object.assign(ACTIONS, {
     persist();
     progressTab = 'selesai';
     paSelectedId = item.id;
+    paMobileOpenId = item.id;
     render();
     toast('Draf perbaikan (.docx) berhasil diunduh dan dipindahkan ke Selesai Dikerjakan.');
   },
@@ -3575,6 +3633,7 @@ Object.assign(ACTIONS, {
     persist();
     progressTab = 'selesai';
     paSelectedId = item.id;
+    paMobileOpenId = item.id;
     render();
     toast(`Draf Bab ${item.roman} (.docx) berhasil diunduh dan dipindahkan ke Selesai Dikerjakan.`);
   },
@@ -3620,6 +3679,7 @@ Object.assign(ACTIONS, {
     persist();
     progressTab = 'sedang';
     paSelectedId = arg;
+    paMobileOpenId = arg;
     render();
     toast('Dikembalikan ke Sedang Dikerjakan.');
   },

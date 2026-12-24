@@ -1137,6 +1137,7 @@ Object.assign(ACTIONS, {
     if (typeof progressTab !== 'undefined') progressTab = 'sedang';
     if (typeof paFilter !== 'undefined') paFilter = 'all';
     if (typeof paSelectedId !== 'undefined') paSelectedId = 'mulai-judul';
+    if (typeof paMobileOpenId !== 'undefined') paMobileOpenId = 'mulai-judul';
     persist();
     go('progres');
     toast('Membuka Penyusunan Judul Penelitian di Progres Aktif.');
