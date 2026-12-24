@@ -18870,6 +18870,72 @@ body.dark .pa-draft-foot-btn {
   color: #e2e8f0;
 }
 
+/* Daftar Poin Perbaikan pada Detail Card Periksa Skripsi di Progres Aktif */
+.pa-periksa-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pa-periksa-point-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.pa-periksa-point-tag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1px;
+}
+
+.pa-periksa-point-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .pa-periksa-point-row {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 11px;
+  }
+
+  .pa-periksa-point-text {
+    font-size: 12.5px;
+  }
+}
+
+body.dark .pa-periksa-point-row {
+  background: #182538;
+  border-color: #2c3f58;
+}
+
+body.dark .pa-periksa-point-tag {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: #93c5fd;
+}
+
+body.dark .pa-periksa-point-text {
+  color: #cbd5e1;
+}
+
 /* Modal Pencarian Fitur Alerin Skripsi (Desktop & Mobile) */
 .modal.sk-search-modal {
   max-width: 520px;

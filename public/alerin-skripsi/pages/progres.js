@@ -360,15 +360,33 @@ function buildProgresRecapItems() {
     const isDone = Boolean(meta.applied) || allFindingsDone;
     const statusTone = meta.fit === 'no' ? 'warn' : isDone || meta.fit === 'yes' ? 'done' : 'blue';
 
+    const sourceMetaLabel = hasFile
+      ? r.files.map(f => f.name).join(', ')
+      : hasNote
+        ? 'Catatan pemeriksaan pengguna'
+        : 'Hasil Pemeriksaan';
+    const statusBadge = isDone
+      ? 'Sudah Diterapkan'
+      : meta.fit === 'no'
+        ? 'Perlu Perbaikan'
+        : meta.fit === 'yes'
+          ? 'Sudah Sesuai'
+          : badgeRight;
+
     items.push({
       id,
       kind: 'periksa',
       sourceId: r.id,
       chapterNum: chNum,
+      roman: chRoman,
+      scopeText,
+      sourceMetaLabel,
+      hasFile,
       badgeLeft: 'Periksa & Revisi',
-      badgeRight: meta.fit === 'no' ? 'Perlu Perbaikan' : badgeRight,
+      badgeRight: statusBadge,
       statusTone,
       title,
+      subtitle: r.title && r.title !== scopeText ? r.title : '',
       detailTitle: title,
       updatedAt: r.date,
       updatedLabel: paRelTime(r.date),
@@ -376,8 +394,8 @@ function buildProgresRecapItems() {
       points,
       keselarasan,
       saran,
-      applyLabel: chRoman ? `Terapkan ke Bab ${chRoman}` : 'Terapkan Perubahan',
-      viewAction: `open-review-item:${r.id}|progres`,
+      applyLabel: chRoman ? `Unduh Draf Bab ${chRoman} (.docx)` : 'Unduh Draf Perbaikan (.docx)',
+      viewAction: `pa-periksa-preview:${r.id}`,
       compareBefore:
         r.docExcerpt ||
         r.noteText ||
@@ -1238,6 +1256,275 @@ function paDraftPreviewPlainText(ms) {
   return lines.join('\n').trim();
 }
 
+function buildPeriksaPreviewData(r) {
+  if (!r) return null;
+  const cover = paCoverData({ subtitle: r.title || S.title });
+  const metaMap = ensureProgresMeta();
+  const coverLogo = metaMap['mulai-judul']?.coverLogo || metaMap['rv:' + r.id]?.coverLogo || '';
+  const chNum = /^\d+$/.test(String(r.chapter || '')) ? +r.chapter : 0;
+  const chDef = chNum && CHAPTERS[chNum - 1] ? CHAPTERS[chNum - 1] : null;
+  const chRoman = chDef ? chDef[0] : '';
+  const scopeTitle = r.scope || (chDef ? `Bab ${chDef[0]} · ${chDef[1]}` : 'Naskah Skripsi');
+
+  const draftBlocks = [];
+  const rawPreview = String(r.docPreviewText || '').trim();
+  if (rawPreview) {
+    draftBlocks.push({
+      subTitle: chDef ? `${chDef[1]} (Naskah Terunggah)` : 'Naskah yang Diperiksa',
+      paragraphs: rawPreview
+        .split(/\r?\n+/)
+        .map(line => line.trim())
+        .filter(Boolean),
+    });
+  } else {
+    const detected = Array.isArray(r.detectedParts) ? r.detectedParts : [];
+    for (const det of detected) {
+      if (det && det.excerpt) {
+        draftBlocks.push({
+          subTitle: det.name || 'Bagian Naskah',
+          paragraphs: [String(det.excerpt).trim()],
+        });
+      }
+    }
+    if (!draftBlocks.length && r.docExcerpt) {
+      draftBlocks.push({
+        subTitle: 'Cuplikan Naskah Terbaca',
+        paragraphs: [String(r.docExcerpt).trim()],
+      });
+    }
+    if (chNum) {
+      const chParts = (CHAPTERS[chNum - 1]?.[2] || []).filter(x => partApplies(x[0]));
+      for (let i = 0; i < chParts.length; i++) {
+        const [pid, pName] = chParts[i];
+        const fields = S.guide?.fields?.[pid] || {};
+        const dt = String(fields.draft || '').trim();
+        if (dt && !draftBlocks.some(b => b.subTitle.includes(pName))) {
+          draftBlocks.push({
+            subTitle: `${chNum}.${i + 1} ${PARTS[pid]?.name || pName}`,
+            paragraphs: dt.split(/\r?\n+/).map(l => l.trim()).filter(Boolean),
+          });
+        }
+      }
+    }
+  }
+
+  if (r.noteText && String(r.noteText).trim()) {
+    draftBlocks.push({
+      subTitle: 'Catatan & Bahan Tambahan Pengguna',
+      paragraphs: String(r.noteText).trim().split(/\r?\n+/).map(l => l.trim()).filter(Boolean),
+    });
+  }
+
+  const hasilItems = typeof buildHasilPeriksaItems === 'function' ? buildHasilPeriksaItems(r) : [];
+  const findings = Array.isArray(r.findings) ? r.findings : [];
+  const fileNames = (r.files || []).filter(f => f.ok !== false).map(f => f.name).filter(Boolean);
+  const wordCount =
+    r.wordCount ||
+    draftBlocks
+      .flatMap(b => b.paragraphs)
+      .join(' ')
+      .split(/\s+/)
+      .filter(Boolean).length;
+
+  return {
+    reviewId: r.id,
+    cover,
+    coverLogo,
+    chNum,
+    chRoman,
+    chapterTitle: chDef ? chDef[1] : scopeTitle,
+    scopeTitle,
+    fileNames,
+    wordCount,
+    findingsCount: findings.length,
+    draftBlocks,
+    hasilItems,
+    findings,
+  };
+}
+
+function renderPeriksaDraftPreviewModalBody(ms) {
+  const naskahTabLabel = ms.chRoman ? `Bab ${ms.chRoman}` : 'Naskah';
+  const jumpPills = [
+    '<button type="button" class="pa-draft-jump-pill" data-action="pa-draft-jump:cover">Sampul</button>',
+    `<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:bab-${ms.chNum || 1}">${e(naskahTabLabel)}</button>`,
+    '<button type="button" class="pa-draft-jump-pill" data-action="pa-draft-jump:perbaikan">Hasil Periksa</button>',
+  ].join('');
+
+  const naskahBodyHtml = ms.draftBlocks.length
+    ? ms.draftBlocks
+        .map(
+          blk => `
+        <div class="pa-draft-sub">
+          <h4 class="pa-draft-sub-title">${e(blk.subTitle)}</h4>
+          ${blk.paragraphs.map(p => paFormatDraftParagraphs(p)).join('')}
+        </div>
+      `,
+        )
+        .join('')
+    : `<p class="pa-draft-sub-empty">[Konten draf ${e(ms.scopeTitle)} siap ditinjau dari catatan dan hasil pemeriksaan]</p>`;
+
+  const perbaikanHtml = ms.hasilItems.length
+    ? ms.hasilItems
+        .map(
+          (hp, idx) => `
+        <div class="pa-draft-sub">
+          <h4 class="pa-draft-sub-title">${idx + 1}. ${e(hp.title)}</h4>
+          ${(hp.review || []).map(p => `<p class="pa-draft-prose">${e(p)}</p>`).join('')}
+        </div>
+      `,
+        )
+        .join('')
+    : ms.findings.length
+      ? ms.findings
+          .map(
+            (f, idx) => `
+          <div class="pa-draft-sub">
+            <h4 class="pa-draft-sub-title">${idx + 1}. ${e(f.title)}</h4>
+            ${f.why ? `<p class="pa-draft-prose">${e(f.why)}</p>` : ''}
+            ${f.fix ? `<p class="pa-draft-prose"><strong>Saran perbaikan:</strong> ${e(f.fix)}</p>` : ''}
+          </div>
+        `,
+          )
+          .join('')
+      : '<p class="pa-draft-prose">Tidak ada temuan kritis tambahan pada cakupan ini.</p>';
+
+  return `
+    <div class="pa-draft-topbar">
+      <div class="pa-draft-stats">
+        <span class="pa-draft-stats-badge">${ms.findingsCount} temuan diperiksa</span>
+        <span>${ms.wordCount.toLocaleString('id-ID')} kata naskah</span>
+      </div>
+      <div class="pa-draft-jump-bar" role="navigation" aria-label="Navigasi pratinjau draf pemeriksaan">
+        ${jumpPills}
+      </div>
+    </div>
+    <div class="pa-draft-scroll">
+      <article class="pa-draft-paper" aria-label="Pratinjau draf hasil periksa skripsi">
+        <header id="pa-draft-sec-cover" class="pa-draft-sheet pa-draft-cover-sheet-wrap">
+          ${paCoverSheetHtml(ms.cover, ms.coverLogo, true)}
+        </header>
+        <section id="pa-draft-sec-bab-${ms.chNum || 1}" class="pa-draft-sheet pa-draft-chapter is-focused">
+          <div class="pa-draft-ch-head">
+            <div class="pa-draft-ch-roman">${ms.chRoman ? `BAB ${e(ms.chRoman)}` : e(String(ms.scopeTitle || '').toUpperCase())}</div>
+            <div class="pa-draft-ch-name">${e(String(ms.chapterTitle || '').toUpperCase())}</div>
+          </div>
+          ${naskahBodyHtml}
+        </section>
+        <section id="pa-draft-sec-perbaikan" class="pa-draft-sheet pa-draft-chapter">
+          <div class="pa-draft-ch-head">
+            <div class="pa-draft-ch-roman">HASIL PEMERIKSAAN &amp; REKOMENDASI PERBAIKAN</div>
+            <div class="pa-draft-ch-name">${e(String(ms.scopeTitle || '').toUpperCase())}</div>
+          </div>
+          ${perbaikanHtml}
+        </section>
+      </article>
+    </div>
+  `;
+}
+
+function paPeriksaDraftPlainText(ms) {
+  const lines = [
+    ms.cover.docType,
+    String(ms.cover.title || '').toUpperCase(),
+    `${ms.cover.name} · ${ms.cover.major} · ${ms.cover.faculty} · ${ms.cover.year}`,
+    '',
+    ms.chRoman ? `BAB ${ms.chRoman}` : String(ms.scopeTitle || '').toUpperCase(),
+    String(ms.chapterTitle || '').toUpperCase(),
+    '',
+  ];
+  for (const blk of ms.draftBlocks) {
+    lines.push(blk.subTitle, ...blk.paragraphs, '');
+  }
+  lines.push('HASIL PEMERIKSAAN & REKOMENDASI PERBAIKAN', '');
+  for (const hp of ms.hasilItems) {
+    lines.push(hp.title, ...(hp.review || []), '');
+  }
+  return lines.join('\n').trim();
+}
+
+async function downloadPeriksaDraftDocx(ms) {
+  const safeName = (ms.cover.title || ms.scopeTitle || 'Perbaikan_Skripsi').slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
+  const filename = `Draf_Perbaikan_${safeName}.docx`;
+  const docxLib = await ensureDocxLibrary();
+  const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = docxLib;
+  const children = [...paDocxCoverParagraphs(ms.cover, ms.coverLogo, docxLib, { hideNim: !S.profile?.nim })];
+
+  children.push(new Paragraph({ children: [new PageBreak()] }));
+  children.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      heading: HeadingLevel.HEADING_1,
+      spacing: { after: 80 },
+      children: [new TextRun({ text: ms.chRoman ? `BAB ${ms.chRoman}` : String(ms.scopeTitle || '').toUpperCase(), font: 'Times New Roman', size: 28, bold: true })],
+    }),
+  );
+  children.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { after: 260 },
+      children: [new TextRun({ text: String(ms.chapterTitle || '').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+    }),
+  );
+  for (const blk of ms.draftBlocks) {
+    children.push(
+      new Paragraph({
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 180, after: 100 },
+        children: [new TextRun({ text: blk.subTitle, font: 'Times New Roman', size: 24, bold: true })],
+      }),
+    );
+    for (const para of blk.paragraphs) {
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          indent: { firstLine: 720 },
+          spacing: { after: 140, line: 360 },
+          children: [new TextRun({ text: para, font: 'Times New Roman', size: 24 })],
+        }),
+      );
+    }
+  }
+
+  children.push(new Paragraph({ children: [new PageBreak()] }));
+  children.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      heading: HeadingLevel.HEADING_1,
+      spacing: { after: 200 },
+      children: [new TextRun({ text: 'HASIL PEMERIKSAAN & REKOMENDASI PERBAIKAN', font: 'Times New Roman', size: 26, bold: true })],
+    }),
+  );
+  for (const hp of ms.hasilItems) {
+    children.push(
+      new Paragraph({
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 180, after: 100 },
+        children: [new TextRun({ text: hp.title, font: 'Times New Roman', size: 24, bold: true })],
+      }),
+    );
+    for (const para of hp.review || []) {
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          indent: { firstLine: 720 },
+          spacing: { after: 140, line: 360 },
+          children: [new TextRun({ text: para, font: 'Times New Roman', size: 24 })],
+        }),
+      );
+    }
+  }
+
+  const blob = await Packer.toBlob(
+    new Document({
+      creator: 'Alerin Skripsi',
+      title: `Draf Perbaikan - ${ms.cover.title}`,
+      sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children }],
+    }),
+  );
+  return await saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
 async function downloadMulaiDraftDocx(ms) {
   const safeName = (ms.cover.title || 'Draf_Skripsi').slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
   const filename = `Draf_Skripsi_${safeName}.docx`;
@@ -2042,29 +2329,62 @@ function paBabDetailPanel(item) {
 function paDetailPanel(item) {
   if (item.isCoverTask) return paCoverDetailPanel(item);
   if (item.isMulaiBab) return paBabDetailPanel(item);
-  const fit = item.meta?.fit || '';
-  const confirmed = Boolean(item.meta?.confirmed);
+  const meta = item.meta || {};
+  const fit = meta.fit || '';
+  const confirmed = Boolean(meta.confirmed);
   const done = Boolean(item.isDone);
+  const statusCls = item.statusTone === 'warn' ? ' is-warn' : done || item.statusTone === 'done' ? ' is-done' : '';
+  const customReason = meta.fitReasonSavedAt && meta.fitReason ? String(meta.fitReason).trim() : '';
+  const scopeShort = item.roman ? `Bab ${item.roman}` : item.scopeText || 'Naskah';
+
+  const nextStepBtnHtml =
+    fit === 'yes' || done
+      ? item.chapterNum
+        ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${item.chapterNum}"><span>Lanjut ke Penyusunan Bab ${e(CHAPTERS[item.chapterNum - 1]?.[0] || String(item.chapterNum))}</span></button>`
+        : `<button type="button" class="pa-next-step-btn" data-action="progres-to-periksa:${e(item.id)}"><span>Periksa Ulang Naskah</span></button>`
+      : '';
 
   return `
-    <section class="pa-detail-card" aria-label="${e(item.detailTitle)}">
-      <div class="pa-detail-head">
-        <div class="pa-detail-title-group">
-          <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
-          ${done ? '<span class="pa-done-pill">Sudah Diterapkan</span>' : ''}
+    <section class="pa-detail-card pa-cover-detail-card pa-bab-detail-card pa-periksa-detail-card" aria-label="${e(item.detailTitle)}">
+      <div class="pa-cover-head">
+        <div class="pa-cover-head-top">
+          <div class="pa-detail-title-group">
+            <h2 class="pa-detail-title">${e(item.detailTitle)}</h2>
+            <div class="pa-cover-pills">
+              <span class="pa-pill-stage">${e(item.badgeLeft)}</span>
+              ${item.badgeRight ? `<span class="pa-pill-status${statusCls}">${e(item.badgeRight)}</span>` : ''}
+            </div>
+          </div>
+          <div class="pa-cover-meta">
+            <span>${e(item.updatedLabel || 'Baru saja diperbarui')}</span>
+            <span aria-hidden="true">•</span>
+            <span>${e(item.sourceMetaLabel || 'Hasil Pemeriksaan')}</span>
+          </div>
         </div>
-        <button type="button" class="pa-view-btn" data-action="${e(item.viewAction)}">Lihat Hasil</button>
+        <button type="button" class="pa-preview-link" data-action="${e(item.viewAction)}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Lihat pratinjau draf</span>
+        </button>
       </div>
 
-      <div class="pa-points-box">
-        <div class="pa-points-head">${e(item.prioritySummary)}</div>
-        <div class="pa-points-list">
+      <div class="pa-bab-summary-box">
+        <div class="pa-bab-summary-top">
+          <div class="pa-bab-summary-title">${e(item.prioritySummary)}</div>
+          <div class="pa-bab-mini-right">
+            <div class="pa-bab-mini-track" aria-hidden="true"><div class="pa-bab-mini-fill" style="width: ${item.pct || 0}%"></div></div>
+            <span class="pa-bab-mini-pct">${item.pct || 0}%</span>
+          </div>
+        </div>
+        <div class="pa-periksa-points-list">
           ${item.points
             .map(
               pt => `
-            <div class="pa-point-row">
-              <span class="pa-point-tag is-${pt.tone}">${e(pt.tag)}</span>
-              <span class="pa-point-text">${e(pt.text)}</span>
+            <div class="pa-periksa-point-row">
+              <span class="pa-periksa-point-tag">${e(pt.tag)}</span>
+              <span class="pa-periksa-point-text">${e(pt.text)}</span>
             </div>
           `,
             )
@@ -2072,52 +2392,28 @@ function paDetailPanel(item) {
         </div>
       </div>
 
-      <div class="pa-analysis-block">
-        <h3 class="pa-analysis-heading">Analisa dan Saran</h3>
-        <div class="pa-analysis-grid">
-          <div class="pa-analysis-card is-green">
-            <div class="pa-analysis-label">Keselarasan</div>
-            <p class="pa-analysis-copy">${e(item.keselarasan)}</p>
-          </div>
-          <div class="pa-analysis-card is-blue">
-            <div class="pa-analysis-label">Saran sebelum lanjut</div>
-            <p class="pa-analysis-copy">${e(item.saran)}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="pa-feedback-row">
-        <span class="pa-feedback-q">Apakah hasilnya sudah sesuai?</span>
-        <div class="pa-feedback-btns">
-          <button type="button" class="pa-fit-btn${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
-          <button type="button" class="pa-fit-btn${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
-        </div>
-      </div>
-
-      ${paFitReasonBoxHtml(item)}
-
-      <div class="pa-confirm-box">
-        <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
-          <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
-            ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-          </span>
-          <span>Saya sudah memastikan Rekomendasi Alerin sesuai kebutuhan saya.</span>
-        </button>
-        <div class="pa-cover-action-btns">
-          <button type="button" class="pa-apply-btn${confirmed ? ' is-ready' : ''}" data-action="pa-apply:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>${e(item.applyLabel)}</button>
-          <button type="button" class="pa-copy-btn" data-action="pa-copy:${e(item.id)}">Salin</button>
+      <div class="pa-title-analysis">
+        <h3 class="pa-title-analysis-head">Analisa &amp; Saran Alerin (${e(scopeShort)})</h3>
+        <ul class="pa-title-analysis-list">
+          <li><strong>Keselarasan:</strong> ${e(item.keselarasan)}</li>
+          <li><strong>Saran Bimbingan:</strong> ${e(item.saran)}</li>
           ${
-            done
-              ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
+            customReason
+              ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Fokuskan revisi ${e(scopeShort)} pada bagian tersebut sebelum bimbingan.</li>`
               : ''
           }
-          ${
-            fit === 'yes' || done
-              ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${item.chapterNum || 1}"><span>Lanjut ke Bab ${e(CHAPTERS[(item.chapterNum || 1) - 1]?.[0] || 'I')}</span></button>`
-              : ''
-          }
-        </div>
+        </ul>
       </div>
+
+      ${paReviewSectionHtml({
+        item,
+        fit,
+        confirmed,
+        done,
+        subtitle: `Apakah hasil pemeriksaan &amp; perbaikan ${e(scopeShort)} sudah sesuai?`,
+        downloadAction: 'pa-download-periksa-docx',
+        nextStepHtml: nextStepBtnHtml,
+      })}
     </section>
   `;
 }
@@ -2947,8 +3243,17 @@ Object.assign(ACTIONS, {
       toast(`Draf Bab ${item.roman} disalin ke papan klip.`);
       return;
     }
+    if (item.kind === 'periksa') {
+      const r = (S.reviews || []).find(x => x.id === item.sourceId);
+      const ms = buildPeriksaPreviewData(r);
+      if (ms) {
+        copyText(paPeriksaDraftPlainText(ms));
+        toast(`Draf ${item.scopeText || 'pemeriksaan'} disalin ke papan klip.`);
+        return;
+      }
+    }
     copyText(item.compareAfter || item.title);
-    toast('Rekomendasi disalin ke papan klip.');
+    toast('Draf dan rekomendasi disalin ke papan klip.');
   },
   'progres-to-periksa': arg => {
     const all = buildProgresRecapItems();
@@ -3163,6 +3468,88 @@ Object.assign(ACTIONS, {
     paSelectedId = item.id;
     render();
     toast('Draf Sampul & Outline (.docx) berhasil diunduh dan ditandai selesai.');
+  },
+  'pa-periksa-preview': arg => {
+    const r = (S.reviews || []).find(x => x.id === arg) || latestReview();
+    if (!r) return;
+    const ms = buildPeriksaPreviewData(r);
+    if (!ms) return;
+    const body = renderPeriksaDraftPreviewModalBody(ms);
+    const foot = `
+      <button type="button" class="btn pa-draft-foot-btn" data-action="pa-periksa-copy:${e(r.id)}">Salin Draf</button>
+      <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Tutup</button>
+    `;
+    modal('Pratinjau Draf Skripsi', body, foot, 'wide pa-draft-preview-modal');
+    requestAnimationFrame(() => {
+      const scroller = document.querySelector('.pa-draft-scroll');
+      if (!scroller) return;
+      const target = document.getElementById(`pa-draft-sec-bab-${ms.chNum || 1}`);
+      if (target) {
+        const offset = target.offsetTop - scroller.offsetTop - 16;
+        scroller.scrollTo({ top: Math.max(0, offset), behavior: 'auto' });
+      }
+      const sections = [...scroller.querySelectorAll('.pa-draft-sheet[id^="pa-draft-sec-"]')];
+      const pills = [...document.querySelectorAll('.pa-draft-jump-pill')];
+      if (sections.length && pills.length) {
+        let ticking = false;
+        scroller.addEventListener(
+          'scroll',
+          () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+              ticking = false;
+              const topEdge = scroller.scrollTop + scroller.offsetTop + 48;
+              let currentId = sections[0].id;
+              for (const sec of sections) {
+                if (sec.offsetTop <= topEdge) currentId = sec.id;
+              }
+              const key = currentId.replace('pa-draft-sec-', '');
+              pills.forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.action === `pa-draft-jump:${key}`);
+              });
+            });
+          },
+          { passive: true },
+        );
+      }
+    });
+  },
+  'pa-periksa-copy': arg => {
+    const r = (S.reviews || []).find(x => x.id === arg) || latestReview();
+    const ms = buildPeriksaPreviewData(r);
+    if (!ms) return;
+    copyText(paPeriksaDraftPlainText(ms));
+    toast('Seluruh pratinjau draf perbaikan disalin ke papan klip.');
+  },
+  'pa-download-periksa-docx': async arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item) return;
+    if (!item.meta?.confirmed) {
+      document.querySelector('.pa-check-row')?.classList.add('is-attention');
+      setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
+      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
+      return;
+    }
+    const r = (S.reviews || []).find(x => x.id === item.sourceId) || latestReview();
+    const ms = buildPeriksaPreviewData(r);
+    if (!ms) return;
+    try {
+      const ok = await downloadPeriksaDraftDocx(ms);
+      if (!ok) return;
+    } catch (err) {
+      toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+      return;
+    }
+    const map = ensureProgresMeta();
+    map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
+    record(`Draf perbaikan diunduh`, item.title);
+    persist();
+    progressTab = 'selesai';
+    paSelectedId = item.id;
+    render();
+    toast('Draf perbaikan (.docx) berhasil diunduh dan dipindahkan ke Selesai Dikerjakan.');
   },
   'pa-download-bab-docx': async arg => {
     const all = buildProgresRecapItems();

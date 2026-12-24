@@ -545,6 +545,7 @@ async function runPeriksa() {
       pasted: titleOnly ? 0 : p.text.length,
       noteText: titleOnly ? '' : p.text.slice(0, 1200),
       docExcerpt,
+      docPreviewText: String(read.docText || '').trim().slice(0, 12000),
       detectedParts,
       citationCount,
       wordCount,
