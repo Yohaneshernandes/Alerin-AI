@@ -19982,11 +19982,16 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
   color: #1e293b;
 }
 
+.field.mentor-field {
+  gap: 0 !important;
+}
+
 .mentor-field-label-row.mentor-v2-label-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 8px !important;
 }
 
 .mentor-example-box {
@@ -19994,7 +19999,7 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
   border-radius: 12px;
   background: #f8fafc;
   overflow: hidden;
-  margin-top: 14px;
+  margin-top: 12px;
   margin-bottom: 0;
   transition: border-color 0.15s ease;
 }
@@ -20010,7 +20015,7 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
   justify-content: space-between;
   gap: 10px;
   padding: 11px 16px;
-  background: #ffffff;
+  background: #f4f7fb;
   border: 0;
   color: #1e293b;
   font-family: inherit;
@@ -20027,7 +20032,7 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
 }
 
 .mentor-example-toggle:hover {
-  background: #f8fbff;
+  background: #edf3fc;
 }
 
 .mentor-example-toggle-left {
@@ -20066,12 +20071,16 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
 
 .mentor-example-text {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 12.8px;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.6;
   color: #334155;
   flex: 1;
   min-width: 0;
+}
+
+.mentor-ex-dt-br {
+  display: inline;
 }
 
 .mentor-example-copy-btn {
@@ -20158,6 +20167,10 @@ body #mentor-note.mentor-textarea {
   .mentor-example-text {
     font-size: 12.5px;
     line-height: 1.6;
+  }
+
+  .mentor-ex-dt-br {
+    display: none;
   }
 
   .mentor-example-copy-btn {

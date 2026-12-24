@@ -75,8 +75,11 @@ Arahan dosen: ${d.arahan}
 Pertanyaan: ${d.pertanyaan}`.replace(/  +/g, ' ');
 }
 
-const MENTOR_EXAMPLE_TEXT =
-  'Halo Minma! Saya pengguna Alerin Skripsi jurusan Akuntansi dan ingin diskusi dengan Mentor Class Program. Saat ini saya sedang di tahap Proposal Skripsi. Bagian yang ingin saya diskusikan adalah cara menyusun tabel penelitian terdahulu. Boleh dibantu carikan Mentor yang sesuai?';
+const MENTOR_EXAMPLE_PART1 =
+  'Halo Minma! Saya pengguna Alerin Skripsi jurusan Akuntansi dan ingin diskusi dengan Mentor Class Program. Saat ini saya sedang di tahap Proposal Skripsi.';
+const MENTOR_EXAMPLE_PART2 =
+  'Bagian yang ingin saya diskusikan adalah cara menyusun tabel penelitian terdahulu. Boleh dibantu carikan Mentor yang sesuai?';
+const MENTOR_EXAMPLE_TEXT = `${MENTOR_EXAMPLE_PART1} ${MENTOR_EXAMPLE_PART2}`;
 
 const MENTOR_PLACEHOLDER = 'Tuliskan kendala atau pertanyaan skripsimu di sini...';
 
@@ -108,7 +111,7 @@ function mentorPage() {
             </span>
             <span class="mentor-v2-label-text">Tulis kendala skripsimu di sini<span class="req">*</span></span>
           </label>
-          <span id="mentor-note-count" class="mentor-counter">${note.length} / ${MENTOR_MAX_LEN}</span>
+          <span id="mentor-note-count" class="mentor-counter">${note.length}/${MENTOR_MAX_LEN}</span>
         </div>
 
         <textarea id="mentor-note" data-mentor="1" maxlength="${MENTOR_MAX_LEN}" placeholder="${e(MENTOR_PLACEHOLDER)}" class="mentor-textarea">${e(note)}</textarea>
@@ -134,7 +137,7 @@ function mentorPage() {
           mentorExampleOpen
             ? `
           <div id="mentor-example-panel" class="mentor-example-body">
-            <p class="mentor-example-text">${e(MENTOR_EXAMPLE_TEXT)}</p>
+            <p class="mentor-example-text">${e(MENTOR_EXAMPLE_PART1)} <br class="mentor-ex-dt-br">${e(MENTOR_EXAMPLE_PART2)}</p>
             <button type="button" class="mentor-example-copy-btn" data-action="mentor-copy-example">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
@@ -188,7 +191,7 @@ function onMentorInput(el) {
   S.mentorNote = String(el.value || '').slice(0, MENTOR_MAX_LEN);
   unsaved = true;
   const counterEl = document.getElementById('mentor-note-count');
-  if (counterEl) counterEl.textContent = `${S.mentorNote.length} / ${MENTOR_MAX_LEN}`;
+  if (counterEl) counterEl.textContent = `${S.mentorNote.length}/${MENTOR_MAX_LEN}`;
   if (el.value.trim().length > 0) {
     const wrap = el.closest('.mentor-field');
     if (wrap) clearErrors(wrap);
