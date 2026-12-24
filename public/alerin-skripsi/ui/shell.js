@@ -599,7 +599,7 @@ Object.assign(ACTIONS, {
         preview = `<div class="pk-preview-box"><audio controls src="${url}" class="pk-preview-audio"></audio></div>`;
       } else if (ext === 'txt') {
         const txt = await blob.text();
-        preview = `<pre class="pk-preview-text">${e(txt.slice(0, 6000))}${txt.length > 6000 ? '\n...' : ''}</pre>`;
+        preview = `<pre class="pk-preview-text">${e(txt)}</pre>`;
       }
       modal(
         'Preview Lampiran',

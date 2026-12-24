@@ -423,13 +423,9 @@ function homeRecommendation(i) {
     text: 'Periksa bagian yang sudah kamu tulis lewat Periksa Skripsi. Temuan yang kamu pilih bisa dijadikan pekerjaan di Progres Aktif.',
   };
 }
-/* Potong teks panjang di batas kata supaya cuplikan arahan tetap terbaca. */
-function clip(v, n) {
-  const t = String(v || '');
-  if (t.length <= n) return t;
-  const cut = t.slice(0, n - 1),
-    sp = cut.lastIndexOf(' ');
-  return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,.;:]+$/, '') + '…';
+/* Normalisasi spasi tanpa memotong redaksi dengan tanda elipsis. */
+function clip(v) {
+  return String(v || '').replace(/\s+/g, ' ').trim();
 }
 const activeTitle = () =>
   S.title ? `<div class="home-title"><strong class="home-title-label">Judul penelitian aktif:</strong><p>${e(S.title)}</p></div>` : '';

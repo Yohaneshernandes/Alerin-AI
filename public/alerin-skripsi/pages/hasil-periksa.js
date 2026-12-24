@@ -34,10 +34,8 @@ const HP_CHAPTER_CORE_PARTS = {
   5: ['conclusion', 'recommendations', 'limitations'],
 };
 
-function hpTrimText(text, max = 145) {
-  const s = String(text || '').replace(/\s+/g, ' ').trim();
-  if (s.length <= max) return s;
-  return s.slice(0, max - 1).trimEnd() + '…';
+function hpTrimText(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim();
 }
 
 function buildHasilPeriksaItems(r) {
@@ -138,7 +136,7 @@ function buildHasilPeriksaItems(r) {
       if (partFindings.length) {
         const primary = partFindings[0];
         const locSnippet =
-          primary.location && String(primary.location).startsWith('“…') ? ` Potongan terkait: ${primary.location}.` : '';
+          primary.location && String(primary.location).startsWith('“') ? ` Potongan terkait: ${primary.location}.` : '';
         const extra =
           partFindings.length > 1
             ? ` Selain itu, perlu diperhatikan: ${partFindings

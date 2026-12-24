@@ -18,7 +18,7 @@ function outputRows(rows, short = true) {
   return rows
     .map(
       ([h, p]) =>
-        `<div class="component"><h4>${e(h)}</h4><p>${e(short && p.length > 300 ? p.slice(0, 297) + '…' : p)}</p></div>`,
+        `<div class="component"><h4>${e(h)}</h4><p>${e(p)}</p></div>`,
     )
     .join('');
 }
@@ -285,32 +285,8 @@ async function processing(
   }
 }
 const OUTPUT_MAX = 1500;
-function boundedRows(rows, max = OUTPUT_MAX) {
-  const clean = rows.filter(x => x && x[0]).map(([h, p]) => [String(h), String(p || 'Belum diisi.')]);
-  let budget = Math.max(0, max - clean.reduce((n, [h]) => n + h.length + 2, 0));
-  const out = clean.map(([h, p]) => [h, '']);
-  const remaining = new Set(clean.map((_, i) => i));
-  while (remaining.size && budget > 0) {
-    const share = Math.floor(budget / remaining.size);
-    let shortened = false;
-    for (const i of [...remaining])
-      if (clean[i][1].length <= share) {
-        out[i][1] = clean[i][1];
-        budget -= clean[i][1].length;
-        remaining.delete(i);
-        shortened = true;
-      }
-    if (!shortened) {
-      for (const i of remaining) {
-        const n = Math.floor(budget / remaining.size);
-        out[i][1] = n > 1 ? clean[i][1].slice(0, n - 1).trimEnd() + '…' : '';
-        budget -= out[i][1].length;
-        remaining.delete(i);
-      }
-      break;
-    }
-  }
-  return out;
+function boundedRows(rows) {
+  return rows.filter(x => x && x[0]).map(([h, p]) => [String(h), String(p || 'Belum diisi.')]);
 }
 function rowText(rows) {
   return rows.map(x => x.join('\n')).join('\n');

@@ -3553,9 +3553,10 @@ body.dark .rw-btn-open:hover {
   font-size: 11.5px;
   color: #64748b;
   line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .cfg-stat-val {
@@ -3563,9 +3564,10 @@ body.dark .rw-btn-open:hover {
   font-weight: 700;
   color: #142238;
   line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .cfg-stat-badge {
@@ -3677,9 +3679,9 @@ body.dark .rw-btn-open:hover {
   }
 
   .cfg-action-left .cfg-row-desc {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 }
 
@@ -3993,9 +3995,10 @@ body.dark .rw-btn-open:hover {
   font-weight: 600;
   color: #0f172a;
   line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .cfg-file-meta {
@@ -5261,10 +5264,10 @@ body.dark .cfg-m-summary {
 }
 
 .ml-skip-file-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 240px;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ml-skip-file-del {
@@ -5596,9 +5599,10 @@ body.dark .cfg-m-btn-cancel:hover {
   font-weight: 600;
   color: #1E293B;
   line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -5787,9 +5791,10 @@ body.dark .cfg-m-btn-cancel:hover {
 }
 
 .ml-uploaded-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ml-uploaded-size {
@@ -6121,9 +6126,9 @@ body.dark .cfg-m-btn-cancel:hover {
   font-weight: 500;
   color: #64748B;
   line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
   max-width: 100%;
 }
 
@@ -6656,9 +6661,10 @@ body.dark .ml-belum-form-card .ml-title-input:focus,
   font-weight: 600;
   color: #0F172A;
   line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ml-prodi-tag {
@@ -8567,9 +8573,9 @@ body.dark .pustaka-journal-banner-text p {
   line-height: 1.55;
   color: #64748B;
   max-width: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 @media (max-width: 760px) {
@@ -10926,9 +10932,9 @@ button:disabled,
   color: #64748B;
   margin-top: 0;
   max-width: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .ha-desc-mobile-break,
@@ -12534,9 +12540,10 @@ body.dark .bab-editor-footer,
 }
 
 .ml-draft-uploading-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .ml-draft-uploading-size {
@@ -16061,13 +16068,13 @@ body.dark .tg-btn-danger,
 .pa-card-sub {
   font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
   color: #334155;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .pa-card-meta {
@@ -17838,9 +17845,10 @@ body.dark .tg-btn-danger,
   }
 
   .pa-bab-chip > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .pa-bab-chip:last-child:nth-child(odd) {
@@ -18854,18 +18862,20 @@ body.dark .pa-draft-foot-btn {
   font-weight: 600;
   color: #0f172a;
   line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .sk-search-item-desc {
   font-size: 11.5px;
   color: #64748b;
   line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .sk-search-item-chev {

@@ -30,7 +30,7 @@ function analyzeArahan(text) {
   for (const [re, id] of ARAHAN_MAP) if (re.test(t) && !parts.includes(id)) parts.push(id);
   if (!parts.length) parts.push('background');
   const first = t.split(/(?<=[.!?])\s+/)[0].replace(/[.!?]+$/, '');
-  const inti = first.length > 150 ? first.slice(0, 147) + '…' : first;
+  const inti = first;
   const bagian = parts.slice(0, 3).map(partLabel).join(' dan ');
   let langkah =
     parts.length >= 2 && parts.includes('questions') && parts.includes('conclusion')
@@ -97,15 +97,19 @@ const SECTION_RE = {
   limitations: /keterbatasan/i,
   recommendations: /saran/i,
 };
-function snippet(text, idx, len = 90) {
-  const s = Math.max(0, idx - 30);
+function snippet(text, idx, len = 110) {
+  const flat = String(text || '');
+  let s = Math.max(0, idx - 30);
+  while (s > 0 && !/\s/.test(flat[s - 1])) s--;
+  let end = Math.min(flat.length, s + len);
+  while (end < flat.length && !/\s/.test(flat[end])) end++;
   return (
-    '“…' +
-    text
-      .slice(s, s + len)
+    '“' +
+    flat
+      .slice(s, end)
       .replace(/\s+/g, ' ')
       .trim() +
-    '…”'
+    '”'
   );
 }
 function findIssues(text, ctx) {

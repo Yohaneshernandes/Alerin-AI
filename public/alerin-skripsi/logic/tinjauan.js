@@ -224,7 +224,7 @@ function reviewModal(id) {
   const items = r.items
     .map(i => {
       const [lab, cls] = TJ_LABEL[i.status];
-      return `<details class="b19-crit ${i.status}" ${i.status !== 'met' ? 'open' : ''}><summary>${badge(lab, cls)}<span>${e(i.crit)}</span></summary><div class="b19-crit-body"><p><strong>Alasan:</strong> ${e(i.reason)}</p><p><strong>Bukti yang dirujuk:</strong> ${i.quote ? `“${e(i.quote.length > 260 ? i.quote.slice(0, 257) + '…' : i.quote)}”${i.from ? ` <span class="small muted">· ${e(i.from)}</span>` : ''}` : 'Belum ada bagian bukti yang dirujuk.'}</p>${i.fix ? `<p><strong>Tindakan perbaikan:</strong> ${e(i.fix)}</p>` : ''}${i.question ? `<p><strong>Pertanyaan validasi:</strong> ${e(i.question)}</p>` : ''}</div></details>`;
+      return `<details class="b19-crit ${i.status}" ${i.status !== 'met' ? 'open' : ''}><summary>${badge(lab, cls)}<span>${e(i.crit)}</span></summary><div class="b19-crit-body"><p><strong>Alasan:</strong> ${e(i.reason)}</p><p><strong>Bukti yang dirujuk:</strong> ${i.quote ? `“${e(i.quote)}”${i.from ? ` <span class="small muted">· ${e(i.from)}</span>` : ''}` : 'Belum ada bagian bukti yang dirujuk.'}</p>${i.fix ? `<p><strong>Tindakan perbaikan:</strong> ${e(i.fix)}</p>` : ''}${i.question ? `<p><strong>Pertanyaan validasi:</strong> ${e(i.question)}</p>` : ''}</div></details>`;
     })
     .join('');
   const files = r.files.length

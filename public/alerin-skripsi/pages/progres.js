@@ -7,7 +7,7 @@ function relatedBlocks(t, compact = false, inModal = false) {
   const revs = taskRevs(t),
     fs = taskFindings(t);
   const revItem = r => {
-    const kutipan = compact && r.text.length > 220 ? r.text.slice(0, 217) + '…' : r.text;
+    const kutipan = r.text;
     const status =
       r.status === 'done'
         ? `<p class="small ok-line">${I('check')} Sudah ditindaklanjuti · ${dateLong(r.doneAt)}</p>`
@@ -298,10 +298,8 @@ function paRelTime(iso) {
   return `Terakhir diperbarui ${diffDay} hari lalu`;
 }
 
-function paClip(text, max = 140) {
-  const s = String(text || '').replace(/\s+/g, ' ').trim();
-  if (s.length <= max) return s;
-  return s.slice(0, max - 1).trimEnd() + '…';
+function paClip(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim();
 }
 
 function ensureProgresMeta() {
@@ -353,7 +351,7 @@ function buildProgresRecapItems() {
       : `Isi ${scopeText} sudah terbaca konsisten${r.wordCount ? ` (${r.wordCount.toLocaleString('id-ID')} kata)` : ''}. Pastikan alur pembahasan tetap terhubung dengan rumusan masalah dan tujuan penelitian.`;
 
     const saran = findings.length
-      ? `Fokuskan perbaikan awal pada ${findings[0].location && !String(findings[0].location).startsWith('“…') ? findings[0].location : PARTS[findings[0].part]?.name || scopeText}, lalu verifikasi ulang seluruh angka serta rujukan sebelum bimbingan.`
+      ? `Fokuskan perbaikan awal pada ${findings[0].location && !String(findings[0].location).startsWith('“') ? findings[0].location : PARTS[findings[0].part]?.name || scopeText}, lalu verifikasi ulang seluruh angka serta rujukan sebelum bimbingan.`
       : 'Periksa kembali sitasi, kesesuaian istilah antarbagian, dan lampirkan bukti pendukung terbaru sebelum konsultasi dengan pembimbing.';
 
     const allFindingsDone =
@@ -2282,7 +2280,7 @@ function showTask(id, alasan = '') {
       text: 'Tambahkan minimal 3 referensi jurnal terbaru (5 tahun terakhir) yang membahas Consumer Behavior dan Technology Acceptance Model (TAM) pada konteks transaksi digital.',
       date: '2026-11-20',
       understanding: {
-        maksud: 'Dosen meminta kamu menambahkan minimal 3 referensi jurnal terbaru (5 tahun terakhir) yang membahas Consumer Behavior dan Technology Acceptance Model (TAM) pada konteks ..., terutama di bagian Bab II · Penelitian Terdahulu.',
+        maksud: 'Dosen meminta kamu menambahkan minimal 3 referensi jurnal terbaru (5 tahun terakhir) yang membahas Consumer Behavior dan Technology Acceptance Model (TAM) pada konteks transaksi digital, terutama di bagian Bab II · Penelitian Terdahulu.',
         langkah: 'Tambahkan penelitian terdahulu yang relevan, lalu jelaskan perbedaannya.'
       }
     }];

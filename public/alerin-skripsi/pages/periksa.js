@@ -386,7 +386,9 @@ async function readPeriksaFiles() {
       if (len < minReadable) throw Error('Teks tidak terbaca. Berkas mungkin hasil pindai.');
       text += '\n' + r.text;
       docText += '\n' + r.text;
-      const excerpt = r.text.replace(/\s+/g, ' ').trim().slice(0, 220);
+      const flatEx = String(r.text || '').replace(/\s+/g, ' ').trim();
+      const periodEx = flatEx.indexOf('.', 80);
+      const excerpt = periodEx > 0 && periodEx <= 340 ? flatEx.slice(0, periodEx + 1) : flatEx.slice(0, 260);
       res.push({
         name: f.name,
         ok: true,
@@ -409,12 +411,12 @@ function placeFindings(findings, text, p) {
   const fits = id => PARTS[id] && partApplies(id) && (!bab || PARTS[id].chapter === bab);
   const first = bab ? CHAPTERS[bab - 1]?.[2].find(x => partApplies(x[0]))?.[0] || '' : '';
   for (const f of findings) {
-    if (f.part !== 'background' || !String(f.location).startsWith('“…')) continue;
+    if (f.part !== 'background' || !String(f.location).startsWith('“')) continue;
     if (p.part && fits(p.part)) {
       f.part = p.part;
       continue;
     }
-    const at = flat.indexOf(f.location.replace(/^“…|…”$/g, ''));
+    const at = flat.indexOf(f.location.replace(/^“…?|…?”$/g, ''));
     let best = -1,
       near = '';
     if (at >= 0)
@@ -518,10 +520,14 @@ async function runPeriksa() {
       : Object.entries(SECTION_RE)
           .filter(([id, re]) => re.test(text) && PARTS[id])
           .map(([id]) => PARTS[id].name);
-    const docExcerpt = String(read.docText || '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 260);
+    const rawDoc = String(read.docText || '').replace(/\s+/g, ' ').trim();
+    const docPeriod = rawDoc.indexOf('.', 80);
+    const docExcerpt =
+      docPeriod > 0 && docPeriod <= 360
+        ? rawDoc.slice(0, docPeriod + 1)
+        : rawDoc.length <= 280
+          ? rawDoc
+          : rawDoc.slice(0, rawDoc.slice(0, 280).lastIndexOf(' ') > 140 ? rawDoc.slice(0, 280).lastIndexOf(' ') : 280);
     const citationCount = (text.match(/\([A-Z][^()]{1,60},? ?\d{4}[a-z]?\)|\[\d+\]/g) || []).length;
     const wordCount = text.split(/\s+/).filter(Boolean).length;
     const r = {

@@ -36,9 +36,7 @@ function mentorSummaryData(r = latestReview(), note = '') {
 
   const dasar = r ? r.scope : 'Belum ada bahan pemeriksaan.';
   const prioritas = t ? t.title : 'Belum ada pekerjaan aktif.';
-  const arahan = rev
-    ? `${rev.topic} · ${rev.text.length > 140 ? rev.text.slice(0, 137) + '…' : rev.text}`
-    : 'Belum ada arahan tertunda.';
+  const arahan = rev ? `${rev.topic} · ${rev.text}` : 'Belum ada arahan tertunda.';
   const pertanyaan = note.trim() || '[isi sebelum bimbingan]';
 
   return { judul, tahap, kendala, temuan, dasar, prioritas, arahan, pertanyaan };

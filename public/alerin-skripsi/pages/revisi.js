@@ -105,7 +105,7 @@ function revUnderstanding(src, sel = '') {
   const parts = [sel, ...(matched ? an.parts.filter(p => p !== sel) : [])].slice(0, 3);
   const bagian = parts.map(partLabel).join(' dan ');
   const first = String(src).trim().split(/(?<=[.!?])\s+/)[0].replace(/[.!?]+$/, '');
-  const inti = first.length > 150 ? first.slice(0, 147) + '…' : first;
+  const inti = first;
   const langkah =
     parts.includes('questions') && parts.includes('conclusion')
       ? 'Cocokkan tiap rumusan masalah dengan satu poin kesimpulan, dengan urutan yang sama.'
@@ -816,7 +816,7 @@ function saveRevision(taskId) {
       topic = 'Instrumen penelitian';
     } else {
       const firstSentence = cleanText.split(/(?<=[.!?])\s+/)[0].replace(/[.!?]+$/, '').trim();
-      topic = (firstSentence.length > 50 ? firstSentence.slice(0, 47) + '…' : firstSentence) || 'Rumusan masalah';
+      topic = firstSentence || 'Rumusan masalah';
       if (/^revisi semuanya$/i.test(topic)) {
         topic = 'Rumusan masalah';
       }
