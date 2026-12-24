@@ -3671,6 +3671,18 @@ body.dark .rw-btn-open:hover {
   flex: 1;
 }
 
+@media (min-width: 769px) {
+  .cfg-action-left .cfg-row-info {
+    max-width: none;
+  }
+
+  .cfg-action-left .cfg-row-desc {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 .cfg-row-label-row {
   display: flex;
   align-items: center;
