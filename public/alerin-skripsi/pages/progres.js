@@ -827,6 +827,7 @@ function paCoverData(item) {
 
 function paCoverSheetHtml(cover, logoUrl, isModal = false, opts = {}) {
   const hideNim = Boolean(opts && opts.hideNim);
+  const showNim = !hideNim && Boolean(S.profile?.nim);
   return `
     <div class="pa-cover-sheet${isModal ? ' is-modal' : ''}">
       <div class="pa-cover-top-label">${e(cover.docType)}</div>
@@ -842,7 +843,7 @@ function paCoverSheetHtml(cover, logoUrl, isModal = false, opts = {}) {
       <div class="pa-cover-author-block">
         <span class="pa-cover-author-by">Disusun oleh:</span>
         <strong class="pa-cover-author-name">${e(cover.name)}</strong>
-        ${hideNim ? '' : `<span class="pa-cover-author-nim">${e(cover.nim)}</span>`}
+        ${showNim ? `<span class="pa-cover-author-nim">${e(cover.nim)}</span>` : ''}
       </div>
       <div class="pa-cover-footer">
         <div>${e(cover.major)}</div>
@@ -3019,19 +3020,51 @@ Object.assign(ACTIONS, {
       <button type="button" class="btn tg-btn-cancel" data-action="close-modal">Tutup</button>
     `;
     modal('Pratinjau Draf Skripsi', body, foot, 'wide pa-draft-preview-modal');
-    if (focusChIdx > 1) {
-      requestAnimationFrame(() => {
-        const scroller = document.querySelector('.pa-draft-scroll');
-        const target = document.getElementById(`pa-draft-sec-bab-${focusChIdx}`);
-        if (scroller && target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    }
+    requestAnimationFrame(() => {
+      const scroller = document.querySelector('.pa-draft-scroll');
+      if (!scroller) return;
+      const targetId = focusChIdx >= 1 ? `pa-draft-sec-bab-${focusChIdx}` : 'pa-draft-sec-cover';
+      const target = document.getElementById(targetId);
+      if (target && focusChIdx >= 1) {
+        const offset = target.offsetTop - scroller.offsetTop - 16;
+        scroller.scrollTo({ top: Math.max(0, offset), behavior: 'auto' });
+      }
+      const sections = [...scroller.querySelectorAll('.pa-draft-sheet[id^="pa-draft-sec-"]')];
+      const pills = [...document.querySelectorAll('.pa-draft-jump-pill')];
+      if (sections.length && pills.length) {
+        let ticking = false;
+        scroller.addEventListener(
+          'scroll',
+          () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+              ticking = false;
+              const topEdge = scroller.scrollTop + scroller.offsetTop + 48;
+              let currentId = sections[0].id;
+              for (const sec of sections) {
+                if (sec.offsetTop <= topEdge) currentId = sec.id;
+              }
+              const key = currentId.replace('pa-draft-sec-', '');
+              pills.forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.action === `pa-draft-jump:${key}`);
+              });
+            });
+          },
+          { passive: true },
+        );
+      }
+    });
   },
   'pa-draft-jump': arg => {
+    const scroller = document.querySelector('.pa-draft-scroll');
     const target = document.getElementById(`pa-draft-sec-${arg}`);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroller && target) {
+      const offset = target.offsetTop - scroller.offsetTop - 16;
+      scroller.scrollTo({ top: Math.max(0, offset), behavior: 'smooth' });
+    } else if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     document.querySelectorAll('.pa-draft-jump-pill').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.action === `pa-draft-jump:${arg}`);
     });
