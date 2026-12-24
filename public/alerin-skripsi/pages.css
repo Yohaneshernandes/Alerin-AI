@@ -7600,16 +7600,16 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     display: inline !important;
   }
   .b18-plan-overlay {
-    padding: 12px !important;
+    padding: 14px 16px !important;
     align-items: center !important;
     justify-content: center !important;
     overflow: hidden !important;
   }
   .b18-plan-dialog {
-    width: min(390px, calc(100vw - 24px)) !important;
-    max-width: 410px !important;
+    width: min(350px, calc(100vw - 32px)) !important;
+    max-width: 360px !important;
     max-height: none !important;
-    border-radius: 16px !important;
+    border-radius: 18px !important;
     overflow: hidden !important;
     outline: 1px #DCE4EF solid !important;
     outline-offset: -1px !important;
@@ -7626,7 +7626,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     flex-direction: column !important;
   }
   .b18-plan-header {
-    padding: 12px 44px 10px 14px !important;
+    padding: 15px 46px 13px 16px !important;
     border-bottom: 1px solid #EDF2F7 !important;
     gap: 0 !important;
     position: relative !important;
@@ -7656,10 +7656,10 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     margin-top: 2px !important;
   }
   .b18-plan-close-btn {
-    top: 8px !important;
-    right: 12px !important;
-    width: 28px !important;
-    height: 28px !important;
+    top: 11px !important;
+    right: 14px !important;
+    width: 30px !important;
+    height: 30px !important;
     background: #F1F5F9 !important;
     border-radius: 9999px !important;
     color: #64748B !important;
@@ -7677,48 +7677,48 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   .b18-plan-body {
     display: flex !important;
     flex-direction: column !important;
-    padding: 10px 14px 14px 14px !important;
-    gap: 8px !important;
+    padding: 14px 16px 18px 16px !important;
+    gap: 12px !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
   .b18-plan-duration-tabs {
-    max-width: 240px !important;
+    max-width: 244px !important;
     margin: 0 auto !important;
     padding: 3px !important;
     border-radius: 9px !important;
   }
   .b18-plan-duration-btn {
-    font-size: 11.5px !important;
-    line-height: 15px !important;
-    padding: 5px 10px !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+    padding: 6px 10px !important;
     border-radius: 6px !important;
   }
   .b18-plan-price-row {
-    margin-top: 4px !important;
+    margin-top: 8px !important;
   }
   .b18-plan-price-amount {
-    font-size: 16px !important;
-    line-height: 20px !important;
+    font-size: 17.5px !important;
+    line-height: 22px !important;
   }
   .b18-plan-price-suffix {
-    font-size: 11.5px !important;
+    font-size: 12px !important;
   }
   .b18-plan-tabs {
     display: inline-flex !important;
     width: 100% !important;
-    height: 38px !important;
-    padding: 3px !important;
+    height: 42px !important;
+    padding: 4px !important;
     background: #EDF4FF !important;
-    border-radius: 10px !important;
+    border-radius: 11px !important;
     align-items: center !important;
     gap: 4px !important;
     box-sizing: border-box !important;
   }
   .b18-plan-tab-btn {
     flex: 1 1 0 !important;
-    height: 32px !important;
-    padding: 5px 8px !important;
+    height: 34px !important;
+    padding: 6px 8px !important;
     border-radius: 8px !important;
     border: none !important;
     background: transparent !important;
@@ -7762,8 +7762,8 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     flex: none !important;
     width: 100% !important;
     height: auto !important;
-    min-height: 0 !important;
-    padding: 13px 14px !important;
+    min-height: clamp(370px, 54dvh, 450px) !important;
+    padding: 17px 15px 18px !important;
     background: #ffffff !important;
     border-radius: 14px !important;
     outline: 1px #E2E8F0 solid !important;
@@ -7783,7 +7783,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     display: flex !important;
   }
   .b18-plan-card-top {
-    gap: 2px !important;
+    gap: 4px !important;
   }
   .b18-plan-card-eyebrow {
     font-size: 10px !important;
@@ -7791,42 +7791,43 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     letter-spacing: 0.5px !important;
   }
   .b18-plan-card-name {
-    font-size: 18px !important;
-    line-height: 23px !important;
+    font-size: 20px !important;
+    line-height: 25px !important;
     font-weight: 700 !important;
   }
   .b18-plan-card-desc {
-    font-size: 11.5px !important;
-    line-height: 15.5px !important;
+    font-size: 12px !important;
+    line-height: 17.5px !important;
     min-height: 0 !important;
-    padding-bottom: 1px !important;
+    padding-bottom: 2px !important;
   }
   .b18-plan-divider {
-    margin: 8px 0 !important;
+    margin: 12px 0 !important;
   }
   .b18-plan-features {
-    gap: 5px !important;
+    gap: 9px !important;
+    flex: 1 1 auto !important;
   }
   .b18-plan-features li {
-    font-size: 11.5px !important;
-    line-height: 15px !important;
-    gap: 7px !important;
+    font-size: 12px !important;
+    line-height: 17px !important;
+    gap: 8px !important;
   }
   .b18-plan-features svg {
     width: 14px !important;
     height: 14px !important;
-    margin-top: 1px !important;
+    margin-top: 2px !important;
   }
   .b18-plan-card-action {
-    padding-top: 11px !important;
+    padding-top: 16px !important;
     margin-top: auto !important;
   }
   .b18-plan-btn-current,
   .b18-plan-btn-upgrade {
-    height: 36px !important;
-    padding: 8px 14px !important;
+    height: 40px !important;
+    padding: 9px 14px !important;
     border-radius: 10px !important;
-    font-size: 12px !important;
+    font-size: 12.5px !important;
   }
 
   /* Dark mode on mobile */
