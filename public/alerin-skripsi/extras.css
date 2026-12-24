@@ -19851,8 +19851,9 @@ body.dark .pa-milestone-note-ico,
 }
 
 .pk-submit-err-slot {
-  flex: 1;
+  width: 100%;
   min-width: 0;
+  margin-top: 8px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -19860,23 +19861,43 @@ body.dark .pa-milestone-note-ico,
 
 .pk-submit-err-slot:empty {
   display: none;
+  margin-top: 0;
 }
 
-.pk-submit-error {
+.pk-submit-error,
+body .pk-submit-err-slot .field-error.pk-submit-error {
   margin: 0 !important;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: #dc2626;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  color: #ef4444 !important;
+}
+
+body.dark .pk-submit-error,
+.dark .pk-submit-error {
+  color: #f87171 !important;
+}
+
+.pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2 {
+  border-color: rgba(239, 68, 68, 0.52) !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.08) !important;
+}
+
+body.dark .pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2,
+.dark .pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2 {
+  border-color: rgba(248, 113, 113, 0.55) !important;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.12) !important;
 }
 
 @media (max-width: 760px) {
   .pk-submit-err-slot {
     width: 100%;
+    margin-top: 7px;
   }
 
-  .pk-submit-error {
-    font-size: 12.5px;
+  .pk-submit-error,
+  body .pk-submit-err-slot .field-error.pk-submit-error {
+    font-size: 12.5px !important;
   }
 }
 

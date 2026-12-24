@@ -268,12 +268,12 @@ function periksaPage() {
                 <input class="native-input" id="upload-periksa" type="file" data-file-context="periksa" accept=".docx,.pdf,.txt,.m4a,.mp3,.jpg,.jpeg,.png" multiple>
               </label>
               ${fileList('periksa')}
+              <div id="periksa-submit-err-slot" class="pk-submit-err-slot" aria-live="polite"></div>
             </div>
           </div>
 
           <!-- Tombol Aksi -->
           <div class="pk-dt-bottom-row" id="pk-submit-row">
-            <div id="periksa-submit-err-slot" class="pk-submit-err-slot" aria-live="polite"></div>
             <div class="pk-dt-submit-col">
               <button type="button" class="btn primary pk-dt-submit-btn" data-action="run-periksa">Periksa &amp; Perbaiki</button>
             </div>
@@ -318,6 +318,7 @@ if (typeof window !== 'undefined') {
     if (el?.id === 'periksa-text') {
       const slot = document.getElementById('periksa-submit-err-slot');
       if (slot) slot.innerHTML = '';
+      el.closest('.pk-text-field-wrap')?.classList.remove('invalid');
     }
     const seekId = el?.dataset?.audioSeek;
     if (!seekId || !pkAudioEl || pkAudioId !== seekId || !pkAudioEl.duration) return;
@@ -443,6 +444,8 @@ async function runPeriksa() {
   if (!titleOnly && !hasFile && p.text.length < 80) {
     ok = false;
     if (!p.text) {
+      const textWrap = document.querySelector('.pk-text-field-wrap');
+      textWrap?.classList.add('invalid');
       const errSlot = document.getElementById('periksa-submit-err-slot');
       if (errSlot) {
         errSlot.innerHTML = '<p class="field-error pk-submit-error" role="alert">Unggah file atau tulis teks bahan pemeriksaan terlebih dahulu.</p>';
