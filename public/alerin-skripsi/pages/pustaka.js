@@ -527,7 +527,7 @@ function pustakaPage() {
   return `
     <div class="pustaka-page-head">
       <h1>Daftar Pustaka</h1>
-      <p>Buat, kelola, dan format daftar pustaka sesuai gaya sitasi yang kamu pilih.</p>
+      <p>Buat, kelola, dan format daftar pustaka <br class="pustaka-mb-br">sesuai gaya sitasi yang kamu pilih.</p>
     </div>
     ${journalBanner}
     <div class="pustaka-top-grid">

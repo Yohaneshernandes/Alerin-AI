@@ -19932,6 +19932,16 @@ body.dark .pustaka-doi-label-row .pustaka-doi-label,
   color: #e4ebf5 !important;
 }
 
+.pustaka-mb-br {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .pustaka-mb-br {
+    display: inline;
+  }
+}
+
 
 
 
