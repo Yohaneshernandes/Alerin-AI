@@ -19476,6 +19476,17 @@ button .opt,
     margin-top: 0 !important;
   }
 
+  body .pustaka-three-fields .pustaka-col-field label span.opt,
+  body .pustaka-three-fields .pustaka-col-field .ml-opt-pill,
+  body .pustaka-col-field label[for="dp-volume"] span.opt,
+  body .pustaka-col-field label[for="dp-volume"] .ml-opt-pill,
+  body .pustaka-col-field label[for="dp-issue"] span.opt,
+  body .pustaka-col-field label[for="dp-issue"] .ml-opt-pill,
+  body .pustaka-col-field label[for="dp-pages"] span.opt,
+  body .pustaka-col-field label[for="dp-pages"] .ml-opt-pill {
+    display: none !important;
+  }
+
   body .bd-active-footer {
     align-items: stretch !important;
   }
@@ -19899,6 +19910,26 @@ body.dark .pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2,
   body .pk-submit-err-slot .field-error.pk-submit-error {
     font-size: 12.5px !important;
   }
+}
+
+/* Uniform dark color and bold weight across all Daftar Pustaka form labels (including DOI) on desktop & mobile */
+body .pustaka-field-row label,
+body .pustaka-col-field label,
+body .pustaka-doi-label-row label,
+body .pustaka-doi-label-row .pustaka-doi-label {
+  color: #1e293b !important;
+  font-weight: 700 !important;
+}
+
+body.dark .pustaka-field-row label,
+body.dark .pustaka-col-field label,
+body.dark .pustaka-doi-label-row label,
+body.dark .pustaka-doi-label-row .pustaka-doi-label,
+.dark .pustaka-field-row label,
+.dark .pustaka-col-field label,
+.dark .pustaka-doi-label-row label,
+.dark .pustaka-doi-label-row .pustaka-doi-label {
+  color: #e4ebf5 !important;
 }
 
 
