@@ -396,7 +396,7 @@ function buildProgresRecapItems() {
       scopeText,
       sourceMetaLabel,
       hasFile,
-      badgeLeft: 'Periksa & Revisi',
+      badgeLeft: 'Periksa Skripsi',
       badgeRight: statusBadge,
       statusTone,
       title,
@@ -2387,10 +2387,6 @@ function paDetailPanel(item) {
       <div class="pa-bab-summary-box">
         <div class="pa-bab-summary-top">
           <div class="pa-bab-summary-title">${e(item.prioritySummary)}</div>
-          <div class="pa-bab-mini-right">
-            <div class="pa-bab-mini-track" aria-hidden="true"><div class="pa-bab-mini-fill" style="width: ${item.pct || 0}%"></div></div>
-            <span class="pa-bab-mini-pct">${item.pct || 0}%</span>
-          </div>
         </div>
         <div class="pa-periksa-points-list">
           ${item.points
