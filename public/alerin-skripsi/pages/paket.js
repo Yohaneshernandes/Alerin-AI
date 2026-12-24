@@ -103,7 +103,7 @@ function renderPlanActionButton(tier, activeKey) {
   if (tierRank > activeRank) {
     return `<button type="button" class="b18-plan-btn-upgrade" data-action="upgrade-plan:${tier.upgradeArg}"><span>Upgrade Paket</span></button>`;
   }
-  return '<div class="b18-plan-btn-included"><span>Sudah Termasuk</span></div>';
+  return '';
 }
 
 function renderPlanCard(tier, activeKey, initialDuration) {
@@ -116,6 +116,7 @@ function renderPlanCard(tier, activeKey, initialDuration) {
                   </li>`,
     )
     .join('');
+  const actionHtml = renderPlanActionButton(tier, activeKey);
 
   return `
               <div class="b18-plan-card b18-plan-card-${tier.key}" data-plan="${tier.key}">
@@ -129,10 +130,10 @@ function renderPlanCard(tier, activeKey, initialDuration) {
 
                 <ul class="b18-plan-features">${featuresHtml}
                 </ul>
-
+${actionHtml ? `
                 <div class="b18-plan-card-action">
-                  ${renderPlanActionButton(tier, activeKey)}
-                </div>
+                  ${actionHtml}
+                </div>` : ''}
               </div>`;
 }
 
