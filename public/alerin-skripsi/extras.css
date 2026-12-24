@@ -18722,84 +18722,92 @@ body.dark .pa-reason-analysis-item,
   }
 
   .pa-draft-cover-sheet-wrap .pa-cover-sheet {
-    min-height: 390px;
-    padding: 8px 4px;
+    min-height: 410px;
+    padding: 10px 6px;
   }
 
   .pa-draft-cover-sheet-wrap .pa-cover-top-label {
-    font-size: 12.5px;
-    margin-bottom: 8px;
+    font-size: 14px;
+    margin-bottom: 10px;
   }
 
   .pa-draft-cover-sheet-wrap .pa-cover-title {
-    font-size: 11.5px;
-    line-height: 1.5;
-    margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 20px;
   }
 
   .pa-draft-cover-sheet-wrap .pa-cover-purpose,
   .pa-cover-sheet.is-modal .pa-cover-purpose {
-    font-size: 10.5px;
-    line-height: 1.45;
-    max-width: 260px;
-    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    max-width: 300px;
+    margin-bottom: 18px;
   }
 
   .pa-draft-cover-sheet-wrap .pa-cover-author-block {
-    font-size: 10.5px;
-    margin-bottom: 18px;
+    font-size: 12px;
+    margin-bottom: 20px;
+  }
+
+  .pa-draft-cover-sheet-wrap .pa-cover-author-name {
+    font-size: 13px;
   }
 
   .pa-draft-cover-sheet-wrap .pa-cover-footer {
-    font-size: 10.5px;
-    line-height: 1.48;
+    font-size: 12px;
+    line-height: 1.55;
   }
 
   .pa-draft-ch-head {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
 
   .pa-draft-ch-roman,
   .pa-draft-ch-name {
-    font-size: 13.5px;
+    font-size: 15px;
   }
 
   .pa-draft-sub-title {
-    font-size: 13px;
-    margin-bottom: 8px;
+    font-size: 14px;
+    margin-bottom: 9px;
   }
 
   .pa-draft-prose {
-    font-size: 12.5px;
-    line-height: 1.72;
+    font-size: 13.5px;
+    line-height: 1.75;
     text-align: left;
     text-indent: 1.4em;
   }
 
   .pa-draft-ol {
-    font-size: 12.5px;
-    line-height: 1.72;
+    font-size: 13.5px;
+    line-height: 1.75;
     text-align: left;
     padding-left: 1.8em;
   }
 
   .pa-draft-sub-empty {
-    font-size: 12px;
+    font-size: 13px;
     text-indent: 1.4em;
   }
 
   .modal.pa-draft-preview-modal .modal-footer {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 0;
     padding: 12px 14px;
   }
 
-  .pa-draft-foot-btn,
   .modal.pa-draft-preview-modal .modal-footer .tg-btn-cancel {
+    display: none;
+  }
+
+  .pa-draft-foot-btn {
     width: 100%;
-    min-height: 42px;
-    padding: 0 12px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 13.5px;
     justify-content: center;
   }
 }
