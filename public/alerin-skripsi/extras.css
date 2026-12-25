@@ -6240,21 +6240,23 @@ body.dark .cfg-m-btn-cancel:hover {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
-    padding: 15px;
+    padding: 16px;
     border-radius: 16px;
   }
 
   .ml-pedoman-main {
-    gap: 9px;
+    gap: 10px;
+    width: 100%;
   }
 
   .ml-pedoman-head-row {
     gap: 10px;
+    width: 100%;
   }
 
   .ml-pedoman-head-row h2 {
-    font-size: 14.5px;
-    line-height: 20px;
+    font-size: 15px;
+    line-height: 21px;
   }
 
   .ml-pedoman-ico {
@@ -6274,25 +6276,48 @@ body.dark .cfg-m-btn-cancel:hover {
   }
 
   .ml-pedoman-file-pill {
-    padding: 6px 10px;
-    gap: 6px;
-    border-radius: 9px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 10px;
+    row-gap: 3px;
+    padding: 10px 12px;
+    border-radius: 11px;
     width: 100%;
   }
 
+  .ml-pedoman-file-pill .ico {
+    grid-column: 1;
+    grid-row: 1;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+
   .ml-pedoman-file-name {
-    font-size: 12px;
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .ml-pedoman-file-dot {
+    display: none;
   }
 
   .ml-pedoman-file-size {
+    grid-column: 2;
+    grid-row: 2;
     font-size: 11.5px;
+    line-height: 15px;
   }
 
   .ml-pedoman-nav-btn {
     width: 100%;
-    height: 42px;
-    min-height: 42px;
-    font-size: 13.5px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 11px;
+    font-size: 13px;
   }
 
   .ml-pedoman-left {
