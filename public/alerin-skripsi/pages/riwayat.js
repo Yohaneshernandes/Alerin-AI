@@ -8,7 +8,7 @@ function historyRoute(h) {
   const t = h?.title || '';
   if (/Judul dipilih|Judul diganti|Penyusunan Judul/.test(t)) return 'hasil-awal:titles';
   if (/Rancangan penelitian disusun|Arah penelitian awal/.test(t)) return 'hasil-awal:design';
-  if (/Draf penelitian|Bab I — Latar Belakang|Bab II — Tinjauan|Konteks skripsi|Struktur dibuka/.test(t)) return 'mulai';
+  if (/Draf penelitian|Bab I .*Latar Belakang|Bab II .*Tinjauan|Konteks skripsi|Struktur dibuka/.test(t)) return 'mulai';
   if (/Pemeriksaan|Pratinjau kondisi/.test(t)) return 'hasil-periksa';
   if (/Kondisi penelitian disimpan|Kondisi terbaru/.test(t)) return 'periksa';
   if (/Prioritas|Pekerjaan|Koreksi Alerin|Catatan bukti|Bukti pekerjaan|Tinjauan Alerin/.test(t)) return 'progres';

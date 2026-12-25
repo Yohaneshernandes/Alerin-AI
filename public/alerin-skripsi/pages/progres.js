@@ -348,7 +348,10 @@ function buildProgresRecapItems() {
     }
     for (const f of findings.slice(0, Math.max(1, 4 - points.length))) {
       const prefix = f.part && PARTS[f.part] ? `${PARTS[f.part].name}: ` : '';
-      points.push({ tag: 'Temuan Alerin', tone: 'slate', text: prefix + paClip(f.title + (f.why ? ' — ' + f.why : ''), 115) });
+      const fTitle = String(f.title || '').trim();
+      const fWhy = String(f.why || '').trim();
+      const sep = fTitle && fWhy ? (/[.!?]$/.test(fTitle) ? ' ' : '. ') : '';
+      points.push({ tag: 'Temuan Alerin', tone: 'slate', text: prefix + paClip(fTitle + sep + fWhy, 115) });
     }
     if (!points.length && typeof buildHasilPeriksaItems === 'function') {
       for (const hp of buildHasilPeriksaItems(r).slice(0, 3)) {
@@ -2193,7 +2196,7 @@ function paCoverDetailPanel(item) {
           <li><strong>Saran Bimbingan:</strong> ${e(item.saranText)}</li>
           ${
             customReason
-              ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Pertimbangkan untuk menajamkan fokus judul di Mulai Skripsi sebelum diajukan ke pembimbing.</li>`
+              ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}”. Pertimbangkan untuk menajamkan fokus judul di Mulai Skripsi sebelum diajukan ke pembimbing.</li>`
               : ''
           }
         </ul>
@@ -2304,7 +2307,7 @@ function paBabDetailPanel(item) {
                 <li><strong>Saran Bimbingan:</strong> ${e(item.saran)}</li>
                 ${
                   customReason
-                    ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Fokuskan revisi Bab ${e(item.roman)} pada bagian tersebut di Mulai Skripsi sebelum bimbingan.</li>`
+                    ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}”. Fokuskan revisi Bab ${e(item.roman)} pada bagian tersebut di Mulai Skripsi sebelum bimbingan.</li>`
                     : ''
                 }
               </ul>
@@ -2319,7 +2322,7 @@ function paBabDetailPanel(item) {
                 <li><strong>Kelengkapan Bab ${e(item.roman)}:</strong> ${e(item.saran)}</li>
                 ${
                   customReason
-                    ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Sesuaikan kembali isian terkait di Mulai Skripsi agar alurnya tepat.</li>`
+                    ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}”. Sesuaikan kembali isian terkait di Mulai Skripsi agar alurnya tepat.</li>`
                     : ''
                 }
               </ul>
@@ -2409,7 +2412,7 @@ function paDetailPanel(item) {
           <li><strong>Saran Bimbingan:</strong> ${e(item.saran)}</li>
           ${
             customReason
-              ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}” — Fokuskan revisi ${e(scopeShort)} pada bagian tersebut sebelum bimbingan.</li>`
+              ? `<li class="pa-reason-analysis-item"><strong>Catatan Perbaikanmu:</strong> “${e(customReason)}”. Fokuskan revisi ${e(scopeShort)} pada bagian tersebut sebelum bimbingan.</li>`
               : ''
           }
         </ul>

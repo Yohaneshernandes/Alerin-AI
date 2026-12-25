@@ -405,7 +405,7 @@ Object.assign(ACTIONS, {
     const items = buildHasilPeriksaItems(r);
     const file = hpFileMeta(r);
     const lines = [
-      'HASIL PEMERIKSAAN SKRIPSI — ALERIN SKRIPSI',
+      'HASIL PEMERIKSAAN SKRIPSI - ALERIN SKRIPSI',
       '==========================================',
       ...(r?.scope ? [`Cakupan: ${r.scope}`] : []),
       ...(r?.files?.length ? [`Berkas: ${r.files.map(f => f.name).join(', ')}`] : []),
