@@ -10652,6 +10652,10 @@ body.dark .back-icon-circle {
   object-fit: contain !important;
 }
 @media (min-width: 769px) {
+  .sidebar .brand {
+    min-height: 34px !important;
+    margin-bottom: 12px !important;
+  }
   body.collapsed .sidebar .sidebar-brand-logo {
     display: none !important;
   }
