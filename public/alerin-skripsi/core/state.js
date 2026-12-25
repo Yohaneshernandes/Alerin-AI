@@ -55,6 +55,24 @@ function resolveUserMajor() {
   const profMajor = String((typeof S !== 'undefined' && S?.profile?.major) || '').trim();
   return profMajor || 'Manajemen';
 }
+function formatSemesterLabel(raw) {
+  const clean = String(raw || '').trim();
+  if (!clean) return '';
+  if (/^semester\b/i.test(clean) || /^sudah lulus$/i.test(clean)) return clean;
+  return 'Semester ' + clean;
+}
+function resolveUserSemester() {
+  const reg = readMainRegistrationProfile();
+  const regSem = formatSemesterLabel(reg?.semester);
+  if (regSem) return regSem;
+  const profSem = formatSemesterLabel((typeof S !== 'undefined' && S?.profile?.semester) || '');
+  return profSem || 'Semester 7';
+}
+function resolveProfileSubtitle() {
+  const major = resolveUserMajor();
+  const sem = resolveUserSemester();
+  return sem ? `${major} • ${sem}` : major;
+}
 /* Lengkapi data lama supaya cocok dengan bentuk data sekarang. Aman dijalankan berulang. */
 function normalizeState() {
   if (!S.v6 && S.sample) {

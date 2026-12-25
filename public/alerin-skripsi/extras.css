@@ -10323,6 +10323,7 @@ body.dark span[class*="star"] {
     font-size: 11px !important;
     font-weight: 400 !important;
     margin-top: 1px !important;
+    white-space: nowrap !important;
   }
 }
 
