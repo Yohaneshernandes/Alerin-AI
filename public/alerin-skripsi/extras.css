@@ -7104,7 +7104,7 @@ body.dark .ml-prodi-tag {
     padding: 0 11px !important;
     font-size: 12px !important;
     gap: 5px !important;
-    margin-left: 8px !important;
+    margin-left: 0 !important;
   }
 }
 
@@ -10333,6 +10333,7 @@ body.dark span[class*="star"] {
     height: 58px !important;
     min-height: 58px !important;
     padding: 0 16px !important;
+    gap: 8px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -10343,6 +10344,10 @@ body.dark span[class*="star"] {
     -webkit-backdrop-filter: blur(20px) !important;
     box-sizing: border-box !important;
     z-index: 30 !important;
+  }
+
+  .topbar .topbar-riwayat-btn {
+    margin-left: 0 !important;
   }
 
   .mobile-menu {
