@@ -9653,6 +9653,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     height: 58px !important;
     min-height: 58px !important;
     padding: 0 16px !important;
+    gap: 8px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -9692,7 +9693,7 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     height: 38px !important;
     min-height: 38px !important;
     padding: 0 13px !important;
-    margin-left: 10px !important;
+    margin-left: 0 !important;
     margin-right: auto !important;
     background: #ffffff !important;
     border: 1px solid rgba(226, 232, 240, 0.9) !important;
