@@ -10653,8 +10653,8 @@ body.dark .back-icon-circle {
 }
 @media (min-width: 769px) {
   .sidebar .brand {
-    min-height: 34px !important;
-    margin-bottom: 12px !important;
+    min-height: 38px !important;
+    margin-bottom: 20px !important;
   }
   body.collapsed .sidebar .sidebar-brand-logo {
     display: none !important;
