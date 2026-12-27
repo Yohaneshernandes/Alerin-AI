@@ -5,7 +5,7 @@ const SEARCH_ITEMS = [
   { group: 'Alur Utama', action: 'nav:mulai', icon: 'compass', title: 'Mulai Skripsi', desc: 'Tentukan judul, topik, dan susun bab', keys: 'mulai topik judul bab latar belakang' },
   { group: 'Alur Utama', action: 'nav:periksa', icon: 'check', title: 'Periksa Skripsi', desc: 'Evaluasi draf dan catat arahan dosen', keys: 'periksa evaluasi revisi naskah sempro sidang' },
   { group: 'Alur Utama', action: 'nav:progres', icon: 'checklist', title: 'Progres Aktif', desc: 'Pantau hasil susunan dan unduh draf', keys: 'progres aktif hasil selesai unduh' },
-  { group: 'Alur Utama', action: 'nav:peta', icon: 'map', title: 'Peta Skripsi', desc: 'Lihat urutan bab dan target bimbingan', keys: 'peta jalur milestone target' },
+  { group: 'Alur Utama', action: 'nav:peta', icon: 'map', title: 'Timeline Skripsi', desc: 'Lihat urutan bab dan target bimbingan', keys: 'timeline peta jalur milestone target' },
   { group: 'Alur Utama', action: 'nav:pustaka', icon: 'book', title: 'Daftar Pustaka', desc: 'Kelola sumber referensi dan sitasi', keys: 'daftar pustaka sumber referensi sitasi' },
   { group: 'Pendukung & Akun', action: 'calendar', icon: 'calendar', title: 'Kalender Alerin', desc: 'Jadwal target dan pengingat bimbingan', keys: 'kalender agenda jadwal deadline' },
   { group: 'Pendukung & Akun', action: 'nav:pedoman', icon: 'shield', title: 'Pedoman Kampus', desc: 'Unggah panduan penyusunan program studi', keys: 'pedoman panduan kampus format' },
@@ -90,7 +90,7 @@ const NAV = [
   ['mulai', 'Mulai Skripsi', 'compass'],
   ['periksa', 'Periksa Skripsi', 'document'],
   ['progres', 'Progres Aktif', 'checklist'],
-  ['peta', 'Peta Skripsi', 'map'],
+  ['peta', 'Timeline Skripsi', 'map'],
   ['pustaka', 'Daftar Pustaka', 'book'],
 ];
 const NAV_HELP = [
@@ -156,7 +156,7 @@ function shell(content) {
 function aboutModal() {
   modal(
     'Tentang Alerin Skripsi',
-    `<div class="flex mb"><img src="assets/alerin.svg" alt="" width="36" height="40"><div><h3>Ruang penelitian yang terhubung.</h3><p class="small">Revisi QC · 15 November 2026</p></div></div><p>Beranda, Mulai Skripsi, Periksa Skripsi, Progres Aktif, Peta Skripsi, Daftar Pustaka, dan Dukungan Mentor memakai satu data penelitian yang sama di perangkat ini.</p><h3 class="mt">Yang dapat dicoba</h3><p>Konfirmasi posisi penelitian, perbarui kondisi, susun opsi judul, periksa bab atau kesiapan sempro dan sidang, ubah temuan menjadi pekerjaan, atur target, dan rapikan daftar pustaka.</p><h3 class="mt">Cakupan prototipe</h3><p>Analisis AI, transkripsi, pembayaran, sinkronisasi antarperangkat, Kalender Alerin Induk, dan pengiriman otomatis ke mentor belum terhubung. Hasil yang ditandai Contoh adalah contoh, bukan analisis naskahmu.</p><div class="mt">${note('Situs publik tidak membagikan isian atau unggahan antarpengunjung. Tiap peramban menyimpan datanya sendiri.')}</div>`,
+    `<div class="flex mb"><img src="assets/alerin.svg" alt="" width="36" height="40"><div><h3>Ruang penelitian yang terhubung.</h3><p class="small">Revisi QC · 15 November 2026</p></div></div><p>Beranda, Mulai Skripsi, Periksa Skripsi, Progres Aktif, Timeline Skripsi, Daftar Pustaka, dan Dukungan Mentor memakai satu data penelitian yang sama di perangkat ini.</p><h3 class="mt">Yang dapat dicoba</h3><p>Konfirmasi posisi penelitian, perbarui kondisi, susun opsi judul, periksa bab atau kesiapan sempro dan sidang, ubah temuan menjadi pekerjaan, atur target, dan rapikan daftar pustaka.</p><h3 class="mt">Cakupan prototipe</h3><p>Analisis AI, transkripsi, pembayaran, sinkronisasi antarperangkat, Kalender Alerin Induk, dan pengiriman otomatis ke mentor belum terhubung. Hasil yang ditandai Contoh adalah contoh, bukan analisis naskahmu.</p><div class="mt">${note('Situs publik tidak membagikan isian atau unggahan antarpengunjung. Tiap peramban menyimpan datanya sendiri.')}</div>`,
     B('Mengerti', 'close-modal', 'primary'),
   );
 }
@@ -301,7 +301,7 @@ function notifItems() {
       id: t.id,
       icon,
       title,
-      detail: `Target Terdekat di Peta Skripsi · ${whenText}. Ketuk untuk melihat jadwal di Peta Skripsi.`,
+      detail: `Target Terdekat di Timeline Skripsi · ${whenText}. Ketuk untuk melihat jadwal di Timeline Skripsi.`,
       time: pillTime,
       action: 'peta-target-focus',
       unread: !read.includes(t.id),
@@ -356,7 +356,7 @@ function notifsModal() {
                 </svg>
               </div>
               <h4 class="notif-empty-title">Tidak ada notifikasi</h4>
-              <p class="notif-empty-desc">Belum ada target dari Tambah Target di Peta Skripsi saat ini.</p>
+              <p class="notif-empty-desc">Belum ada target dari Tambah Target di Timeline Skripsi saat ini.</p>
             </div>
           ` : `
             <div class="notif-items-grid">

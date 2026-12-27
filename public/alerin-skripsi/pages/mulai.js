@@ -535,7 +535,7 @@ function chapterNav(view) {
   const judulBtn = isJudulLocked
     ? '<button type="button" class="btn soft" disabled aria-disabled="true" title="Judul penelitian tidak dapat dipilih karena kamu sudah memiliki judul penelitian aktif">Penyusunan Judul Penelitian</button>'
     : B('Penyusunan Judul Penelitian', 'guide-view:idea', view === 'idea' ? 'primary' : 'soft');
-  return `<section class="card v4-map-picker"><span class="eyebrow">PETA SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${judulBtn}${CHAPTERS.map((c, ci) => {
+  return `<section class="card v4-map-picker"><span class="eyebrow">TIMELINE SKRIPSI · PANDUAN PENYUSUNAN</span><div class="v4-chapters">${judulBtn}${CHAPTERS.map((c, ci) => {
     const chNum = ci + 1;
     if (chNum < minStep) {
       return `<button type="button" class="btn soft" disabled aria-disabled="true" title="Bab ${e(c[0])} tidak dapat dipilih setelah menyelesaikan bab berikutnya">Bab ${e(c[0])}</button>`;

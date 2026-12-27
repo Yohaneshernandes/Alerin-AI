@@ -906,7 +906,7 @@ function hasilAwalPage() {
       <!-- CARD: PETA SKRIPSI (STEPPER) -->
       <div class="idea-card idea-stepper-card">
         <div class="idea-card-header">
-          <h2 class="idea-card-title">Peta Skripsi</h2>
+          <h2 class="idea-card-title">Timeline Skripsi</h2>
         </div>
         <div class="idea-stepper-wrap">
           <div class="idea-stepper-list">

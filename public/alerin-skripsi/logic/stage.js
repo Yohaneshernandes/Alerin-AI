@@ -141,7 +141,7 @@ function posStrip() {
   const eyebrow = route === 'mentor' ? 'POSISI PENELITIAN' : 'POSISI PENELITIANMU';
   const label = positionLabel(st.idx),
     source = st.idx === null ? 'Belum dikonfirmasi · konfirmasi lewat Beranda' : positionSource();
-  return `<section class="position-strip"><div><span class="eyebrow">${eyebrow}</span><strong${st.idx === null ? ' class="b18-placeholder"' : ''}>${e(label)}</strong><span class="position-source">${e(source)}</span></div>${B('Peta Skripsi', 'nav:peta', 'text', 'map')}</section>`;
+  return `<section class="position-strip"><div><span class="eyebrow">${eyebrow}</span><strong${st.idx === null ? ' class="b18-placeholder"' : ''}>${e(label)}</strong><span class="position-source">${e(source)}</span></div>${B('Timeline Skripsi', 'nav:peta', 'text', 'map')}</section>`;
 }
 /* Catatan judul aktif berubah: kini dimasukkan ke modal Notifikasi header, tidak lagi tampil sebagai banner di tiap halaman. */
 function titleChangedNote() {

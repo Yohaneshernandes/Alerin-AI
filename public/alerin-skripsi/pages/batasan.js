@@ -16,7 +16,7 @@ function batasanPage() {
     ],
     [
       'Memantau progres & menyiapkan rujukan',
-      'Merekap hasil penyusunan di Progres Aktif, memetakan tahapan penelitian di Peta Skripsi, serta mencatat referensi untuk kamu verifikasi kembali.',
+      'Merekap hasil penyusunan di Progres Aktif, memetakan tahapan penelitian di Timeline Skripsi, serta mencatat referensi untuk kamu verifikasi kembali.',
     ],
     [
       'Memberikan gambaran perjalanan penyusunan skripsi dari awal hingga selesai.',

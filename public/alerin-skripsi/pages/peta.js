@@ -494,7 +494,7 @@ function petaPage() {
 
   const headerHtml = `
     <div class="peta-page-header">
-      <h1 class="peta-title">Peta Skripsi</h1>
+      <h1 class="peta-title">Timeline Skripsi</h1>
       <p class="peta-subtitle">Lihat sudah sampai mana skripsimu, bagian yang<br class="peta-mb-br"> masih perlu dikerjakan, dan kapan target berikutnya.</p>
     </div>
   `;
@@ -652,10 +652,10 @@ function petaPage() {
 
   const introNoticeHtml = !mapActive
     ? `
-      <section class="peta-intro-notice" aria-label="Informasi Awal Peta Skripsi">
+      <section class="peta-intro-notice" aria-label="Informasi Awal Timeline Skripsi">
         <div class="peta-intro-main">
           <span class="peta-intro-ico" aria-hidden="true">${I('info')}</span>
-          <p class="peta-intro-text">Alur di bawah adalah tahapan skripsi secara umum. Setelah kamu upload <strong>Pedoman Kampus</strong>, atau menggunakan fitur <strong>Mulai Skripsi</strong>, maka peta akan aktif dan menyesuaikan format bab dalam penyusunan skripsimu.</p>
+          <p class="peta-intro-text">Alur di bawah adalah tahapan skripsi secara umum. Setelah kamu upload <strong>Pedoman Kampus</strong>, atau menggunakan fitur <strong>Mulai Skripsi</strong>, maka timeline akan aktif dan menyesuaikan format bab dalam penyusunan skripsimu.</p>
         </div>
         <button type="button" class="peta-intro-cta" data-action="nav:mulai">
           <span>Mulai Skripsi</span>
@@ -755,7 +755,7 @@ Object.assign(ACTIONS, {
     } catch {}
     closeModal(true);
     render();
-    toast('Target dihapus dari Peta Skripsi dan Alerin Kalender.');
+    toast('Target dihapus dari Timeline Skripsi dan Alerin Kalender.');
   },
   'peta-toggle': arg => {
     const i = +arg;

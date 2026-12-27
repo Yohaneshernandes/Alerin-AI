@@ -953,7 +953,7 @@ function positionModal() {
         <div class="tahap-modal-header">
           <div class="tahap-modal-header-text">
             <h2 id="tahap-modal-title" class="tahap-modal-title">Pilih tahap penelitian</h2>
-            <p class="tahap-modal-subtitle">Pilih tahap skripsimu saat ini. Daftar ini disesuaikan dengan Peta Skripsi, lengkap dengan label personalisasi alerin.id di bawahnya.</p>
+            <p class="tahap-modal-subtitle">Pilih tahap skripsimu saat ini. Daftar ini disesuaikan dengan Timeline Skripsi, lengkap dengan label personalisasi alerin.id di bawahnya.</p>
           </div>
           <button type="button" class="tahap-modal-close" data-action="close-modal" aria-label="Tutup jendela">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -979,7 +979,7 @@ function positionModal() {
               </svg>
             </div>
             <div class="tahap-notice-text">
-              Mengubah tahap tidak menandai tahap sebelumnya selesai. Status tiap tahap di Peta Skripsi tetap mengikuti pekerjaan dan bukti. Hasil Periksa Skripsi juga tidak mengubah tahapmu.
+              Mengubah tahap tidak menandai tahap sebelumnya selesai. Status tiap tahap di Timeline Skripsi tetap mengikuti pekerjaan dan bukti. Hasil Periksa Skripsi juga tidak mengubah tahapmu.
             </div>
           </div>
         </div>

@@ -5,7 +5,7 @@ const pageNames = {
   mulai: 'Mulai Skripsi',
   periksa: 'Periksa Skripsi',
   progres: 'Progres Aktif',
-  peta: 'Peta Skripsi',
+  peta: 'Timeline Skripsi',
   pustaka: 'Daftar Pustaka',
   mentor: 'Dukungan Mentor',
   profil: 'Data akun & personalisasi',
