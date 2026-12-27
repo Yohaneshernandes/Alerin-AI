@@ -259,14 +259,12 @@ function skipGuidanceCardHtml(curChapter) {
     (!skipDraftUploading.chapters.length || skipDraftUploading.chapters.some(n => info.missingAll.includes(n)))
   ) {
     const pct = Math.min(100, Math.max(0, Number(skipDraftUploading.pct || 0)));
-    const stIdx = Number(skipDraftUploading.stageIdx || 0);
     const isDone = Boolean(skipDraftUploading.done);
     const sizeTxt = skipDraftUploading.size
       ? typeof formatPkSize === 'function'
         ? formatPkSize(skipDraftUploading.size)
         : fileSize(skipDraftUploading.size)
       : '';
-    const stages = ['Periksa', 'Simpan', 'Siapkan'];
     return `
       <div id="ml-skip-uploading-card" class="ml-draft-uploading ml-skip-uploading${isDone ? ' is-complete' : ''}" role="status" aria-live="polite">
         <div class="ml-draft-uploading-top">
@@ -290,21 +288,13 @@ function skipGuidanceCardHtml(curChapter) {
               ${sizeTxt ? `<span class="ml-draft-uploading-size">&middot; ${e(sizeTxt)}</span>` : ''}
             </span>
           </div>
-          <span id="ml-skip-progress-pct" class="ml-draft-uploading-pct">${pct}%</span>
         </div>
         <div class="ml-draft-progress-track" aria-hidden="true">
           <div id="ml-skip-progress-bar" class="ml-draft-progress-bar" style="width:${Math.max(4, pct)}%"></div>
         </div>
         <div class="ml-draft-uploading-foot">
           <span id="ml-skip-uploading-step" class="ml-draft-uploading-step">${e(skipDraftUploading.step || 'Memproses berkas…')}</span>
-          <div class="ml-draft-upload-stages" aria-hidden="true">
-            ${stages
-              .map((lbl, idx) => {
-                const cls = idx < stIdx || isDone ? ' is-done' : idx === stIdx ? ' is-active' : '';
-                return `<span class="ml-upload-stage-pill${cls}" data-upload-stage="${idx}"><span class="ml-upload-stage-dot"></span>${lbl}</span>`;
-              })
-              .join('')}
-          </div>
+          <span id="ml-skip-progress-pct" class="ml-draft-uploading-pct">${pct}%</span>
         </div>
       </div>
     `;
@@ -433,7 +423,7 @@ async function handleSkipDraftUpload(chSpec, file) {
       stageIdx: 0,
       step: 'Memeriksa format berkas…',
     });
-    await new Promise(r => setTimeout(r, 120));
+    await new Promise(r => setTimeout(r, 480));
     const bytes = await file.arrayBuffer();
     if (typeof verifyFileSignature === 'function' && !verifyFileSignature(bytes, ext)) {
       setSkipDraftUploadState(null, false);
@@ -445,10 +435,11 @@ async function handleSkipDraftUpload(chSpec, file) {
       label,
       name: file.name,
       size: file.size,
-      pct: 46,
+      pct: 48,
       stageIdx: 0,
       step: 'Membaca isi draf untuk konteks…',
     });
+    const tReadStart = Date.now();
     let extracted = typeof extractDocument === 'function' ? await extractDocument(file, { maxPages: 8 }) : { text: '' };
     let len = String(extracted?.text || '').replace(/\s/g, '').length;
     if (ext === 'pdf' && len < 30 && (extracted?.pages || 0) > 8 && typeof extractDocument === 'function') {
@@ -465,6 +456,8 @@ async function handleSkipDraftUpload(chSpec, file) {
       toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
       return;
     }
+    const elapsedRead = Date.now() - tReadStart;
+    if (elapsedRead < 560) await new Promise(r => setTimeout(r, 560 - elapsedRead));
     setSkipDraftUploadState({
       chapters: chNums,
       label,
@@ -502,7 +495,7 @@ async function handleSkipDraftUpload(chSpec, file) {
     };
     await fileStore('put', meta.id, file);
     S.files.push(meta);
-    await new Promise(r => setTimeout(r, 200));
+    await new Promise(r => setTimeout(r, 600));
     setSkipDraftUploadState({
       chapters: chNums,
       label,
@@ -511,9 +504,9 @@ async function handleSkipDraftUpload(chSpec, file) {
       pct: 100,
       stageIdx: 2,
       done: true,
-      step: 'Konteks siap digunakan!',
+      step: 'Konteks siap digunakan',
     });
-    await new Promise(r => setTimeout(r, 420));
+    await new Promise(r => setTimeout(r, 700));
     record('Draf konteks diunggah', `${label} · ${file.name}`);
     persist();
     setSkipDraftUploadState(null, true);
@@ -2006,7 +1999,7 @@ async function applyBabBantuan(id, isRenew = false) {
     document.getElementById(spec.id)?.classList.add('is-ai-pending');
   }
 
-  await new Promise(r => setTimeout(r, 460));
+  await new Promise(r => setTimeout(r, 880));
   if (token !== bantuanAnimToken) return;
 
   S.guide.bantuanUsed ??= {};
@@ -2027,8 +2020,9 @@ async function applyBabBantuan(id, isRenew = false) {
     if (el) el.classList.remove('is-ai-pending');
     const val = generated[spec.key] || '';
     if (el && val) {
-      const dur = Math.min(340, Math.max(180, Math.round(val.length * 1.4)));
+      const dur = Math.min(950, Math.max(460, Math.round(val.length * 4.4)));
       await animateFieldStream(el, val, token, dur);
+      await new Promise(r => setTimeout(r, 90));
     }
   }
 
@@ -2671,7 +2665,7 @@ async function applyIdeaBantuan(isRenew = false) {
     document.getElementById(spec.id)?.classList.add('is-ai-pending');
   }
 
-  await new Promise(r => setTimeout(r, 460));
+  await new Promise(r => setTimeout(r, 880));
   if (token !== bantuanAnimToken) return;
 
   const curIdx = keys.indexOf(cur);
@@ -2701,8 +2695,9 @@ async function applyIdeaBantuan(isRenew = false) {
     if (el) el.classList.remove('is-ai-pending');
     const val = chosen[spec.key] || '';
     if (el && val) {
-      const dur = Math.min(340, Math.max(180, Math.round(val.length * 1.4)));
+      const dur = Math.min(950, Math.max(460, Math.round(val.length * 4.4)));
       await animateFieldStream(el, val, token, dur);
+      await new Promise(r => setTimeout(r, 90));
     }
   }
 
