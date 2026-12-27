@@ -194,10 +194,121 @@ function skipGuidanceRestoreBtnHtml(curChapter) {
     </button>
   `;
 }
+let skipDraftUploading = null;
+let skipDraftJustUploaded = false;
+
+function setSkipDraftUploadState(state, justDone = false) {
+  const prevActive = Boolean(skipDraftUploading);
+  skipDraftUploading = state
+    ? {
+        chapters: Array.isArray(state.chapters) ? state.chapters : [],
+        label: String(state.label || 'Bab'),
+        name: String(state.name || 'Draf Konteks'),
+        size: Number(state.size || 0),
+        pct: Number(state.pct || 0),
+        stageIdx: Number(state.stageIdx || 0),
+        done: Boolean(state.done),
+        step: String(state.step || 'Mengunggah draf konteks…'),
+      }
+    : null;
+  if (justDone) {
+    skipDraftJustUploaded = true;
+    setTimeout(() => {
+      skipDraftJustUploaded = false;
+    }, 1200);
+  } else if (state) {
+    skipDraftJustUploaded = false;
+  }
+
+  const card = typeof document !== 'undefined' ? document.getElementById('ml-skip-uploading-card') : null;
+  if (state && prevActive && card) {
+    const pct = Math.min(100, Math.max(0, skipDraftUploading.pct));
+    card.classList.toggle('is-complete', skipDraftUploading.done);
+    const bar = document.getElementById('ml-skip-progress-bar');
+    const pctEl = document.getElementById('ml-skip-progress-pct');
+    const stepEl = document.getElementById('ml-skip-uploading-step');
+    const titleEl = document.getElementById('ml-skip-uploading-title');
+    if (bar) bar.style.width = `${Math.max(4, pct)}%`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (stepEl) stepEl.textContent = skipDraftUploading.step;
+    if (titleEl) {
+      titleEl.textContent = skipDraftUploading.done
+        ? `Draf ${skipDraftUploading.label} siap digunakan`
+        : `Mengunggah draf ${skipDraftUploading.label}…`;
+    }
+    card.querySelectorAll('[data-upload-stage]').forEach(el => {
+      const idx = +el.dataset.uploadStage;
+      el.classList.toggle('is-done', idx < skipDraftUploading.stageIdx || skipDraftUploading.done);
+      el.classList.toggle('is-active', idx === skipDraftUploading.stageIdx && !skipDraftUploading.done);
+    });
+    return;
+  }
+
+  if (typeof route !== 'undefined' && route === 'mulai' && typeof render === 'function') {
+    render();
+  }
+}
+
 function skipGuidanceCardHtml(curChapter) {
   const info = getSkippedChaptersInfo(curChapter);
   if (!info.missingAll.length) return '';
   const curRoman = CHAPTERS[curChapter - 1]?.[0] || String(curChapter);
+
+  if (
+    skipDraftUploading &&
+    (!skipDraftUploading.chapters.length || skipDraftUploading.chapters.some(n => info.missingAll.includes(n)))
+  ) {
+    const pct = Math.min(100, Math.max(0, Number(skipDraftUploading.pct || 0)));
+    const stIdx = Number(skipDraftUploading.stageIdx || 0);
+    const isDone = Boolean(skipDraftUploading.done);
+    const sizeTxt = skipDraftUploading.size
+      ? typeof formatPkSize === 'function'
+        ? formatPkSize(skipDraftUploading.size)
+        : fileSize(skipDraftUploading.size)
+      : '';
+    const stages = ['Periksa', 'Simpan', 'Siapkan'];
+    return `
+      <div id="ml-skip-uploading-card" class="ml-draft-uploading ml-skip-uploading${isDone ? ' is-complete' : ''}" role="status" aria-live="polite">
+        <div class="ml-draft-uploading-top">
+          <div class="ml-draft-uploading-icon" aria-hidden="true">
+            <svg class="ml-upload-spin-ring" width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#DBEAFE" stroke-width="2.5"></circle>
+              <path d="M12 3a9 9 0 0 1 9 9" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round"></path>
+            </svg>
+            <svg class="ml-upload-done-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="ml-draft-uploading-meta">
+            <span id="ml-skip-uploading-title" class="ml-draft-uploading-title">${
+              isDone
+                ? `Draf ${e(skipDraftUploading.label)} siap digunakan`
+                : `Mengunggah draf ${e(skipDraftUploading.label)}…`
+            }</span>
+            <span class="ml-draft-uploading-subline">
+              <span class="ml-draft-uploading-name">${e(skipDraftUploading.name)}</span>
+              ${sizeTxt ? `<span class="ml-draft-uploading-size">&middot; ${e(sizeTxt)}</span>` : ''}
+            </span>
+          </div>
+          <span id="ml-skip-progress-pct" class="ml-draft-uploading-pct">${pct}%</span>
+        </div>
+        <div class="ml-draft-progress-track" aria-hidden="true">
+          <div id="ml-skip-progress-bar" class="ml-draft-progress-bar" style="width:${Math.max(4, pct)}%"></div>
+        </div>
+        <div class="ml-draft-uploading-foot">
+          <span id="ml-skip-uploading-step" class="ml-draft-uploading-step">${e(skipDraftUploading.step || 'Memproses berkas…')}</span>
+          <div class="ml-draft-upload-stages" aria-hidden="true">
+            ${stages
+              .map((lbl, idx) => {
+                const cls = idx < stIdx || isDone ? ' is-done' : idx === stIdx ? ' is-active' : '';
+                return `<span class="ml-upload-stage-pill${cls}" data-upload-stage="${idx}"><span class="ml-upload-stage-dot"></span>${lbl}</span>`;
+              })
+              .join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   if (!info.unfulfilled.length) {
     const label = formatBabListCompact(info.uploaded);
@@ -210,30 +321,52 @@ function skipGuidanceCardHtml(curChapter) {
         uniqueFiles.push({ ch, f });
       }
     }
-    const chipsHtml = uniqueFiles
+    const rowsHtml = uniqueFiles
       .map(({ ch, f }) => {
         const chLabel =
           f.context === 'skip-draft-group' && Array.isArray(f.chapters)
             ? formatBabListCompact(f.chapters)
             : `Bab ${CHAPTERS[ch - 1]?.[0] || ch}`;
+        const ext = (f.name.split('.').pop() || '').toLowerCase();
+        const badgeHtml =
+          typeof pkFileBadgeSvg === 'function'
+            ? pkFileBadgeSvg(ext)
+            : `<span class="ml-skip-file-fallback">${I('file')}</span>`;
+        const sizeTxt = f.size
+          ? typeof formatPkSize === 'function'
+            ? formatPkSize(f.size)
+            : fileSize(f.size)
+          : '';
+        const metaParts = [chLabel, ext ? ext.toUpperCase() : '', sizeTxt].filter(Boolean).join(' • ');
         return `
-          <span class="ml-skip-file-chip">
-            ${I('file')}
-            <span class="ml-skip-file-name">${e(chLabel)}: ${e(f.name)}</span>
-            <button type="button" class="ml-skip-file-del" data-action="skip-draft-remove:${e(f.id)}" aria-label="Hapus draf ${e(chLabel)}">${I('close')}</button>
-          </span>
+          <div class="ml-skip-file-row">
+            <div class="ml-skip-file-left">
+              <div class="ml-skip-file-ico" aria-hidden="true">${badgeHtml}</div>
+              <div class="ml-skip-file-meta">
+                <strong class="ml-skip-file-name">${e(f.name)}</strong>
+                <span class="ml-skip-file-sub">${e(metaParts)}</span>
+              </div>
+            </div>
+            <button type="button" class="ml-skip-file-del" data-action="skip-draft-remove:${e(f.id)}" aria-label="Hapus draf ${e(chLabel)}" title="Hapus file">
+              ${I('trash')}
+            </button>
+          </div>
         `;
       })
       .join('');
     return `
-      <div class="ml-skip-strip" role="status" aria-live="polite">
-        <div class="ml-skip-strip-main">
-          <span class="ml-skip-strip-ico" aria-hidden="true">${I('check')}</span>
-          <div class="ml-skip-strip-copy">
-            <p class="ml-skip-strip-text"><strong>${e(label)}</strong> tersimpan dan terbaca sebagai konteks penyusunan Bab ${e(curRoman)}.</p>
-            <div class="ml-skip-strip-chips">${chipsHtml}</div>
+      <div class="ml-skip-strip${skipDraftJustUploaded ? ' is-entering' : ''}" role="status" aria-live="polite">
+        <div class="ml-skip-strip-head">
+          <div class="ml-skip-strip-head-left">
+            <span class="ml-skip-strip-ico" aria-hidden="true">${I('check')}</span>
+            <div class="ml-skip-strip-copy">
+              <strong class="ml-skip-strip-title">${e(label)} tersimpan sebagai konteks</strong>
+              <p class="ml-skip-strip-text">Terbaca sebagai acuan penyusunan Bab ${e(curRoman)}.</p>
+            </div>
           </div>
+          <span class="ml-skip-strip-badge">Terunggah</span>
         </div>
+        <div class="ml-skip-strip-files">${rowsHtml}</div>
       </div>
     `;
   }
@@ -289,12 +422,33 @@ async function handleSkipDraftUpload(chSpec, file) {
     toast({ title: 'Tidak Dapat Diproses', description: `Ukuran file melebihi batas maksimal ${maxMb} MB.` }, 'error', 6000);
     return;
   }
+  const label = formatBabListCompact(chNums);
   try {
+    setSkipDraftUploadState({
+      chapters: chNums,
+      label,
+      name: file.name,
+      size: file.size,
+      pct: 18,
+      stageIdx: 0,
+      step: 'Memeriksa format berkas…',
+    });
+    await new Promise(r => setTimeout(r, 120));
     const bytes = await file.arrayBuffer();
     if (typeof verifyFileSignature === 'function' && !verifyFileSignature(bytes, ext)) {
+      setSkipDraftUploadState(null, false);
       toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
       return;
     }
+    setSkipDraftUploadState({
+      chapters: chNums,
+      label,
+      name: file.name,
+      size: file.size,
+      pct: 46,
+      stageIdx: 0,
+      step: 'Membaca isi draf untuk konteks…',
+    });
     let extracted = typeof extractDocument === 'function' ? await extractDocument(file, { maxPages: 8 }) : { text: '' };
     let len = String(extracted?.text || '').replace(/\s/g, '').length;
     if (ext === 'pdf' && len < 30 && (extracted?.pages || 0) > 8 && typeof extractDocument === 'function') {
@@ -302,13 +456,24 @@ async function handleSkipDraftUpload(chSpec, file) {
       len = String(extracted?.text || '').replace(/\s/g, '').length;
     }
     if (len < (ext === 'pdf' ? 20 : 12)) {
+      setSkipDraftUploadState(null, false);
       toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
       return;
     }
     if (typeof isRelevantAcademicText === 'function' && !isRelevantAcademicText(extracted.text, file.name)) {
+      setSkipDraftUploadState(null, false);
       toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
       return;
     }
+    setSkipDraftUploadState({
+      chapters: chNums,
+      label,
+      name: file.name,
+      size: file.size,
+      pct: 78,
+      stageIdx: 1,
+      step: 'Menyimpan konteks ke Alerin…',
+    });
     const isSingle = chNums.length === 1;
     const ctxKey = isSingle ? `skip-draft-${chNums[0]}` : 'skip-draft-group';
     const oldFiles = (S.files || []).filter(
@@ -337,12 +502,24 @@ async function handleSkipDraftUpload(chSpec, file) {
     };
     await fileStore('put', meta.id, file);
     S.files.push(meta);
-    const label = formatBabListCompact(chNums);
+    await new Promise(r => setTimeout(r, 200));
+    setSkipDraftUploadState({
+      chapters: chNums,
+      label,
+      name: file.name,
+      size: file.size,
+      pct: 100,
+      stageIdx: 2,
+      done: true,
+      step: 'Konteks siap digunakan!',
+    });
+    await new Promise(r => setTimeout(r, 420));
     record('Draf konteks diunggah', `${label} · ${file.name}`);
     persist();
-    render();
+    setSkipDraftUploadState(null, true);
     toast(`Draf ${label} tersimpan sebagai konteks.`);
   } catch {
+    setSkipDraftUploadState(null, false);
     toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
   }
 }
