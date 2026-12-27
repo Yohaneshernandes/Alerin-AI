@@ -47,17 +47,9 @@ const CHAPTERS = [
     'IV',
     'Hasil dan Pembahasan',
     [
-      [
-        'data',
-        'Gambaran Data',
-        ['Sumber dan periode aktual', 'Jumlah data yang dianalisis', 'Karakteristik informan atau responden'],
-      ],
-      ['results', 'Hasil', ['Pertanyaan yang dijawab', 'Temuan atau hasil analisis', 'Lokasi bukti']],
-      [
-        'discussion',
-        'Pembahasan',
-        ['Temuan yang dibahas', 'Teori atau penelitian pembanding', 'Makna temuan|optional'],
-      ],
+      ['data', 'Gambaran Data', ['Paparan data', 'Karakteristik responden atau informan', 'Deskripsi data']],
+      ['results', 'Hasil', ['Hasil pengolahan data', 'Temuan penelitian', 'Hasil pengujian|optional']],
+      ['discussion', 'Pembahasan', ['Kaitan dengan teori', 'Penelitian yang dibandingkan']],
     ],
   ],
   [

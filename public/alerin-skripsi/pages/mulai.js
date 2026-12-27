@@ -1014,6 +1014,14 @@ function workspaceView() {
     'analysis:f0': 'Tuliskan metode analisis data yang digunakan.',
     'analysis:f1': 'Jelaskan tahapan analisis data yang dilakukan.',
     'analysis:f2': 'Tuliskan perangkat atau aplikasi yang digunakan untuk menganalisis data.',
+    'data:f0': 'Paparkan data yang diperoleh dari penelitianmu.',
+    'data:f1': 'Jelaskan karakteristik responden atau informan dalam penelitianmu.',
+    'data:f2': 'Deskripsikan data penelitian yang telah diperoleh.',
+    'results:f0': 'Tuliskan hasil pengolahan data penelitianmu.',
+    'results:f1': 'Tuliskan temuan utama berdasarkan hasil penelitianmu.',
+    'results:f2': 'Masukkan hasil pengujian yang telah dilakukan, jika ada.',
+    'discussion:f0': 'Jelaskan kaitan antara temuan penelitian dan teori yang digunakan.',
+    'discussion:f1': 'Tuliskan penelitian terdahulu yang akan dibandingkan dengan temuanmu.',
   };
 
   const fields = p.fields
@@ -1031,7 +1039,7 @@ function workspaceView() {
     v.draft,
     6000,
     4,
-    p.chapter === 1 || p.chapter === 2 || p.chapter === 3 || id === 'hypothesis'
+    p.chapter <= 4 || ['hypothesis', 'data', 'results', 'discussion'].includes(id)
       ? 'Masukkan draf tulisanmu jika sudah ada.'
       : `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
     `${id}:draft`,
@@ -1593,27 +1601,32 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
     ],
     data: [
       {
-        f0: `Data aktual yang dikumpulkan dari ${subjek} pada periode penelitian berjalan.`,
-        f1: 'Seluruh berkas kuesioner/transkrip yang memenuhi syarat verifikasi dan kelayakan analisis.',
-        f2: `Karakteristik responden/informan dikelompokkan berdasarkan latar peran mereka di ${subjek}.`,
+        f0: `Data penelitian aktual dikumpulkan dari ${subjek} sesuai topik ${rawTitle.toLowerCase()}.`,
+        f1: `Karakteristik responden atau informan dikelompokkan berdasarkan latar peran, masa keterlibatan, dan profil relevan di ${subjek}.`,
+        f2: isQuan
+          ? 'Seluruh kuesioner yang terverifikasi dirangkum melalui distribusi frekuensi dan statistik deskriptif.'
+          : 'Seluruh transkrip wawancara, catatan observasi, dan dokumen pendukung telah terverifikasi dan siap dikodekan.',
         draft: `Bagian gambaran data memaparkan karakteristik aktual partisipan dari ${subjek} serta kelengkapan data sebelum dilakukan pengujian atau analisis temuan.`,
       },
     ],
     results: [
       {
-        f0: `Seluruh butir rumusan masalah mengenai ${rawTitle.toLowerCase()}.`,
+        f0: isQuan
+          ? `Data diolah menggunakan analisis deskriptif dan pengujian statistik sesuai indikator variabel pada ${konteksLabel}.`
+          : `Data wawancara dan observasi diolah melalui reduksi data serta kategorisasi tema terkait ${rawTitle.toLowerCase()}.`,
         f1: isQuan
           ? `Temuan utama memaparkan statistik deskriptif dan hasil pengujian hubungan/pengaruh pada ${konteksLabel} berdasarkan data yang diolah.`
           : `Temuan lapangan mengelompokkan pola utama, faktor pendukung, dan kendala terkait ${rawTitle.toLowerCase()} pada ${subjek}.`,
-        f2: 'Tabel ringkasan hasil olah data, kutipan wawancara, dan lampiran bukti lapangan.',
+        f2: isQuan
+          ? 'Ringkasan nilai signifikansi uji hipotesis, koefisien regresi, dan uji asumsi klasik sesuai keluaran analisis.'
+          : '',
         draft: `Hasil penelitian menyajikan temuan nyata dari ${subjek} secara runtut mengikuti urutan rumusan masalah dengan dukungan data yang dapat ditelusuri.`,
       },
     ],
     discussion: [
       {
-        f0: `Temuan empiris mengenai ${rawTitle.toLowerCase()} yang telah dipaparkan pada subbab Hasil.`,
-        f1: `Dibandingkan dengan ${teoriRef} serta temuan studi terdahulu bidang ${activeMajor}.`,
-        f2: `Menjelaskan kesesuaian maupun perbedaan kondisi lapangan di ${subjek} terhadap kerangka teori awal.`,
+        f0: `Temuan empiris mengenai ${rawTitle.toLowerCase()} selaras dan memperjelas keterkaitannya dengan ${teoriRef.charAt(0).toLowerCase() + teoriRef.slice(1)}`,
+        f1: `Dibandingkan dengan hasil penelitian terdahulu di bidang ${activeMajor} untuk menyoroti persamaan pola serta konteks baru di ${subjek}.`,
         draft: `Pembahasan menafsirkan temuan penelitian mengenai ${rawTitle.toLowerCase()} dengan mengaitkannya pada landasan teori dan hasil studi terdahulu di bidang ${activeMajor}.`,
       },
     ],
