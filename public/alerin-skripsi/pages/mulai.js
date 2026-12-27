@@ -548,6 +548,13 @@ let openSusunanKey = '';
 let mulaiMode = 'belum';
 let mulaiTitleErr = false;
 let mulaiChangingTitle = false;
+let mulaiSession5Bab = false;
+window.resetMulaiPending5Bab = () => {
+  mulaiSession5Bab = false;
+  if (S?.konteks && !S.konteks.savedAt) {
+    delete S.konteks.useDefault5Bab;
+  }
+};
 let mulaiDraftUploading = null;
 let mulaiDraftJustUploaded = false;
 
@@ -879,7 +886,8 @@ function konteksView() {
             <!-- 4. Bab yang ingin disusun -->
             ${(() => {
               const hasPedoman = Boolean((S.files || []).some(f => f.context === 'pedoman') || S.pedoman?.savedAt || S.pedoman?.fileId);
-              const isPedomanGateLocked = !hasPedoman && !c.useDefault5Bab && minBabStep <= 1;
+              const is5BabUnlocked = Boolean(mulaiSession5Bab || (c.useDefault5Bab && c.savedAt));
+              const isPedomanGateLocked = !hasPedoman && !is5BabUnlocked && minBabStep <= 1;
               const babFooterNote = isPedomanGateLocked
                 ? 'Pilih salah satu opsi pada kartu <span class="ml-gate-desk-only">di samping </span><span class="ml-gate-mob-only">di bawah </span>untuk membuka pilihan bab.'
                 : hasPedoman
@@ -2802,6 +2810,9 @@ Object.assign(ACTIONS, {
     mulaiTitleErr = false;
     const c = ensureKonteks();
     c.entryMode = mulaiMode;
+    if (mulaiMode === 'belum' && typeof window.resetMulaiPending5Bab === 'function') {
+      window.resetMulaiPending5Bab();
+    }
     if (mulaiMode === 'sudah') {
       c.chapter = '1';
     }
@@ -2859,7 +2870,8 @@ Object.assign(ACTIONS, {
     const c = ensureKonteks();
     const hasPedoman = Boolean((S.files || []).some(f => f.context === 'pedoman') || S.pedoman?.savedAt || S.pedoman?.fileId);
     const minStep = mulaiMinAllowedStep();
-    if (!hasPedoman && !c.useDefault5Bab && minStep <= 1) {
+    const is5BabUnlocked = Boolean(mulaiSession5Bab || (c.useDefault5Bab && c.savedAt));
+    if (!hasPedoman && !is5BabUnlocked && minStep <= 1) {
       toast('Unggah pedoman skripsi atau pilih Pakai 5 Bab Saja terlebih dahulu.', 'info');
       return;
     }
@@ -2873,7 +2885,7 @@ Object.assign(ACTIONS, {
   },
   'mulai-use-5bab': () => {
     const c = ensureKonteks();
-    c.useDefault5Bab = true;
+    mulaiSession5Bab = true;
     c.susunan = 'umum';
     if (typeof applySusunan === 'function') applySusunan();
     persist();
@@ -3040,6 +3052,14 @@ Object.assign(ACTIONS, {
     }
     const chapters = susunanChapters(susunanId());
     const minStep = Math.max(1, mulaiMinAllowedStep());
+    const hasPedoman = Boolean((S.files || []).some(f => f.context === 'pedoman') || S.pedoman?.savedAt || S.pedoman?.fileId);
+    const is5BabUnlocked = Boolean(mulaiSession5Bab || (c.useDefault5Bab && c.savedAt));
+    if (!hasPedoman && !is5BabUnlocked && minStep <= 1) {
+      toast('Unggah pedoman skripsi atau pilih Pakai 5 Bab Saja terlebih dahulu.', 'info');
+      return;
+    }
+    if (!hasPedoman && mulaiSession5Bab) c.useDefault5Bab = true;
+    mulaiSession5Bab = false;
     const chNum = Math.min(Math.max(+c.chapter || 1, minStep), chapters.length);
     c.chapter = String(chNum);
     c.savedAt = c.savedAt || new Date().toISOString();

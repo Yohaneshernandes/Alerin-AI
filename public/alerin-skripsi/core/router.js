@@ -33,6 +33,9 @@ function safeRoute(r) {
 }
 function render() {
   route = safeRoute(location.hash.slice(1));
+  if (route !== 'mulai' && typeof window.resetMulaiPending5Bab === 'function') {
+    window.resetMulaiPending5Bab();
+  }
   const pages = {
     beranda: berandaPage,
     mulai: mulaiPage,
