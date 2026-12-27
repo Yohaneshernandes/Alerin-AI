@@ -567,7 +567,18 @@ async function uploadFiles(files, context) {
           const useSixChapters = hasBab6 && !hasDual5And6;
           S.pedoman.chapterCount = useSixChapters ? 6 : 5;
           S.konteks ??= {};
-          S.konteks.susunan = useSixChapters ? 'konsep6' : 'umum';
+          if (useSixChapters) {
+            const isKonsep6 =
+              /\bkerangka\s+konseptual\s+dan\s+hipotesis\b/i.test(docTxt) ||
+              /\bbab\s*(?:iii|3)\b[^\n]{0,50}\bkerangka\b/i.test(docTxt) ||
+              /\bbab\s*(?:iv|4)\b[^\n]{0,40}\bmetod/i.test(docTxt);
+            const isHasil6 =
+              /\bbab\s*(?:v|5)\b[^\n]{0,40}\bpembahasan\b/i.test(docTxt) ||
+              /\bbab\s*(?:iv|4)\b[^\n]{0,40}\bhasil\b/i.test(docTxt);
+            S.konteks.susunan = isKonsep6 && !isHasil6 ? 'konsep6' : 'hasil6';
+          } else {
+            S.konteks.susunan = 'umum';
+          }
           if (typeof applySusunan === 'function') applySusunan();
         } catch {}
       } else if (context === 'home-draft') {

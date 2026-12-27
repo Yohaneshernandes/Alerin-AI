@@ -976,6 +976,7 @@ function workspaceView() {
     </div>
   `;
 
+  const isSixBab = CHAPTERS.length >= 6 || (typeof susunanId === 'function' && susunanId() !== 'umum');
   const babFieldPlaceholders = {
     'background:f0': 'Tuliskan topik penelitian yang ingin kamu bahas.',
     'background:f1': 'Jelaskan fenomena yang melatarbelakangi penelitianmu.',
@@ -1014,10 +1015,12 @@ function workspaceView() {
     'analysis:f0': 'Tuliskan metode analisis data yang digunakan.',
     'analysis:f1': 'Jelaskan tahapan analisis data yang dilakukan.',
     'analysis:f2': 'Tuliskan perangkat atau aplikasi yang digunakan untuk menganalisis data.',
-    'data:f0': 'Paparkan data yang diperoleh dari penelitianmu.',
-    'data:f1': 'Jelaskan karakteristik responden atau informan dalam penelitianmu.',
+    'data:f0': isSixBab ? 'Jelaskan gambaran umum objek yang diteliti.' : 'Paparkan data yang diperoleh dari penelitianmu.',
+    'data:f1': isSixBab
+      ? 'Deskripsikan data yang telah diperoleh dari penelitianmu.'
+      : 'Jelaskan karakteristik responden atau informan dalam penelitianmu.',
     'data:f2': 'Deskripsikan data penelitian yang telah diperoleh.',
-    'results:f0': 'Tuliskan hasil pengolahan data penelitianmu.',
+    'results:f0': isSixBab ? 'Tuliskan hasil analisis data penelitianmu.' : 'Tuliskan hasil pengolahan data penelitianmu.',
     'results:f1': 'Tuliskan temuan utama berdasarkan hasil penelitianmu.',
     'results:f2': 'Masukkan hasil pengujian yang telah dilakukan, jika ada.',
     'discussion:f0': 'Jelaskan kaitan antara temuan penelitian dan teori yang digunakan.',
@@ -1603,16 +1606,27 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
         draft: `Teknik analisis data disusun selaras dengan jenis data dan tujuan penelitian ${activeMajor} agar menghasilkan simpulan yang valid terhadap ${rawTitle.toLowerCase()}.`,
       },
     ],
-    data: [
-      {
-        f0: `Data penelitian aktual dikumpulkan dari ${subjek} sesuai topik ${rawTitle.toLowerCase()}.`,
-        f1: `Karakteristik responden atau informan dikelompokkan berdasarkan latar peran, masa keterlibatan, dan profil relevan di ${subjek}.`,
-        f2: isQuan
-          ? 'Seluruh kuesioner yang terverifikasi dirangkum melalui distribusi frekuensi dan statistik deskriptif.'
-          : 'Seluruh transkrip wawancara, catatan observasi, dan dokumen pendukung telah terverifikasi dan siap dikodekan.',
-        draft: `Bagian gambaran data memaparkan karakteristik aktual partisipan dari ${subjek} serta kelengkapan data sebelum dilakukan pengujian atau analisis temuan.`,
-      },
-    ],
+    data:
+      CHAPTERS.length >= 6 || (typeof susunanId === 'function' && susunanId() !== 'umum')
+        ? [
+            {
+              f0: `Gambaran umum objek penelitian pada ${subjek} mencakup profil singkat, aktivitas utama, serta kondisi awal yang relevan dengan ${rawTitle.toLowerCase()}.`,
+              f1: isQuan
+                ? `Data penelitian yang terverifikasi dari ${subjek} dirangkum melalui sebaran responden, kelengkapan kuesioner, dan statistik deskriptif.`
+                : `Data penelitian dari ${subjek} berupa transkrip wawancara, catatan observasi, dan dokumen pendukung telah terverifikasi.`,
+              draft: `Bagian gambaran data memaparkan profil objek penelitian di ${subjek} serta deskripsi data yang diperoleh sebelum tahap analisis.`,
+            },
+          ]
+        : [
+            {
+              f0: `Data penelitian aktual dikumpulkan dari ${subjek} sesuai topik ${rawTitle.toLowerCase()}.`,
+              f1: `Karakteristik responden atau informan dikelompokkan berdasarkan latar peran, masa keterlibatan, dan profil relevan di ${subjek}.`,
+              f2: isQuan
+                ? 'Seluruh kuesioner yang terverifikasi dirangkum melalui distribusi frekuensi dan statistik deskriptif.'
+                : 'Seluruh transkrip wawancara, catatan observasi, dan dokumen pendukung telah terverifikasi dan siap dikodekan.',
+              draft: `Bagian gambaran data memaparkan karakteristik aktual partisipan dari ${subjek} serta kelengkapan data sebelum dilakukan pengujian atau analisis temuan.`,
+            },
+          ],
     results: [
       {
         f0: isQuan

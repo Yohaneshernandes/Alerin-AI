@@ -71,6 +71,10 @@ const PART_ORDER = CHAPTERS.flatMap(c => c[2].map(p => p[0]));
 /* Subbagian proposal (sampai Teknik Analisis) tidak bergantung pada nomor bab. */
 const PROPOSAL_PARTS = new Set(CHAPTERS.slice(0, 3).flatMap(c => c[2].map(p => p[0])));
 const PART_DEF = Object.fromEntries(CHAPTERS.flatMap(c => c[2].map(p => [p[0], p])));
+const DATA_FIELDS_UMUM = ['Paparan data', 'Karakteristik responden atau informan', 'Deskripsi data'];
+const DATA_FIELDS_6BAB = ['Gambaran umum objek penelitian', 'Deskripsi Data penelitian'];
+const RESULTS_FIELDS_UMUM = ['Hasil pengolahan data', 'Temuan penelitian', 'Hasil pengujian|optional'];
+const RESULTS_FIELDS_6BAB = ['Hasil analisis data', 'Temuan penelitian', 'Hasil pengujian|optional'];
 /* Susunan bab kampus (QC 17 November). Isi subbagian tetap; yang berubah hanya letak babnya. */
 const SUSUNAN = {
   umum: {
@@ -110,8 +114,18 @@ const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const susunanId = () => (SUSUNAN[S?.konteks?.susunan] ? S.konteks.susunan : 'umum');
 /* Menata ulang CHAPTERS dan nomor bab setiap subbagian sesuai susunan yang dipilih. Dipanggil setiap render. */
 function applySusunan() {
-  const sus = SUSUNAN[susunanId()],
+  const sid = susunanId(),
+    sus = SUSUNAN[sid],
+    isSix = sid === 'hasil6' || sid === 'konsep6',
     noHyp = typeof S !== 'undefined' && methodKind() === 'kualitatif';
+  if (PART_DEF.data) {
+    PART_DEF.data[2] = isSix ? DATA_FIELDS_6BAB : DATA_FIELDS_UMUM;
+    if (PARTS.data) PARTS.data.fields = PART_DEF.data[2];
+  }
+  if (PART_DEF.results) {
+    PART_DEF.results[2] = isSix ? RESULTS_FIELDS_6BAB : RESULTS_FIELDS_UMUM;
+    if (PARTS.results) PARTS.results.fields = PART_DEF.results[2];
+  }
   const next = sus.bab.map(([name, ids], i) => [
     ROMAWI[i],
     name === 'Kerangka Konseptual dan Hipotesis' && noHyp ? 'Kerangka Konseptual' : name,
