@@ -961,7 +961,100 @@ function konteksView() {
     </div>
   `;
 }
+let bantuanLoadingAction = '';
+let bantuanAnimToken = 0;
+
+function cancelBantuanAnim() {
+  bantuanAnimToken++;
+  bantuanLoadingAction = '';
+  if (typeof document !== 'undefined') {
+    document.querySelectorAll('.idea-bantuan-btn.is-loading').forEach(btn => {
+      btn.classList.remove('is-loading');
+      btn.removeAttribute('disabled');
+      btn.removeAttribute('aria-busy');
+      btn.innerHTML = '<span>Bantuan Alerin</span>';
+    });
+    document
+      .querySelectorAll('.idea-textarea.is-ai-pending, .idea-textarea.is-ai-filling, .idea-textarea.is-ai-filled')
+      .forEach(el => {
+        el.classList.remove('is-ai-pending', 'is-ai-filling', 'is-ai-filled');
+      });
+  }
+}
+
+function setBantuanBtnState(action, active, label = 'Menyusun…') {
+  bantuanLoadingAction = active ? action : '';
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll(`.idea-bantuan-btn[data-action="${action}"]`).forEach(btn => {
+    btn.classList.toggle('is-loading', active);
+    if (active) {
+      btn.setAttribute('disabled', 'disabled');
+      btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = `<span class="idea-bantuan-spin" aria-hidden="true"></span><span>${e(label)}</span>`;
+    } else {
+      btn.removeAttribute('disabled');
+      btn.removeAttribute('aria-busy');
+      btn.innerHTML = '<span>Bantuan Alerin</span>';
+    }
+  });
+}
+
+function animateFieldStream(el, targetText, token, durationMs = 260) {
+  return new Promise(resolve => {
+    if (!el || !el.isConnected || token !== bantuanAnimToken) {
+      resolve(false);
+      return;
+    }
+    const text = String(targetText || '');
+    const countEl = el.id ? document.querySelector(`[data-count="${el.id}"]`) : null;
+    const maxLen = el.getAttribute('maxlength') || '';
+    const updateCount = len => {
+      if (countEl && maxLen) countEl.textContent = `${len}/${maxLen}`;
+    };
+    if (!text) {
+      el.value = '';
+      updateCount(0);
+      if (typeof syncTextareaHeight === 'function') syncTextareaHeight(el);
+      resolve(true);
+      return;
+    }
+    el.classList.remove('is-ai-pending', 'is-ai-filled');
+    el.classList.add('is-ai-filling');
+    el.value = '';
+    updateCount(0);
+    if (typeof syncTextareaHeight === 'function') syncTextareaHeight(el);
+
+    const start = performance.now();
+    const step = now => {
+      if (!el.isConnected || token !== bantuanAnimToken) {
+        el.classList.remove('is-ai-filling');
+        resolve(false);
+        return;
+      }
+      const p = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - p, 2);
+      const charCount = p >= 1 ? text.length : Math.max(1, Math.floor(eased * text.length));
+      const slice = text.slice(0, charCount);
+      if (el.value !== slice) {
+        el.value = slice;
+        updateCount(slice.length);
+        if (typeof syncTextareaHeight === 'function') syncTextareaHeight(el);
+      }
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.classList.remove('is-ai-filling');
+        el.classList.add('is-ai-filled');
+        setTimeout(() => el.classList.remove('is-ai-filled'), 550);
+        resolve(true);
+      }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 function bantuanBannerHtml(action, descHtml) {
+  const isLoading = bantuanLoadingAction === action;
   return `
     <div class="idea-hint-banner" role="note" aria-label="Bantuan Alerin">
       <div class="idea-hint-body">
@@ -969,8 +1062,8 @@ function bantuanBannerHtml(action, descHtml) {
         <p class="idea-hint-desc">${descHtml}</p>
       </div>
       <div class="idea-hint-action">
-        <button type="button" class="idea-bantuan-btn" data-action="${action}">
-          <span>Bantuan Alerin</span>
+        <button type="button" class="idea-bantuan-btn${isLoading ? ' is-loading' : ''}" data-action="${action}"${isLoading ? ' disabled aria-busy="true"' : ''}>
+          ${isLoading ? '<span class="idea-bantuan-spin" aria-hidden="true"></span><span>Menyusun…</span>' : '<span>Bantuan Alerin</span>'}
         </button>
       </div>
     </div>
@@ -1880,20 +1973,67 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
   return targetFields;
 }
 
-function applyBabBantuan(id, isRenew = false) {
+async function applyBabBantuan(id, isRenew = false) {
   ensureGuide();
   const safeId = PARTS[id] && partApplies(id) ? id : 'background';
   const p = PARTS[safeId];
   const m = methodKind();
+  const action = 'bab-bantuan-alerin';
+  const token = ++bantuanAnimToken;
+
+  setBantuanBtnState(action, true, 'Menyusun…');
+
+  const fieldSpecs = p.fields.map((_, i) => ({
+    id: `guide-${safeId}-${i}`,
+    key: `f${i}`,
+  }));
+  fieldSpecs.push({ id: `guide-${safeId}-draft`, key: 'draft' });
+
+  if (isRenew) {
+    for (const spec of fieldSpecs) {
+      const el = document.getElementById(spec.id);
+      if (el) {
+        el.value = '';
+        const cnt = document.querySelector(`[data-count="${spec.id}"]`);
+        const maxLen = el.getAttribute('maxlength') || '';
+        if (cnt && maxLen) cnt.textContent = `0/${maxLen}`;
+        if (typeof syncTextareaHeight === 'function') syncTextareaHeight(el);
+      }
+    }
+  }
+
+  for (const spec of fieldSpecs) {
+    document.getElementById(spec.id)?.classList.add('is-ai-pending');
+  }
+
+  await new Promise(r => setTimeout(r, 460));
+  if (token !== bantuanAnimToken) return;
+
   S.guide.bantuanUsed ??= {};
   S.guide.bantuanCount ??= {};
   const nextCount = isRenew ? Number(S.guide.bantuanCount[safeId] || 1) + 1 : 1;
+  const generated = buildBabBantuanFields(safeId, p, m, nextCount - 1);
   if (isRenew) S.guide.fields[safeId] = {};
-  S.guide.fields[safeId] = buildBabBantuanFields(safeId, p, m, nextCount - 1);
+  S.guide.fields[safeId] = generated;
   S.guide.bantuanUsed[safeId] = true;
   S.guide.bantuanCount[safeId] = nextCount;
   persist();
-  render();
+
+  setBantuanBtnState(action, true, 'Mengisi kolom…');
+
+  for (const spec of fieldSpecs) {
+    if (token !== bantuanAnimToken) return;
+    const el = document.getElementById(spec.id);
+    if (el) el.classList.remove('is-ai-pending');
+    const val = generated[spec.key] || '';
+    if (el && val) {
+      const dur = Math.min(340, Math.max(180, Math.round(val.length * 1.4)));
+      await animateFieldStream(el, val, token, dur);
+    }
+  }
+
+  if (token !== bantuanAnimToken) return;
+  setBantuanBtnState(action, false);
   toast(
     isRenew
       ? `Isian lama ${p.name} dihapus dan diperbarui dengan bantuan Alerin.`
@@ -2492,7 +2632,7 @@ const IDEA_BANTUAN_PRESETS = Object.fromEntries(
     .map(item => [item.topic, item]),
 );
 
-function applyIdeaBantuan(isRenew = false) {
+async function applyIdeaBantuan(isRenew = false) {
   const activeMajor = typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen';
   const majorPresets = topicPresetsForMajor(activeMajor);
   const presetMap = {
@@ -2502,15 +2642,38 @@ function applyIdeaBantuan(isRenew = false) {
   const keys = majorPresets.map(item => item.topic);
   const prevCount = Number(S.draft?.bantuanCount || 0);
   const cur = String(S.draft?.topic || '').trim();
+  const action = 'idea-bantuan-alerin';
+  const token = ++bantuanAnimToken;
+
+  setBantuanBtnState(action, true, 'Menyusun…');
+
+  const ideaSpecs = [
+    { id: 'draft-topic', key: 'topic' },
+    { id: 'draft-phenomenon', key: 'phenomenon' },
+    { id: 'draft-location', key: 'location' },
+    { id: 'draft-idea', key: 'idea' },
+  ];
+
   if (isRenew) {
-    S.draft = {
-      ...(S.draft || {}),
-      topic: '',
-      phenomenon: '',
-      location: '',
-      idea: '',
-    };
+    for (const spec of ideaSpecs) {
+      const el = document.getElementById(spec.id);
+      if (el) {
+        el.value = '';
+        const cnt = document.querySelector(`[data-count="${spec.id}"]`);
+        const maxLen = el.getAttribute('maxlength') || '';
+        if (cnt && maxLen) cnt.textContent = `0/${maxLen}`;
+        if (typeof syncTextareaHeight === 'function') syncTextareaHeight(el);
+      }
+    }
   }
+
+  for (const spec of ideaSpecs) {
+    document.getElementById(spec.id)?.classList.add('is-ai-pending');
+  }
+
+  await new Promise(r => setTimeout(r, 460));
+  if (token !== bantuanAnimToken) return;
+
   const curIdx = keys.indexOf(cur);
   const chosenKey = isRenew
     ? keys[(curIdx >= 0 ? curIdx + 1 : prevCount) % keys.length]
@@ -2529,7 +2692,22 @@ function applyIdeaBantuan(isRenew = false) {
   };
   S.draftSample = false;
   persist();
-  render();
+
+  setBantuanBtnState(action, true, 'Mengisi kolom…');
+
+  for (const spec of ideaSpecs) {
+    if (token !== bantuanAnimToken) return;
+    const el = document.getElementById(spec.id);
+    if (el) el.classList.remove('is-ai-pending');
+    const val = chosen[spec.key] || '';
+    if (el && val) {
+      const dur = Math.min(340, Math.max(180, Math.round(val.length * 1.4)));
+      await animateFieldStream(el, val, token, dur);
+    }
+  }
+
+  if (token !== bantuanAnimToken) return;
+  setBantuanBtnState(action, false);
   toast(
     isRenew
       ? 'Isian lama dihapus dan diperbarui dengan bantuan Alerin.'
@@ -2764,6 +2942,7 @@ Object.assign(ACTIONS, {
     window.scrollTo({ top: 0 });
   },
   'bab-bantuan-alerin': () => {
+    if (bantuanLoadingAction) return;
     ensureGuide();
     const id = PARTS[S.guide.part] && partApplies(S.guide.part) ? S.guide.part : 'background';
     S.guide.bantuanUsed ??= {};
@@ -2778,6 +2957,7 @@ Object.assign(ACTIONS, {
     applyBabBantuan(arg, true);
   },
   'idea-bantuan-alerin': () => {
+    if (bantuanLoadingAction) return;
     if (S.draft?.bantuanUsed) {
       openBantuanBaruModal('idea-bantuan-alerin-confirm');
       return;
@@ -2802,6 +2982,7 @@ Object.assign(ACTIONS, {
     else go('mulai');
   },
   'guide-view': arg => {
+    cancelBantuanAnim();
     ensureGuide();
     const nextView = ['konteks', 'idea', 'guide', 'saran'].includes(arg) ? arg : 'konteks';
     if (nextView === 'idea' && isJudulStepLocked()) {
@@ -2894,6 +3075,7 @@ Object.assign(ACTIONS, {
     refreshSusunanField();
   },
   'guide-bab': arg => {
+    cancelBantuanAnim();
     ensureGuide();
     const chNum = +arg || 1;
     const minStep = mulaiMinAllowedStep();
@@ -2914,6 +3096,7 @@ Object.assign(ACTIONS, {
     $(`[data-action="guide-bab:${chNum}"]`)?.focus({ preventScroll: true });
   },
   'guide-part': arg => {
+    cancelBantuanAnim();
     ensureGuide();
     const ch = PARTS[arg]?.chapter;
     const minStep = mulaiMinAllowedStep();

@@ -11935,6 +11935,7 @@ body.dark .bts-principle-item p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   flex-shrink: 0;
   min-height: 36px;
   padding: 7px 15px;
@@ -11948,13 +11949,59 @@ body.dark .bts-principle-item p {
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.idea-bantuan-btn:hover {
+.idea-bantuan-btn:hover:not(:disabled) {
   background: #186DD8;
   border-color: #186DD8;
   color: #ffffff;
+}
+
+.idea-bantuan-btn.is-loading {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #186DD8;
+  cursor: wait;
+  box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.08);
+}
+
+.idea-bantuan-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 2px solid rgba(24, 109, 216, 0.22);
+  border-top-color: #186DD8;
+  animation: mlUploadSpin 0.72s linear infinite;
+  flex-shrink: 0;
+}
+
+.idea-textarea.is-ai-pending {
+  background: #F4F8FF !important;
+  border-color: #BFDBFE !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.idea-textarea.is-ai-filling {
+  background: #F8FBFF !important;
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.idea-textarea.is-ai-filled {
+  animation: mlAiFieldDone 0.55s ease-out both;
+}
+
+@keyframes mlAiFieldDone {
+  0% {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    background-color: #EFF6FF;
+  }
+  100% {
+    box-shadow: none;
+  }
 }
 
 .idea-hint-banner {
@@ -12098,11 +12145,38 @@ body.dark .idea-bantuan-btn,
   box-shadow: none;
 }
 
-body.dark .idea-bantuan-btn:hover,
-.dark .idea-bantuan-btn:hover {
+body.dark .idea-bantuan-btn:hover:not(:disabled),
+.dark .idea-bantuan-btn:hover:not(:disabled) {
   background: #186DD8;
   border-color: #186DD8;
   color: #ffffff;
+}
+
+body.dark .idea-bantuan-btn.is-loading,
+.dark .idea-bantuan-btn.is-loading {
+  background: #1e3352;
+  border-color: #60a5fa;
+  color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.14);
+}
+
+body.dark .idea-bantuan-spin,
+.dark .idea-bantuan-spin {
+  border-color: rgba(147, 197, 253, 0.25);
+  border-top-color: #60a5fa;
+}
+
+body.dark .idea-textarea.is-ai-pending,
+.dark .idea-textarea.is-ai-pending {
+  background: #13233a !important;
+  border-color: #2d4f7c !important;
+}
+
+body.dark .idea-textarea.is-ai-filling,
+.dark .idea-textarea.is-ai-filling {
+  background: #162944 !important;
+  border-color: #60a5fa !important;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18) !important;
 }
 
 body.dark .idea-hint-banner,
