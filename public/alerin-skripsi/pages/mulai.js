@@ -664,13 +664,13 @@ function mulaiPedomanBannerHtml() {
   const activePedoman = pedomanFiles.at(-1) || null;
   return `
     <!-- Kartu Pedoman Skripsi -->
-    <section class="ml-pedoman-banner${activePedoman ? ' is-uploaded' : ''}">
+    <section id="ml-pedoman-banner" class="ml-pedoman-banner${activePedoman ? ' is-uploaded' : ''}">
       <div class="ml-pedoman-main">
         <div class="ml-pedoman-head-row">
           <div class="ml-ico-box is-blue ml-pedoman-ico" aria-hidden="true">${I('shield')}</div>
           <div class="ml-title-row">
             <h2>Pedoman Skripsi</h2>
-            ${activePedoman ? '' : '<span class="ml-opt-pill">Opsional</span>'}
+            ${activePedoman ? '' : '<span class="ml-opt-pill">Belum diunggah</span>'}
           </div>
         </div>
         ${
@@ -914,41 +914,96 @@ function konteksView() {
             </section>
 
             <!-- 4. Bab yang ingin disusun -->
-            <section class="ml-card ml-bab-section">
-              <h2 class="ml-card-title">Pilih bab yang ingin kamu susun</h2>
-              <div class="ml-bab-grid${chapters.length > 5 ? ' is-six' : ''}" role="group" aria-label="Pilih bab yang ingin disusun">
-                ${chapters
-                  .map(([rom, name], idx) => {
-                    const num = idx + 1;
-                    const isSel = selectedIdx === idx;
-                    const isChLocked = num < minBabStep;
-                    return `
-                      <button
-                        type="button"
-                        class="ml-bab-card${isSel ? ' is-selected' : ''}${isChLocked ? ' is-locked' : ''}"
-                        data-action="mulai-pick-bab:${num}"
-                        ${isChLocked ? 'disabled aria-disabled="true"' : ''}
-                        aria-pressed="${isSel ? 'true' : 'false'}"
-                      >
-                        <div class="ml-bab-top">
-                          <span class="ml-bab-num">Bab ${e(rom)}</span>
-                          ${isSel ? `<span class="ml-bab-check" aria-hidden="true">${I('check')}</span>` : ''}
-                        </div>
-                        <span class="ml-bab-name">${e(formatBabName(name))}</span>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
+            ${(() => {
+              const hasPedoman = Boolean((S.files || []).some(f => f.context === 'pedoman') || S.pedoman?.savedAt || S.pedoman?.fileId);
+              const isPedomanGateLocked = !hasPedoman && !c.useDefault5Bab && minBabStep <= 1;
+              const babFooterNote = isPedomanGateLocked
+                ? 'Pilih salah satu opsi pada kartu <span class="ml-gate-desk-only">di samping </span><span class="ml-gate-mob-only">di bawah </span>untuk membuka pilihan bab.'
+                : hasPedoman
+                  ? 'Susunan bab menyesuaikan <br class="ml-note-mobile-break" />pedoman skripsi yang kamu unggah.'
+                  : 'Susunan bab menggunakan struktur otomatis 5 Bab. Kamu tetap bisa mengunggah pedoman kampus di bagian atas.';
 
-              <div class="ml-bab-footer">
-                <p class="ml-bab-note">Susunan bab menyesuaikan <br class="ml-note-mobile-break" />pedoman skripsi yang kamu unggah.</p>
-                <button type="button" class="ml-btn-primary" data-action="mulai-next">
-                  <span>Lanjut ke Bab ${e(selectedRomawi)}</span>
-                  ${I('arrow')}
-                </button>
-              </div>
-            </section>
+              const babCardHtml = `
+                <section class="ml-card ml-bab-section${isPedomanGateLocked ? ' is-pedoman-locked' : ''}">
+                  <div class="ml-bab-head-row">
+                    <h2 class="ml-card-title">Pilih bab yang ingin kamu susun</h2>
+                    ${
+                      isPedomanGateLocked
+                        ? `<span class="ml-bab-lock-pill">${I('lock')}<span>Terkunci sementara</span></span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="ml-bab-grid${chapters.length > 5 ? ' is-six' : ''}" role="group" aria-label="Pilih bab yang ingin disusun">
+                    ${chapters
+                      .map(([rom, name], idx) => {
+                        const num = idx + 1;
+                        const isSel = !isPedomanGateLocked && selectedIdx === idx;
+                        const isChLocked = isPedomanGateLocked || num < minBabStep;
+                        return `
+                          <button
+                            type="button"
+                            class="ml-bab-card${isSel ? ' is-selected' : ''}${isChLocked ? ' is-locked' : ''}${isPedomanGateLocked ? ' is-gate-locked' : ''}"
+                            data-action="mulai-pick-bab:${num}"
+                            ${isChLocked ? 'disabled aria-disabled="true"' : ''}
+                            aria-pressed="${isSel ? 'true' : 'false'}"
+                          >
+                            <div class="ml-bab-top">
+                              <span class="ml-bab-num">Bab ${e(rom)}</span>
+                              ${
+                                isPedomanGateLocked
+                                  ? `<span class="ml-bab-lock-ico" aria-hidden="true">${I('lock')}</span>`
+                                  : isSel
+                                    ? `<span class="ml-bab-check" aria-hidden="true">${I('check')}</span>`
+                                    : ''
+                              }
+                            </div>
+                            <span class="ml-bab-name">${e(formatBabName(name))}</span>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+
+                  <div class="ml-bab-footer">
+                    <p class="ml-bab-note">${babFooterNote}</p>
+                    <button
+                      type="button"
+                      class="ml-btn-primary"
+                      data-action="mulai-next"
+                      ${isPedomanGateLocked ? 'disabled aria-disabled="true"' : ''}
+                    >
+                      <span>Lanjut ke Bab ${e(selectedRomawi)}</span>
+                      ${I('arrow')}
+                    </button>
+                  </div>
+                </section>
+              `;
+
+              if (!isPedomanGateLocked) return babCardHtml;
+
+              return `
+                <div class="ml-bab-gate-layout">
+                  ${babCardHtml}
+                  <aside class="ml-card ml-pedoman-gate-card" role="region" aria-label="Pedoman Skripsi Belum Diunggah">
+                    <div class="ml-pedoman-gate-head">
+                      <span class="ml-pedoman-gate-ico" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="9"/>
+                          <line x1="12" y1="8" x2="12" y2="12.5"/>
+                          <circle cx="12" cy="16" r=".8" fill="currentColor" stroke="none"/>
+                        </svg>
+                      </span>
+                      <h3 class="ml-pedoman-gate-title">Pedoman Skripsi Belum Diunggah</h3>
+                    </div>
+                    <p class="ml-pedoman-gate-desc">Kamu belum mengunggah Pedoman Skripsi, kalau lanjut, struktur bab akan dibuat otomatis menggunakan 5 Bab. Coba unggah Pedoman Skripsi sesuai aturan kampusmu dulu.</p>
+                    <div class="ml-pedoman-gate-actions">
+                      <button type="button" class="ml-gate-btn-secondary" data-action="mulai-use-5bab">Pakai 5 Bab Saja</button>
+                      <button type="button" class="ml-gate-btn-primary" data-action="mulai-focus-pedoman">Unggah Pedoman Skripsi</button>
+                    </div>
+                  </aside>
+                </div>
+              `;
+            })()}
           `
       }
     </div>
@@ -2838,15 +2893,48 @@ Object.assign(ACTIONS, {
   },
   'mulai-pick-bab': arg => {
     const chNum = +arg || 1;
+    const c = ensureKonteks();
+    const hasPedoman = Boolean((S.files || []).some(f => f.context === 'pedoman') || S.pedoman?.savedAt || S.pedoman?.fileId);
     const minStep = mulaiMinAllowedStep();
+    if (!hasPedoman && !c.useDefault5Bab && minStep <= 1) {
+      toast('Unggah pedoman skripsi atau pilih Pakai 5 Bab Saja terlebih dahulu.', 'info');
+      return;
+    }
     if (chNum < minStep) {
       toast(`Bab ${CHAPTERS[chNum - 1]?.[0] || chNum} sudah tidak dapat dipilih karena kamu telah menyelesaikan bab berikutnya.`, 'info');
       return;
     }
-    const c = ensureKonteks();
     c.chapter = String(chNum);
     persist();
     render();
+  },
+  'mulai-use-5bab': () => {
+    const c = ensureKonteks();
+    c.useDefault5Bab = true;
+    c.susunan = 'umum';
+    if (typeof applySusunan === 'function') applySusunan();
+    persist();
+    render();
+    toast('Struktur otomatis 5 Bab siap digunakan.');
+  },
+  'mulai-focus-pedoman': () => {
+    const banner = document.getElementById('ml-pedoman-banner');
+    const btn = banner?.querySelector('.ml-pedoman-nav-btn');
+    if (!banner) {
+      go('pedoman');
+      return;
+    }
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    banner.classList.remove('is-spotlight');
+    if (btn) btn.classList.remove('is-spotlight-btn');
+    void banner.offsetWidth;
+    banner.classList.add('is-spotlight');
+    if (btn) btn.classList.add('is-spotlight-btn');
+    clearTimeout(window.__mlPedomanSpotlightTimer);
+    window.__mlPedomanSpotlightTimer = setTimeout(() => {
+      banner.classList.remove('is-spotlight');
+      if (btn) btn.classList.remove('is-spotlight-btn');
+    }, 2000);
   },
   'mulai-remove-file': id => {
     if (!id) return;

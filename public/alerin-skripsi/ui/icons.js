@@ -28,6 +28,7 @@ const iconPaths = {
   chat: '<path d="M21 15a3 3 0 0 1-3 3H8l-5 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3Z"/><path d="M7 8h10M7 12h7"/>',
   user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
   shield: '<path d="m12 3 8 3v6c0 4-3 7-8 10-5-3-8-6-8-10V6Z"/><path d="m8 12 3 3 5-5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   upload: '<path d="M12 16V3m-5 5 5-5 5 5M3 15v6h18v-6"/>',
   download: '<path d="M12 3v13m-5-5 5 5 5-5M3 17v4h18v-4"/>',
   file: '<path d="M14 2H5v20h14V7ZM14 2v5h5M8 12h8M8 16h8"/>',
