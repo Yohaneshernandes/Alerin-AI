@@ -318,7 +318,7 @@ function initialState(empty = true) {
         f0: 'Film sebagai media pendidikan seksual pada mahasiswa di Kota Malang',
         f1: 'Mahasiswa banyak mencari informasi kesehatan reproduksi dari film karena topik ini jarang dibahas di rumah.',
         f2: 'Belum diketahui bagaimana mahasiswa memaknai film sebagai sumber pendidikan seksual.',
-        f3: '',
+        f3: 'Data observasi awal diskusi kelompok terarah mahasiswa dan ketersediaan konten film edukasi di Kota Malang.',
       },
     },
     guidance: { background: true },

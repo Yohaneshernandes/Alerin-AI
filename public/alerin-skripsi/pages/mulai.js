@@ -976,10 +976,24 @@ function workspaceView() {
     </div>
   `;
 
+  const babFieldPlaceholders = {
+    'background:f0': 'Tuliskan topik penelitian yang ingin kamu bahas.',
+    'background:f1': 'Jelaskan fenomena yang melatarbelakangi penelitianmu.',
+    'background:f2': 'Jelaskan masalah utama yang ingin diteliti.',
+    'background:f3': 'Masukkan data awal yang mendukung penelitianmu.',
+    'questions:f0': 'Tuliskan variabel atau fokus utama dalam penelitianmu.',
+    'questions:f1': 'Tuliskan pertanyaan yang ingin dijawab melalui penelitianmu.',
+    'objectives:f0': 'Jelaskan tujuan utama yang ingin dicapai melalui penelitianmu.',
+    'objectives:f1': 'Tuliskan tujuan khusus yang ingin dicapai dalam penelitianmu.',
+    'benefits:f0': 'Jelaskan kontribusi penelitianmu terhadap pengembangan teori atau ilmu pengetahuan.',
+    'benefits:f1': 'Jelaskan manfaat penelitianmu bagi pihak yang berkaitan dengan penelitian.',
+  };
+
   const fields = p.fields
     .map((f, i) => {
       const [label, opt] = f.split('|');
-      return area('guide-' + id + '-' + i, label, !!opt, v['f' + i], 1500, 3, 'Tuliskan berdasarkan bahan yang tersedia.', `${id}:f${i}`);
+      const ph = babFieldPlaceholders[`${id}:f${i}`] || 'Tuliskan berdasarkan bahan yang tersedia.';
+      return area('guide-' + id + '-' + i, label, !!opt, v['f' + i], 1500, 3, ph, `${id}:f${i}`);
     })
     .join('');
 
@@ -990,7 +1004,9 @@ function workspaceView() {
     v.draft,
     6000,
     4,
-    `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
+    p.chapter === 1
+      ? 'Masukkan draf tulisanmu jika sudah ada.'
+      : `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
     `${id}:draft`,
   );
 
@@ -1415,7 +1431,7 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
         f0: topikObjek,
         f1: fenomena,
         f2: masalah,
-        f3: teoriRef,
+        f3: `Data pendahuluan terkait ${fokus.toLowerCase()} pada ${subjek}, serta rujukan ${teoriRef.charAt(0).toLowerCase() + teoriRef.slice(1)}`,
         draft: alt
           ? `Dalam kajian ${activeMajor}, isu mengenai ${rawTitle.toLowerCase()} menjadi perhatian penting seiring dinamika pada ${subjek}. ${fenomena} Oleh karena itu, penelitian ini diarahkan untuk mengurai permasalahan tersebut secara sistematis.`
           : `Penelitian ini berfokus pada ${konteksLabel} dengan sasaran ${subjek}. ${fenomena} Meski demikian, ${masalah.charAt(0).toLowerCase() + masalah.slice(1)}`,
@@ -1429,7 +1445,6 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
             ? `1. Bagaimana pengaruh ${c.joinX} secara parsial maupun simultan terhadap ${c.yCoreL} pada ${subjek}?\n2. Aspek atau variabel manakah yang memberikan kontribusi paling dominan terhadap ${c.yCoreL}?`
             : `1. Bagaimana gambaran tingkat ${rawTitle.toLowerCase()} pada ${subjek}?\n2. Faktor apa yang paling signifikan memengaruhi ${rawTitle.toLowerCase()} dalam konteks ${activeMajor}?`
           : `1. Bagaimana kondisi dan pelaksanaan ${rawTitle.toLowerCase()} pada ${subjek}?\n2. Faktor pendukung serta hambatan apa yang memengaruhi pelaksanaan ${rawTitle.toLowerCase()}?`,
-        f2: `Dibatasi pada ${subjek} selama periode pengumpulan data penelitian berlangsung.`,
         draft: alt
           ? `Merujuk pada uraian latar belakang di bidang ${activeMajor}, rumusan masalah disusun untuk menelaah secara terfokus ${rawTitle.toLowerCase()} pada ${subjek}.`
           : `Berdasarkan latar belakang masalah, rumusan masalah penelitian ini difokuskan pada pertanyaan yang menjawab fokus ${konteksLabel} di ${subjek}.`,
@@ -1437,7 +1452,7 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
     ],
     objectives: [
       {
-        f0: `Menjawab seluruh rumusan masalah terkait ${konteksLabel}.`,
+        f0: `Mengetahui dan menganalisis gambaran serta keterkaitan aspek utama mengenai ${fokus.toLowerCase()} pada ${subjek} dalam ${konteksLabel}.`,
         f1: isQuan
           ? hasXY
             ? `1. Menganalisis pengaruh ${c.joinX} terhadap ${c.yCoreL} pada ${subjek}.\n2. Mengidentifikasi faktor dominan yang paling berkontribusi terhadap ${c.yCoreL}.`
@@ -1448,9 +1463,8 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
     ],
     benefits: [
       {
-        f0: `Akademisi dan mahasiswa ${activeMajor}, praktisi terkait di ${subjek}, serta peneliti selanjutnya.`,
-        f1: `Memperkaya kajian teoretis bidang ${activeMajor} khususnya mengenai ${fokus.toLowerCase()}.`,
-        f2: `Memberikan masukan operasional bagi pihak terkait pada ${subjek} dalam mengambil keputusan dan memperbaiki praktik terkait ${rawTitle.toLowerCase()}.`,
+        f0: `Memperkaya kajian teoretis dan pengembangan konsep bidang ${activeMajor}, khususnya mengenai ${fokus.toLowerCase()}, serta menjadi rujukan bagi studi berikutnya.`,
+        f1: `Memberikan masukan operasional dan bahan evaluasi praktis bagi ${subjek} serta pemangku kepentingan terkait dalam menyikapi ${rawTitle.toLowerCase()}.`,
         draft: `Secara teoretis penelitian ini diharapkan memperluas rujukan ilmiah di bidang ${activeMajor}, sedangkan secara praktis hasilnya dapat menjadi acuan evaluatif bagi ${subjek}.`,
       },
     ],
