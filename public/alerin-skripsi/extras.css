@@ -5027,6 +5027,10 @@ body.dark .cfg-m-summary {
   text-align: left !important;
   margin: 0 !important;
   margin-right: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
 }
 
 .ml-skip-restore-btn {

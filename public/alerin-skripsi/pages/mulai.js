@@ -1015,7 +1015,7 @@ function workspaceView() {
     v.draft,
     6000,
     4,
-    p.chapter === 1 || p.chapter === 2
+    p.chapter === 1 || p.chapter === 2 || id === 'hypothesis'
       ? 'Masukkan draf tulisanmu jika sudah ada.'
       : `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
     `${id}:draft`,
@@ -1173,7 +1173,7 @@ function workspaceView() {
     <!-- CARD 2: FORM / EDITOR (LATAR BELAKANG) -->
     <div class="idea-card bab-editor-card">
       <div class="idea-card-header ml-editor-card-head">
-        <h2 class="idea-card-title">${e(activePartLabel)}${id === 'hypothesis' ? '<span class="ml-opt-pill">Opsional</span>' : ''}</h2>
+        <h2 class="idea-card-title"><span>${e(activePartLabel)}</span>${id === 'hypothesis' ? '<span class="ml-opt-pill">Opsional</span>' : ''}</h2>
         ${skipGuidanceRestoreBtnHtml(p.chapter)}
       </div>
 
@@ -1515,11 +1515,12 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
     hypothesis: [
       {
         f0: hasXY
-          ? `H1: Terdapat pengaruh positif dan signifikan antara ${xPertama} terhadap ${c.yCoreL} pada ${subjek}.`
-          : `H1: Terdapat keterkaitan positif antara faktor utama ${rawTitle.toLowerCase()} dan ${yUtama}.`,
-        f1: hasXY
-          ? `H2: Variabel ${c.joinX} secara simultan berpengaruh terhadap ${c.yCoreL} pada ${subjek}.`
-          : `H2: Faktor pendukung dan kendala implementasi memengaruhi capaian ${yUtama} pada ${subjek}.`,
+          ? `H1: Terdapat pengaruh atau keterkaitan positif antara ${xPertama} terhadap ${c.yCoreL} pada ${subjek}.`
+          : `H1: Terdapat hubungan atau pengaruh positif antara faktor utama terhadap ${yUtama} pada ${subjek}.`,
+        f1:
+          hasXY && c.xs.length > 1
+            ? `H2: Terdapat pengaruh atau kontribusi simultan ${c.joinX} terhadap ${c.yCoreL} pada ${subjek}.`
+            : `H2: Faktor pendukung dan implementasi ${rawTitle.toLowerCase()} berperan signifikan terhadap ${yUtama} pada ${subjek}.`,
         draft: `Berdasarkan kajian teori dan kerangka berpikir di bidang ${activeMajor}, disusun dugaan sementara mengenai arah hubungan antarvariabel yang diuji.`,
       },
     ],
