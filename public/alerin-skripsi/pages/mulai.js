@@ -1665,7 +1665,7 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
           ],
     conclusion: [
       {
-        f0: `Temuan utama dari penelitian tentang ${konteksLabel} pada ${subjek} sesuai analisis Bab IV.`,
+        f0: `Temuan utama dari penelitian tentang ${konteksLabel} pada ${subjek} sesuai analisis Bab ${PARTS.results?.roman || 'IV'}.`,
         f1: `Menjawab setiap rumusan masalah mengenai ${rawTitle.toLowerCase()} berdasarkan bukti temuan penelitian secara ringkas dan objektif.`,
         draft: `Kesimpulan merangkum temuan utama serta jawaban inti atas seluruh rumusan masalah mengenai ${rawTitle.toLowerCase()} secara ringkas, objektif, dan konsisten dengan hasil penelitian.`,
       },
