@@ -56,9 +56,9 @@ const CHAPTERS = [
     'V',
     'Penutup',
     [
-      ['conclusion', 'Kesimpulan', ['Rumusan masalah yang dijawab', 'Temuan hasil penelitian yang menjawabnya']],
-      ['recommendations', 'Saran', ['Pihak yang dituju', 'Dasar saran', 'Tindakan yang disarankan|optional']],
-      ['limitations', 'Keterbatasan', ['Keterbatasan yang dialami', 'Dampak terhadap penafsiran']],
+      ['conclusion', 'Kesimpulan', ['Temuan utama', 'Jawaban rumusan masalah']],
+      ['recommendations', 'Saran', ['Rekomendasi berdasarkan hasil penelitian']],
+      ['limitations', 'Keterbatasan', ['Kendala penelitian', 'Keterbatasan metode', 'Ruang lingkup']],
     ],
   ],
 ];

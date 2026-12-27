@@ -1022,6 +1022,12 @@ function workspaceView() {
     'results:f2': 'Masukkan hasil pengujian yang telah dilakukan, jika ada.',
     'discussion:f0': 'Jelaskan kaitan antara temuan penelitian dan teori yang digunakan.',
     'discussion:f1': 'Tuliskan penelitian terdahulu yang akan dibandingkan dengan temuanmu.',
+    'conclusion:f0': 'Rangkum temuan utama yang diperoleh dari penelitianmu.',
+    'conclusion:f1': 'Tuliskan jawaban atas rumusan masalah berdasarkan hasil penelitian.',
+    'recommendations:f0': 'Tuliskan rekomendasi yang dapat diberikan berdasarkan hasil penelitianmu.',
+    'limitations:f0': 'Jelaskan kendala yang dihadapi selama penelitian.',
+    'limitations:f1': 'Jelaskan keterbatasan metode penelitian yang digunakan.',
+    'limitations:f2': 'Jelaskan batasan ruang lingkup penelitianmu.',
   };
 
   const fields = p.fields
@@ -1039,9 +1045,7 @@ function workspaceView() {
     v.draft,
     6000,
     4,
-    p.chapter <= 4 || ['hypothesis', 'data', 'results', 'discussion'].includes(id)
-      ? 'Masukkan draf tulisanmu jika sudah ada.'
-      : `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
+    'Masukkan draf tulisanmu jika sudah ada.',
     `${id}:draft`,
   );
 
@@ -1632,24 +1636,23 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
     ],
     conclusion: [
       {
-        f0: `Menjawab setiap rumusan masalah terkait ${konteksLabel}.`,
-        f1: `Simpulan dirumuskan langsung dari bukti hasil analisis pada ${subjek} sesuai temuan Bab IV.`,
-        draft: `Kesimpulan merangkum jawaban inti atas seluruh rumusan masalah mengenai ${rawTitle.toLowerCase()} secara ringkas, objektif, dan konsisten dengan hasil temuan.`,
+        f0: `Temuan utama dari penelitian tentang ${konteksLabel} pada ${subjek} sesuai analisis Bab IV.`,
+        f1: `Menjawab setiap rumusan masalah mengenai ${rawTitle.toLowerCase()} berdasarkan bukti temuan penelitian secara ringkas dan objektif.`,
+        draft: `Kesimpulan merangkum temuan utama serta jawaban inti atas seluruh rumusan masalah mengenai ${rawTitle.toLowerCase()} secara ringkas, objektif, dan konsisten dengan hasil penelitian.`,
       },
     ],
     recommendations: [
       {
-        f0: `Pihak terkait pada ${subjek}, pemangku kepentingan bidang ${activeMajor}, dan peneliti berikutnya.`,
-        f1: `Mengacu langsung pada temuan penelitian mengenai ${rawTitle.toLowerCase()} serta keterbatasan studi ini.`,
-        f2: `Langkah perbaikan praktis yang dapat diterapkan pada ${subjek} dan pengembangan variabel/metode untuk studi lanjutan.`,
-        draft: `Saran operasional disusun bagi pihak di ${subjek} serta akademisi ${activeMajor} berdasarkan bukti temuan nyata untuk tindak lanjut yang relevan.`,
+        f0: `Rekomendasi praktis bagi pihak terkait pada ${subjek} dan pengelola bidang ${activeMajor}, serta saran pengembangan variabel atau metode bagi peneliti berikutnya berdasarkan temuan studi ini.`,
+        draft: `Saran disusun berdasarkan hasil penelitian mengenai ${rawTitle.toLowerCase()} sebagai rekomendasi praktis bagi pihak di ${subjek} dan referensi studi lanjutan di bidang ${activeMajor}.`,
       },
     ],
     limitations: [
       {
-        f0: `Keterbatasan cakupan ${subjek}, rentang waktu pengumpulan data, dan variabel atau fokus yang diteliti dalam ${rawTitle.toLowerCase()}.`,
-        f1: `Hasil penelitian perlu ditafsirkan secara kontekstual pada lingkup ${subjek} sebelum digeneralisasi ke populasi yang lebih luas.`,
-        draft: `Penelitian ini mencatat batasan ruang lingkup, akses data pada ${subjek}, dan periode kajian agar penafsiran hasil tetap akurat serta proporsional.`,
+        f0: `Kendala akses data, jadwal pengumpulan informasi di ${subjek}, serta keterbatasan sumber pendukung selama proses penelitian berlangsung.`,
+        f1: `Keterbatasan metode penelitian pada pendekatan, instrumen, dan teknik analisis yang digunakan dalam mengkaji ${konteksLabel}.`,
+        f2: `Ruang lingkup kajian dibatasi pada konteks ${subjek}, periode pengamatan tertentu, dan fokus variabel dalam ${rawTitle.toLowerCase()}.`,
+        draft: `Penelitian ini mencatat kendala pelaksanaan, keterbatasan metode, dan batasan ruang lingkup pada ${subjek} agar penafsiran hasil tetap akurat serta proporsional.`,
       },
     ],
   };
