@@ -9,7 +9,7 @@ const pageNames = {
   pustaka: 'Daftar Pustaka',
   mentor: 'Dukungan Mentor',
   profil: 'Data akun & personalisasi',
-  pedoman: 'Pedoman kampus',
+  pedoman: 'Pedoman Skripsi',
   riwayat: 'Riwayat penelitian',
   pengaturan: 'Data Penggunaan',
   paket: 'Paket Alerin Skripsi',

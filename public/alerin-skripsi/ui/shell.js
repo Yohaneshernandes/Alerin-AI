@@ -176,7 +176,7 @@ function profileMenu() {
       </div>
     </div>
     <div class="profile-menu-items">${[
-      ['pedoman', 'Pedoman kampus', 'shield'],
+      ['pedoman', 'Pedoman Skripsi', 'shield'],
       ['riwayat', 'Riwayat', 'clock'],
       ['pengaturan', 'Data Penggunaan', 'settings'],
       ['batasan', 'Ketentuan Penggunaan', 'info'],

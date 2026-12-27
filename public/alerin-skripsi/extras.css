@@ -1394,6 +1394,25 @@ body.dark .pz-footnote {
   width: 100%;
 }
 
+@media (min-width: 901px) {
+  .pdm-layout:not(:has(.pdm-cta-card)) {
+    align-items: stretch;
+  }
+
+  .pdm-layout:not(:has(.pdm-cta-card)) .pdm-card-main {
+    height: 100%;
+  }
+
+  .pdm-layout:not(:has(.pdm-cta-card)) .pdm-card-main .pdm-upload-zone {
+    flex: 1 1 auto;
+  }
+
+  .pdm-layout:not(:has(.pdm-cta-card)) .pdm-card-side {
+    grid-row: 1;
+    height: 100%;
+  }
+}
+
 .pdm-card-main {
   grid-column: 1;
   grid-row: 1;
