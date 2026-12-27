@@ -7352,9 +7352,32 @@ body.dark .ml-help-copy p strong {
   box-shadow: 0 0 0 4px #EFF6FF !important;
 }
 
-.idea-step-item:hover .idea-step-circle:not(.active) {
+.idea-step-circle.completed,
+.idea-step-circle.completed.is-locked {
+  background: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+  outline: none !important;
+  color: #64748B !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+.idea-step-circle.completed .ico {
+  width: 16px !important;
+  height: 16px !important;
+  stroke: currentColor !important;
+  stroke-width: 2.5 !important;
+  display: block !important;
+}
+
+.idea-step-item:hover .idea-step-circle:not(.active):not(.completed) {
   border-color: #186DD8 !important;
   color: #186DD8 !important;
+}
+
+.idea-step-item:hover .idea-step-circle.completed:not(.is-locked) {
+  border-color: #94A3B8 !important;
+  color: #475569 !important;
 }
 
 .idea-step-label {
@@ -7620,6 +7643,11 @@ body.dark .ml-help-copy p strong {
 
   .idea-step-circle.active {
     box-shadow: 0 0 0 3px #EFF6FF !important;
+  }
+
+  .idea-step-circle.completed .ico {
+    width: 14px !important;
+    height: 14px !important;
   }
 
   .idea-step-label {
@@ -12865,15 +12893,15 @@ body.dark .ml-draft-progress-track,
 
 .idea-step-item.is-locked {
   cursor: not-allowed;
-  opacity: 0.58;
+  opacity: 0.85;
 }
 
 .idea-step-item.is-locked:hover .idea-step-circle,
 .idea-step-item.is-locked:hover .idea-step-circle:not(.active) {
   transform: none;
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-  color: #64748b;
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
 }
 
 .idea-step-circle.is-locked {
@@ -12883,7 +12911,8 @@ body.dark .ml-draft-progress-track,
   outline: none !important;
 }
 
-.idea-step-label.is-locked {
+.idea-step-label.is-locked,
+.idea-step-label.is-completed {
   color: #64748b !important;
   font-weight: 500 !important;
 }
@@ -13199,15 +13228,20 @@ body.dark .ml-title-error,
 }
 
 body.dark .idea-step-circle.is-locked,
-.dark .idea-step-circle.is-locked {
+.dark .idea-step-circle.is-locked,
+body.dark .idea-step-circle.completed,
+.dark .idea-step-circle.completed {
   background: #1e293b !important;
   border-color: #334155 !important;
-  color: #64748b !important;
+  color: #94a3b8 !important;
+  box-shadow: none !important;
 }
 
 body.dark .idea-step-label.is-locked,
-.dark .idea-step-label.is-locked {
-  color: #64748b !important;
+.dark .idea-step-label.is-locked,
+body.dark .idea-step-label.is-completed,
+.dark .idea-step-label.is-completed {
+  color: #94a3b8 !important;
 }
 
 .ml-draft-card .ml-title-input::placeholder {

@@ -831,14 +831,19 @@ function ideaPageView() {
               </div>
               <div class="idea-step-label active"><span class="step-lbl-full">Penyusunan Judul</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
             </div>
-            ${CHAPTERS.map((ch, idx) => `
-              <div class="idea-step-item" data-action="guide-bab:${idx + 1}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${idx + 1}: ${e(ch[1])}">
-                <div class="idea-step-circle">
-                  <span>${idx + 1}</span>
+            ${CHAPTERS.map((ch, idx) => {
+              const chNum = idx + 1;
+              const babMeta = S.progresMeta?.[`mulai-bab:${chNum}`];
+              const isBabDone = isMulaiChapterCompleted(chNum) || Boolean(babMeta && (babMeta.applied || babMeta.fit === 'yes'));
+              return `
+              <div class="idea-step-item" data-action="guide-bab:${chNum}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${chNum}: ${e(ch[1])}${isBabDone ? ' (selesai)' : ''}">
+                <div class="idea-step-circle ${isBabDone ? 'completed' : ''}">
+                  ${isBabDone ? I('check') : `<span>${chNum}</span>`}
                 </div>
-                <div class="idea-step-label">Bab ${idx + 1}</div>
+                <div class="idea-step-label ${isBabDone ? 'is-completed' : ''}">Bab ${chNum}</div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </div>
       </div>
@@ -1038,11 +1043,11 @@ function workspaceView() {
 
   const isJudulLocked = isJudulStepLocked();
   const step0Html = isJudulLocked
-    ? `<div class="idea-step-item is-locked" aria-disabled="true" tabindex="-1" title="Judul penelitian tidak dapat dipilih karena kamu sudah memiliki judul penelitian aktif" aria-label="Tahap 0: Penyusunan Judul Penelitian (terkunci)">
-            <div class="idea-step-circle is-locked">
-              <span>0</span>
+    ? `<div class="idea-step-item is-locked is-completed" aria-disabled="true" tabindex="-1" title="Penyusunan judul penelitian sudah selesai" aria-label="Tahap 0: Penyusunan Judul Penelitian (selesai)">
+            <div class="idea-step-circle completed is-locked">
+              ${I('check')}
             </div>
-            <div class="idea-step-label is-locked"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
+            <div class="idea-step-label is-locked is-completed"><span class="step-lbl-full">Penyusunan Judul Penelitian</span><span class="step-lbl-break">Penyusunan<br/>Judul</span></div>
           </div>`
     : `<div class="idea-step-item" data-action="guide-view:idea" role="button" tabindex="0" aria-label="Tahap 0: Penyusunan Judul Penelitian">
             <div class="idea-step-circle">
@@ -1075,24 +1080,32 @@ function workspaceView() {
             const chNum = idx + 1;
             const isChLocked = chNum < minAllowedStep;
             const isChActive = !isChLocked && p.chapter === chNum;
-            const isChCompleted = !isChLocked && p.chapter > chNum;
-            const circleClass = isChLocked ? 'is-locked' : isChActive ? 'active' : isChCompleted ? 'completed' : '';
+            const babMeta = S.progresMeta?.[`mulai-bab:${chNum}`];
+            const isBabDone = isChLocked || isMulaiChapterCompleted(chNum) || Boolean(babMeta && (babMeta.applied || babMeta.fit === 'yes'));
+            const showCheck = isChLocked || (!isChActive && isBabDone);
+            const circleClass = isChLocked
+              ? 'completed is-locked'
+              : isChActive
+                ? 'active'
+                : showCheck
+                  ? 'completed'
+                  : '';
             if (isChLocked) {
               return `
-                <div class="idea-step-item is-locked" aria-disabled="true" tabindex="-1" title="Bab ${ch[0]} tidak dapat dipilih setelah menyelesaikan bab berikutnya" aria-label="Bab ${chNum}: ${e(ch[1])} (terkunci)">
-                  <div class="idea-step-circle is-locked">
-                    <span>${chNum}</span>
+                <div class="idea-step-item is-locked is-completed" aria-disabled="true" tabindex="-1" title="Bab ${ch[0]} sudah selesai dikerjakan" aria-label="Bab ${chNum}: ${e(ch[1])} (selesai)">
+                  <div class="idea-step-circle ${circleClass}">
+                    ${I('check')}
                   </div>
-                  <div class="idea-step-label is-locked">Bab ${chNum}</div>
+                  <div class="idea-step-label is-locked is-completed">Bab ${chNum}</div>
                 </div>
               `;
             }
             return `
-              <div class="idea-step-item" data-action="guide-bab:${chNum}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${chNum}: ${e(ch[1])}">
+              <div class="idea-step-item" data-action="guide-bab:${chNum}" role="button" tabindex="0" title="Bab ${ch[0]} · ${e(ch[1])}" aria-label="Bab ${chNum}: ${e(ch[1])}${showCheck ? ' (selesai)' : ''}">
                 <div class="idea-step-circle ${circleClass}">
-                  <span>${chNum}</span>
+                  ${showCheck ? I('check') : `<span>${chNum}</span>`}
                 </div>
-                <div class="idea-step-label ${isChActive ? 'active' : ''}">Bab ${chNum}</div>
+                <div class="idea-step-label ${isChActive ? 'active' : showCheck ? 'is-completed' : ''}">Bab ${chNum}</div>
               </div>
             `;
           }).join('')}

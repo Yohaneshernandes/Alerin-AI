@@ -3545,10 +3545,11 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     box-shadow: none !important;
   }
   .idea-step-circle.completed {
-    background: white !important;
-    outline: 2px #CBD5E1 solid !important;
-    outline-offset: -2px !important;
-    color: #475569 !important;
+    background: #F1F5F9 !important;
+    outline: 1.5px solid #CBD5E1 !important;
+    outline-offset: -1.5px !important;
+    color: #64748B !important;
+    box-shadow: none !important;
   }
   .idea-step-glow {
     display: none !important;
@@ -4820,11 +4821,12 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 
 /* Mulai Skripsi — Workspace Bab 1 (Gambar 1 Redesign 2026-11-20) */
 .idea-step-circle.completed {
-  background: #EDF4FF;
+  background: #F1F5F9;
   outline: none;
-  color: #125AB5;
-  font-weight: 700;
-  box-shadow: 0px 2px 4px -2px rgba(0, 0, 0, 0.10), 0px 4px 6px -1px rgba(0, 0, 0, 0.10), 0px 0px 0px 4px #EFF6FF;
+  border: 1.5px solid #CBD5E1;
+  color: #64748B;
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .bab-substeps-wrap {
@@ -4986,9 +4988,10 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 
 /* Dark mode for Bab 1 Workspace */
 .dark .idea-step-circle.completed {
-  background: #1E3A8A;
-  color: #93C5FD;
-  box-shadow: 0px 0px 0px 4px #1E293B;
+  background: #1E293B;
+  border-color: #334155;
+  color: #94A3B8;
+  box-shadow: none;
 }
 .dark .bab-substeps-title {
   color: #F1F5F9;
