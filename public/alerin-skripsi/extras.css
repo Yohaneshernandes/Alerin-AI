@@ -1437,6 +1437,20 @@ body.dark .pz-footnote {
   display: none;
 }
 
+.pdm-card-main:has(> .ctx-upload-progress-wrap) > .pdm-upload-zone,
+.pdm-card-main:has(> .ctx-upload-progress-wrap) > .pdm-uploaded-box,
+.pdm-card-main:has(> .ctx-upload-progress-wrap) > .pdm-note {
+  display: none !important;
+}
+
+.pdm-card-main:has(> .ctx-upload-progress-wrap) > .ctx-upload-progress-wrap {
+  margin-top: 0;
+}
+
+.pdm-card-main:has(> .ctx-upload-progress-wrap):not(:has(> .pdm-card-header)) {
+  justify-content: center;
+}
+
 .pdm-card-header {
   align-self: stretch;
   display: flex;
