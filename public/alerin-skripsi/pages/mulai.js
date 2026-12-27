@@ -821,7 +821,7 @@ function ideaPageView() {
       <!-- CARD 1: PETA SKRIPSI (STEPPER) -->
       <div class="idea-card idea-stepper-card">
         <div class="idea-card-header">
-          <h2 class="idea-card-title">Peta Skripsi</h2>
+          <h2 class="idea-card-title">Timeline Skripsi</h2>
         </div>
         <div class="idea-stepper-wrap">
           <div class="idea-stepper-list">
@@ -1065,7 +1065,7 @@ function workspaceView() {
     <!-- CARD 1: PETA SKRIPSI (STEPPER + TAHAP BAB) -->
     <div class="idea-card bab-stepper-card">
       <div class="idea-card-header">
-        <h2 class="idea-card-title">Peta Skripsi</h2>
+        <h2 class="idea-card-title">Timeline Skripsi</h2>
       </div>
       <div class="idea-stepper-wrap">
         <div class="idea-stepper-track"></div>
