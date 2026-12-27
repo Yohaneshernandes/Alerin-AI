@@ -9995,7 +9995,6 @@ body.dark span[class*="star"] {
   }
 
   .bd-hero-head,
-  .mulai-page-head,
   .b18-progres-head,
   .peta-page-header,
   .revisi-v2-head,
@@ -10005,11 +10004,14 @@ body.dark span[class*="star"] {
   .pdm-head,
   .rw-head,
   .cfg-head,
-  .page-head,
-  .hasil-awal-container .idea-head {
+  .page-head {
     padding-right: 340px !important;
   }
 
+  .ml-page-head,
+  .mulai-page-head,
+  .idea-page .idea-head,
+  .hasil-awal-container .idea-head,
   .pk-page-head-v2,
   .pk-page-head-v2.hp-v2-head {
     padding-right: 455px !important;

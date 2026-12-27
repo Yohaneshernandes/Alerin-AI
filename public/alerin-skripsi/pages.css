@@ -9709,6 +9709,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
     flex-shrink: 0 !important;
     cursor: pointer !important;
   }
+  .topbar .topbar-riwayat-btn:has(+ .topbar-back-btn) {
+    margin-right: 0 !important;
+  }
   .topbar-riwayat-btn .ico {
     width: 16px !important;
     height: 16px !important;
