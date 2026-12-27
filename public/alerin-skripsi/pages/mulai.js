@@ -996,9 +996,6 @@ function workspaceView() {
     kendala && kp === id
       ? `<div class="mt">${note(`<strong>Kendalamu ada di bagian ini.</strong> “${e(kendala)}” Lengkapi isian lalu klik Kerjakan; Alerin menunjukkan poin yang perlu didahulukan.`)}</div>`
       : '';
-  const doneNote = done
-    ? `<div class="mt">${note(`<strong>${e(p.name)} sudah dicatat selesai</strong> menurut pengguna${done.completedAt ? ' · ' + dateLong(done.completedAt.slice(0, 10)) : ''}. Lihat pekerjaannya di Progres Aktif, atau buka lagi dengan alasan bila perlu diubah.`, 'green')}</div>`
-    : '';
 
   const buttons = done
     ? `<button type="button" class="idea-btn-submit bab-btn-progres" data-action="lihat-pekerjaan:${done.id}"><span>Lihat Pekerjaan</span></button>
@@ -1179,7 +1176,6 @@ function workspaceView() {
         ${draf}
 
         ${kendalaNote}
-        ${doneNote}
 
         <div class="bab-editor-footer">
           <div class="idea-submit-row bab-submit-row">
