@@ -998,6 +998,22 @@ function workspaceView() {
     'framework:f2': 'Tuliskan teori yang mendasari kerangka berpikir penelitianmu.',
     'hypothesis:f0': 'Tuliskan hipotesis pertama yang ingin diuji.',
     'hypothesis:f1': 'Tuliskan hipotesis kedua yang ingin diuji.',
+    'design:f0': 'Tuliskan pendekatan penelitian yang kamu gunakan.',
+    'design:f1': 'Jelaskan desain penelitian yang akan digunakan.',
+    'location:f0': 'Tuliskan lokasi tempat penelitian dilakukan.',
+    'location:f1': 'Tuliskan periode atau waktu pelaksanaan penelitian.',
+    'population:f0': 'Jelaskan siapa atau apa yang menjadi populasi penelitianmu.',
+    'population:f1': 'Tuliskan sampel yang digunakan dalam penelitianmu.',
+    'population:f2': 'Jelaskan teknik yang digunakan untuk mengumpulkan data penelitian.',
+    'participants:f0': 'Jelaskan karakteristik informan atau partisipan penelitianmu.',
+    'participants:f1': 'Tuliskan kriteria pemilihan informan atau partisipan.',
+    'collection:f0': 'Jelaskan jenis data serta sumber data yang digunakan.',
+    'collection:f1': 'Tuliskan instrumen yang digunakan dalam pengumpulan data.',
+    'quality:f0': 'Jelaskan teknik untuk menguji keabsahan data penelitianmu.',
+    'quality:f1': 'Jelaskan ketentuan etika yang diterapkan dalam penelitianmu.',
+    'analysis:f0': 'Tuliskan metode analisis data yang digunakan.',
+    'analysis:f1': 'Jelaskan tahapan analisis data yang dilakukan.',
+    'analysis:f2': 'Tuliskan perangkat atau aplikasi yang digunakan untuk menganalisis data.',
   };
 
   const fields = p.fields
@@ -1015,7 +1031,7 @@ function workspaceView() {
     v.draft,
     6000,
     4,
-    p.chapter === 1 || p.chapter === 2 || id === 'hypothesis'
+    p.chapter === 1 || p.chapter === 2 || p.chapter === 3 || id === 'hypothesis'
       ? 'Masukkan draf tulisanmu jika sudah ada.'
       : `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
     `${id}:draft`,
@@ -1527,8 +1543,7 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
     design: [
       {
         f0: isQuan ? 'Pendekatan kuantitatif.' : isMix ? 'Pendekatan metode campuran (mixed methods).' : 'Pendekatan kualitatif.',
-        f1: isQuan ? `Survei analitik-korelasional pada ${subjek}.` : isMix ? 'Explanatory sequential (survei diikuti wawancara mendalam).' : `Deskriptif kualitatif / studi kasus terkait ${rawTitle.toLowerCase()}.`,
-        f2: `Desain dipilih agar sesuai dengan rumusan masalah dan karakteristik data pada ${konteksLabel}.`,
+        f1: isQuan ? `Survei analitik-korelasional pada ${subjek}.` : isMix ? 'Explanatory sequential (survei diikuti wawancara mendalam).' : `Deskriptif kualitatif atau studi kasus terkait ${rawTitle.toLowerCase()}.`,
         draft: `Penelitian ini menerapkan pendekatan ${isQuan ? 'kuantitatif dengan desain survei' : isMix ? 'metode campuran' : 'kualitatif dengan desain deskriptif'} untuk menjawab pertanyaan penelitian tentang ${rawTitle.toLowerCase()} secara objektif.`,
       },
     ],
@@ -1536,47 +1551,43 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
       {
         f0: subjek,
         f1: 'Dilaksanakan selama ±2 bulan pada semester berjalan sesuai jadwal pengumpulan data.',
-        f2: `Memiliki relevansi langsung dengan isu ${rawTitle.toLowerCase()} di bidang ${activeMajor} serta akses data yang jelas.`,
         draft: `Penelitian dilaksanakan pada lingkup ${subjek} selama periode berjalan karena karakteristik subjek sesuai dengan fokus ${konteksLabel}.`,
       },
     ],
     population: [
       {
-        f0: `${subjek} yang memenuhi kriteria topik ${rawTitle.toLowerCase()}.`,
-        f1: isQuan ? 'Teknik purposive sampling atau probability sampling sesuai ukuran populasi terjangkau.' : 'Teknik purposive sampling berdasarkan keterkaitan langsung dengan tema studi.',
-        f2: 'Penentuan jumlah sampel mengacu pada rumus statistik / panduan jumlah sampel yang berlaku di pedoman.',
-        draft: `Populasi dan sampel penelitian diarahkan secara spesifik pada ${subjek} dengan teknik penarikan sampel yang menjamin keterwakilan data untuk kajian ${activeMajor}.`,
+        f0: `Seluruh ${subjek} yang terlibat atau berkaitan langsung dengan topik ${rawTitle.toLowerCase()}.`,
+        f1: isQuan ? 'Sampel ditentukan menggunakan teknik probability atau purposive sampling sesuai kriteria populasi terjangkau.' : `Sampel representatif dari ${subjek} yang relevan dengan fokus penelitian.`,
+        f2: isQuan ? 'Penyebaran kuesioner terstruktur berbasis skala Likert dan studi dokumentasi.' : 'Wawancara mendalam semi-terstruktur, observasi lapangan, dan studi dokumentasi.',
+        draft: `Populasi dan sampel penelitian diarahkan secara spesifik pada ${subjek} dengan teknik pengumpulan data yang menjamin keterwakilan untuk kajian ${activeMajor}.`,
       },
     ],
     participants: [
       {
-        f0: `Pihak utama atau pelaku langsung pada ${subjek} sebagai informan kunci.`,
-        f1: `Memiliki keterlibatan aktif dan pengalaman relevan terkait ${rawTitle.toLowerCase()}.`,
-        f2: 'Direkrut melalui purposive sampling yang dapat dilanjutkan dengan snowball sampling sesuai kebutuhan saturasi data.',
+        f0: `Pihak utama atau pelaku langsung pada ${subjek} yang terlibat aktif dalam topik ${rawTitle.toLowerCase()}.`,
+        f1: `Memiliki pengalaman langsung, memahami konteks ${rawTitle.toLowerCase()}, dan bersedia memberikan data melalui teknik purposive sampling.`,
         draft: `Informan penelitian dipilih secara purposif dari lingkup ${subjek} agar mampu memberikan informasi mendalam mengenai ${rawTitle.toLowerCase()}.`,
       },
     ],
     collection: [
       {
-        f0: isQuan ? `Data primer skor kuesioner indikator ${fokus} dan data sekunder profil ${subjek}.` : `Data primer hasil wawancara/observasi mengenai ${rawTitle.toLowerCase()} serta data dokumen pendukung.`,
-        f1: isQuan ? 'Penyebaran kuesioner terstruktur berbasis skala Likert dan studi dokumentasi.' : 'Wawancara mendalam semi-terstruktur, observasi lapangan, dan studi dokumentasi.',
-        f2: isQuan ? `Kisi-kisi dan kuesioner terstruktur indikator ${activeMajor}.` : 'Pedoman wawancara semi-terstruktur dan lembar pencatatan observasi.',
+        f0: isQuan ? `Data primer berupa skor kuesioner dari ${subjek} dan data sekunder dokumentasi profil bidang ${activeMajor}.` : `Data primer berupa hasil wawancara dan observasi langsung pada ${subjek}, serta data sekunder dokumen terkait.`,
+        f1: isQuan ? `Kuesioner terstruktur berbasis skala Likert dengan kisi-kisi indikator ${activeMajor}.` : 'Pedoman wawancara semi-terstruktur, lembar pencatatan observasi, dan daftar periksa dokumen.',
         draft: `Pengumpulan data dilakukan melalui instrumen yang dirancang sesuai indikator ${konteksLabel} agar seluruh pertanyaan penelitian terjawab akurat.`,
       },
     ],
     quality: [
       {
         f0: isQuan ? 'Uji validitas konstruk dan uji reliabilitas instrumen (Cronbach’s Alpha).' : 'Triangulasi sumber dan teknik serta member checking dengan informan.',
-        f1: 'Menyampaikan lembar persetujuan partisipasi (informed consent) sebelum pengambilan data.',
-        f2: 'Menjaga kerahasiaan identitas responden/informan serta menyimpan data riset secara aman.',
+        f1: 'Menyampaikan lembar persetujuan partisipasi (informed consent), menjaga kerahasiaan identitas subjek, dan menggunakan data khusus untuk kepentingan riset akademik.',
         draft: `Kualitas dan etika penelitian dijaga melalui prosedur pemeriksaan data sesuai pendekatan ${isQuan ? 'kuantitatif' : 'kualitatif'} serta perlindungan penuh atas persetujuan partisipan di ${subjek}.`,
       },
     ],
     analysis: [
       {
-        f0: `Menjawab seluruh rumusan masalah terkait ${konteksLabel}.`,
-        f1: isQuan ? 'Data kuantitatif berupa skor hasil kuesioner responden.' : 'Data deskriptif berupa transkrip wawancara, catatan observasi, dan dokumen lapangan.',
-        f2: isQuan ? 'Analisis statistik deskriptif, uji asumsi klasik, dan analisis regresi / SEM.' : 'Analisis tematik interaktif (reduksi data, penyajian data, dan penarikan kesimpulan).',
+        f0: isQuan ? 'Analisis statistik deskriptif dan inferensial (uji regresi atau analisis jalur) sesuai pendekatan kuantitatif.' : 'Analisis tematik interaktif (reduksi data, penyajian data, dan penarikan kesimpulan).',
+        f1: isQuan ? 'Pemeriksaan kelengkapan data, skoring, uji asumsi klasik, uji hipotesis, dan penarikan kesimpulan.' : `Reduksi data transkrip wawancara, pengkodean tema, penyajian temuan ${subjek}, dan verifikasi simpulan.`,
+        f2: isQuan ? 'SPSS atau SmartPLS dan Microsoft Excel untuk pengolahan statistik data.' : 'NVivo atau ATLAS.ti serta tabel pengkodean tematik.',
         draft: `Teknik analisis data disusun selaras dengan jenis data dan tujuan penelitian ${activeMajor} agar menghasilkan simpulan yang valid terhadap ${rawTitle.toLowerCase()}.`,
       },
     ],

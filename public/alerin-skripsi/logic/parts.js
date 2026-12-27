@@ -34,25 +34,13 @@ const CHAPTERS = [
     'III',
     'Metode Penelitian',
     [
-      ['design', 'Pendekatan dan Desain', ['Pendekatan', 'Desain', 'Alasan memilih pendekatan']],
-      ['location', 'Lokasi dan Waktu', ['Lokasi atau kanal', 'Periode', 'Alasan pemilihan|optional']],
-      [
-        'population',
-        'Populasi dan Sampel',
-        ['Populasi sasaran', 'Kriteria dan cara memilih responden', 'Jumlah sampel dan dasarnya|optional'],
-      ],
-      ['participants', 'Informan atau Partisipan', ['Pihak yang dilibatkan', 'Kriteria informan', 'Cara merekrut']],
-      [
-        'collection',
-        'Pengumpulan Data dan Instrumen',
-        ['Data yang diperlukan', 'Teknik pengumpulan', 'Instrumen atau panduan'],
-      ],
-      [
-        'quality',
-        'Keabsahan Data dan Etika',
-        ['Cara memeriksa kualitas data', 'Persetujuan atau izin', 'Perlindungan kerahasiaan'],
-      ],
-      ['analysis', 'Teknik Analisis', ['Pertanyaan yang dijawab', 'Bentuk data', 'Teknik analisis']],
+      ['design', 'Pendekatan dan Desain', ['Pendekatan penelitian', 'Desain penelitian']],
+      ['location', 'Lokasi dan Waktu', ['Lokasi penelitian', 'Waktu penelitian']],
+      ['population', 'Populasi dan Sampel', ['Populasi', 'Sampel', 'Teknik pengumpulan data']],
+      ['participants', 'Informan atau Partisipan', ['Karakteristik informan', 'Kriteria pemilihan']],
+      ['collection', 'Pengumpulan Data dan Instrumen', ['Jenis dan sumber data', 'Instrumen penelitian']],
+      ['quality', 'Keabsahan Data dan Etika', ['Teknik pengujian keabsahan data', 'Ketentuan etika penelitian']],
+      ['analysis', 'Teknik Analisis', ['Metode analisis', 'Tahapan analisis', 'Perangkat analisis']],
     ],
   ],
   [
@@ -87,11 +75,6 @@ const PARTS = Object.fromEntries(
     c[2].map(p => [p[0], { id: p[0], name: p[1], fields: p[2], chapter: i + 1, roman: c[0], chapterName: c[1] }]),
   ),
 );
-/* Nama Keabsahan Data dipakai untuk kualitatif; kuantitatif memakai Kualitas Data. */
-Object.defineProperty(PARTS.quality, 'name', {
-  get: () => (methodKind() === 'kuantitatif' ? 'Kualitas Data dan Etika' : 'Keabsahan Data dan Etika'),
-  enumerable: true,
-});
 const PART_ORDER = CHAPTERS.flatMap(c => c[2].map(p => p[0]));
 /* Subbagian proposal (sampai Teknik Analisis) tidak bergantung pada nomor bab. */
 const PROPOSAL_PARTS = new Set(CHAPTERS.slice(0, 3).flatMap(c => c[2].map(p => p[0])));
@@ -176,8 +159,6 @@ function konteksMethodLabel() {
 function partApplies(id) {
   const k = methodKind();
   if (id === 'hypothesis') return k === 'kuantitatif' || k === 'campuran';
-  if (id === 'population') return k !== 'kualitatif';
-  if (id === 'participants') return k !== 'kuantitatif';
   return true;
 }
 const STEP_BY_PART = {
