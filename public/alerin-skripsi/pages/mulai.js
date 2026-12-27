@@ -1023,8 +1023,13 @@ function workspaceView() {
     'results:f0': isSixBab ? 'Tuliskan hasil analisis data penelitianmu.' : 'Tuliskan hasil pengolahan data penelitianmu.',
     'results:f1': 'Tuliskan temuan utama berdasarkan hasil penelitianmu.',
     'results:f2': 'Masukkan hasil pengujian yang telah dilakukan, jika ada.',
-    'discussion:f0': 'Jelaskan kaitan antara temuan penelitian dan teori yang digunakan.',
-    'discussion:f1': 'Tuliskan penelitian terdahulu yang akan dibandingkan dengan temuanmu.',
+    'discussion:f0': isSixBab
+      ? 'Jelaskan makna temuan dan kaitannya dengan tujuan penelitian.'
+      : 'Jelaskan kaitan antara temuan penelitian dan teori yang digunakan.',
+    'discussion:f1': isSixBab
+      ? 'Jelaskan kaitan antara temuan penelitian dan teori yang digunakan.'
+      : 'Tuliskan penelitian terdahulu yang akan dibandingkan dengan temuanmu.',
+    'discussion:f2': 'Tuliskan penelitian terdahulu yang akan dibandingkan dengan temuanmu.',
     'conclusion:f0': 'Rangkum temuan utama yang diperoleh dari penelitianmu.',
     'conclusion:f1': 'Tuliskan jawaban atas rumusan masalah berdasarkan hasil penelitian.',
     'recommendations:f0': 'Tuliskan rekomendasi yang dapat diberikan berdasarkan hasil penelitianmu.',
@@ -1641,13 +1646,23 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
         draft: `Hasil penelitian menyajikan temuan nyata dari ${subjek} secara runtut mengikuti urutan rumusan masalah dengan dukungan data yang dapat ditelusuri.`,
       },
     ],
-    discussion: [
-      {
-        f0: `Temuan empiris mengenai ${rawTitle.toLowerCase()} selaras dan memperjelas keterkaitannya dengan ${teoriRef.charAt(0).toLowerCase() + teoriRef.slice(1)}`,
-        f1: `Dibandingkan dengan hasil penelitian terdahulu di bidang ${activeMajor} untuk menyoroti persamaan pola serta konteks baru di ${subjek}.`,
-        draft: `Pembahasan menafsirkan temuan penelitian mengenai ${rawTitle.toLowerCase()} dengan mengaitkannya pada landasan teori dan hasil studi terdahulu di bidang ${activeMajor}.`,
-      },
-    ],
+    discussion:
+      CHAPTERS.length >= 6 || (typeof susunanId === 'function' && susunanId() !== 'umum')
+        ? [
+            {
+              f0: `Temuan utama mengenai ${rawTitle.toLowerCase()} pada ${subjek} ditafsirkan sesuai fokus dan tujuan penelitian di bidang ${activeMajor}.`,
+              f1: `Temuan empiris mengenai ${rawTitle.toLowerCase()} selaras dan memperjelas keterkaitannya dengan ${teoriRef.charAt(0).toLowerCase() + teoriRef.slice(1)}`,
+              f2: `Dibandingkan dengan hasil penelitian terdahulu di bidang ${activeMajor} untuk menyoroti persamaan pola serta konteks baru di ${subjek}.`,
+              draft: `Pembahasan menafsirkan makna temuan penelitian mengenai ${rawTitle.toLowerCase()} dengan mengaitkannya pada tujuan penelitian, landasan teori, serta studi terdahulu di bidang ${activeMajor}.`,
+            },
+          ]
+        : [
+            {
+              f0: `Temuan empiris mengenai ${rawTitle.toLowerCase()} selaras dan memperjelas keterkaitannya dengan ${teoriRef.charAt(0).toLowerCase() + teoriRef.slice(1)}`,
+              f1: `Dibandingkan dengan hasil penelitian terdahulu di bidang ${activeMajor} untuk menyoroti persamaan pola serta konteks baru di ${subjek}.`,
+              draft: `Pembahasan menafsirkan temuan penelitian mengenai ${rawTitle.toLowerCase()} dengan mengaitkannya pada landasan teori dan hasil studi terdahulu di bidang ${activeMajor}.`,
+            },
+          ],
     conclusion: [
       {
         f0: `Temuan utama dari penelitian tentang ${konteksLabel} pada ${subjek} sesuai analisis Bab IV.`,

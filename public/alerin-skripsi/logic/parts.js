@@ -75,6 +75,8 @@ const DATA_FIELDS_UMUM = ['Paparan data', 'Karakteristik responden atau informan
 const DATA_FIELDS_6BAB = ['Gambaran umum objek penelitian', 'Deskripsi Data penelitian'];
 const RESULTS_FIELDS_UMUM = ['Hasil pengolahan data', 'Temuan penelitian', 'Hasil pengujian|optional'];
 const RESULTS_FIELDS_6BAB = ['Hasil analisis data', 'Temuan penelitian', 'Hasil pengujian|optional'];
+const DISCUSSION_FIELDS_UMUM = ['Kaitan dengan teori', 'Penelitian yang dibandingkan'];
+const DISCUSSION_FIELDS_6BAB = ['Pembahasan temuan', 'Kaitan dengan teori', 'Penelitian yang dibandingkan'];
 /* Susunan bab kampus (QC 17 November). Isi subbagian tetap; yang berubah hanya letak babnya. */
 const SUSUNAN = {
   umum: {
@@ -125,6 +127,10 @@ function applySusunan() {
   if (PART_DEF.results) {
     PART_DEF.results[2] = isSix ? RESULTS_FIELDS_6BAB : RESULTS_FIELDS_UMUM;
     if (PARTS.results) PARTS.results.fields = PART_DEF.results[2];
+  }
+  if (PART_DEF.discussion) {
+    PART_DEF.discussion[2] = isSix ? DISCUSSION_FIELDS_6BAB : DISCUSSION_FIELDS_UMUM;
+    if (PARTS.discussion) PARTS.discussion.fields = PART_DEF.discussion[2];
   }
   const next = sus.bab.map(([name, ids], i) => [
     ROMAWI[i],
