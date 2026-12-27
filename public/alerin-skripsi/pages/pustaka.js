@@ -245,13 +245,42 @@ async function readNaskah(file) {
     toast(`Ukuran naskah melebihi batas ${limit().mb} MB untuk paket ${S.plan}.`, 'error');
     return;
   }
-  modal(
-    'Membaca naskah',
-    '<div class="process-state"><h3>Mencari kutipan dalam naskah</h3><p>Dokumen diproses di perangkat ini.</p></div>',
-  );
+  const progressBody =
+    typeof buildUploadProgressCardHtml === 'function'
+      ? buildUploadProgressCardHtml({
+          idPrefix: 'dp-naskah-up',
+          name: file.name,
+          size: file.size,
+          pct: 22,
+          loadingTitle: 'Membaca naskah…',
+          doneTitle: 'Naskah selesai dibaca',
+          step: 'Memeriksa format berkas…',
+        })
+      : '<div class="process-state"><h3>Mencari kutipan dalam naskah</h3><p>Dokumen diproses di perangkat ini.</p></div>';
+  modal('Membaca naskah', progressBody);
   modalBusy = true;
+  const updateNaskahProgress = (pct, step, done = false) => {
+    const card = document.getElementById('dp-naskah-up-card');
+    if (!card) return;
+    card.classList.toggle('is-complete', done);
+    const bar = document.getElementById('dp-naskah-up-bar');
+    const pctEl = document.getElementById('dp-naskah-up-pct');
+    const stepEl = document.getElementById('dp-naskah-up-step');
+    const titleEl = document.getElementById('dp-naskah-up-title');
+    if (bar) bar.style.width = `${Math.max(4, pct)}%`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (stepEl) stepEl.textContent = step;
+    if (titleEl) titleEl.textContent = done ? 'Naskah selesai dibaca' : 'Membaca naskah…';
+  };
   try {
-    const { text } = await extractDocument(file);
+    await new Promise(r => setTimeout(r, 420));
+    updateNaskahProgress(56, 'Mencari kutipan dalam naskah…');
+    const [{ text }] = await Promise.all([
+      extractDocument(file),
+      new Promise(r => setTimeout(r, 560)),
+    ]);
+    updateNaskahProgress(100, 'Kutipan selesai diperiksa', true);
+    await new Promise(r => setTimeout(r, 520));
     const citations = extractCitations(text);
     modalBusy = false;
     closeModal(true);

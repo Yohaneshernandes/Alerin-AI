@@ -577,19 +577,14 @@ window.setMulaiDraftUploadState = (state, justDone = false) => {
   if (state && prevActive && card) {
     const pct = Math.min(100, Math.max(0, mulaiDraftUploading.pct));
     card.classList.toggle('is-complete', mulaiDraftUploading.done);
-    const bar = document.getElementById('ml-draft-progress-bar');
-    const pctEl = document.getElementById('ml-draft-progress-pct');
+    const bar = document.getElementById('ml-draft-uploading-bar');
+    const pctEl = document.getElementById('ml-draft-uploading-pct');
     const stepEl = document.getElementById('ml-draft-uploading-step');
     const titleEl = document.getElementById('ml-draft-uploading-title');
     if (bar) bar.style.width = `${Math.max(4, pct)}%`;
     if (pctEl) pctEl.textContent = `${pct}%`;
     if (stepEl) stepEl.textContent = mulaiDraftUploading.step;
     if (titleEl) titleEl.textContent = mulaiDraftUploading.done ? 'Draf siap digunakan' : 'Mengunggah draf skripsi…';
-    card.querySelectorAll('[data-upload-stage]').forEach(el => {
-      const idx = +el.dataset.uploadStage;
-      el.classList.toggle('is-done', idx < mulaiDraftUploading.stageIdx || mulaiDraftUploading.done);
-      el.classList.toggle('is-active', idx === mulaiDraftUploading.stageIdx && !mulaiDraftUploading.done);
-    });
     return;
   }
 
@@ -829,48 +824,16 @@ function konteksView() {
                 </div>
                 ${
                   mulaiDraftUploading
-                    ? (() => {
-                        const pct = Math.min(100, Math.max(0, Number(mulaiDraftUploading.pct || 0)));
-                        const stIdx = Number(mulaiDraftUploading.stageIdx || 0);
-                        const isDone = Boolean(mulaiDraftUploading.done);
-                        const sizeTxt = mulaiDraftUploading.size ? fileSize(mulaiDraftUploading.size) : '';
-                        const stages = ['Periksa', 'Simpan', 'Siapkan'];
-                        return `<div id="ml-draft-uploading-card" class="ml-draft-uploading${isDone ? ' is-complete' : ''}" role="status" aria-live="polite">
-                          <div class="ml-draft-uploading-top">
-                            <div class="ml-draft-uploading-icon" aria-hidden="true">
-                              <svg class="ml-upload-spin-ring" width="22" height="22" viewBox="0 0 24 24" fill="none">
-                                <circle cx="12" cy="12" r="9" stroke="#DBEAFE" stroke-width="2.5"></circle>
-                                <path d="M12 3a9 9 0 0 1 9 9" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round"></path>
-                              </svg>
-                              <svg class="ml-upload-done-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                              </svg>
-                            </div>
-                            <div class="ml-draft-uploading-meta">
-                              <span id="ml-draft-uploading-title" class="ml-draft-uploading-title">${isDone ? 'Draf siap digunakan' : 'Mengunggah draf skripsi…'}</span>
-                              <span class="ml-draft-uploading-subline">
-                                <span class="ml-draft-uploading-name">${e(mulaiDraftUploading.name)}</span>
-                                ${sizeTxt ? `<span class="ml-draft-uploading-size">&middot; ${e(sizeTxt)}</span>` : ''}
-                              </span>
-                            </div>
-                            <span id="ml-draft-progress-pct" class="ml-draft-uploading-pct">${pct}%</span>
-                          </div>
-                          <div class="ml-draft-progress-track" aria-hidden="true">
-                            <div id="ml-draft-progress-bar" class="ml-draft-progress-bar" style="width:${Math.max(4, pct)}%"></div>
-                          </div>
-                          <div class="ml-draft-uploading-foot">
-                            <span id="ml-draft-uploading-step" class="ml-draft-uploading-step">${e(mulaiDraftUploading.step || 'Memproses berkas…')}</span>
-                            <div class="ml-draft-upload-stages" aria-hidden="true">
-                              ${stages
-                                .map((lbl, idx) => {
-                                  const cls = idx < stIdx || isDone ? ' is-done' : idx === stIdx ? ' is-active' : '';
-                                  return `<span class="ml-upload-stage-pill${cls}" data-upload-stage="${idx}"><span class="ml-upload-stage-dot"></span>${lbl}</span>`;
-                                })
-                                .join('')}
-                            </div>
-                          </div>
-                        </div>`;
-                      })()
+                    ? buildUploadProgressCardHtml({
+                        idPrefix: 'ml-draft-uploading',
+                        name: mulaiDraftUploading.name,
+                        size: mulaiDraftUploading.size,
+                        pct: mulaiDraftUploading.pct,
+                        done: mulaiDraftUploading.done,
+                        loadingTitle: 'Mengunggah draf skripsi…',
+                        doneTitle: 'Draf siap digunakan',
+                        step: mulaiDraftUploading.step || 'Memproses berkas…',
+                      })
                     : draftFiles.length
                       ? `<div class="file-list pk-file-list ml-draft-file-list${mulaiDraftJustUploaded ? ' is-entering' : ''}" data-file-list="home-draft">
                           <div class="pk-dt-filelist-wrap">

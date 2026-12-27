@@ -461,6 +461,78 @@ function uploadMessage(context, msg) {
   zone.classList.toggle('invalid', !!msg);
   if (msg) zone.insertAdjacentHTML('afterend', `<p class="field-error" role="alert" data-upload-err="${e(context)}">${e(msg)}</p>`);
 }
+const _ctxUploadState = {};
+
+function ctxUploadIdPrefix(context) {
+  return 'ctx-up-' + String(context || 'file').replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+function getContextUploadProgressWrapHtml(context) {
+  const st = _ctxUploadState[context];
+  if (!st || typeof buildUploadProgressCardHtml !== 'function') return '';
+  return `<div class="ctx-upload-progress-wrap" data-upload-progress="${e(context)}">${buildUploadProgressCardHtml({
+    idPrefix: ctxUploadIdPrefix(context),
+    ...st,
+  })}</div>`;
+}
+
+function setContextUploadState(context, state, justDone = false) {
+  if (context === 'home-draft' && typeof window.setMulaiDraftUploadState === 'function') {
+    window.setMulaiDraftUploadState(state, justDone);
+    return;
+  }
+  const prev = Boolean(_ctxUploadState[context]);
+  _ctxUploadState[context] = state
+    ? {
+        name: state.name || 'Berkas',
+        size: Number(state.size || 0),
+        pct: Number(state.pct || 0),
+        done: Boolean(state.done),
+        loadingTitle: state.loadingTitle || 'Mengunggah berkas…',
+        doneTitle: state.doneTitle || 'Berkas siap digunakan',
+        step: state.step || 'Memproses berkas…',
+      }
+    : null;
+
+  if (typeof document === 'undefined') return;
+  const idPrefix = ctxUploadIdPrefix(context);
+  const existingWraps = document.querySelectorAll(`[data-upload-progress="${context}"]`);
+
+  if (!state) {
+    existingWraps.forEach(w => w.remove());
+    return;
+  }
+
+  const card = document.getElementById(`${idPrefix}-card`);
+  if (prev && card && existingWraps.length) {
+    const cur = _ctxUploadState[context];
+    const pct = Math.min(100, Math.max(0, cur.pct));
+    card.classList.toggle('is-complete', cur.done);
+    const bar = document.getElementById(`${idPrefix}-bar`);
+    const pctEl = document.getElementById(`${idPrefix}-pct`);
+    const stepEl = document.getElementById(`${idPrefix}-step`);
+    const titleEl = document.getElementById(`${idPrefix}-title`);
+    if (bar) bar.style.width = `${Math.max(4, pct)}%`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (stepEl) stepEl.textContent = cur.step;
+    if (titleEl) titleEl.textContent = cur.done ? cur.doneTitle : cur.loadingTitle;
+    return;
+  }
+
+  const html = getContextUploadProgressWrapHtml(context);
+  if (!html) return;
+  existingWraps.forEach(w => w.remove());
+  const listEl = document.querySelector(`[data-file-list="${context}"]`);
+  if (listEl) {
+    listEl.insertAdjacentHTML('beforebegin', html);
+    return;
+  }
+  const zone = document.querySelector(`[data-file-context="${context}"]`)?.closest('.upload-zone, .rv-modal-upload-zone');
+  if (zone) {
+    zone.insertAdjacentHTML('afterend', html);
+  }
+}
+
 async function uploadFiles(files, context) {
   const all = [...files],
     ok = uploadAllowed(context),
@@ -480,26 +552,61 @@ async function uploadFiles(files, context) {
     uploadMessage(context, 'Maksimal 10 berkas dalam satu kali unggah.');
     return;
   }
-  const showDraftAnim = context === 'home-draft' && all.length === 1;
-  if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
-    window.setMulaiDraftUploadState({
-      name: all[0].name,
-      size: all[0].size,
-      pct: 8,
-      stageIdx: 0,
-      step: 'Memeriksa format berkas…',
-    });
-    await new Promise(r => setTimeout(r, 260));
-    window.setMulaiDraftUploadState({
-      name: all[0].name,
-      size: all[0].size,
-      pct: 42,
-      stageIdx: 1,
-      step: 'Membaca & menyimpan isi draf…',
-    });
-    await new Promise(r => setTimeout(r, 320));
-  }
-  for (const file of all) {
+  if (!all.length) return;
+
+  const totalSize = all.reduce((sum, f) => sum + Number(f.size || 0), 0);
+  const displayName =
+    all.length === 1 ? all[0].name : `${all.length} berkas (${all[0].name}, dan lainnya)`;
+  const loadingTitle =
+    context === 'home-draft'
+      ? 'Mengunggah draf skripsi…'
+      : context === 'pedoman'
+        ? 'Mengunggah pedoman skripsi…'
+        : all.length > 1
+          ? `Mengunggah ${all.length} berkas…`
+          : 'Mengunggah berkas…';
+  const doneTitle =
+    context === 'home-draft'
+      ? 'Draf siap digunakan'
+      : context === 'pedoman'
+        ? 'Pedoman siap digunakan'
+        : all.length > 1
+          ? `${all.length} berkas siap digunakan`
+          : 'Berkas siap digunakan';
+
+  setContextUploadState(context, {
+    name: displayName,
+    size: totalSize,
+    pct: 18,
+    loadingTitle,
+    doneTitle,
+    step: 'Memeriksa format berkas…',
+  });
+  await new Promise(r => setTimeout(r, 480));
+
+  setContextUploadState(context, {
+    name: displayName,
+    size: totalSize,
+    pct: 48,
+    loadingTitle,
+    doneTitle,
+    step: context === 'pedoman' ? 'Membaca isi pedoman skripsi…' : 'Membaca & memeriksa isi berkas…',
+  });
+  const tReadStart = Date.now();
+
+  for (let i = 0; i < all.length; i++) {
+    const file = all[i];
+    if (all.length > 1 && i > 0) {
+      const subPct = Math.min(70, 48 + Math.round((i / all.length) * 20));
+      setContextUploadState(context, {
+        name: displayName,
+        size: totalSize,
+        pct: subPct,
+        loadingTitle,
+        doneTitle,
+        step: `Memeriksa berkas ${i + 1} dari ${all.length}…`,
+      });
+    }
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     let mb = context === 'pedoman' ? 30 : limit().mb;
     if (['jpg', 'jpeg', 'png'].includes(ext)) mb = { Gratis: 2, Plus: 5, Pro: 10 }[S.plan];
@@ -596,27 +703,30 @@ async function uploadFiles(files, context) {
       errors.push(`${file.name}: belum tersimpan karena penyimpanan peramban tidak tersedia.`);
     }
   }
+  const elapsedRead = Date.now() - tReadStart;
+  if (elapsedRead < 560) await new Promise(r => setTimeout(r, 560 - elapsedRead));
+
   if (count) {
-    if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
-      window.setMulaiDraftUploadState({
-        name: all[0].name,
-        size: all[0].size,
-        pct: 78,
-        stageIdx: 2,
-        step: 'Menyiapkan draf untuk Alerin…',
-      });
-      await new Promise(r => setTimeout(r, 340));
-      window.setMulaiDraftUploadState({
-        name: all[0].name,
-        size: all[0].size,
-        pct: 100,
-        stageIdx: 3,
-        done: true,
-        step: 'Draf berhasil diunggah!',
-      });
-      await new Promise(r => setTimeout(r, 420));
-      window.setMulaiDraftUploadState(null, true);
-    }
+    setContextUploadState(context, {
+      name: displayName,
+      size: totalSize,
+      pct: 78,
+      loadingTitle,
+      doneTitle,
+      step: context === 'pedoman' ? 'Menyimpan pedoman kampus…' : 'Menyimpan berkas ke Alerin…',
+    });
+    await new Promise(r => setTimeout(r, 600));
+    setContextUploadState(context, {
+      name: displayName,
+      size: totalSize,
+      pct: 100,
+      done: true,
+      loadingTitle,
+      doneTitle,
+      step: context === 'home-draft' ? 'Draf siap digunakan' : 'Berkas siap digunakan',
+    });
+    await new Promise(r => setTimeout(r, 700));
+    setContextUploadState(context, null, true);
     record('Berkas ditambahkan', `${count} berkas`);
     persist();
     refreshFileLists(context);
@@ -627,9 +737,7 @@ async function uploadFiles(files, context) {
     toast(count === 1 ? 'Berkas ditambahkan.' : `${count} berkas ditambahkan.`);
   }
   if (formatRejects > 0 || errors.length) {
-    if (showDraftAnim && typeof window.setMulaiDraftUploadState === 'function') {
-      window.setMulaiDraftUploadState(null, false);
-    }
+    setContextUploadState(context, null, false);
     if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {
       showPedomanUploadModal('error');
       return;

@@ -930,14 +930,57 @@ async function handleCoverLogoUpload(itemId, file) {
     toast('Ukuran logo maksimal 5 MB.', 'warn');
     return;
   }
+  const logoBanner = document.querySelector(`[data-pa-logo-upload="${itemId}"]`)?.closest('.pa-logo-banner');
+  const idPrefix = 'pa-logo-up';
+  const showLogoProgress = (pct, step, done = false) => {
+    if (typeof buildUploadProgressCardHtml !== 'function' || !logoBanner) return;
+    let wrap = logoBanner.parentElement?.querySelector('[data-upload-progress="pa-logo"]');
+    if (!wrap) {
+      logoBanner.insertAdjacentHTML(
+        'afterend',
+        `<div class="ctx-upload-progress-wrap" data-upload-progress="pa-logo">${buildUploadProgressCardHtml({
+          idPrefix,
+          name: file.name,
+          size: file.size,
+          pct,
+          done,
+          loadingTitle: 'Mengunggah logo kampus…',
+          doneTitle: 'Logo siap digunakan',
+          step,
+        })}</div>`,
+      );
+      return;
+    }
+    const card = document.getElementById(`${idPrefix}-card`);
+    if (card) {
+      card.classList.toggle('is-complete', done);
+      const bar = document.getElementById(`${idPrefix}-bar`);
+      const pctEl = document.getElementById(`${idPrefix}-pct`);
+      const stepEl = document.getElementById(`${idPrefix}-step`);
+      const titleEl = document.getElementById(`${idPrefix}-title`);
+      if (bar) bar.style.width = `${Math.max(4, pct)}%`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (stepEl) stepEl.textContent = step;
+      if (titleEl) titleEl.textContent = done ? 'Logo siap digunakan' : 'Mengunggah logo kampus…';
+    }
+  };
   try {
-    const dataUrl = await fileToCoverDataUrl(file);
+    showLogoProgress(20, 'Memeriksa format gambar…');
+    await new Promise(r => setTimeout(r, 420));
+    showLogoProgress(58, 'Memproses logo untuk sampul…');
+    const [dataUrl] = await Promise.all([
+      fileToCoverDataUrl(file),
+      new Promise(r => setTimeout(r, 560)),
+    ]);
+    showLogoProgress(100, 'Logo berhasil ditambahkan', true);
+    await new Promise(r => setTimeout(r, 620));
     const map = ensureProgresMeta();
     map[itemId] = { ...(map[itemId] || {}), coverLogo: dataUrl, coverLogoIsSample: false };
     persist();
     render();
     toast('Logo kampus berhasil ditambahkan ke halaman sampul.');
   } catch (err) {
+    document.querySelectorAll('[data-upload-progress="pa-logo"]').forEach(el => el.remove());
     toast(err?.message || 'Logo belum dapat diproses.', 'warn');
   }
 }

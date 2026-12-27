@@ -472,10 +472,55 @@ function uploadZone(context, label = 'Tambahkan dokumen', formats = '', size = l
         .join(', ');
   return `<label class="upload-zone" for="upload-${e(context)}">${I('upload')}<strong>${e(label)}</strong><small>${e(fm)} · maksimal ${size} MB per berkas</small><small>Klik untuk memilih atau letakkan berkas di sini.</small><input class="native-input" id="upload-${e(context)}" type="file" data-file-context="${e(context)}" accept="${ok.map(x => '.' + x).join(',')}" multiple></label>`;
 }
+function buildUploadProgressCardHtml(opts = {}) {
+  const idPrefix = opts.idPrefix || 'ctx-upload';
+  const pct = Math.min(100, Math.max(0, Number(opts.pct || 0)));
+  const isDone = Boolean(opts.done);
+  const title = isDone ? opts.doneTitle || 'Berkas siap digunakan' : opts.loadingTitle || 'Mengunggah berkas…';
+  const name = opts.name || 'Berkas';
+  const sizeTxt = opts.size
+    ? typeof formatPkSize === 'function'
+      ? formatPkSize(opts.size)
+      : fileSize(opts.size)
+    : '';
+  const step = opts.step || 'Memproses berkas…';
+  return `
+    <div id="${e(idPrefix)}-card" class="ml-draft-uploading ml-skip-uploading${isDone ? ' is-complete' : ''}" role="status" aria-live="polite">
+      <div class="ml-draft-uploading-top">
+        <div class="ml-draft-uploading-icon" aria-hidden="true">
+          <svg class="ml-upload-spin-ring" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#DBEAFE" stroke-width="2.5"></circle>
+            <path d="M12 3a9 9 0 0 1 9 9" stroke="#186DD8" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <svg class="ml-upload-done-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="ml-draft-uploading-meta">
+          <span id="${e(idPrefix)}-title" class="ml-draft-uploading-title">${e(title)}</span>
+          <span class="ml-draft-uploading-subline">
+            <span class="ml-draft-uploading-name">${e(name)}</span>
+            ${sizeTxt ? `<span class="ml-draft-uploading-size">&middot; ${e(sizeTxt)}</span>` : ''}
+          </span>
+        </div>
+      </div>
+      <div class="ml-draft-progress-track" aria-hidden="true">
+        <div id="${e(idPrefix)}-bar" class="ml-draft-progress-bar" style="width:${Math.max(4, pct)}%"></div>
+      </div>
+      <div class="ml-draft-uploading-foot">
+        <span id="${e(idPrefix)}-step" class="ml-draft-uploading-step">${e(step)}</span>
+        <span id="${e(idPrefix)}-pct" class="ml-draft-uploading-pct">${pct}%</span>
+      </div>
+    </div>
+  `;
+}
+
 function fileList(context) {
   const list = S.files.filter(f => f.context === context);
-  if (context === 'periksa' && typeof periksaFileList === 'function') return periksaFileList(list);
-  return `<div class="file-list" data-file-list="${e(context)}">${list.map(f => `<div class="file-row">${I('file')}<div class="file-copy"><strong>${e(f.name)}</strong><small>${fileSize(f.size)} · ${e(localTime(f.time))} · Tersimpan, belum dianalisis</small></div>${B('Buka', 'open-file:' + f.id, 'small')}<button class="icon-btn" data-action="file-del:${f.id}" aria-label="Hapus ${e(f.name)}">${I('close')}</button></div>`).join('')}</div>`;
+  const progressHtml =
+    typeof getContextUploadProgressWrapHtml === 'function' ? getContextUploadProgressWrapHtml(context) : '';
+  if (context === 'periksa' && typeof periksaFileList === 'function') return progressHtml + periksaFileList(list);
+  return `${progressHtml}<div class="file-list" data-file-list="${e(context)}">${list.map(f => `<div class="file-row">${I('file')}<div class="file-copy"><strong>${e(f.name)}</strong><small>${fileSize(f.size)} · ${e(localTime(f.time))} · Tersimpan, belum dianalisis</small></div>${B('Buka', 'open-file:' + f.id, 'small')}<button class="icon-btn" data-action="file-del:${f.id}" aria-label="Hapus ${e(f.name)}">${I('close')}</button></div>`).join('')}</div>`;
 }
 
 /* ========================================================
