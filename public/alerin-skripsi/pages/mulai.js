@@ -987,6 +987,17 @@ function workspaceView() {
     'objectives:f1': 'Tuliskan tujuan khusus yang ingin dicapai dalam penelitianmu.',
     'benefits:f0': 'Jelaskan kontribusi penelitianmu terhadap pengembangan teori atau ilmu pengetahuan.',
     'benefits:f1': 'Jelaskan manfaat penelitianmu bagi pihak yang berkaitan dengan penelitian.',
+    'theory:f0': 'Tuliskan konsep atau variabel yang menjadi dasar penelitianmu.',
+    'theory:f1': 'Tuliskan teori yang relevan dengan penelitianmu.',
+    'theory:f2': 'Masukkan sumber referensi yang mendukung landasan teori.',
+    'prior:f0': 'Tuliskan artikel penelitian terdahulu yang akan digunakan.',
+    'prior:f1': 'Jelaskan temuan penelitian terdahulu yang ingin dibandingkan.',
+    'prior:f2': 'Jelaskan perbedaan penelitianmu dengan penelitian terdahulu.',
+    'framework:f0': 'Tuliskan konsep utama yang mendasari kerangka berpikirmu.',
+    'framework:f1': 'Jelaskan hubungan antarvariabel atau alur konsep penelitianmu.',
+    'framework:f2': 'Tuliskan teori yang mendasari kerangka berpikir penelitianmu.',
+    'hypothesis:f0': 'Tuliskan hipotesis pertama yang ingin diuji.',
+    'hypothesis:f1': 'Tuliskan hipotesis kedua yang ingin diuji.',
   };
 
   const fields = p.fields
@@ -1004,7 +1015,7 @@ function workspaceView() {
     v.draft,
     6000,
     4,
-    p.chapter === 1
+    p.chapter === 1 || p.chapter === 2
       ? 'Masukkan draf tulisanmu jika sudah ada.'
       : `Tulis paragraf ${p.name.toLowerCase()} dengan kalimatmu sendiri.`,
     `${id}:draft`,
@@ -1162,7 +1173,7 @@ function workspaceView() {
     <!-- CARD 2: FORM / EDITOR (LATAR BELAKANG) -->
     <div class="idea-card bab-editor-card">
       <div class="idea-card-header ml-editor-card-head">
-        <h2 class="idea-card-title">${e(activePartLabel)}</h2>
+        <h2 class="idea-card-title">${e(activePartLabel)}${id === 'hypothesis' ? '<span class="ml-opt-pill">Opsional</span>' : ''}</h2>
         ${skipGuidanceRestoreBtnHtml(p.chapter)}
       </div>
 
@@ -1503,11 +1514,12 @@ function buildBabBantuanFields(id, p, m, variantIndex) {
     ],
     hypothesis: [
       {
-        f0: hasXY ? `Pengaruh ${c.joinX} terhadap ${c.yCoreL} pada ${subjek}.` : `Hubungan faktor utama dengan ${yUtama} pada konteks ${rawTitle.toLowerCase()}.`,
-        f1: hasXY
+        f0: hasXY
           ? `H1: Terdapat pengaruh positif dan signifikan antara ${xPertama} terhadap ${c.yCoreL} pada ${subjek}.`
-          : `H1: Terdapat keterkaitan positif antara faktor implementasi ${rawTitle.toLowerCase()} dan ${yUtama}.`,
-        f2: teoriRef,
+          : `H1: Terdapat keterkaitan positif antara faktor utama ${rawTitle.toLowerCase()} dan ${yUtama}.`,
+        f1: hasXY
+          ? `H2: Variabel ${c.joinX} secara simultan berpengaruh terhadap ${c.yCoreL} pada ${subjek}.`
+          : `H2: Faktor pendukung dan kendala implementasi memengaruhi capaian ${yUtama} pada ${subjek}.`,
         draft: `Berdasarkan kajian teori dan kerangka berpikir di bidang ${activeMajor}, disusun dugaan sementara mengenai arah hubungan antarvariabel yang diuji.`,
       },
     ],
