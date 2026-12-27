@@ -956,6 +956,10 @@ function workspaceView() {
     c = ensureKonteks();
   S.guide.part = id;
 
+  const mulaiSubbabLabel = (partId, rawName) =>
+    partId === 'objectives' ? 'Tujuan' : partId === 'benefits' ? 'Manfaat' : rawName;
+  const activePartLabel = mulaiSubbabLabel(id, p.name);
+
   const curChapterParts = CHAPTERS[p.chapter - 1][2].filter(
     x => partApplies(x[0]) && (p.chapter !== 1 || x[0] !== 'boundaries' || id === 'boundaries'),
   );
@@ -1114,9 +1118,10 @@ function workspaceView() {
         <div class="bab-substeps-list">
           ${curChapterParts.map(cp => {
             const isPartActive = cp[0] === id;
+            const subLabel = mulaiSubbabLabel(cp[0], cp[1]);
             return `
               <button type="button" class="bab-substep-btn ${isPartActive ? 'active' : ''}" data-action="guide-part:${cp[0]}">
-                <span>${e(cp[1])}</span>
+                <span>${e(subLabel)}</span>
               </button>
             `;
           }).join('')}
@@ -1125,7 +1130,8 @@ function workspaceView() {
           <select id="bab-substep-select" class="bab-select bab-substep-select" data-part-select="1" aria-label="Tahap Bab ${p.chapter}">
             ${curChapterParts.map(cp => {
               const isPartActive = cp[0] === id;
-              return `<option value="${cp[0]}" ${isPartActive ? 'selected' : ''}>${e(cp[1])}</option>`;
+              const subLabel = mulaiSubbabLabel(cp[0], cp[1]);
+              return `<option value="${cp[0]}" ${isPartActive ? 'selected' : ''}>${e(subLabel)}</option>`;
             }).join('')}
           </select>
           <div class="bab-select-arrow" aria-hidden="true">
@@ -1140,7 +1146,7 @@ function workspaceView() {
     <!-- CARD 2: FORM / EDITOR (LATAR BELAKANG) -->
     <div class="idea-card bab-editor-card">
       <div class="idea-card-header ml-editor-card-head">
-        <h2 class="idea-card-title">${e(p.name)}</h2>
+        <h2 class="idea-card-title">${e(activePartLabel)}</h2>
         ${skipGuidanceRestoreBtnHtml(p.chapter)}
       </div>
 
@@ -1149,8 +1155,8 @@ function workspaceView() {
       ${bantuanBannerHtml(
         'bab-bantuan-alerin',
         trimDot(S.title || S.activeResearch?.title || ensureKonteks().title || '')
-          ? `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(p.name)}</strong> berdasarkan judul penelitianmu dan jurusan <strong>${e(typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen')}</strong>.`
-          : `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(p.name)}</strong> sesuai saran jurusan <strong>${e(typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen')}</strong>.`,
+          ? `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(activePartLabel)}</strong> berdasarkan judul penelitianmu dan jurusan <strong>${e(typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen')}</strong>.`
+          : `Klik tombol <strong>Bantuan Alerin</strong> untuk membantu menyusun <strong>${e(activePartLabel)}</strong> sesuai saran jurusan <strong>${e(typeof resolveUserMajor === 'function' ? resolveUserMajor() : S.profile?.major || 'Manajemen')}</strong>.`,
       )}
 
       <div class="idea-fields-group">
