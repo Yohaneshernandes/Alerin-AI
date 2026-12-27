@@ -6933,6 +6933,15 @@ body.dark .ml-belum-form-card .ml-title-input:focus,
     display: inline;
   }
 
+  .ml-bab-section .ml-note-mobile-break {
+    display: none;
+  }
+
+  .ml-bab-section .ml-bab-note {
+    width: 100%;
+    text-align: left;
+  }
+
   .ml-prodi-preview {
     min-height: 44px;
     padding: 8px 12px;

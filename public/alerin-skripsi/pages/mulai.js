@@ -945,7 +945,7 @@ function konteksView() {
                 <p class="ml-bab-note">Susunan bab menyesuaikan <br class="ml-note-mobile-break" />pedoman skripsi yang kamu unggah.</p>
                 <button type="button" class="ml-btn-primary" data-action="mulai-next">
                   <span>Lanjut ke Bab ${e(selectedRomawi)}</span>
-                  ${I('chevronRight')}
+                  ${I('arrow')}
                 </button>
               </div>
             </section>
