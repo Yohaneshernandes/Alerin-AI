@@ -644,8 +644,8 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
 .dpd-btn-close,.dpd-btn-copy,.dpd-btn-edit{height:40px;min-height:40px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:all .15s ease;font-family:inherit;box-sizing:border-box}
 .dpd-btn-close{background:#fff;border:1px solid #dce4ef;color:#334155}
 .dpd-btn-close:hover{background:#f1f5f9;border-color:#cbd5e1}
-.dpd-btn-copy{background:#edf4ff;border:1px solid #d4e4fb;color:#125ab5}
-.dpd-btn-copy:hover{background:#dbeafe}
+.dpd-btn-copy{background:#186dd8;border:1px solid #186dd8;color:#fff}
+.dpd-btn-copy:hover{background:#125ab5;border-color:#125ab5}
 .dpd-btn-copy .ico,.dpd-btn-edit .ico{width:15px;height:15px;flex-shrink:0}
 .dpd-btn-edit{background:#186dd8;border:1px solid #186dd8;color:#fff}
 .dpd-btn-edit:hover{background:#125ab5;border-color:#125ab5}

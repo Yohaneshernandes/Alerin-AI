@@ -199,13 +199,6 @@ function dpListHtml() {
                     ${openFolderMenuId === it.id ? folderPopoverHtml(it) : ''}
                   </div>
                   <div class="pustaka-item-actions">
-                    <button type="button" class="pustaka-item-action-btn edit" data-action="dp-edit:${it.id}">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                      </svg>
-                      <span>Edit</span>
-                    </button>
                     <button type="button" class="pustaka-item-action-btn delete" data-action="dp-delete:${it.id}">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="3 6 5 6 21 6" />
@@ -718,17 +711,6 @@ Object.assign(ACTIONS, {
     persist();
     render();
   },
-  'dp-edit': arg => {
-    const it = S.biblio.items.find(x => x.id === arg);
-    if (!it) return;
-    closeModal(true);
-    const { id, folder, verified, addedAt, sample, ...src } = it;
-    S.biblio.form = { ...blankSource(), ...src };
-    S.biblio.editing = arg;
-    persist();
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  },
   'dp-delete': arg => {
     const it = S.biblio.items.find(x => x.id === arg);
     if (!it) return;
@@ -1023,7 +1005,6 @@ Object.assign(ACTIONS, {
     const foot = `
       <button type="button" class="dpd-btn-close" data-action="close-modal">Tutup</button>
       <button type="button" class="dpd-btn-copy" data-action="dp-copy-item:${e(arg)}">${I('copy')}<span>Salin</span></button>
-      <button type="button" class="dpd-btn-edit" data-action="dp-edit:${e(arg)}">${I('edit')}<span>Edit</span></button>
     `;
     modal('Informasi Sumber', body, foot, 'dp-detail-modal');
   },
