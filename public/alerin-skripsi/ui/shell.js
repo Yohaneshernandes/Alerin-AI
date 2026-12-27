@@ -670,8 +670,38 @@ Object.assign(ACTIONS, {
   'file-del': arg => {
     const f = S.files.find(x => x.id === arg);
     if (!f) return;
+    const ext = (f.name.split('.').pop() || 'FILE').toUpperCase();
+    const metaText = [ext, f.size ? fileSize(f.size) : ''].filter(Boolean).join(' • ');
+    const body = `
+      <div class="pdm-del-confirm-body">
+        <div class="pdm-del-file-chip">
+          <span class="pdm-uploaded-file-ico" aria-hidden="true">${I('file')}</span>
+          <div class="pdm-del-file-meta">
+            <strong>${e(f.name)}</strong>
+            <span>${e(metaText)}</span>
+          </div>
+        </div>
+        <p class="pdm-del-confirm-desc">Apakah kamu yakin ingin menghapus berkas ini dari daftar? Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="pdm-del-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="pdm-del-btn-confirm" data-action="file-del-exec:${e(f.id)}">Hapus</button>
+    `;
+    modal('Hapus Berkas?', body, foot, 'pdm-del-modal');
+  },
+  'file-del-exec': arg => {
+    const f = S.files.find(x => x.id === arg);
+    if (!f) {
+      closeModal(true);
+      return;
+    }
     S.files = S.files.filter(x => x.id !== arg);
+    try {
+      fileStore('delete', arg).catch(() => {});
+    } catch {}
     persist();
+    closeModal(true);
     refreshFileLists(f.context);
     toast('Berkas dihapus dari daftar.');
   },

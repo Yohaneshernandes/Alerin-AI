@@ -2726,6 +2726,44 @@ Object.assign(ACTIONS, {
     render();
   },
   'skip-draft-remove': idOrCh => {
+    const matched = (S.files || []).filter(
+      f => f.id === idOrCh || f.context === `skip-draft-${idOrCh}`,
+    );
+    if (!matched.length) return;
+    const f = matched[0];
+    const ext = (f.name.split('.').pop() || 'PDF').toUpperCase();
+    const rawCh = Number(String(f.context || '').replace('skip-draft-', '') || 0);
+    const chLabel =
+      f.context === 'skip-draft-group' && Array.isArray(f.chapters)
+        ? formatBabListCompact(f.chapters)
+        : rawCh >= 1
+          ? `Bab ${CHAPTERS[rawCh - 1]?.[0] || rawCh}`
+          : '';
+    const badgeHtml =
+      typeof pkFileBadgeSvg === 'function'
+        ? pkFileBadgeSvg(ext.toLowerCase())
+        : `<span class="pdm-uploaded-file-ico" aria-hidden="true">${I('file')}</span>`;
+    const sizeText = f.size ? (typeof formatPkSize === 'function' ? formatPkSize(f.size) : fileSize(f.size)) : '';
+    const metaText = [chLabel, ext, sizeText].filter(Boolean).join(' • ');
+    const body = `
+      <div class="pdm-del-confirm-body">
+        <div class="pdm-del-file-chip">
+          ${badgeHtml}
+          <div class="pdm-del-file-meta">
+            <strong>${e(f.name)}</strong>
+            <span>${e(metaText)}</span>
+          </div>
+        </div>
+        <p class="pdm-del-confirm-desc">Apakah kamu yakin ingin menghapus draf konteks ini? Acuan konteks bab sebelumnya akan dihapus dan tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="pdm-del-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="pdm-del-btn-confirm" data-action="skip-draft-remove-exec:${e(idOrCh)}">Hapus</button>
+    `;
+    modal('Hapus Draf Konteks?', body, foot, 'pdm-del-modal');
+  },
+  'skip-draft-remove-exec': idOrCh => {
     const removed = (S.files || []).filter(
       f => f.id === idOrCh || f.context === `skip-draft-${idOrCh}`,
     );
@@ -2737,6 +2775,7 @@ Object.assign(ACTIONS, {
       } catch {}
     }
     persist();
+    closeModal(true);
     render();
     toast('Draf konteks dihapus.');
   },
@@ -2811,6 +2850,33 @@ Object.assign(ACTIONS, {
   },
   'mulai-remove-file': id => {
     if (!id) return;
+    const f = (S.files || []).find(x => x.id === id);
+    if (!f) return;
+    const ext = (f.name.split('.').pop() || 'FILE').toUpperCase();
+    const metaText = [ext, f.size ? fileSize(f.size) : ''].filter(Boolean).join(' • ');
+    const body = `
+      <div class="pdm-del-confirm-body">
+        <div class="pdm-del-file-chip">
+          <span class="pdm-uploaded-file-ico" aria-hidden="true">${I('file')}</span>
+          <div class="pdm-del-file-meta">
+            <strong>${e(f.name)}</strong>
+            <span>${e(metaText)}</span>
+          </div>
+        </div>
+        <p class="pdm-del-confirm-desc">Apakah kamu yakin ingin menghapus berkas ini? Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="pdm-del-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="pdm-del-btn-confirm" data-action="mulai-remove-file-exec:${e(f.id)}">Hapus</button>
+    `;
+    modal('Hapus Berkas?', body, foot, 'pdm-del-modal');
+  },
+  'mulai-remove-file-exec': id => {
+    if (!id) {
+      closeModal(true);
+      return;
+    }
     S.files = (S.files || []).filter(f => f.id !== id);
     if (S.pedoman?.fileId === id) {
       S.pedoman = { name: '', size: 0, text: '', savedAt: '', fileId: '' };
@@ -2819,6 +2885,7 @@ Object.assign(ACTIONS, {
       fileStore('delete', id).catch(() => {});
     } catch {}
     persist();
+    closeModal(true);
     render();
     toast('Berkas dihapus.');
   },
