@@ -188,6 +188,8 @@ function periksaPage() {
         <p class="pk-page-desc-v2">Dapatkan hasil pemeriksaan dan <br class="pk-mb-only">perbaikan untuk skripsimu.</p>
       </div>
 
+      ${typeof mulaiPedomanBannerHtml === 'function' ? mulaiPedomanBannerHtml() : ''}
+
       ${pkSuggestBannerHtml()}
 
       <div class="pk-dt-layout">
