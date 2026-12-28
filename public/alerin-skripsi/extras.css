@@ -19038,28 +19038,35 @@ body.dark .tg-btn-danger,
   }
 
   .pa-left-head {
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
 
   .pa-filter-pills {
-    flex: 1 1 auto;
+    width: 100%;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .pa-filter-btn {
-    padding: 6px 9px;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 8px;
     font-size: 11.5px;
-    border-radius: 8px;
+    border-radius: 9px;
+    white-space: nowrap;
   }
 
   .pa-select-mode-btn {
-    padding: 6px 10px;
-    font-size: 11.5px;
-    border-radius: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 9px;
+    justify-content: center;
   }
 
   .pa-select-bar {
@@ -19107,25 +19114,38 @@ body.dark .tg-btn-danger,
     padding: 13px 14px;
   }
 
-  .pa-card-foot-row {
+  .pa-card-mid-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    margin-top: 2px;
+  }
+
+  .pa-card-mid-copy {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pa-acc-trigger .pa-card-trash-btn {
+    width: 26px;
+    height: 26px;
   }
 
   .pa-acc-chev {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border-radius: 999px;
     background: #f1f5f9;
     color: #475569;
     flex-shrink: 0;
+    align-self: center;
     transition: transform 0.18s ease, background 0.15s ease, color 0.15s ease;
   }
 

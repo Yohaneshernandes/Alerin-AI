@@ -3070,21 +3070,27 @@ function progresPage() {
           data-tooltip="Hapus kartu"
         >${I('trash')}</button>
       </div>
-      <div class="pa-card-title">${e(item.title)}</div>
-      <div class="pa-card-sub">${e(paCardSummaryLine(item))}</div>
-      <div class="pa-card-progress" aria-hidden="true">
-        <span class="pa-card-progress-fill" style="width:${Math.max(8, Math.min(100, Number(item.pct || 0)))}%"></span>
-      </div>
       ${
         includeChevron
-          ? `<div class="pa-card-foot-row">
-              <div class="pa-card-meta">${e(item.updatedLabel)}</div>
+          ? `<div class="pa-card-mid-row">
+              <div class="pa-card-mid-copy">
+                <div class="pa-card-title">${e(item.title)}</div>
+                <div class="pa-card-sub">${e(paCardSummaryLine(item))}</div>
+                <div class="pa-card-progress" aria-hidden="true">
+                  <span class="pa-card-progress-fill" style="width:${Math.max(8, Math.min(100, Number(item.pct || 0)))}%"></span>
+                </div>
+              </div>
               <span class="pa-acc-chev" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
               </span>
             </div>`
-          : `<div class="pa-card-meta">${e(item.updatedLabel)}</div>`
+          : `<div class="pa-card-title">${e(item.title)}</div>
+             <div class="pa-card-sub">${e(paCardSummaryLine(item))}</div>
+             <div class="pa-card-progress" aria-hidden="true">
+               <span class="pa-card-progress-fill" style="width:${Math.max(8, Math.min(100, Number(item.pct || 0)))}%"></span>
+             </div>`
       }
+      <div class="pa-card-meta">${e(item.updatedLabel)}</div>
     </div>
   `;
 
