@@ -15581,16 +15581,21 @@ body.dark .vl-btn-back:hover,
 
   .pt-empty-state {
     order: 3;
-    align-items: flex-start;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 8px;
     padding: 13px 14px;
     border-radius: 12px;
   }
 
   .pt-empty-ico {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
+    grid-column: 1;
+    grid-row: 1;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     border-radius: 10px;
   }
 
@@ -15599,13 +15604,21 @@ body.dark .vl-btn-back:hover,
     height: 17px;
   }
 
+  .pt-empty-copy {
+    display: contents;
+  }
+
   .pt-empty-title {
+    grid-column: 2;
+    grid-row: 1;
     font-size: 14px;
   }
 
   .pt-empty-sub {
+    grid-column: 1 / -1;
+    grid-row: 2;
     font-size: 12.5px;
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
   .pt-target-row-top {
