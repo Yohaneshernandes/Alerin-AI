@@ -6,7 +6,7 @@ let rwSearchQuery = '';
 function rwIsDisallowedEntry(h) {
   const title = String(h?.title || '').trim();
   const detail = String(h?.detail || '').trim();
-  if (/^(?:Perubahan Metode Penelitian|Metode diperbarui)$/i.test(title)) return true;
+  if (/^(?:Perubahan Metode Penelitian|Metode diperbarui|Pekerjaan ditambahkan)$/i.test(title)) return true;
   if (/Perubahan Metode Penelitian/i.test(title) || /^Metode diperbarui$/i.test(title)) return true;
   if (/^Metode diperbarui\b/i.test(detail) && !h?.snapshot) return true;
   return false;

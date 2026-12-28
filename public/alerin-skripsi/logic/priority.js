@@ -261,7 +261,6 @@ function partTask(partId, opts = {}) {
   };
   if (activeTasks().length >= 3) t.status = 'queued';
   S.tasks.push(t);
-  record('Pekerjaan ditambahkan', t.title);
   return t;
 }
 function plainTask(spec) {
@@ -285,7 +284,6 @@ function plainTask(spec) {
     ...spec,
   };
   S.tasks.push(t);
-  record('Pekerjaan ditambahkan', t.title);
   return t;
 }
 

@@ -74,7 +74,7 @@ function resolveProfileSubtitle() {
   return sem ? `${major} • ${sem}` : major;
 }
 function isDisallowedHistoryTitle(title) {
-  return /^(?:Perubahan Metode Penelitian|Metode diperbarui)$/i.test(String(title || '').trim());
+  return /^(?:Perubahan Metode Penelitian|Metode diperbarui|Pekerjaan ditambahkan)$/i.test(String(title || '').trim());
 }
 /* Lengkapi data lama supaya cocok dengan bentuk data sekarang. Aman dijalankan berulang. */
 function normalizeState() {
