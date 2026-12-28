@@ -9973,14 +9973,11 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   body.collapsed .sidebar .sidebar-brand-logo {
     display: inline-flex !important;
   }
+  .sidebar .sidebar-back-circle,
   .sidebar .sidebar-logo-circle {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-  }
-  .sidebar .sidebar-alerin-icon {
-    width: 20px !important;
-    height: 20px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
   }
   .sidebar .brand-name,
   .collapsed .sidebar .brand-name {
@@ -18174,32 +18171,32 @@ body.dark .outline-sub dd {
   flex-shrink: 0 !important;
   cursor: pointer !important;
 }
+.sidebar-back-circle,
 .sidebar-logo-circle {
   width: 32px !important;
   height: 32px !important;
   min-width: 32px !important;
-  border-radius: 50% !important;
-  background: #FFFFFF !important;
-  border: 1px solid #DCE4EF !important;
-  display: flex !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #334155 !important;
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
   flex-shrink: 0 !important;
-  box-shadow: 0 1px 3px rgba(25, 55, 86, 0.06) !important;
-  transition: all 0.15s ease !important;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease !important;
 }
-.sidebar-brand-logo:hover .sidebar-logo-circle {
-  background: #F8FAFC !important;
-  border-color: #B4CDE9 !important;
-  box-shadow: 0 2px 6px rgba(25, 55, 86, 0.12) !important;
-  transform: scale(1.05) !important;
-}
-.sidebar-alerin-icon {
+.sidebar-back-circle .ico {
   width: 18px !important;
   height: 18px !important;
-  display: block !important;
-  object-fit: contain !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+}
+.sidebar-brand-logo:hover .sidebar-back-circle,
+.sidebar-brand-logo:hover .sidebar-logo-circle {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
 }
 body.collapsed .sidebar .sidebar-brand-logo {
   display: none !important;
