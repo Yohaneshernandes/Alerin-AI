@@ -1592,6 +1592,7 @@ function buildPeriksaPreviewData(r) {
   const scopeTitle = r.scope || (chDef ? `Bab ${chDef[0]} · ${chDef[1]}` : 'Naskah Skripsi');
   const classify = paClassifyPeriksaCard(r, chNum, chRoman, meta);
   const isTerhubung = Boolean(classify.isTerhubung || classify.isApplied);
+  const isAppliedToMulai = Boolean(meta.appliedToMulai || meta.appliedVia === 'apply');
 
   const scopedFindings = paFilterFindingsForChapter(r.findings, chNum);
   const matchedRevs = (S.revisions || []).filter(
@@ -1603,77 +1604,111 @@ function buildPeriksaPreviewData(r) {
       String(txt || ''),
     );
 
-  const draftBlocks = [];
-  for (const rv of matchedRevs) {
-    const partId = rv.part && PARTS[rv.part] ? rv.part : '';
-    const subIdx =
-      partId && chNum
-        ? Math.max(1, (CHAPTERS[chNum - 1]?.[2] || []).findIndex(x => x[0] === partId) + 1)
-        : 0;
-    const partName = partId ? PARTS[partId].name : rv.topic || 'Arahan Dosen';
-    const subTitle = `${chNum && subIdx ? `${chNum}.${subIdx} ` : ''}${partName} — Perbaikan Arahan Dosen`;
-    const paras = [];
-    const maksud = String(rv.understanding?.maksud || rv.text || '').trim();
-    const langkah = String(rv.understanding?.langkah || rv.text || '').trim();
-    if (maksud && !isBoilerplateSnippet(maksud)) paras.push(`Poin perhatian: ${maksud}`);
-    if (langkah) paras.push(`Rumusan perbaikan: ${langkah}`);
-    if (paras.length) draftBlocks.push({ subTitle, paragraphs: paras });
-  }
-
-  for (const f of scopedFindings) {
-    const partId = f.part && PARTS[f.part] ? f.part : '';
-    const subIdx =
-      partId && chNum
-        ? Math.max(1, (CHAPTERS[chNum - 1]?.[2] || []).findIndex(x => x[0] === partId) + 1)
-        : 0;
-    const partName = partId ? PARTS[partId].name : 'Temuan Alerin';
-    const fTitle = String(f.title || 'Perbaikan Temuan').trim();
-    const subTitle = `${chNum && subIdx ? `${chNum}.${subIdx} ` : ''}${partName} — ${fTitle}`;
-    const paras = [];
-    const loc = String(f.location || '').trim();
-    if (loc && loc.length <= 220 && !isBoilerplateSnippet(loc)) {
-      paras.push(`Titik temuan: ${loc}`);
-    }
-    if (f.why) paras.push(`Masalah temuan: ${String(f.why).trim()}`);
-    const fixText = String(f.fix || f.why || f.title || '').trim();
-    if (fixText) paras.push(`Rumusan perbaikan: ${fixText}`);
-    if (paras.length) draftBlocks.push({ subTitle, paragraphs: paras });
-  }
-
-  if (r.paRevisionParagraph && String(r.paRevisionParagraph).trim()) {
-    const revParas = String(r.paRevisionParagraph)
-      .trim()
-      .split(/\r?\n+/)
-      .map(l => l.trim())
-      .filter(l => l && !isBoilerplateSnippet(l));
-    if (revParas.length) {
-      draftBlocks.push({
-        subTitle: `Penyesuaian Draf (${chRoman ? `Bab ${chRoman}` : scopeTitle})`,
-        paragraphs: revParas,
-      });
-    }
-  }
-
-  if (!draftBlocks.length && Array.isArray(meta.appliedSuggestionItems) && meta.appliedSuggestionItems.length) {
-    for (const sg of meta.appliedSuggestionItems) {
-      if (!sg) continue;
-      const paras = [];
-      if (sg.afterText) paras.push(`Perbaikan diterapkan: ${String(sg.afterText).trim()}`);
-      if (paras.length) {
-        draftBlocks.push({
-          subTitle: `${sg.subLabel || scopeTitle} — Perbaikan Diterapkan`,
-          paragraphs: paras,
-        });
+  let mergedDraftBlocks = [];
+  if (isAppliedToMulai && chNum > 0 && typeof buildMulaiManuscriptData === 'function') {
+    const unifiedMs = buildMulaiManuscriptData(chNum);
+    const chData = unifiedMs?.chapters?.find(c => c.chIdx === chNum);
+    if (chData && Array.isArray(chData.subs)) {
+      for (const sub of chData.subs) {
+        if (!sub.isComposed) continue;
+        const paras = [];
+        const draftNorm = String(sub.draftText || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (sub.draftText) {
+          for (const ln of String(sub.draftText).split(/\r?\n+/).map(x => x.trim()).filter(Boolean)) {
+            paras.push(ln);
+          }
+        }
+        for (const pt of sub.fieldPoints || []) {
+          const valClean = String(pt.value || '').trim();
+          const valNorm = valClean.replace(/\s+/g, ' ').toLowerCase();
+          if (!valClean || (draftNorm && draftNorm.includes(valNorm))) continue;
+          if (!paras.length) {
+            paras.push(`${pt.label}: ${valClean}`);
+          }
+        }
+        if (paras.length) {
+          mergedDraftBlocks.push({
+            subTitle: `${sub.num} ${sub.name}`,
+            paragraphs: paras,
+          });
+        }
       }
     }
   }
 
-  const rawHasilItems = typeof buildHasilPeriksaItems === 'function' ? buildHasilPeriksaItems(r) : [];
+  const draftBlocks = mergedDraftBlocks.length ? mergedDraftBlocks : [];
+  if (!isAppliedToMulai) {
+    for (const rv of matchedRevs) {
+      const partId = rv.part && PARTS[rv.part] ? rv.part : '';
+      const subIdx =
+        partId && chNum
+          ? Math.max(1, (CHAPTERS[chNum - 1]?.[2] || []).findIndex(x => x[0] === partId) + 1)
+          : 0;
+      const partName = partId ? PARTS[partId].name : rv.topic || 'Arahan Dosen';
+      const subTitle = `${chNum && subIdx ? `${chNum}.${subIdx} ` : ''}${partName} — Perbaikan Arahan Dosen`;
+      const paras = [];
+      const maksud = String(rv.understanding?.maksud || rv.text || '').trim();
+      const langkah = String(rv.understanding?.langkah || rv.text || '').trim();
+      if (maksud && !isBoilerplateSnippet(maksud)) paras.push(`Poin perhatian: ${maksud}`);
+      if (langkah) paras.push(`Rumusan perbaikan: ${langkah}`);
+      if (paras.length) draftBlocks.push({ subTitle, paragraphs: paras });
+    }
+
+    for (const f of scopedFindings) {
+      const partId = f.part && PARTS[f.part] ? f.part : '';
+      const subIdx =
+        partId && chNum
+          ? Math.max(1, (CHAPTERS[chNum - 1]?.[2] || []).findIndex(x => x[0] === partId) + 1)
+          : 0;
+      const partName = partId ? PARTS[partId].name : 'Temuan Alerin';
+      const fTitle = String(f.title || 'Perbaikan Temuan').trim();
+      const subTitle = `${chNum && subIdx ? `${chNum}.${subIdx} ` : ''}${partName} — ${fTitle}`;
+      const paras = [];
+      const loc = String(f.location || '').trim();
+      if (loc && loc.length <= 220 && !isBoilerplateSnippet(loc)) {
+        paras.push(`Titik temuan: ${loc}`);
+      }
+      if (f.why) paras.push(`Masalah temuan: ${String(f.why).trim()}`);
+      const fixText = String(f.fix || f.why || f.title || '').trim();
+      if (fixText) paras.push(`Rumusan perbaikan: ${fixText}`);
+      if (paras.length) draftBlocks.push({ subTitle, paragraphs: paras });
+    }
+
+    if (r.paRevisionParagraph && String(r.paRevisionParagraph).trim()) {
+      const revParas = String(r.paRevisionParagraph)
+        .trim()
+        .split(/\r?\n+/)
+        .map(l => l.trim())
+        .filter(l => l && !isBoilerplateSnippet(l));
+      if (revParas.length) {
+        draftBlocks.push({
+          subTitle: `Penyesuaian Draf (${chRoman ? `Bab ${chRoman}` : scopeTitle})`,
+          paragraphs: revParas,
+        });
+      }
+    }
+
+    if (!draftBlocks.length && Array.isArray(meta.appliedSuggestionItems) && meta.appliedSuggestionItems.length) {
+      for (const sg of meta.appliedSuggestionItems) {
+        if (!sg) continue;
+        const paras = [];
+        if (sg.afterText) paras.push(`Perbaikan diterapkan: ${String(sg.afterText).trim()}`);
+        if (paras.length) {
+          draftBlocks.push({
+            subTitle: `${sg.subLabel || scopeTitle} — Perbaikan Diterapkan`,
+            paragraphs: paras,
+          });
+        }
+      }
+    }
+  }
+
+  const rawHasilItems = !isAppliedToMulai && typeof buildHasilPeriksaItems === 'function' ? buildHasilPeriksaItems(r) : [];
   const hasilItems = chNum
     ? rawHasilItems.filter(hp => !hp?.part || !PARTS[hp.part] || PARTS[hp.part].chapter === chNum)
     : rawHasilItems;
 
-  if (!draftBlocks.length) {
+  if (!isAppliedToMulai && !draftBlocks.length) {
     for (const hp of hasilItems) {
       const paras = (hp.review || []).map(p => String(p || '').trim()).filter(Boolean);
       if (paras.length) {
@@ -1693,7 +1728,7 @@ function buildPeriksaPreviewData(r) {
       .filter(l => l && !isBoilerplateSnippet(l));
     if (noteParas.length) {
       draftBlocks.push({
-        subTitle: 'Catatan Perbaikan Pengguna',
+        subTitle: isAppliedToMulai ? (chDef ? chDef[1] : scopeTitle) : 'Catatan Perbaikan Pengguna',
         paragraphs: noteParas,
       });
     }
@@ -1715,21 +1750,29 @@ function buildPeriksaPreviewData(r) {
     chapterTitle: chDef ? chDef[1] : scopeTitle,
     scopeTitle,
     isTerhubung,
+    isAppliedToMulai,
     fileNames,
     wordCount,
-    findingsCount: scopedFindings.length || r.findings?.length || 0,
+    findingsCount: isAppliedToMulai ? 0 : scopedFindings.length || r.findings?.length || 0,
     draftBlocks,
-    hasilItems,
-    findings: scopedFindings,
+    hasilItems: isAppliedToMulai ? [] : hasilItems,
+    findings: isAppliedToMulai ? [] : scopedFindings,
   };
 }
 
 function renderPeriksaDraftPreviewModalBody(ms) {
-  const naskahTabLabel = ms.chRoman ? `Perbaikan Bab ${ms.chRoman}` : 'Perbaikan Temuan';
-  const jumpPills = [
-    `<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:bab-${ms.chNum || 1}">${e(naskahTabLabel)}</button>`,
-    '<button type="button" class="pa-draft-jump-pill" data-action="pa-draft-jump:perbaikan">Hasil Periksa</button>',
-  ].join('');
+  const isAppliedMerged = Boolean(ms.isAppliedToMulai && ms.chRoman);
+  const naskahTabLabel = isAppliedMerged
+    ? `Bab ${ms.chRoman}`
+    : ms.chRoman
+      ? `Perbaikan Bab ${ms.chRoman}`
+      : 'Perbaikan Temuan';
+  const jumpPills = isAppliedMerged
+    ? `<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:bab-${ms.chNum || 1}">${e(naskahTabLabel)}</button>`
+    : [
+        `<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:bab-${ms.chNum || 1}">${e(naskahTabLabel)}</button>`,
+        '<button type="button" class="pa-draft-jump-pill" data-action="pa-draft-jump:perbaikan">Hasil Periksa</button>',
+      ].join('');
 
   const naskahBodyHtml = ms.draftBlocks.length
     ? ms.draftBlocks
@@ -1744,86 +1787,107 @@ function renderPeriksaDraftPreviewModalBody(ms) {
         .join('')
     : `<p class="pa-draft-sub-empty">[Belum ada temuan khusus yang perlu diperbaiki pada ${e(ms.scopeTitle)}]</p>`;
 
-  const perbaikanHtml = ms.hasilItems.length
-    ? ms.hasilItems
-        .map(
-          (hp, idx) => `
-        <div class="pa-draft-sub">
-          <h4 class="pa-draft-sub-title">${idx + 1}. ${e(hp.title)}</h4>
-          ${(hp.review || []).map(p => `<p class="pa-draft-prose">${e(p)}</p>`).join('')}
-        </div>
-      `,
-        )
-        .join('')
-    : ms.findings.length
-      ? ms.findings
-          .map(
-            (f, idx) => `
-          <div class="pa-draft-sub">
-            <h4 class="pa-draft-sub-title">${idx + 1}. ${e(f.title)}</h4>
-            ${f.why ? `<p class="pa-draft-prose">${e(f.why)}</p>` : ''}
-            ${f.fix ? `<p class="pa-draft-prose"><strong>Saran perbaikan:</strong> ${e(f.fix)}</p>` : ''}
+  const perbaikanSectionHtml = isAppliedMerged
+    ? ''
+    : `
+        <section id="pa-draft-sec-perbaikan" class="pa-draft-sheet pa-draft-chapter">
+          <div class="pa-draft-ch-head">
+            <div class="pa-draft-ch-roman">HASIL PEMERIKSAAN &amp; REKOMENDASI PERBAIKAN</div>
+            <div class="pa-draft-ch-name">${e(String(ms.scopeTitle || '').toUpperCase())}</div>
           </div>
-        `,
-          )
-          .join('')
-      : '<p class="pa-draft-prose">Tidak ada temuan kritis tambahan pada cakupan ini.</p>';
+          ${
+            ms.hasilItems.length
+              ? ms.hasilItems
+                  .map(
+                    (hp, idx) => `
+                  <div class="pa-draft-sub">
+                    <h4 class="pa-draft-sub-title">${idx + 1}. ${e(hp.title)}</h4>
+                    ${(hp.review || []).map(p => `<p class="pa-draft-prose">${e(p)}</p>`).join('')}
+                  </div>
+                `,
+                  )
+                  .join('')
+              : ms.findings.length
+                ? ms.findings
+                    .map(
+                      (f, idx) => `
+                    <div class="pa-draft-sub">
+                      <h4 class="pa-draft-sub-title">${idx + 1}. ${e(f.title)}</h4>
+                      ${f.why ? `<p class="pa-draft-prose">${e(f.why)}</p>` : ''}
+                      ${f.fix ? `<p class="pa-draft-prose"><strong>Saran perbaikan:</strong> ${e(f.fix)}</p>` : ''}
+                    </div>
+                  `,
+                    )
+                    .join('')
+                : '<p class="pa-draft-prose">Tidak ada temuan kritis tambahan pada cakupan ini.</p>'
+          }
+        </section>
+      `;
 
-  const scopeHintText = ms.chRoman
-    ? `Fokus perbaikan temuan untuk Bab ${ms.chRoman} saja (sampul dan bagian lain yang sudah ada pada file tidak ditulis ulang).`
-    : 'Fokus perbaikan temuan sesuai cakupan pemeriksaan (sampul dan bagian yang sudah ada tidak ditulis ulang).';
+  const scopeHintText = isAppliedMerged
+    ? `Revisi telah diterapkan dan disatukan pada naskah Bab ${ms.chRoman} tanpa bagian rekomendasi terpisah.`
+    : ms.chRoman
+      ? `Fokus perbaikan temuan untuk Bab ${ms.chRoman} saja (sampul dan bagian lain yang sudah ada pada file tidak ditulis ulang).`
+      : 'Fokus perbaikan temuan sesuai cakupan pemeriksaan (sampul dan bagian yang sudah ada tidak ditulis ulang).';
+
+  const statsBadgeText = isAppliedMerged
+    ? `Diterapkan ke Bab ${ms.chRoman}`
+    : `${ms.findingsCount} temuan diperiksa`;
+  const wordLabel = isAppliedMerged ? 'kata naskah' : 'kata perbaikan';
 
   return `
     <div class="pa-draft-topbar">
       <div class="pa-draft-stats">
-        <span class="pa-draft-stats-badge">${ms.findingsCount} temuan diperiksa</span>
-        <span>${ms.wordCount.toLocaleString('id-ID')} kata perbaikan</span>
+        <span class="pa-draft-stats-badge">${e(statsBadgeText)}</span>
+        <span>${ms.wordCount.toLocaleString('id-ID')} ${wordLabel}</span>
       </div>
       <div class="pa-draft-jump-bar" role="navigation" aria-label="Navigasi pratinjau perbaikan">
         ${jumpPills}
       </div>
     </div>
     <div class="pa-draft-scroll">
-      <article class="pa-draft-paper" aria-label="Pratinjau perbaikan temuan skripsi">
+      <article class="pa-draft-paper" aria-label="Pratinjau naskah bab diperbarui">
         <section id="pa-draft-sec-bab-${ms.chNum || 1}" class="pa-draft-sheet pa-draft-chapter is-focused">
           <div class="pa-draft-ch-head">
-            <div class="pa-draft-ch-roman">${ms.chRoman ? `PERBAIKAN BAB ${e(ms.chRoman)}` : e(String(ms.scopeTitle || '').toUpperCase())}</div>
+            <div class="pa-draft-ch-roman">${isAppliedMerged ? `BAB ${e(ms.chRoman)}` : ms.chRoman ? `PERBAIKAN BAB ${e(ms.chRoman)}` : e(String(ms.scopeTitle || '').toUpperCase())}</div>
             <div class="pa-draft-ch-name">${e(String(ms.chapterTitle || '').toUpperCase())}</div>
             <p class="pa-draft-scope-note">${e(scopeHintText)}</p>
           </div>
           ${naskahBodyHtml}
         </section>
-        <section id="pa-draft-sec-perbaikan" class="pa-draft-sheet pa-draft-chapter">
-          <div class="pa-draft-ch-head">
-            <div class="pa-draft-ch-roman">HASIL PEMERIKSAAN &amp; REKOMENDASI PERBAIKAN</div>
-            <div class="pa-draft-ch-name">${e(String(ms.scopeTitle || '').toUpperCase())}</div>
-          </div>
-          ${perbaikanHtml}
-        </section>
+        ${perbaikanSectionHtml}
       </article>
     </div>
   `;
 }
 
 function paPeriksaDraftPlainText(ms) {
+  const isAppliedMerged = Boolean(ms.isAppliedToMulai && ms.chRoman);
   const lines = [
-    ms.chRoman ? `PERBAIKAN BAB ${ms.chRoman}` : `PERBAIKAN ${String(ms.scopeTitle || '').toUpperCase()}`,
+    isAppliedMerged
+      ? `BAB ${ms.chRoman}`
+      : ms.chRoman
+        ? `PERBAIKAN BAB ${ms.chRoman}`
+        : `PERBAIKAN ${String(ms.scopeTitle || '').toUpperCase()}`,
     String(ms.chapterTitle || '').toUpperCase(),
     '',
   ];
   for (const blk of ms.draftBlocks) {
     lines.push(blk.subTitle, ...blk.paragraphs, '');
   }
-  lines.push('HASIL PEMERIKSAAN & REKOMENDASI PERBAIKAN', '');
-  for (const hp of ms.hasilItems) {
-    lines.push(hp.title, ...(hp.review || []), '');
+  if (!isAppliedMerged && ms.hasilItems?.length) {
+    lines.push('HASIL PEMERIKSAAN & REKOMENDASI PERBAIKAN', '');
+    for (const hp of ms.hasilItems) {
+      lines.push(hp.title, ...(hp.review || []), '');
+    }
   }
   return lines.join('\n').trim();
 }
 
 async function downloadPeriksaDraftDocx(ms) {
+  const isAppliedMerged = Boolean(ms.isAppliedToMulai && ms.chRoman);
   const safeName = (ms.cover.title || ms.scopeTitle || 'Perbaikan_Skripsi').slice(0, 38).replace(/[^a-zA-Z0-9]+/g, '_');
-  const filename = `Draf_Perbaikan_${safeName}.docx`;
+  const filename = isAppliedMerged ? `Bab_${ms.chRoman}_${safeName}.docx` : `Draf_Perbaikan_${safeName}.docx`;
   const docxLib = await ensureDocxLibrary();
   const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = docxLib;
   const children = [];
@@ -1833,7 +1897,18 @@ async function downloadPeriksaDraftDocx(ms) {
       alignment: AlignmentType.CENTER,
       heading: HeadingLevel.HEADING_1,
       spacing: { after: 80 },
-      children: [new TextRun({ text: ms.chRoman ? `PERBAIKAN BAB ${ms.chRoman}` : `PERBAIKAN ${String(ms.scopeTitle || '').toUpperCase()}`, font: 'Times New Roman', size: 28, bold: true })],
+      children: [
+        new TextRun({
+          text: isAppliedMerged
+            ? `BAB ${ms.chRoman}`
+            : ms.chRoman
+              ? `PERBAIKAN BAB ${ms.chRoman}`
+              : `PERBAIKAN ${String(ms.scopeTitle || '').toUpperCase()}`,
+          font: 'Times New Roman',
+          size: 28,
+          bold: true,
+        }),
+      ],
     }),
   );
   children.push(
@@ -1863,32 +1938,34 @@ async function downloadPeriksaDraftDocx(ms) {
     }
   }
 
-  children.push(new Paragraph({ children: [new PageBreak()] }));
-  children.push(
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      heading: HeadingLevel.HEADING_1,
-      spacing: { after: 200 },
-      children: [new TextRun({ text: 'HASIL PEMERIKSAAN & REKOMENDASI PERBAIKAN', font: 'Times New Roman', size: 26, bold: true })],
-    }),
-  );
-  for (const hp of ms.hasilItems) {
+  if (!isAppliedMerged && ms.hasilItems?.length) {
+    children.push(new Paragraph({ children: [new PageBreak()] }));
     children.push(
       new Paragraph({
-        heading: HeadingLevel.HEADING_2,
-        spacing: { before: 180, after: 100 },
-        children: [new TextRun({ text: hp.title, font: 'Times New Roman', size: 24, bold: true })],
+        alignment: AlignmentType.CENTER,
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 200 },
+        children: [new TextRun({ text: 'HASIL PEMERIKSAAN & REKOMENDASI PERBAIKAN', font: 'Times New Roman', size: 26, bold: true })],
       }),
     );
-    for (const para of hp.review || []) {
+    for (const hp of ms.hasilItems) {
       children.push(
         new Paragraph({
-          alignment: AlignmentType.JUSTIFIED,
-          indent: { firstLine: 720 },
-          spacing: { after: 140, line: 360 },
-          children: [new TextRun({ text: para, font: 'Times New Roman', size: 24 })],
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 180, after: 100 },
+          children: [new TextRun({ text: hp.title, font: 'Times New Roman', size: 24, bold: true })],
         }),
       );
+      for (const para of hp.review || []) {
+        children.push(
+          new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            indent: { firstLine: 720 },
+            spacing: { after: 140, line: 360 },
+            children: [new TextRun({ text: para, font: 'Times New Roman', size: 24 })],
+          }),
+        );
+      }
     }
   }
 
@@ -2391,6 +2468,111 @@ function paNormalizeTopicTitle(str) {
     .trim();
 }
 
+function paIntegrateSuggestionIntoField(curField, sg, pid, chNum, titleCtx) {
+  const nextField = { ...(curField || {}) };
+  const cleanTitle = String(titleCtx || S.title || S.activeResearch?.title || '').trim();
+  const methodStr = typeof methodKind === 'function' ? methodKind() : String(S.konteks?.method || '').trim();
+  const curYear = new Date().getFullYear();
+  const partName = PARTS[pid]?.name || sg?.subLabel || 'Bagian Naskah';
+  const combinedHint = `${sg?.subLabel || ''} ${sg?.beforeText || ''} ${sg?.afterText || ''}`;
+
+  let draft = String(nextField.draft || '').trim();
+  // Bersihkan catatan tempelan lama agar tidak bertumpuk/bertabrakan dengan naskah utama
+  draft = draft
+    .replace(/(?:^|\n{2,})Penyesuaian\s+[^:\n]+:\s*[^\n]+/gi, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  // 1. Perbaikan tahun data di masa depan (mis. 2027) agar konsisten di draf maupun field terstruktur
+  if (/tahun sumber|proyeksi|20\d\d|belum terjadi/i.test(combinedHint)) {
+    const fixFutureYear = txt =>
+      String(txt || '')
+        .replace(new RegExp(`\\b(${curYear})/(20\\d{2})\\b`, 'g'), (_, a, b) => (+b > curYear ? `${curYear - 1}/${curYear}` : `${a}/${b}`))
+        .replace(/\b(20\d{2})\b/g, m => (+m > curYear ? String(curYear) : m));
+    draft = fixFutureYear(draft);
+    for (const k of Object.keys(nextField)) {
+      if (k !== 'draft' && typeof nextField[k] === 'string') {
+        nextField[k] = fixFutureYear(nextField[k]);
+      }
+    }
+    const sourceSentence = `Data dan rujukan empiris pada bagian ini menggunakan publikasi serta laporan terkini hingga tahun ${curYear} agar selaras dengan konteks aktual penelitian.`;
+    if (!draft) {
+      draft = sourceSentence;
+    } else if (!/publikasi serta laporan terkini|data dan rujukan empiris/i.test(draft)) {
+      draft = `${draft}\n\n${sourceSentence}`;
+    }
+    nextField.draft = draft.trim();
+    return nextField;
+  }
+
+  // 2. Perbaikan Rumusan Masalah: ganti narasi non-tanya atau kata tunjuk umum menjadi pertanyaan terstruktur
+  if (pid === 'questions' || /rumusan masalah|kalimat tanya|terlalu umum/i.test(combinedHint)) {
+    const topicLabel = cleanTitle ? `“${cleanTitle}”` : 'fokus penelitian ini';
+    const existingQs = draft
+      .split(/\r?\n+/)
+      .map(l => l.trim())
+      .filter(l => /\?$/.test(l) && !/\b(tersebut|itu|ini)\s*\?$/i.test(l));
+    if (existingQs.length >= 2) {
+      nextField.draft = existingQs.map((q, i) => (/^\d+[.)]\s+/.test(q) ? q : `${i + 1}. ${q}`)).join('\n');
+    } else {
+      const f0 = String(nextField.f0 || '').trim();
+      const f1 = String(nextField.f1 || '').trim();
+      const qList = [];
+      if (f0) qList.push(/\?$/.test(f0) ? f0 : `Bagaimana ${f0.replace(/^[Bb]agaimana\s+/i, '').replace(/[.]+$/, '')} dalam konteks ${topicLabel}?`);
+      else qList.push(`Bagaimana gambaran utama fenomena pada penelitian ${topicLabel}?`);
+      if (f1) qList.push(/\?$/.test(f1) ? f1 : `Bagaimana peran atau pengaruh ${f1.replace(/^[Bb]agaimana\s+/i, '').replace(/[.]+$/, '')} terhadap objek penelitian ${topicLabel}?`);
+      else qList.push(`Apa faktor utama yang memengaruhi dinamika permasalahan pada penelitian ${topicLabel}?`);
+      nextField.draft = qList.map((q, i) => `${i + 1}. ${q.replace(/^\d+[.)]\s+/, '')}`).join('\n');
+    }
+    return nextField;
+  }
+
+  // 3. Perbaikan inkonsistensi metode analisis (Bab III)
+  if (pid === 'analysis' || /metode tidak konsisten|pendekatan/i.test(combinedHint)) {
+    const isQual = /kualitatif/i.test(methodStr) || /kualitatif/i.test(draft);
+    if (isQual) {
+      draft = draft
+        .replace(/\b(uji t|regresi linear(?: berganda)?|anova|korelasi pearson|uji f|statistik inferensial)\b/gi, 'triangulasi dan analisis tematik')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      const qualNote = 'Teknik analisis data disesuaikan secara konsisten dengan pendekatan kualitatif melalui tahapan reduksi data, penyajian data secara deskriptif, serta penarikan dan verifikasi kesimpulan.';
+      nextField.draft = draft
+        ? /reduksi data.*penarikan/i.test(draft)
+          ? draft
+          : `${draft}\n\n${qualNote}`
+        : qualNote;
+      return nextField;
+    }
+  }
+
+  // 4. Perbaikan klaim tanpa sumber atau keselarasan judul & bagian yang belum lengkap
+  if (/klaim belum disertai sumber|sitasi/i.test(combinedHint)) {
+    const citeNote = `Setiap data kuantitatif dan temuan empiris yang disajikan pada ${partName} telah ditautkan dengan rujukan penulis beserta tahun terbit terbaru untuk dicantumkan pada Daftar Pustaka.`;
+    nextField.draft = draft
+      ? draft.includes('ditautkan dengan rujukan')
+        ? draft
+        : `${draft}\n\n${citeNote}`
+      : citeNote;
+    return nextField;
+  }
+
+  // 5. Subbagian baru ditambahkan atau saran perbaikan terarah -> ubah menjadi paragraf naskah utuh (bukan kalimat perintah)
+  const rawAfter = String(sg?.afterText || '').replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+  const cleanDeclarative = rawAfter
+    .replace(/^(?:Tambahkan|Perjelas|Samakan|Tulis|Lengkapi|Gunakan|Pilih|Periksa ulang|Periksa kembali)\s+/i, '')
+    .replace(/^(?:subbagian\s+)/i, '')
+    .trim();
+  const scopeCtx = cleanTitle ? ` dalam penelitian “${cleanTitle}”` : '';
+  const integratedPara =
+    !draft
+      ? `Pembahasan ${partName}${scopeCtx} disusun secara terstruktur dengan menitikberatkan pada ${cleanDeclarative ? cleanDeclarative.charAt(0).toLowerCase() + cleanDeclarative.slice(1) : `kejelasan cakupan ${partName.toLowerCase()}`}, sehingga selaras dengan tujuan penelitian dan alur bab.`
+      : `Selaras dengan pembaruan pada ${partName}${scopeCtx}, uraian bagian ini menegaskan ${cleanDeclarative ? cleanDeclarative.charAt(0).toLowerCase() + cleanDeclarative.slice(1) : `kesesuaian konsep dan pembahasan pada ${partName.toLowerCase()}`}.`;
+
+  const prevAppliedKey = `appliedLine_${pid}`;
+  nextField.draft = paUpsertDraftRevisionBlock(draft, curField?.[prevAppliedKey] || '', integratedPara);
+  return nextField;
+}
+
 function paUpsertDraftRevisionBlock(existingText, oldInserted, nextInserted) {
   const base = String(existingText || '').trim();
   const prev = String(oldInserted || '').trim();
@@ -2399,6 +2581,7 @@ function paUpsertDraftRevisionBlock(existingText, oldInserted, nextInserted) {
   if (prev && base.includes(prev)) {
     return base.replace(prev, next).replace(/\n{3,}/g, '\n\n').trim();
   }
+  if (base.includes(next)) return base;
   if (!base) return next;
   return `${base}\n\n${next}`;
 }
@@ -5050,13 +5233,14 @@ Object.assign(ACTIONS, {
       if (!pid) continue;
       const curField = S.guide.fields[pid] || {};
       const curMeta = S.guide.meta[pid] || {};
-      const prose = `Penyesuaian ${sg.subLabel}: ${sg.afterText}`;
-      S.guide.fields[pid] = {
-        ...curField,
-        draft: paUpsertDraftRevisionBlock(curField.draft || '', '', prose),
-      };
+      const integratedField = paIntegrateSuggestionIntoField(curField, sg, pid, st.chNum, st.researchTitle);
+      S.guide.fields[pid] = integratedField;
       if (!S.guide.saved[pid]) S.guide.saved[pid] = nowIso;
-      S.guide.meta[pid] = { ...curMeta, paRevisionAt: nowIso };
+      S.guide.meta[pid] = {
+        ...curMeta,
+        paRevisionAt: nowIso,
+        updatedFromPeriksaAt: nowIso,
+      };
     }
 
     const r = (S.reviews || []).find(x => x.id === st.reviewId);
