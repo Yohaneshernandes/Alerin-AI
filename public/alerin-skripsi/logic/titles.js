@@ -169,12 +169,24 @@ function makeTitles(d) {
         'Alternatif desain',
         'Tetap kuantitatif, dengan desain lain seperti eksperimen semu atau uji efektivitas.',
       ),
+      T(
+        `Analisis Faktor ${a} pada ${subj}`,
+        'Alternatif variabel',
+        'Memetakan faktor dominan yang paling memengaruhi objek penelitian secara kuantitatif.',
+      ),
+      T(
+        `Hubungan ${a} dengan Tingkat Kepuasan ${subj}`,
+        'Alternatif korelasi',
+        'Menguji keterkaitan antarvariabel melalui instrumen kuesioner terstruktur.',
+      ),
     ];
   if (m === 'Kualitatif')
     return [
       T(`Peran ${a}${yv ? ' dalam ' + yv : ''} bagi ${subj}`, 'Paling realistis', 'Menggali peran topik bagi subjek dengan pendekatan kualitatif sesuai Konteks.'),
       T(`Pemaknaan ${subj} terhadap ${a}`, 'Alternatif fokus', 'Fokus pada cara subjek memaknai topikmu.'),
       T(`Pengalaman ${subj} terkait ${a}`, 'Alternatif desain', 'Tetap kualitatif, dengan desain fenomenologi untuk menggali pengalaman.'),
+      T(`Strategi Adaptasi ${subj} dalam Menghadapi ${a}`, 'Alternatif konteks', 'Menelaah pola respons dan strategi nyata yang dialami partisipan di lapangan.'),
+      T(`Dinamika Implementasi ${a} pada ${subj}`, 'Alternatif studi kasus', 'Menggali proses, hambatan, dan faktor pendukung melalui studi kasus mendalam.'),
     ];
   if (m === 'Metode campuran')
     return [
@@ -185,12 +197,16 @@ function makeTitles(d) {
       ),
       T(`Persepsi dan Pengalaman ${subj} terhadap ${a}`, 'Alternatif fokus', 'Survei persepsi, lalu wawancara untuk memahami pengalaman.'),
       T(`Analisis ${a} pada ${subj}: Studi Explanatory Sequential`, 'Alternatif desain', 'Tetap metode campuran: kuantitatif lebih dahulu, lalu kualitatif menjelaskan hasilnya.'),
+      T(`Evaluasi ${a} bagi ${subj}: Desain Exploratory Sequential`, 'Alternatif urutan', 'Memulai dengan eksplorasi kualitatif lalu memperkuat temuan melalui survei kuantitatif.'),
+      T(`Efektivitas dan Pemaknaan ${a} pada ${subj}`, 'Alternatif integrasi', 'Menggabungkan data skor kinerja dan narasi wawancara dalam satu analisis terpadu.'),
     ];
   if (m === 'R&D')
     return [
       T(`Pengembangan ${a} bagi ${subj}`, 'Paling realistis', 'Mengembangkan produk sesuai metode R&D di Konteks.'),
       T(`Pengembangan dan Uji Kelayakan ${a} bagi ${subj}`, 'Alternatif fokus', 'Fokus pada kelayakan produk menurut ahli dan pengguna.'),
       T(`Efektivitas ${a} Hasil Pengembangan Model ADDIE bagi ${subj}`, 'Alternatif desain', 'Tetap R&D, dengan model ADDIE dan uji efektivitas.'),
+      T(`Rancang Bangun ${a} Berbasis Kebutuhan ${subj} dengan Model 4D`, 'Alternatif model', 'Menggunakan alur Define, Design, Develop, Disseminate sesuai kebutuhan pengguna.'),
+      T(`Validasi dan Uji Kepraktisan ${a} untuk ${subj}`, 'Alternatif evaluasi', 'Menekankan penilaian kepraktisan dan respons pengguna pada uji coba terbatas.'),
     ];
   const t1 = `Peran ${topic} bagi ${subj}`.replace(/^Peran peran/i, 'Peran');
   return [
@@ -200,6 +216,16 @@ function makeTitles(d) {
       `Pengaruh ${a} terhadap ${subj}`,
       'Alternatif metode',
       'Metode di Konteks belum ditentukan. Opsi ini menguji hubungan dengan pendekatan kuantitatif.',
+    ),
+    T(
+      `Implementasi dan Tantangan ${a} pada ${subj}`,
+      'Alternatif deskriptif',
+      'Menggambarkan penerapan di lapangan beserta kendala yang dihadapi subjek.',
+    ),
+    T(
+      `Evaluasi Kesiapan ${subj} dalam Menerapkan ${a}`,
+      'Alternatif evaluasi',
+      'Menilai tingkat kesiapan, dukungan, dan faktor penentu keberhasilan pada subjek.',
     ),
   ];
 }
@@ -222,22 +248,37 @@ const DEFAULT_OPTS = [
     'Tetap kualitatif, dengan desain fenomenologi untuk menggali pengalaman.',
     'Ketepatan rumusan dan dukungan sumber perlu dibahas dengan pembimbing.',
   ],
+  [
+    'Strategi Regulasi Diri Pengguna Aktif Tiktok dan Instagram Reels Usia 18–25 Tahun di Kota Malang dalam Mengelola Social Media Fatigue',
+    'Alternatif konteks',
+    'Menelaah langkah pengendalian diri audiens muda dalam menghadapi kelelahan bermedia sosial.',
+    'Ketepatan rumusan dan dukungan sumber perlu dibahas dengan pembimbing.',
+  ],
+  [
+    'Dinamika Konsumsi Konten Video Pendek (tiktok/reels) dan Dampaknya terhadap Fokus Aktivitas Audiens Muda di Kota Malang',
+    'Alternatif studi kasus',
+    'Menggali keterkaitan intensitas tontonan video pendek dengan pola keseharian audiens.',
+    'Ketepatan rumusan dan dukungan sumber perlu dibahas dengan pembimbing.',
+  ],
 ];
 
 function titleOptions() {
+  const maxTitles = typeof limit === 'function' ? Number(limit().titles || 3) : 3;
   const isDefaultOrTest =
     !S.draft?.topic ||
     isAsal(S.draft.topic) ||
     /algoritma|video pendek|fatigue|reels/i.test(S.draft.topic) ||
     String(S.draft.topic).length < 5;
   if (isDefaultOrTest) {
-    return DEFAULT_OPTS;
+    return DEFAULT_OPTS.slice(0, maxTitles);
   }
-  if (S.draftSample) return ALERIN.titles.slice(0, 3);
-  return makeTitles(S.draft).map(([t, l, d]) => [
-    t,
-    l,
-    d,
-    'Ketepatan rumusan dan dukungan sumber dibahas bersama pembimbing.',
-  ]);
+  if (S.draftSample) return ALERIN.titles.slice(0, maxTitles);
+  return makeTitles(S.draft)
+    .slice(0, maxTitles)
+    .map(([t, l, d]) => [
+      t,
+      l,
+      d,
+      'Ketepatan rumusan dan dukungan sumber dibahas bersama pembimbing.',
+    ]);
 }

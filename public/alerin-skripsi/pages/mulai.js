@@ -403,13 +403,27 @@ async function handleSkipDraftUpload(chSpec, file) {
     .filter(n => n >= 1 && n <= CHAPTERS.length);
   if (!chNums.length) return;
   const ext = (file.name.split('.').pop() || '').toLowerCase();
-  const maxMb = typeof limit === 'function' ? limit().mb : 30;
+  const maxMb = typeof limit === 'function' ? limit().docMb : 30;
+  const planLabel = typeof limit === 'function' ? limit().plan : 'Plus';
+  document.querySelectorAll('.field-error[data-upload-err="skip-draft"]').forEach(el => el.remove());
+  document.querySelectorAll('.ml-skip-upload-btn.invalid').forEach(el => el.classList.remove('invalid'));
   if (!['pdf', 'docx'].includes(ext) || !file.size) {
     toast({ title: 'Tidak Dapat Diproses', description: 'File tidak sesuai dengan format yang seharusnya.' }, 'error', 6000);
     return;
   }
   if (file.size > maxMb * 1048576) {
-    toast({ title: 'Tidak Dapat Diproses', description: `Ukuran file melebihi batas maksimal ${maxMb} MB.` }, 'error', 6000);
+    const msg = `Ukuran file "${file.name}" (${fileSize(file.size)}) melebihi batas maksimal ${maxMb} MB untuk paket ${planLabel}.`;
+    const btn = document.getElementById(`ml-skip-upload-${chNums[0]}`)?.closest('.ml-skip-upload-btn') || document.querySelector('.ml-skip-upload-btn');
+    if (btn) btn.classList.add('invalid');
+    const actWrap = btn?.closest('.ml-skip-actions') || document.querySelector('.ml-skip-actions');
+    if (actWrap) {
+      actWrap.insertAdjacentHTML('afterend', `<p class="field-error upload-limit-error" role="alert" data-upload-err="skip-draft">${e(msg)}</p>`);
+    }
+    if (typeof showUploadLimitModal === 'function') {
+      showUploadLimitModal({ title: 'Ukuran File Melebihi Batas', message: msg, context: 'skip-draft' });
+    } else {
+      toast({ title: 'Tidak Dapat Diproses', description: msg }, 'error', 6000);
+    }
     return;
   }
   const label = formatBabListCompact(chNums);
@@ -876,7 +890,7 @@ function konteksView() {
                             <path d="m16 16-4-4-4 4"/>
                           </svg>
                           <span class="ml-upload-centered-title">Unggah PDF atau DOCX</span>
-                          <span class="ml-upload-centered-sub">Sebagai acuan untuk panduan bab yang dipilih</span>
+                          <span class="ml-upload-centered-sub">Maksimal ${typeof limit === 'function' ? limit().docMb : 15} MB · Sebagai acuan untuk panduan bab yang dipilih</span>
                           <input id="mulai-draft-input" class="native-input" type="file" data-file-context="home-draft" accept=".pdf,.docx">
                         </label>`
                 }

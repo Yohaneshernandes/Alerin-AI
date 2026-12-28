@@ -22488,6 +22488,100 @@ body.dark .mentor-counter,
   color: #94a3b8;
 }
 
+/* Upload limit invalid indicator, warning message, and failure + upgrade modal */
+.upload-zone.invalid,
+.pk-upload-zone-v2.invalid,
+.pk-upload-block.invalid .pk-upload-zone-v2,
+.ml-upload-box.invalid,
+.pdm-upload-zone.invalid,
+.rv-modal-upload-zone.invalid,
+.b18-ws-upload-zone.invalid,
+.ml-skip-upload-btn.invalid {
+  border-color: #ef4444 !important;
+  background-color: #fef2f2 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14) !important;
+}
+
+.pdm-card-main.invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+}
+
+.field-error.upload-limit-error {
+  margin: 8px 0 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  color: #dc2626 !important;
+  display: block;
+}
+
+.sk-limit-modal-wrap {
+  max-width: 100%;
+}
+
+.sk-limit-desc {
+  margin-bottom: 10px !important;
+}
+
+.sk-limit-hint {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.sk-limit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.sk-limit-actions .pdm-del-btn-cancel,
+.sk-limit-actions .pdm-status-btn {
+  min-width: 112px;
+}
+
+body.dark .upload-zone.invalid,
+.dark .upload-zone.invalid,
+body.dark .pk-upload-zone-v2.invalid,
+.dark .pk-upload-zone-v2.invalid,
+body.dark .pk-upload-block.invalid .pk-upload-zone-v2,
+.dark .pk-upload-block.invalid .pk-upload-zone-v2,
+body.dark .ml-upload-box.invalid,
+.dark .ml-upload-box.invalid,
+body.dark .pdm-upload-zone.invalid,
+.dark .pdm-upload-zone.invalid,
+body.dark .rv-modal-upload-zone.invalid,
+.dark .rv-modal-upload-zone.invalid,
+body.dark .b18-ws-upload-zone.invalid,
+.dark .b18-ws-upload-zone.invalid,
+body.dark .ml-skip-upload-btn.invalid,
+.dark .ml-skip-upload-btn.invalid {
+  border-color: #f87171 !important;
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18) !important;
+}
+
+body.dark .field-error.upload-limit-error,
+.dark .field-error.upload-limit-error {
+  color: #f87171 !important;
+}
+
+body.dark .sk-limit-hint,
+.dark .sk-limit-hint {
+  background: #1b2c43;
+  border-color: #34465d;
+  color: #cbd5e1;
+}
+
 
 
 

@@ -130,12 +130,25 @@ function profileTierMeta() {
 }
 if (typeof window !== 'undefined' && !window._skProfilePlanSyncBound) {
   window._skProfilePlanSyncBound = true;
-  window.addEventListener('storage', evt => {
-    if (!evt || ['alerin_user_package', 'alerin_user_plan', 'alerin_profile_plan', 'alerin-registration-profile'].includes(evt.key)) {
-      if (evt?.key === 'alerin-registration-profile' && typeof syncProfileFromParent === 'function' && S?.profile) {
+  const handlePlanOrProfileSync = evt => {
+    if (!evt || ['alerin_user_package', 'alerin_user_plan', 'alerin_profile_plan', 'alerin_user_package_duration', 'alerin-upgrade-state', 'alerin-registration-profile'].includes(evt.key)) {
+      if (typeof resolveActivePlanName === 'function' && typeof S !== 'undefined' && S) {
+        S.plan = resolveActivePlanName();
+      }
+      if ((!evt || evt.key === 'alerin-registration-profile') && typeof syncProfileFromParent === 'function' && S?.profile) {
         syncProfileFromParent(S.profile);
       }
       if (typeof render === 'function') render();
+    }
+  };
+  window.addEventListener('storage', handlePlanOrProfileSync);
+  window.addEventListener('focus', () => {
+    if (typeof resolveActivePlanName === 'function' && typeof S !== 'undefined' && S) {
+      const nextPlan = resolveActivePlanName();
+      if (S.plan !== nextPlan) {
+        S.plan = nextPlan;
+        if (typeof render === 'function') render();
+      }
     }
   });
 }

@@ -120,7 +120,7 @@ function pedomanPage() {
                 </svg>
               </div>
               <p class="pdm-upload-title">Unggah di Sini</p>
-              <p class="pdm-upload-format">PDF atau DOCX · Maksimal 30 MB</p>
+              <p class="pdm-upload-format">PDF atau DOCX · Maksimal ${typeof limit === 'function' ? limit().pedomanMb : 15} MB</p>
               <p class="pdm-upload-hint">Klik untuk memilih atau letakkan di sini.</p>
               <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
             </label>

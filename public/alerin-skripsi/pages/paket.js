@@ -23,9 +23,9 @@ const SKRIPSI_PLAN_TIERS = [
     features: [
       'Kuota dasar untuk mencoba penyusunan dan pemeriksaan skripsi',
       'Rekomendasi hingga 3 opsi judul penelitian',
-      'Pemeriksaan teks singkat untuk subbab atau bagian awal skripsi',
-      'Unggah berkas draf dan pedoman skripsi hingga 5 MB',
-      'Kapasitas penyimpanan hingga 5 file dan 5 sumber referensi',
+      'Unggah dokumen hingga 5 MB dan foto hingga 2 MB (maks. 2 berkas)',
+      'Unggah pedoman skripsi aktif hingga 5 MB (1 berkas PDF)',
+      'Kapasitas penyimpanan hingga 5 sumber referensi Daftar Pustaka',
       'Analisis dasar dan gambaran awal penyusunan skripsi',
     ],
   },
@@ -37,9 +37,9 @@ const SKRIPSI_PLAN_TIERS = [
     features: [
       'Kuota penyusunan dan pemeriksaan skripsi lebih besar',
       'Rekomendasi hingga 4 opsi judul penelitian',
-      'Pemeriksaan teks lebih panjang, mulai dari per bab hingga draf proposal',
-      'Unggah rekaman audio bimbingan hingga 15 MB',
-      'Kapasitas penyimpanan hingga 20 file dan 20 sumber referensi',
+      'Unggah dokumen & rekaman audio hingga 15 MB, foto hingga 5 MB (maks. 5 berkas)',
+      'Durasi rekaman suara hingga 20 menit (kuota 4 berkas/7 hari atau 8 berkas/bulan)',
+      'Kapasitas penyimpanan hingga 20 sumber referensi Daftar Pustaka',
       'Analisis dan gambaran penyusunan skripsi lebih mendalam',
     ],
   },
@@ -49,11 +49,11 @@ const SKRIPSI_PLAN_TIERS = [
     upgradeArg: 'Pro',
     desc: 'Pendampingan skripsi lebih intens untuk kamu yang mengejar target sidang.',
     features: [
-      'Akses penyusunan, pemeriksaan, dan revisi skripsi paling leluasa hingga tahap persiapan sidang',
+      'Akses penyusunan, pemeriksaan, dan revisi skripsi paling leluasa hingga persiapan sidang',
       'Rekomendasi hingga 5 opsi judul penelitian',
-      'Pemeriksaan teks paling panjang hingga keseluruhan naskah skripsi (Bab I–selesai)',
-      'Unggah rekaman audio bimbingan hingga 30 MB',
-      'Kapasitas penyimpanan terbesar hingga 50 file dan 50 sumber referensi',
+      'Unggah dokumen & rekaman audio hingga 30 MB, foto hingga 10 MB (maks. 10 berkas)',
+      'Durasi rekaman suara hingga 40 menit (kuota 6 berkas/7 hari atau 10 berkas/bulan)',
+      'Kapasitas penyimpanan terbesar hingga 50 sumber referensi Daftar Pustaka',
       'Analisis setiap bab dan gambaran penyusunan skripsi lebih menyeluruh sesuai kebutuhan',
     ],
   },
@@ -257,6 +257,12 @@ Object.assign(ACTIONS, {
   'confirm-plan': arg => {
     if (!ALERIN.planLimits[arg]) return;
     S.plan = arg;
+    try {
+      const low = String(arg).toLowerCase();
+      localStorage.setItem('alerin_user_package', low);
+      localStorage.setItem('alerin_user_plan', low);
+      localStorage.setItem('alerin_profile_plan', low);
+    } catch {}
     record('Tampilan paket diubah', arg + ' · pratinjau tanpa transaksi');
     persist();
     closeModal(true);

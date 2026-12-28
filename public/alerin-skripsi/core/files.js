@@ -365,10 +365,8 @@ async function validateUploadedImage(file, fileName) {
   }
 }
 
-async function validateUploadedAudio(file, fileName) {
-  const cleanTitle = normalizeFileTitle(fileName);
-  if (NON_ACADEMIC_AUDIO_NAME_RE.test(cleanTitle) && !ACADEMIC_NAME_RE.test(cleanTitle)) return false;
-  if (typeof Audio === 'undefined') return true;
+async function getAudioDurationSeconds(file) {
+  if (typeof Audio === 'undefined') return 1;
   const url = URL.createObjectURL(file);
   try {
     const duration = await new Promise(resolve => {
@@ -380,7 +378,7 @@ async function validateUploadedAudio(file, fileName) {
         audio.removeAttribute('src');
         resolve(val);
       };
-      const timer = setTimeout(() => done(1), 2200);
+      const timer = setTimeout(() => done(1), 2500);
       audio.preload = 'metadata';
       audio.onloadedmetadata = () => {
         clearTimeout(timer);
@@ -392,12 +390,20 @@ async function validateUploadedAudio(file, fileName) {
       };
       audio.src = url;
     });
-    return Number.isFinite(duration) && duration >= 1;
+    return Number.isFinite(duration) ? duration : 0;
   } catch {
-    return false;
+    return 0;
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+async function validateUploadedAudio(file, fileName, measuredDuration) {
+  const cleanTitle = normalizeFileTitle(fileName);
+  if (NON_ACADEMIC_AUDIO_NAME_RE.test(cleanTitle) && !ACADEMIC_NAME_RE.test(cleanTitle)) return false;
+  if (typeof Audio === 'undefined') return true;
+  const duration = Number.isFinite(measuredDuration) ? measuredDuration : await getAudioDurationSeconds(file);
+  return Number.isFinite(duration) && duration >= 1;
 }
 
 async function validateUploadedRelevance(file, bytes, ext, context) {
@@ -451,15 +457,73 @@ function refreshFileLists(ctx) {
 }
 /* Pesan unggah tampil di bawah kotak unggah yang dipakai, bukan hanya toast. */
 function uploadMessage(context, msg) {
-  const zone = $(`[data-file-context="${context}"]`)?.closest('.upload-zone');
-  if (!zone) {
-    if (msg) toast(msg, 'error', 7000);
+  const input = $(`[data-file-context="${context}"]`);
+  const zone = input?.closest('.upload-zone, .rv-modal-upload-zone, .ml-upload-box, .pdm-upload-zone, .pk-upload-zone-v2, .b18-ws-upload-zone');
+  const blockWrap = input?.closest('.pk-upload-block, .pdm-card-main, .ml-field-group');
+  document.querySelectorAll(`.field-error[data-upload-err="${context}"]`).forEach(el => el.remove());
+  if (zone) zone.classList.toggle('invalid', !!msg);
+  if (blockWrap) blockWrap.classList.toggle('invalid', !!msg);
+  if (!msg) return;
+  const errHtml = `<p class="field-error upload-limit-error" role="alert" data-upload-err="${e(context)}">${e(msg)}</p>`;
+  if (zone) {
+    zone.insertAdjacentHTML('afterend', errHtml);
     return;
   }
-  const wrap = zone.parentElement;
-  wrap.querySelector(`.field-error[data-upload-err="${context}"]`)?.remove();
-  zone.classList.toggle('invalid', !!msg);
-  if (msg) zone.insertAdjacentHTML('afterend', `<p class="field-error" role="alert" data-upload-err="${e(context)}">${e(msg)}</p>`);
+  if (blockWrap) {
+    const anchor = blockWrap.querySelector('.pdm-note, .pdm-uploaded-box, .pdm-card-header');
+    if (anchor) anchor.insertAdjacentHTML('afterend', errHtml);
+    else blockWrap.insertAdjacentHTML('beforeend', errHtml);
+    return;
+  }
+  toast(msg, 'error', 7000);
+}
+
+function showUploadLimitModal(opts = {}) {
+  const curLimit = typeof limit === 'function' ? limit() : { plan: 'Gratis', docMb: 5, photoMb: 2, maxTotalFilesPerProcess: 2 };
+  const planLabel = curLimit.plan || 'Gratis';
+  const title = opts.title || 'Gagal Memproses Berkas';
+  const message =
+    opts.message ||
+    `Berkas yang kamu pilih melebihi batas maksimal untuk paket ${planLabel}.`;
+  const canUpgrade = planLabel !== 'Pro';
+  const upgradeHint =
+    opts.upgradeHint ||
+    (planLabel === 'Gratis'
+      ? 'Upgrade ke paket Plus atau Pro untuk ukuran dokumen hingga 30 MB, foto hingga 10 MB, unggah rekaman suara, dan hingga 10 berkas per proses.'
+      : planLabel === 'Plus'
+        ? 'Upgrade ke paket Pro untuk ukuran dokumen hingga 30 MB, foto hingga 10 MB, rekaman suara hingga 40 menit (30 MB), serta hingga 10 berkas per proses.'
+        : 'Pastikan ukuran masing-masing berkas, durasi audio, dan jumlah berkas tidak melebihi batas paket Pro.');
+
+  const body = `
+    <div class="pdm-status-wrap sk-limit-modal-wrap">
+      <div class="pdm-status-ico is-error" aria-hidden="true">${I('close')}</div>
+      <h2 id="modal-title" class="pdm-status-title">${e(title)}</h2>
+      <p class="pdm-status-desc sk-limit-desc">${e(message)}</p>
+      <p class="sk-limit-hint">${e(upgradeHint)}</p>
+      <div class="sk-limit-actions">
+        ${
+          canUpgrade
+            ? `<button type="button" class="pdm-del-btn-cancel" data-action="close-modal">Tutup</button>
+               <button type="button" class="pdm-status-btn sk-limit-upgrade-btn" data-action="limit-open-upgrade">Upgrade Paket</button>`
+            : `<button type="button" class="pdm-status-btn" data-action="close-modal">Mengerti</button>`
+        }
+      </div>
+    </div>
+  `;
+  modal(title, body, '', 'pdm-status-modal sk-limit-modal');
+}
+if (typeof window !== 'undefined') window.showUploadLimitModal = showUploadLimitModal;
+if (typeof ACTIONS !== 'undefined') {
+  ACTIONS['limit-open-upgrade'] = () => {
+    closeModal(true);
+    if (typeof planModal === 'function') {
+      planModal();
+    } else if (window.parent && window.parent !== window) {
+      const curPlan = typeof limit === 'function' ? limit().plan : 'Gratis';
+      const targetTier = curPlan === 'Gratis' ? 'plus' : 'pro';
+      window.parent.postMessage({ type: 'openUpgrade', feature: 'skripsi', tier: targetTier, duration: '30d', checkout: true }, '*');
+    }
+  };
 }
 const _ctxUploadState = {};
 
@@ -533,26 +597,119 @@ function setContextUploadState(context, state, justDone = false) {
   }
 }
 
+function classifyUploadKind(ext) {
+  if (['jpg', 'jpeg', 'png'].includes(ext)) return 'photo';
+  if (['mp3', 'm4a'].includes(ext)) return 'audio';
+  return 'doc';
+}
+
+function failUploadWithLimit(context, msg, modalTitle = 'Gagal Memproses Berkas') {
+  setContextUploadState(context, null, false);
+  uploadMessage(context, msg);
+  if (typeof showUploadLimitModal === 'function') {
+    showUploadLimitModal({ title: modalTitle, message: msg, context });
+  }
+}
+
 async function uploadFiles(files, context) {
   const all = [...files],
     ok = uploadAllowed(context),
-    errors = [];
+    errors = [],
+    limitErrors = [];
   let count = 0;
+  let audioAddedCount = 0;
   let formatRejects = 0;
   uploadMessage(context, '');
+  if (!all.length) return;
+
+  const curLimit = typeof limit === 'function' ? limit() : { plan: 'Plus', docMb: 15, photoMb: 5, maxPhotosPerProcess: 5, audioMb: 15, audioMaxMinutes: 20, maxAudioPerProcess: 2, maxTotalFilesPerProcess: 5, pedomanMb: 15 };
+  const planLabel = curLimit.plan || 'Plus';
+  const isSingleReplaceCtx = context === 'home-draft' || context === 'pedoman';
+
   if (context === 'home-draft' && all.length > 1) {
-    uploadMessage(context, 'Maksimal hanya 1 file untuk Draf skripsi.');
+    failUploadWithLimit(context, 'Maksimal hanya 1 file untuk Draf skripsi yang dapat diunggah.', 'Batas Unggah Draf');
     return;
   }
-  if (all.length > 10) {
-    if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {
-      showPedomanUploadModal('error');
+  if (context === 'pedoman' && all.length > (curLimit.pedomanMaxFiles || 1)) {
+    failUploadWithLimit(context, `Hanya 1 berkas Pedoman Skripsi yang dapat diunggah pada paket ${planLabel}.`, 'Batas Pedoman Skripsi');
+    return;
+  }
+
+  const existingFiles = isSingleReplaceCtx ? [] : (S.files || []).filter(f => f.context === context);
+  const existingPhotos = existingFiles.filter(f => classifyUploadKind((f.name.split('.').pop() || '').toLowerCase()) === 'photo').length;
+  const existingAudios = existingFiles.filter(f => classifyUploadKind((f.name.split('.').pop() || '').toLowerCase()) === 'audio').length;
+
+  const newPhotos = all.filter(f => classifyUploadKind((f.name.split('.').pop() || '').toLowerCase()) === 'photo').length;
+  const newAudios = all.filter(f => classifyUploadKind((f.name.split('.').pop() || '').toLowerCase()) === 'audio').length;
+
+  if (newAudios > 0 && (!curLimit.maxAudioPerProcess || !curLimit.audioMb)) {
+    failUploadWithLimit(
+      context,
+      'Unggah rekaman suara tidak tersedia pada paket Gratis. Silakan upgrade ke paket Plus atau Pro.',
+      'Rekaman Suara Tidak Tersedia',
+    );
+    return;
+  }
+  if (!isSingleReplaceCtx && existingFiles.length + all.length > curLimit.maxTotalFilesPerProcess) {
+    failUploadWithLimit(
+      context,
+      `Jumlah total berkas (${existingFiles.length + all.length} berkas) melebihi batas maksimal ${curLimit.maxTotalFilesPerProcess} berkas setiap kali proses untuk paket ${planLabel}.`,
+      'Batas Jumlah Berkas Tercapai',
+    );
+    return;
+  }
+  if (!isSingleReplaceCtx && existingPhotos + newPhotos > curLimit.maxPhotosPerProcess) {
+    failUploadWithLimit(
+      context,
+      `Jumlah foto (${existingPhotos + newPhotos} foto) melebihi batas maksimal ${curLimit.maxPhotosPerProcess} foto setiap kali proses untuk paket ${planLabel}.`,
+      'Batas Jumlah Foto Tercapai',
+    );
+    return;
+  }
+  if (!isSingleReplaceCtx && existingAudios + newAudios > curLimit.maxAudioPerProcess) {
+    failUploadWithLimit(
+      context,
+      `Jumlah rekaman suara (${existingAudios + newAudios} berkas) melebihi batas maksimal ${curLimit.maxAudioPerProcess} berkas setiap kali proses untuk paket ${planLabel}.`,
+      'Batas Rekaman Suara Tercapai',
+    );
+    return;
+  }
+  if (newAudios > 0 && typeof getAudioQuotaStatus === 'function') {
+    const quota = getAudioQuotaStatus();
+    if (newAudios > quota.remaining) {
+      failUploadWithLimit(
+        context,
+        `Kuota rekaman suara paket ${planLabel} (${quota.durationLabel}) maksimal ${quota.limit} berkas telah habis (tersisa ${quota.remaining} berkas).`,
+        'Kuota Rekaman Suara Habis',
+      );
       return;
     }
-    uploadMessage(context, 'Maksimal 10 berkas dalam satu kali unggah.');
+  }
+
+  // Validasi ukuran per masing-masing berkas sebelum animasi simpan
+  for (const file of all) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!ok.includes(ext) || !file.size) continue;
+    const kind = classifyUploadKind(ext);
+    const maxMb =
+      kind === 'photo'
+        ? curLimit.photoMb
+        : kind === 'audio'
+          ? curLimit.audioMb
+          : context === 'pedoman'
+            ? curLimit.pedomanMb
+            : curLimit.docMb;
+    if (file.size > maxMb * 1048576) {
+      const kindLabel = kind === 'photo' ? 'foto' : kind === 'audio' ? 'rekaman suara' : 'file';
+      limitErrors.push(
+        `Ukuran ${kindLabel} "${file.name}" (${fileSize(file.size)}) melebihi batas maksimal ${maxMb} MB untuk paket ${planLabel}.`,
+      );
+    }
+  }
+  if (limitErrors.length) {
+    failUploadWithLimit(context, limitErrors[0], 'Ukuran File Melebihi Batas');
     return;
   }
-  if (!all.length) return;
 
   const totalSize = all.reduce((sum, f) => sum + Number(f.size || 0), 0);
   const displayName =
@@ -608,9 +765,7 @@ async function uploadFiles(files, context) {
       });
     }
     const ext = (file.name.split('.').pop() || '').toLowerCase();
-    let mb = context === 'pedoman' ? 30 : limit().mb;
-    if (['jpg', 'jpeg', 'png'].includes(ext)) mb = { Gratis: 2, Plus: 5, Pro: 10 }[S.plan];
-    if (['mp3', 'm4a'].includes(ext)) mb = { Gratis: 10, Plus: 15, Pro: 30 }[S.plan];
+    const kind = classifyUploadKind(ext);
     if (!ok.includes(ext)) {
       formatRejects++;
       continue;
@@ -619,14 +774,26 @@ async function uploadFiles(files, context) {
       formatRejects++;
       continue;
     }
-    if (file.size > mb * 1048576) {
-      errors.push(`${file.name}: ukurannya ${fileSize(file.size)}, melebihi batas ${mb} MB.`);
-      continue;
+    let audioDurationSec = 0;
+    if (kind === 'audio') {
+      audioDurationSec = await getAudioDurationSeconds(file);
+      if (curLimit.audioMaxMinutes > 0 && audioDurationSec > curLimit.audioMaxMinutes * 60) {
+        limitErrors.push(
+          `Durasi rekaman suara "${file.name}" (${Math.ceil(audioDurationSec / 60)} menit) melebihi batas maksimal ${curLimit.audioMaxMinutes} menit untuk paket ${planLabel}.`,
+        );
+        continue;
+      }
     }
     const bytes = await file.arrayBuffer();
     let isValidContent = false;
     try {
-      isValidContent = await validateUploadedRelevance(file, bytes, ext, context);
+      if (kind === 'audio') {
+        const shouldCheckDomain =
+          context === 'periksa' || context === 'home-draft' || context === 'home-naskah' || context === 'revisi6' || context.startsWith('task-');
+        isValidContent = verifyFileSignature(bytes, ext) && (!shouldCheckDomain || (await validateUploadedAudio(file, file.name, audioDurationSec)));
+      } else {
+        isValidContent = await validateUploadedRelevance(file, bytes, ext, context);
+      }
     } catch {
       isValidContent = false;
     }
@@ -652,6 +819,7 @@ async function uploadFiles(files, context) {
       type: file.type,
       hash,
       time: new Date().toISOString(),
+      ...(kind === 'audio' && audioDurationSec > 0 ? { duration: Math.round(audioDurationSec) } : {}),
     };
     try {
       await fileStore('put', meta.id, file);
@@ -699,6 +867,7 @@ async function uploadFiles(files, context) {
       }
       S.files.push(meta);
       count++;
+      if (kind === 'audio') audioAddedCount++;
     } catch {
       errors.push(`${file.name}: belum tersimpan karena penyimpanan peramban tidak tersedia.`);
     }
@@ -707,6 +876,9 @@ async function uploadFiles(files, context) {
   if (elapsedRead < 560) await new Promise(r => setTimeout(r, 560 - elapsedRead));
 
   if (count) {
+    if (audioAddedCount > 0 && typeof consumeAudioQuota === 'function') {
+      consumeAudioQuota(audioAddedCount);
+    }
     setContextUploadState(context, {
       name: displayName,
       size: totalSize,
@@ -735,6 +907,10 @@ async function uploadFiles(files, context) {
       return;
     }
     toast(count === 1 ? 'Berkas ditambahkan.' : `${count} berkas ditambahkan.`);
+  }
+  if (limitErrors.length) {
+    failUploadWithLimit(context, limitErrors[0], 'Gagal Memproses Berkas');
+    return;
   }
   if (formatRejects > 0 || errors.length) {
     setContextUploadState(context, null, false);

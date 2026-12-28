@@ -333,7 +333,6 @@ if (typeof window !== 'undefined') {
       const slot = document.getElementById('periksa-submit-err-slot');
       if (slot) slot.innerHTML = '';
       document.querySelector('.pk-text-field-wrap')?.classList.remove('invalid');
-      document.querySelector('.pk-upload-block')?.classList.remove('invalid');
     }
   });
   document.addEventListener('click', ev => {

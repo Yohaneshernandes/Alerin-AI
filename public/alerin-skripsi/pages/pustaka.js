@@ -234,8 +234,16 @@ function dpListHtml() {
   );
 }
 async function readNaskah(file) {
-  if (file.size > limit().mb * 1048576) {
-    toast(`Ukuran naskah melebihi batas ${limit().mb} MB untuk paket ${S.plan}.`, 'error');
+  const curLimit = typeof limit === 'function' ? limit() : { docMb: 15, plan: 'Plus' };
+  const maxMb = curLimit.docMb || curLimit.mb || 15;
+  const planLabel = curLimit.plan || S.plan || 'Plus';
+  if (file.size > maxMb * 1048576) {
+    const msg = `Ukuran naskah "${file.name}" (${fileSize(file.size)}) melebihi batas maksimal ${maxMb} MB untuk paket ${planLabel}.`;
+    if (typeof showUploadLimitModal === 'function') {
+      showUploadLimitModal({ title: 'Ukuran File Melebihi Batas', message: msg, context: 'pustaka-naskah' });
+    } else {
+      toast(msg, 'error');
+    }
     return;
   }
   const progressBody =
@@ -685,8 +693,14 @@ Object.assign(ACTIONS, {
       record('Daftar pustaka diperbarui', f.title);
       toast('Sumber diperbarui di Daftar Pustaka Tersimpan.');
     } else {
-      if (S.biblio.items.length >= limit().refs) {
-        toast(`Kapasitas ${limit().refs} sumber untuk paket ${S.plan} sudah penuh.`, 'error');
+      const curLimit = limit();
+      if (S.biblio.items.length >= curLimit.refs) {
+        const msg = `Kapasitas koleksi Daftar Pustaka maksimal ${curLimit.refs} sumber untuk paket ${curLimit.plan} sudah penuh.`;
+        if (typeof showUploadLimitModal === 'function') {
+          showUploadLimitModal({ title: 'Batas Koleksi Referensi Tercapai', message: msg, context: 'pustaka-refs' });
+        } else {
+          toast(msg, 'error');
+        }
         return;
       }
       if (S.biblio.items.some(x => (f.doi && x.doi === f.doi) || norm(x.title) === norm(f.title))) {
@@ -1109,6 +1123,15 @@ Object.assign(ACTIONS, {
       const { key: _k, ...src } = k;
       S.biblio.items.unshift({ ...blankSource(), ...src, id: uid(), folder: '', verified: true, addedAt: new Date().toISOString() });
       n++;
+    }
+    if (!n && S.biblio.items.length >= limit().refs && typeof showUploadLimitModal === 'function') {
+      closeModal(true);
+      showUploadLimitModal({
+        title: 'Batas Koleksi Referensi Tercapai',
+        message: `Kapasitas koleksi Daftar Pustaka maksimal ${limit().refs} sumber untuk paket ${limit().plan} sudah penuh.`,
+        context: 'pustaka-refs',
+      });
+      return;
     }
     S.biblio.naskah.time = new Date().toISOString();
     record('Sinkronisasi naskah', `${n} sumber dari katalog ditambahkan`);

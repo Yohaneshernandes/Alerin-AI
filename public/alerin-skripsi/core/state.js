@@ -81,6 +81,7 @@ function normalizeState() {
   }
   S.profile ??= {};
   syncProfileFromParent(S.profile);
+  if (typeof resolveActivePlanName === 'function') S.plan = resolveActivePlanName();
   S.profile.kondisi ??= '';
   S.profile.deadline ??= addDaysIso(110);
   S.settings.theme ??= 'light';
@@ -174,7 +175,72 @@ function record(title, detail = '') {
   S.history.unshift({ id: uid(), title, detail, time: new Date().toISOString() });
 }
 const activeTasks = () => S.tasks.filter(t => !['deferred', 'done', 'queued'].includes(t.status)).slice(0, 3);
-const limit = () => ALERIN.planLimits[S.plan];
+function normalizeSkripsiPlanName(raw) {
+  const lower = String(raw || '').trim().toLowerCase();
+  if (!lower) return '';
+  if (lower.includes('gratis') || lower.includes('free')) return 'Gratis';
+  if (lower.includes('pro')) return 'Pro';
+  if (lower.includes('plus')) return 'Plus';
+  return '';
+}
+function resolveActivePlanName() {
+  try {
+    const berandaRaw =
+      localStorage.getItem('alerin_user_package') ||
+      localStorage.getItem('alerin_user_plan') ||
+      localStorage.getItem('alerin_profile_plan') ||
+      '';
+    const fromBeranda = normalizeSkripsiPlanName(berandaRaw);
+    if (fromBeranda) return fromBeranda;
+  } catch {}
+  return normalizeSkripsiPlanName(typeof S !== 'undefined' && S ? S.plan : '') || 'Plus';
+}
+function resolveActivePlanDuration() {
+  try {
+    const direct = String(localStorage.getItem('alerin_user_package_duration') || '').trim().toLowerCase();
+    if (direct === '7d' || direct === '30d') return direct;
+    const rawDraft = localStorage.getItem('alerin-upgrade-state');
+    if (rawDraft) {
+      const parsed = JSON.parse(rawDraft);
+      const d = parsed?.featureDurations?.skripsi || parsed?.duration;
+      if (d === '7d' || d === '30d') return d;
+    }
+  } catch {}
+  return S?.planDuration === '7d' ? '7d' : '30d';
+}
+const limit = () => {
+  const planKey = resolveActivePlanName();
+  const duration = resolveActivePlanDuration();
+  const base = ALERIN.planLimits[planKey] || ALERIN.planLimits.Plus;
+  const audioQuotaLimit = base.audioQuota?.[duration] ?? base.audioQuota?.['30d'] ?? 0;
+  return { ...base, plan: planKey, duration, audioQuotaLimit };
+};
+function ensureAudioUsage() {
+  const cur = limit();
+  S.audioUsage ??= { plan: cur.plan, duration: cur.duration, used: 0 };
+  if (S.audioUsage.plan !== cur.plan || S.audioUsage.duration !== cur.duration) {
+    S.audioUsage = { plan: cur.plan, duration: cur.duration, used: 0 };
+  }
+  return S.audioUsage;
+}
+function getAudioQuotaStatus() {
+  const cur = limit();
+  const usage = ensureAudioUsage();
+  const max = Number(cur.audioQuotaLimit || 0);
+  const used = Math.max(0, Number(usage.used || 0));
+  return {
+    plan: cur.plan,
+    duration: cur.duration,
+    durationLabel: cur.duration === '7d' ? '7 Hari' : cur.plan === 'Gratis' ? '30 Hari' : '1 Bulan',
+    limit: max,
+    used,
+    remaining: Math.max(0, max - used),
+  };
+}
+function consumeAudioQuota(count = 1) {
+  const usage = ensureAudioUsage();
+  usage.used = Math.max(0, Number(usage.used || 0) + Number(count || 0));
+}
 function ensureGuide() {
   S.guide ??= { view: '', part: 'background', fields: {}, guidance: {}, saved: {} };
   S.guide.fields ??= {};

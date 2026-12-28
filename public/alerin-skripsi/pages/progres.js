@@ -3514,7 +3514,7 @@ function showTask(id, alasan = '') {
           </svg>
         </div>
         <strong class="b18-ws-upload-title">Lampirkan bukti perubahan</strong>
-        <small class="b18-ws-upload-fm">PDF, DOCX, JPG, PNG · maksimal 30 MB per berkas</small>
+        <small class="b18-ws-upload-fm">PDF, DOCX, JPG, PNG · maksimal ${typeof limit === 'function' ? limit().docMb : 15} MB per berkas</small>
         <span class="b18-ws-upload-action">Klik untuk memilih atau letakkan berkas di sini.</span>
         <input class="native-input" id="upload-task-${e(id)}" type="file" data-file-context="task-${e(id)}" accept=".pdf,.docx,.jpg,.jpeg,.png" multiple>
       </label>

@@ -723,7 +723,7 @@ function revisionModal(taskId, pre = {}) {
         <polyline points="16 16 12 12 8 16"></polyline>
       </svg>
       <strong class="rv-modal-upload-title">Upload catatan / rekaman audio</strong>
-      <span class="rv-modal-upload-formats">PDF, DOCX, JPG, PNG, MP3, M4A. Maksimal 30 MB per berkas</span>
+      <span class="rv-modal-upload-formats">PDF, DOCX, JPG, PNG, MP3, M4A. Maksimal ${typeof limit === 'function' ? limit().docMb : 15} MB per berkas</span>
       <span class="rv-modal-upload-hint">Klik untuk memilih atau letakkan berkas di sini.</span>
       <input class="native-input" id="upload-revisi6" type="file" data-file-context="revisi6" accept=".pdf,.docx,.jpg,.jpeg,.png,.mp3,.m4a" multiple>
     </label>
