@@ -759,6 +759,10 @@ function paToolbar(tabs) {
 
 function paEmptyView(tabKey, totalCount, activeFilter = 'all') {
   if (!totalCount) {
+    const hasHistory = Array.isArray(S.history) && S.history.length > 0;
+    const descHtml = hasHistory
+      ? 'Ruang kerjamu sedang kosong dan siap dipakai untuk penelitian baru.<br class="pk-dt-only"> Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.'
+      : 'Rekap hasil dari Mulai Skripsi dan Periksa Skripsi akan muncul di sini.<br class="pk-dt-only"> Seluruh catatan aktivitasmu tetap tersimpan di halaman Riwayat.';
     return `
       <div class="pa-empty-card" aria-label="Belum ada progres aktif">
         <div class="pa-empty-ico" aria-hidden="true">
@@ -770,10 +774,11 @@ function paEmptyView(tabKey, totalCount, activeFilter = 'all') {
           </svg>
         </div>
         <h2 class="pa-empty-title">Belum Ada Progres Aktif</h2>
-        <p class="pa-empty-desc">Rekap hasil penyusunan dari Mulai Skripsi dan temuan dari Periksa Skripsi akan muncul di sini supaya mudah ditinjau dan diterapkan ke naskahmu.</p>
+        <p class="pa-empty-desc">${descHtml}</p>
         <div class="pa-empty-actions">
           <button type="button" class="btn primary pa-empty-btn-primary" data-action="nav:mulai">Mulai Skripsi</button>
           <button type="button" class="btn pa-empty-btn-secondary" data-action="nav:periksa">Periksa Skripsi</button>
+          <button type="button" class="btn pa-empty-btn-secondary pa-empty-btn-riwayat" data-action="nav:riwayat">${I('history')}<span>Buka Riwayat</span></button>
         </div>
       </div>
     `;
@@ -2590,7 +2595,10 @@ function paConfirmDeleteAllModal(tabKey, targetItems, tabs) {
   const otherTabLabel = safeTabKey === 'selesai' ? 'Sedang Dikerjakan' : 'Selesai Dikerjakan';
   const targetCount = targetItems.length;
   const otherCount = safeTabKey === 'selesai' ? (tabs?.sedang?.length || 0) : (tabs?.selesai?.length || 0);
-  const safeItemsText = `${otherCount > 0 ? `Tab ${otherTabLabel} (${otherCount} kartu), ` : ''}Riwayat, Pedoman Skripsi, dan Daftar Pustaka`;
+  const safeNote =
+    otherCount > 0
+      ? `Tab ${otherTabLabel} (${otherCount} kartu), Riwayat, Pedoman Skripsi, dan Daftar Pustaka tetap aman.`
+      : 'Catatan hasil sebelumnya tetap aman di halaman Riwayat, begitu pula Pedoman Skripsi dan Daftar Pustakamu.';
   const titleHtml = `
     <span class="cfg-m-title-wrap pa-del-title-wrap">
       <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
@@ -2599,23 +2607,7 @@ function paConfirmDeleteAllModal(tabKey, targetItems, tabs) {
   `;
   const body = `
     <div class="cfg-m-body pa-del-body">
-      <p class="cfg-m-lead pa-del-desc">Seluruh ${targetCount} kartu pada tab <strong>${e(tabLabel)}</strong> akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui.</p>
-      <div class="pa-del-scope-box">
-        <div class="pa-del-scope-row is-danger">
-          <span class="pa-del-scope-dot" aria-hidden="true"></span>
-          <div class="pa-del-scope-copy">
-            <span class="pa-del-scope-label">Akan dihapus</span>
-            <strong class="pa-del-scope-val">Tab ${e(tabLabel)} (${targetCount} kartu)</strong>
-          </div>
-        </div>
-        <div class="pa-del-scope-row is-safe">
-          <span class="pa-del-scope-dot" aria-hidden="true"></span>
-          <div class="pa-del-scope-copy">
-            <span class="pa-del-scope-label">Tetap aman</span>
-            <strong class="pa-del-scope-val">${e(safeItemsText)}</strong>
-          </div>
-        </div>
-      </div>
+      <p class="cfg-m-lead pa-del-desc">Seluruh ${targetCount} kartu pada tab <strong>${e(tabLabel)}</strong> akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. ${e(safeNote)}</p>
       <label class="pa-del-check-row" for="pa-del-all-check">
         <input type="checkbox" id="pa-del-all-check">
         <span>Saya paham seluruh progres aktif di tab ${e(tabLabel)} (${targetCount} kartu) akan dihapus.</span>
