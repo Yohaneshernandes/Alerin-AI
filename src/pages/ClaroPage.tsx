@@ -8553,7 +8553,7 @@ function ChatInputBox({
 
     resizeTextarea(textareaRef.current);
     resizeTextarea(mobileTextareaRef.current);
-  }, [input]);
+  }, [input, canExpand]);
 
   // Voice dictation
   const toggleListening = () => {
@@ -8990,55 +8990,57 @@ function ChatInputBox({
           </div>
         )}
 
-        {/* Glass Floating Expand Button (Gambar 2): Tampil saat teks sudah banyak / bisa di-scroll, teks nembus di belakangnya */}
-        {canExpand && (
-          <button
-            type="button"
-            onClick={() => setIsFullscreenInput(true)}
-            aria-label="Perbesar kolom teks"
-            title="Perbesar kolom teks"
-            className={`absolute top-2.5 right-2.5 z-20 size-7.5 sm:size-8 rounded-xl border active:scale-95 transition-all flex items-center justify-center cursor-pointer select-none ${
-              isDark
-                ? "bg-slate-800/85 backdrop-blur-md border-slate-700 shadow-[0_2px_8px_rgba(0,0,0,0.3)] text-slate-300 hover:text-white"
-                : "bg-white/75 backdrop-blur-md border-white/90 shadow-[0_2px_8px_rgba(0,0,0,0.06)] text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 3h6v6" />
-              <path d="M9 21H3v-6" />
-            </svg>
-          </button>
-        )}
+        {/* Wrapper area teks agar tombol perbesar selalu sejajar dengan textarea dan teks tidak tertutup tombol */}
+        <div className="relative">
+          {canExpand && (
+            <button
+              type="button"
+              onClick={() => setIsFullscreenInput(true)}
+              aria-label="Perbesar kolom teks"
+              title="Perbesar kolom teks"
+              className={`absolute top-2.5 right-2.5 z-20 size-7.5 sm:size-8 rounded-xl border active:scale-95 transition-all flex items-center justify-center cursor-pointer select-none ${
+                isDark
+                  ? "bg-slate-800/85 backdrop-blur-md border-slate-700 shadow-[0_2px_8px_rgba(0,0,0,0.3)] text-slate-300 hover:text-white"
+                  : "bg-white/85 backdrop-blur-md border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.06)] text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 3h6v6" />
+                <path d="M9 21H3v-6" />
+              </svg>
+            </button>
+          )}
 
-        {/* Mobile textarea: placeholder "Diskusi dengan Alerin" (Enter keyboard di mobile tidak auto-kirim, kirim hanya lewat tombol) */}
-        <textarea
-          ref={mobileTextareaRef}
-          value={input}
-          onChange={(e) => setInput(capitalizeWords(e.target.value))}
-          autoCapitalize="sentences"
-          autoCorrect="on"
-          spellCheck={false}
-          placeholder={listening ? "Berbicara sekarang…" : "Diskusi dengan Alerin"}
-          rows={1}
-          className={`md:hidden w-full px-4 pt-3 pb-1 text-[15px] resize-none outline-none leading-relaxed rounded-t-2xl bg-transparent min-h-[38px] ${
-            isDark ? "text-slate-100 placeholder-slate-500" : "text-slate-800 placeholder-slate-400"
-          }`}
-        />
-        {/* Desktop textarea: seragam dengan mobile (Enter keyboard tetap langsung kirim) */}
-        <textarea
-          ref={textareaRef}
-          value={input}
-          onChange={(e) => setInput(capitalizeWords(e.target.value))}
-          autoCapitalize="sentences"
-          autoCorrect="on"
-          spellCheck={false}
-          onKeyDown={handleDesktopKey}
-          placeholder={listening ? "Berbicara sekarang…" : "Diskusi dengan Alerin"}
-          rows={1}
-          className={`hidden md:block w-full px-4 pt-3 pb-1 text-[15px] resize-none outline-none leading-relaxed rounded-t-2xl bg-transparent min-h-[38px] ${
-            isDark ? "text-slate-100 placeholder-slate-500" : "text-slate-800 placeholder-slate-400"
-          }`}
-        />
+          {/* Mobile textarea: placeholder "Diskusi dengan Alerin" (Enter keyboard di mobile tidak auto-kirim, kirim hanya lewat tombol) */}
+          <textarea
+            ref={mobileTextareaRef}
+            value={input}
+            onChange={(e) => setInput(capitalizeWords(e.target.value))}
+            autoCapitalize="sentences"
+            autoCorrect="on"
+            spellCheck={false}
+            placeholder={listening ? "Berbicara sekarang…" : "Diskusi dengan Alerin"}
+            rows={1}
+            className={`md:hidden w-full pl-4 ${canExpand ? "pr-[52px]" : "pr-4"} pt-3 pb-1 text-[15px] resize-none outline-none leading-relaxed rounded-t-2xl bg-transparent min-h-[38px] ${
+              isDark ? "text-slate-100 placeholder-slate-500" : "text-slate-800 placeholder-slate-400"
+            }`}
+          />
+          {/* Desktop textarea: seragam dengan mobile (Enter keyboard tetap langsung kirim) */}
+          <textarea
+            ref={textareaRef}
+            value={input}
+            onChange={(e) => setInput(capitalizeWords(e.target.value))}
+            autoCapitalize="sentences"
+            autoCorrect="on"
+            spellCheck={false}
+            onKeyDown={handleDesktopKey}
+            placeholder={listening ? "Berbicara sekarang…" : "Diskusi dengan Alerin"}
+            rows={1}
+            className={`hidden md:block w-full pl-4 ${canExpand ? "pr-[54px]" : "pr-4"} pt-3 pb-1 text-[15px] resize-none outline-none leading-relaxed rounded-t-2xl bg-transparent min-h-[38px] ${
+              isDark ? "text-slate-100 placeholder-slate-500" : "text-slate-800 placeholder-slate-400"
+            }`}
+          />
+        </div>
         {/* Bottom row inside card */}
         <div className="flex items-center px-3 pb-2.5 pt-1 gap-2">
           <div className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0" style={{ scrollbarWidth: "none" }}>
@@ -24011,7 +24013,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
     !!semester,              // 5: semester
     !!bantuPilihan,          // 6: bantu
     bantuPilihan === "lainnya"
-      ? tujuanLainnya.trim().length >= 5
+      ? tujuanLainnya.trim().length >= 3
       : fase === "Lainnya"
       ? !!faseLainnya.trim()
       : !!fase, // 7: fase / tujuanLainnya
@@ -24888,8 +24890,8 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
               <PintarlyMascotBubble pre="" bold="Pilih Jenjang Akademikmu" />
               <div className="space-y-3 sm:space-y-[14px]">
                 <RadioCard selected={jenjang === "S1"} onClick={() => pickAndAdvance(setJenjang, "S1")} icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>} label="S1 Sarjana/D4 Diploma" sublabel="Program Sarjana, Diploma, atau Terapan" />
-                <RadioCard selected={jenjang === "S2"} onClick={() => pickAndAdvance(setJenjang, "S2")} icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>} label="S2 Magister" sublabel="Program Pascasarjana"/>
-                <RadioCard selected={jenjang === "S3"} onClick={() => pickAndAdvance(setJenjang, "S3")} icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>} label="S3 Doktor" sublabel="Program Doktoral"/>
+                <RadioCard selected={jenjang === "S2"} onClick={() => { setFiturLainnya(prev => prev.filter(f => f !== "Alerin Skripsi")); pickAndAdvance(setJenjang, "S2"); }} icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>} label="S2 Magister" sublabel="Program Pascasarjana"/>
+                <RadioCard selected={jenjang === "S3"} onClick={() => { setFiturLainnya(prev => prev.filter(f => f !== "Alerin Skripsi")); pickAndAdvance(setJenjang, "S3"); }} icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>} label="S3 Doktor" sublabel="Program Doktoral"/>
               </div>
             </>
           )}
@@ -25348,43 +25350,63 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
             </>
           )}
 
-          {step === 7 && bantuPilihan === "lainnya" && (
-            <>
-              <PintarlyMascotBubble
-                pre=""
-                bold={
-                  <>
-                    Apa yang ingin kamu capai
-                    <br />
-                    bersama Alerin?
-                  </>
-                }
-                sub="Tuliskan tujuan atau kebutuhanmu saat ini."
-              />
-              <div
-                className="bg-white rounded-[20px] w-full p-4 sm:p-5"
-                style={{ border: "1.5px solid #e2e8f0", boxShadow: "0 2px 10px rgba(15,23,42,0.04)" }}
-              >
-                <textarea
-                  value={tujuanLainnya}
-                  onChange={e => setTujuanLainnya(e.target.value.slice(0, 100))}
-                  maxLength={100}
-                  rows={4}
-                  placeholder="Mendapatkan artikel yang sesuai"
-                  className="w-full px-3.5 py-3 rounded-[12px] text-[14px] leading-[1.55] text-[#0f172a] bg-[#f8fafc] border border-[#dce4ef] outline-none resize-none transition-all placeholder:text-[#94a3b8] focus:bg-white focus:border-[#2563eb] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.10)]"
-                  autoFocus
+          {step === 7 && bantuPilihan === "lainnya" && (() => {
+            const isTujuanTooShort = tujuanLainnya.length > 0 && tujuanLainnya.trim().length < 3;
+            return (
+              <>
+                <PintarlyMascotBubble
+                  pre=""
+                  bold={
+                    <>
+                      Apa yang ingin kamu capai
+                      <br />
+                      bersama Alerin?
+                    </>
+                  }
+                  sub="Tuliskan tujuan atau kebutuhanmu saat ini."
                 />
-                <div className="mt-2 flex items-center justify-end px-0.5">
-                  <span
-                    className="text-[12px] font-medium tabular-nums"
-                    style={{ color: tujuanLainnya.length >= 100 ? "#dc2626" : "#64748b" }}
-                  >
-                    {tujuanLainnya.length}/100
-                  </span>
+                <div
+                  className="bg-white rounded-[20px] w-full p-4 sm:p-5"
+                  style={{ border: "1.5px solid #e2e8f0", boxShadow: "0 2px 10px rgba(15,23,42,0.04)" }}
+                >
+                  <textarea
+                    value={tujuanLainnya}
+                    onChange={e => setTujuanLainnya(e.target.value.slice(0, 100))}
+                    maxLength={100}
+                    rows={4}
+                    aria-invalid={isTujuanTooShort}
+                    placeholder="Mendapatkan artikel yang sesuai"
+                    className={`w-full px-3.5 py-3 rounded-[12px] text-[14px] leading-[1.55] text-[#0f172a] bg-[#f8fafc] border outline-none resize-none transition-all placeholder:text-[#94a3b8] focus:bg-white ${
+                      isTujuanTooShort
+                        ? "border-[#ef4444] focus:border-[#ef4444] focus:shadow-[0_0_0_3px_rgba(239,68,68,0.12)]"
+                        : "border-[#dce4ef] focus:border-[#2563eb] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.10)]"
+                    }`}
+                    autoFocus
+                  />
+                  <div className="mt-2 flex items-center justify-between gap-2 px-0.5">
+                    {isTujuanTooShort ? (
+                      <p className="flex items-center gap-1.5 text-[12px] font-medium text-[#ef4444] leading-4" role="alert">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" fill="#EF4444" />
+                          <line x1="12" y1="7.5" x2="12" y2="12.5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+                          <circle cx="12" cy="16.5" r="1.2" fill="#ffffff" />
+                        </svg>
+                        <span>Minimal 3 karakter.</span>
+                      </p>
+                    ) : (
+                      <span />
+                    )}
+                    <span
+                      className="text-[12px] font-medium tabular-nums shrink-0"
+                      style={{ color: tujuanLainnya.length >= 100 ? "#dc2626" : "#64748b" }}
+                    >
+                      {tujuanLainnya.length}/100
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
+              </>
+            );
+          })()}
 
           {step === 7 && bantuPilihan === "skripsi" && (() => {
             const SKRIPSI_OPTS_S1 = [
@@ -25638,13 +25660,8 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
               const FITUR_LIST = [
                 { id: "Alerin Chat", desc: "Tanya jawab & diskusi cepat" },
                 { id: "Alerin Jurnal", desc: "Cari jurnal & referensi ilmiah" },
-                { id: "Alerin Skripsi", desc: "Pendampingan skripsi S1" },
-                { id: "Alerin Tesis", desc: "Pendampingan tesis S2" },
-                { id: "Alerin Disertasi", desc: "Pendampingan disertasi S3" },
-                { id: "Alerin Mata Kuliah", desc: "Pahami materi & persiapan ujian" },
-                { id: "Alerin Tugas Kuliah", desc: "Bantu makalah, esai, & paper" },
                 { id: "Alerin Parafrase", desc: "Rapikan kalimat & gaya ilmiah" },
-                { id: "Alerin Cek Naskah", desc: "Cek kemiripan & kualitas naskah" },
+                ...(jenjang === "S1" ? [{ id: "Alerin Skripsi", desc: "Pendampingan skripsi S1" }] : []),
               ];
               const toggleFitur = (label: string) => {
                 setFiturLainnya(prev =>

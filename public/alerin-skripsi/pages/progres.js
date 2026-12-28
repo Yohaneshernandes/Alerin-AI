@@ -2132,7 +2132,36 @@ function paReviewFooterHtml(itemId) {
   `;
 }
 
-function paReviewSectionHtml({ item, fit, confirmed, done, subtitle, downloadAction, nextStepHtml }) {
+function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextStepHtml }) {
+  const showActions = fit === 'yes' || Boolean(done);
+  const actionsCardHtml = showActions
+    ? `
+        <div class="pa-review-action-card">
+          <div class="pa-cover-action-btns">
+            ${nextStepHtml}
+            ${
+              done
+                ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
+                : ''
+            }
+            <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Salin Draf</span>
+            </button>
+            <button type="button" class="pa-apply-btn is-ready pa-cover-docx-btn" data-action="${downloadAction}:${e(item.id)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Unduh Draf (.docx)</span>
+            </button>
+          </div>
+        </div>`
+    : '';
   return `
       <div class="pa-review-section">
         <div class="pa-review-eval-card">
@@ -2151,38 +2180,7 @@ function paReviewSectionHtml({ item, fit, confirmed, done, subtitle, downloadAct
           ${paFitReasonBoxHtml(item)}
         </div>
 
-        <div class="pa-review-action-card">
-          <button type="button" role="checkbox" aria-checked="${confirmed}" class="pa-check-row" data-action="pa-confirm-toggle:${e(item.id)}">
-            <span class="pa-checkbox-box${confirmed ? ' is-checked' : ''}" aria-hidden="true">
-              ${confirmed ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-            </span>
-            <span>Saya sudah mengecek semua bagian dan menyesuaikan draf ini dengan revisi dan juga arahan dari Dosen.</span>
-          </button>
-
-          <div class="pa-cover-action-btns">
-            <button type="button" class="pa-apply-btn pa-cover-docx-btn${confirmed ? ' is-ready' : ''}" data-action="${downloadAction}:${e(item.id)}" ${confirmed ? '' : 'disabled aria-disabled="true"'}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              <span>Unduh Draf (.docx)</span>
-            </button>
-            <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              <span>Salin Draf</span>
-            </button>
-            ${
-              done
-                ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
-                : ''
-            }
-            ${nextStepHtml}
-          </div>
-        </div>
+        ${actionsCardHtml}
 
         ${paReviewFooterHtml(item.id)}
       </div>`;
@@ -4023,12 +4021,6 @@ Object.assign(ACTIONS, {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
-    if (!item.meta?.confirmed) {
-      document.querySelector('.pa-check-row')?.classList.add('is-attention');
-      setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
-      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
-      return;
-    }
     try {
       const ok = await downloadCoverOutlineDocx(item);
       if (!ok) return;
@@ -4044,7 +4036,7 @@ Object.assign(ACTIONS, {
     paSelectedId = item.id;
     paMobileOpenId = item.id;
     render();
-    toast('Draf Sampul & Outline (.docx) berhasil diunduh dan ditandai selesai.');
+    toast('Draf Sampul & Outline (.docx) berhasil diunduh.');
   },
   'pa-periksa-preview': arg => {
     const r = (S.reviews || []).find(x => x.id === arg) || latestReview();
@@ -4103,12 +4095,6 @@ Object.assign(ACTIONS, {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
-    if (!item.meta?.confirmed) {
-      document.querySelector('.pa-check-row')?.classList.add('is-attention');
-      setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
-      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
-      return;
-    }
     const r = (S.reviews || []).find(x => x.id === item.sourceId) || latestReview();
     const ms = buildPeriksaPreviewData(r);
     if (!ms) return;
@@ -4127,18 +4113,12 @@ Object.assign(ACTIONS, {
     paSelectedId = item.id;
     paMobileOpenId = item.id;
     render();
-    toast('Draf perbaikan (.docx) berhasil diunduh dan dipindahkan ke Selesai Dikerjakan.');
+    toast('Draf perbaikan (.docx) berhasil diunduh.');
   },
   'pa-download-bab-docx': async arg => {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
-    if (!item.meta?.confirmed) {
-      document.querySelector('.pa-check-row')?.classList.add('is-attention');
-      setTimeout(() => document.querySelector('.pa-check-row')?.classList.remove('is-attention'), 1200);
-      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum mengunduh.', 'warn');
-      return;
-    }
     const ms = buildMulaiManuscriptData(item.chapterNum || 1);
     try {
       const ok = await downloadMulaiDraftDocx(ms);
@@ -4155,16 +4135,12 @@ Object.assign(ACTIONS, {
     paSelectedId = item.id;
     paMobileOpenId = item.id;
     render();
-    toast(`Draf Bab ${item.roman} (.docx) berhasil diunduh dan dipindahkan ke Selesai Dikerjakan.`);
+    toast(`Draf Bab ${item.roman} (.docx) berhasil diunduh.`);
   },
   'pa-apply': arg => {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
-    if (!item.meta?.confirmed) {
-      toast('Centang pernyataan konfirmasi terlebih dahulu sebelum menerapkan.', 'warn');
-      return;
-    }
     const body = `
       <div class="pa-compare-wrap">
         <div class="pa-compare-col">

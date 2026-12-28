@@ -19653,15 +19653,10 @@ body.dark .pa-review-section,
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-  }
-
-  .pa-review-action-card .pa-check-row {
-    padding: 0 0 12px;
-    border-bottom: 1px solid #f1f5f9;
+    gap: 10px;
   }
 
   .pa-review-action-card .pa-cover-action-btns {
