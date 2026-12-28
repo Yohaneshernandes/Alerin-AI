@@ -38,16 +38,7 @@ function modal(title, body, footer = '', wide = false, drawer = false) {
 }
 function closeModal(force = false) {
   if (typeof closeCustomSelectModal === 'function') closeCustomSelectModal();
-  if (modalDirty && !force) {
-    suspendedOverlay = $('#overlay-root').firstElementChild;
-    suspendedOverlay?.remove();
-    modal(
-      'Tutup tanpa menyimpan?',
-      '<p>Perubahan dalam jendela ini belum disimpan. Kamu bisa kembali mengedit atau menutupnya.</p>',
-      B('Kembali mengedit', 'resume-modal', 'primary') + B('Tutup tanpa menyimpan', 'discard-modal', 'danger'),
-    );
-    return;
-  }
+  if (typeof suspendedOverlay !== 'undefined') suspendedOverlay = null;
   $('#overlay-root').innerHTML = '';
   document.body.style.overflow = '';
   modalDirty = false;
