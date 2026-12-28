@@ -1436,14 +1436,13 @@ function workspaceView() {
             const babMeta = S.progresMeta?.[`mulai-bab:${chNum}`];
             const isBabDone = isChLocked || isMulaiChapterCompleted(chNum) || Boolean(babMeta && (babMeta.applied || babMeta.fit === 'yes'));
             const showCheck = isChLocked || (!isChActive && isBabDone);
-            const circleClass = isChLocked
+            const isLockedDone = isChLocked || showCheck;
+            const circleClass = isLockedDone
               ? 'completed is-locked'
               : isChActive
                 ? 'active'
-                : showCheck
-                  ? 'completed'
-                  : '';
-            if (isChLocked) {
+                : '';
+            if (isLockedDone) {
               return `
                 <div class="idea-step-item is-locked is-completed" aria-disabled="true" tabindex="-1" title="Bab ${ch[0]} sudah selesai dikerjakan" aria-label="Bab ${chNum}: ${e(ch[1])} (selesai)">
                   <div class="idea-step-circle ${circleClass}">
@@ -3212,8 +3211,12 @@ Object.assign(ACTIONS, {
     ensureGuide();
     const chNum = +arg || 1;
     const minStep = mulaiMinAllowedStep();
-    if (chNum < minStep) {
-      toast(`Bab ${CHAPTERS[chNum - 1]?.[0] || chNum} tidak dapat dipilih karena kamu sudah menyelesaikan bab berikutnya.`, 'info');
+    const curCh = PARTS[S.guide.part]?.chapter || 1;
+    const babMeta = S.progresMeta?.[`mulai-bab:${chNum}`];
+    const isBabDone =
+      isMulaiChapterCompleted(chNum) || Boolean(babMeta && (babMeta.applied || babMeta.fit === 'yes'));
+    if (chNum < minStep || (chNum !== curCh && isBabDone)) {
+      toast(`Bab ${CHAPTERS[chNum - 1]?.[0] || chNum} sudah selesai dan tidak dapat dibuka kembali dari Timeline Skripsi.`, 'info');
       return;
     }
     const list = CHAPTERS[chNum - 1][2].map(x => x[0]).filter(partApplies);
