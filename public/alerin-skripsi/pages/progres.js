@@ -2118,7 +2118,7 @@ function paCombinedMilestoneState(allItems) {
 
   const kind = fullReady ? 'naskah' : 'proposal';
   const chapterNums = fullReady ? allChapterNums : proposalNums;
-  const includeCover = Boolean(coverItem && coverItem.isDone);
+  const includeCover = true;
   const guidelineLabel = paGuidelineStructureLabel();
 
   return {
@@ -2135,7 +2135,7 @@ function paCombinedMilestoneState(allItems) {
     headline:
       kind === 'naskah'
         ? 'Selamat, kamu telah menyelesaikan draf skripsimu! Download drafnya di bawah ini'
-        : 'Selamat, kamu telah menyelesaikan draf proposal skripsi! Download drafnya di bawah ini',
+        : 'Selamat, kamu telah menyelesaikan draf proposal skripsi! Unggah draf terbarumu di sini.',
     downloadLabel: kind === 'naskah' ? 'Unduh Keseluruhan Naskah' : 'Unduh Draf Proposal',
   };
 }
@@ -2402,7 +2402,7 @@ function paMilestoneCardHtml(milestone) {
   if (!milestone) return '';
   const isNaskah = milestone.kind === 'naskah';
   const chipsHtml = [
-    ...(milestone.includeCover ? ['<span class="pa-ms-chip is-cover">Halaman Sampul (Hal. 1)</span>'] : []),
+    ...(milestone.includeCover ? ['<span class="pa-ms-chip is-cover">Cover</span>'] : []),
     ...milestone.chaptersMeta.map(ch => `<span class="pa-ms-chip">Bab ${e(ch.roman)}</span>`),
   ].join('');
 
