@@ -2852,6 +2852,12 @@ function progresPage() {
           .join('')}
       </div>`;
 
+  const filterCounts = {
+    all: rawList.length,
+    mulai: rawList.filter(x => x.kind === 'mulai').length,
+    periksa: rawList.filter(x => x.kind === 'periksa').length,
+  };
+
   const contentHtml = !rawList.length
     ? paEmptyView(progressTab, totalCount, 'all')
     : `
@@ -2863,6 +2869,7 @@ function progresPage() {
               ${PA_FILTERS.map(([fk, fl]) => `
                 <button type="button" class="pa-filter-btn${paFilter === fk ? ' is-active' : ''}" data-action="pa-filter:${fk}" aria-pressed="${paFilter === fk}">
                   <span>${fl}</span>
+                  <span class="pa-filter-count">${filterCounts[fk]}</span>
                 </button>
               `).join('')}
             </div>
