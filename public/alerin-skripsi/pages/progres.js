@@ -4655,7 +4655,6 @@ function buildSelesaiCardRiwayatSpec(item, opts = {}) {
 
   /* 2. Bab dari Mulai Skripsi */
   if (item.isMulaiBab) {
-    const baseTitle = `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle}`;
     const ms = buildMulaiManuscriptData(item.chapterNum || 1);
     const chData =
       ms.chapters.find(c => c.chIdx === item.chapterNum) ||
@@ -4674,6 +4673,13 @@ function buildSelesaiCardRiwayatSpec(item, opts = {}) {
         })),
       };
 
+    const subNames = (chData.subs || [])
+      .filter(s => s.isComposed || s.isSaved || item.subParts?.some(sp => sp.id === s.id && sp.isSaved))
+      .map(s => s.name)
+      .filter(Boolean);
+    const baseTitle = subNames.length
+      ? `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle} (${subNames.join(', ')})`
+      : `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle}`;
     const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name).filter(Boolean);
     const draftSources = (S.files || []).filter(f => f.context === 'home-draft').map(f => f.name).filter(Boolean);
     const sources = [...new Set([...pedomanSources, ...draftSources])];
@@ -4685,10 +4691,20 @@ function buildSelesaiCardRiwayatSpec(item, opts = {}) {
       ...(customReason ? [{ label: 'Catatan Perbaikanmu', text: customReason }] : []),
     ].filter(x => x.text);
 
-    const subNames = (chData.subs || []).filter(s => s.isComposed || s.isSaved).map(s => s.name);
-    const detail = subNames.length
-      ? subNames.slice(0, 4).join(', ')
-      : `${(chData.subs || []).length} subbab Bab ${item.roman} selesai disusun`;
+    const keselarasanText =
+      analysis.find(
+        a =>
+          /Keselarasan/i.test(a?.label || '') ||
+          /sudah mencakup\s+\d+\s+dari\s+\d+\s+subbagian/i.test(a?.text || ''),
+      )?.text ||
+      item.keselarasan ||
+      '';
+    const keselarasanMatch = String(keselarasanText).match(/sudah mencakup\s+\d+\s+dari\s+\d+\s+subbagian/i);
+    const totalSubCount = Math.max(1, (chData.subs || []).length || item.totalParts || subNames.length || 1);
+    const doneSubCount = Math.max(1, subNames.length || item.doneCount || 1);
+    const detail = keselarasanMatch
+      ? keselarasanMatch[0].toLowerCase()
+      : `sudah mencakup ${doneSubCount} dari ${totalSubCount} subbagian`;
 
     const draftTextLines = [];
     for (const sub of chData.subs || []) {
@@ -5047,11 +5063,75 @@ function upsertRiwayatSnapshotSpec(spec) {
   return true;
 }
 
+function rwNormalizeBabHistoryEntry(h) {
+  if (!h || h.snapshot?.kind !== 'mulai-bab') return false;
+  const snap = h.snapshot;
+  const ch = snap.chapter;
+  if (!ch || !ch.roman || !ch.title) return false;
+  const subs = Array.isArray(ch.subs) ? ch.subs : [];
+  const subNames = subs
+    .filter(s => s && (s.isComposed || s.isSaved))
+    .map(s => s.name)
+    .filter(Boolean);
+  const expectedBase = subNames.length
+    ? `Hasil Penyusunan Bab ${ch.roman}: ${ch.title} (${subNames.join(', ')})`
+    : `Hasil Penyusunan Bab ${ch.roman}: ${ch.title}`;
+  const verMatch = String(h.title || '').match(/\(Versi\s+(\d+)\)\s*$/i);
+  const verNum = Number(h.version || (verMatch ? verMatch[1] : 1) || 1);
+  const expectedTitle = verNum > 1 ? `${expectedBase} (Versi ${verNum})` : expectedBase;
+
+  const analysis = Array.isArray(snap.analysis) ? snap.analysis : [];
+  const keselarasanText =
+    analysis.find(
+      a =>
+        /Keselarasan/i.test(a?.label || '') ||
+        /sudah mencakup\s+\d+\s+dari\s+\d+\s+subbagian/i.test(a?.text || ''),
+    )?.text || '';
+  const m = String(keselarasanText).match(/sudah mencakup\s+\d+\s+dari\s+\d+\s+subbagian/i);
+  const expectedDetail = m
+    ? m[0].toLowerCase()
+    : `sudah mencakup ${Math.max(1, subNames.length || Number(ch.chComposedCount || 1))} dari ${Math.max(1, subs.length || Number(ch.totalParts || subNames.length || 1))} subbagian`;
+
+  let mutated = false;
+  if (h.baseTitle !== expectedBase) {
+    h.baseTitle = expectedBase;
+    mutated = true;
+  }
+  if (h.title !== expectedTitle) {
+    h.title = expectedTitle;
+    mutated = true;
+  }
+  if (h.detail !== expectedDetail) {
+    h.detail = expectedDetail;
+    mutated = true;
+  }
+  if (snap.docxPayload && snap.docxPayload.title !== expectedBase) {
+    snap.docxPayload.title = expectedBase;
+    mutated = true;
+  }
+  if (mutated) {
+    if (typeof snap.plainText === 'string') {
+      const oldHeader = `HASIL PENYUSUNAN BAB ${ch.roman}: ${String(ch.title || '').toUpperCase()}`;
+      const newHeader = expectedBase.toUpperCase();
+      if (snap.plainText.startsWith(`${oldHeader}\n`)) {
+        snap.plainText = newHeader + snap.plainText.slice(oldHeader.length);
+      }
+    }
+    h.draftHash = rwHashSnapshot({ baseTitle: expectedBase, snapshot: snap });
+  }
+  return mutated;
+}
+
 function syncSelesaiToRiwayat(opts = {}) {
   if (typeof S === 'undefined' || !S) return false;
+  let changed = false;
+  if (Array.isArray(S.history)) {
+    for (const h of S.history) {
+      if (rwNormalizeBabHistoryEntry(h)) changed = true;
+    }
+  }
   const allItems = Array.isArray(opts.allItems) ? opts.allItems : buildProgresRecapItems();
   const doneItems = allItems.filter(it => it.isDone);
-  let changed = false;
 
   for (const item of doneItems) {
     const itemOpts = opts.focusCardId === item.id ? { trigger: opts.trigger } : {};
