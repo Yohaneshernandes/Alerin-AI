@@ -2932,11 +2932,9 @@ function paDetailPanel(item) {
   };
 
   if (item.isTerhubung) {
-    const arrowSvg =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
     const applyBtnHtml = meta.appliedToMulai
       ? `<button type="button" class="pa-next-step-btn" data-action="pa-focus-card:mulai-bab:${item.chapterNum}"><span>Lihat Hasil Penyusunan Bab ${e(item.roman)}</span></button>`
-      : `<button type="button" class="pa-next-step-btn" data-action="pa-open-apply-bab-modal:${e(item.id)}">${arrowSvg}<span>Tinjau &amp; Terapkan ke Draf Bab ${e(item.roman)}</span></button>`;
+      : `<button type="button" class="pa-next-step-btn" data-action="pa-open-apply-bab-modal:${e(item.id)}"><span>Tinjau &amp; Terapkan ke Draf Bab ${e(item.roman)}</span></button>`;
     const leftNoteText = meta.appliedToMulai
       ? `Perbaikan sudah diterapkan ke kartu Hasil Penyusunan Bab ${item.roman}.`
       : `File .docx akhir diunduh di kartu Hasil Penyusunan Bab ${item.roman}.`;
