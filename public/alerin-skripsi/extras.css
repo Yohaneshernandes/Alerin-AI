@@ -11293,9 +11293,9 @@ body.dark .back-icon-circle {
 }
 .sidebar-back-circle,
 .sidebar-logo-circle {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
   border-radius: 9999px !important;
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
@@ -11309,8 +11309,9 @@ body.dark .back-icon-circle {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease !important;
 }
 .sidebar-back-circle .ico {
-  width: 15px !important;
-  height: 15px !important;
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
   stroke: currentColor !important;
   stroke-width: 2.2 !important;
 }
@@ -11328,6 +11329,8 @@ body.dark .back-icon-circle {
   .sidebar .brand {
     min-height: 36px !important;
     margin-bottom: 20px !important;
+    gap: 8px !important;
+    align-items: center !important;
   }
   body.collapsed .sidebar .sidebar-brand-logo {
     display: none !important;
@@ -11338,20 +11341,28 @@ body.dark .back-icon-circle {
   .sidebar .sidebar-brand-logo {
     display: inline-flex !important;
   }
+  .sidebar .sidebar-back-circle,
+  .sidebar .sidebar-logo-circle {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+  }
 }
 @media (min-width: 761px) {
   body:not(.collapsed) .sidebar .brand-name {
     padding-left: 0 !important;
     display: flex !important;
     align-items: center !important;
+    height: 30px !important;
   }
   .sidebar .brand-actions {
-    gap: 4px !important;
+    gap: 6px !important;
+    align-items: center !important;
   }
   .sidebar .brand-action-btn[data-action="search"] {
     width: 30px !important;
     height: 30px !important;
-    border-radius: 12px !important;
+    border-radius: 9999px !important;
     color: #334155 !important;
   }
   .sidebar .brand-action-btn[data-action="search"]:hover {
@@ -11359,8 +11370,9 @@ body.dark .back-icon-circle {
     color: #0f172a !important;
   }
   .sidebar .brand-action-btn[data-action="search"] .ico {
-    width: 17px !important;
-    height: 17px !important;
+    width: 16px !important;
+    height: 16px !important;
+    display: block !important;
     stroke: currentColor !important;
     stroke-width: 2 !important;
   }
@@ -11368,7 +11380,7 @@ body.dark .back-icon-circle {
     width: 30px !important;
     height: 30px !important;
     border-radius: 9999px !important;
-    border: 1px solid rgba(229, 229, 229, 0.8) !important;
+    border: 1px solid #e2e8f0 !important;
     background: transparent !important;
     color: #262626 !important;
   }
@@ -11379,21 +11391,24 @@ body.dark .back-icon-circle {
   .sidebar .brand-action-btn.sidebar-toggle .ico {
     width: 14px !important;
     height: 14px !important;
+    display: block !important;
     stroke: currentColor !important;
     stroke-width: 2 !important;
   }
 }
 .brand-wordmark {
-  height: 18px !important;
+  height: 16px !important;
   width: auto !important;
   max-width: 100% !important;
   display: block !important;
+  margin-top: 1px !important;
   object-fit: contain !important;
   user-select: none !important;
 }
 @media (max-width: 768px) {
   .brand-wordmark {
-    height: 20px !important;
+    height: 17.5px !important;
+    margin-top: 1px !important;
   }
 }
 body.dark .brand-wordmark,

@@ -9982,9 +9982,9 @@ body.dark{--bg:#111a28;--ink:#e4ebf5;--navy:#e3edf9;--muted:#b2c2d8;--line:#3446
   }
   .sidebar .sidebar-back-circle,
   .sidebar .sidebar-logo-circle {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
   }
   .sidebar .brand-name,
   .collapsed .sidebar .brand-name {
@@ -18180,9 +18180,9 @@ body.dark .outline-sub dd {
 }
 .sidebar-back-circle,
 .sidebar-logo-circle {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
   border-radius: 9999px !important;
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
@@ -18196,8 +18196,9 @@ body.dark .outline-sub dd {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease !important;
 }
 .sidebar-back-circle .ico {
-  width: 15px !important;
-  height: 15px !important;
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
   stroke: currentColor !important;
   stroke-width: 2.2 !important;
 }
