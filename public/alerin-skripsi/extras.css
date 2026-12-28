@@ -16809,7 +16809,7 @@ body.dark .tg-btn-danger,
 
 .pa-layout {
   display: grid;
-  grid-template-columns: minmax(365px, 398px) minmax(0, 1fr);
+  grid-template-columns: minmax(410px, 446px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -16830,7 +16830,7 @@ body.dark .tg-btn-danger,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 14px;
 }
 
 .pa-select-bar {
