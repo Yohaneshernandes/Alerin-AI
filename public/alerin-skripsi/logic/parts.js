@@ -15,8 +15,8 @@ const CHAPTERS = [
     [
       ['background', 'Latar Belakang', ['Topik penelitian', 'Fenomena', 'Masalah', 'Data awal']],
       ['questions', 'Rumusan Masalah', ['Variabel atau fokus penelitian', 'Pertanyaan penelitian']],
-      ['objectives', 'Tujuan Penelitian', ['Tujuan umum', 'Tujuan khusus']],
-      ['benefits', 'Manfaat Penelitian', ['Manfaat teoritis', 'Manfaat praktis']],
+      ['objectives', 'Tujuan', ['Tujuan umum', 'Tujuan khusus']],
+      ['benefits', 'Manfaat', ['Manfaat teoritis', 'Manfaat praktis']],
       ['boundaries', 'Batasan Penelitian', ['Cakupan penelitian', 'Hal di luar cakupan|optional']],
     ],
   ],

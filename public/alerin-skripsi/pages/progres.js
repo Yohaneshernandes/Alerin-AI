@@ -468,7 +468,14 @@ function buildProgresRecapItems() {
   /* 2. Rekap dari Mulai Skripsi (penyusunan bab & rancangan judul) */
   for (let chIdx = 1; chIdx <= CHAPTERS.length; chIdx++) {
     const ch = CHAPTERS[chIdx - 1];
-    const chParts = ch[2].filter(x => partApplies(x[0]));
+    const chParts = ch[2].filter(
+      x =>
+        partApplies(x[0]) &&
+        (chIdx !== 1 ||
+          x[0] !== 'boundaries' ||
+          Boolean(S.guide?.saved?.boundaries) ||
+          (S.tasks || []).some(t => t.part === 'boundaries')),
+    );
     if (!chParts.length) continue;
 
     const savedParts = chParts.filter(([pid]) => Boolean(S.guide?.saved?.[pid]));
@@ -1144,7 +1151,14 @@ function buildMulaiManuscriptData(focusChIdx = 1) {
 
   const chapterStates = CHAPTERS.map((ch, idx) => {
     const chIdx = idx + 1;
-    const chParts = ch[2].filter(x => partApplies(x[0]));
+    const chParts = ch[2].filter(
+      x =>
+        partApplies(x[0]) &&
+        (chIdx !== 1 ||
+          x[0] !== 'boundaries' ||
+          Boolean(S.guide?.saved?.boundaries) ||
+          (S.tasks || []).some(t => t.part === 'boundaries')),
+    );
     const hasProgress = chParts.some(([pid]) => {
       const f = S.guide?.fields?.[pid];
       const hasFieldVal = f && (String(f.draft || '').trim() || Object.entries(f).some(([k, v]) => k !== 'draft' && String(v || '').trim()));
@@ -2139,7 +2153,7 @@ function paPickChapterTargetPartId(chNum, noteText) {
     ['latar', 'background'],
     ['rumus', 'questions'],
     ['tujuan', 'objectives'],
-    ['manfaat', 'objectives'],
+    ['manfaat', 'benefits'],
     ['batasan', 'scope'],
     ['ruang lingkup', 'scope'],
     ['sistematika', 'organization'],
