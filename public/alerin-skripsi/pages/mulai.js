@@ -521,7 +521,6 @@ async function handleSkipDraftUpload(chSpec, file) {
       step: 'Konteks siap digunakan',
     });
     await new Promise(r => setTimeout(r, 700));
-    record('Draf konteks diunggah', `${label} · ${file.name}`);
     persist();
     setSkipDraftUploadState(null, true);
     toast(`Draf ${label} tersimpan sebagai konteks.`);
@@ -3059,21 +3058,11 @@ Object.assign(ACTIONS, {
           { stage: 0, text: 'Judul dipilih', by: 'menurut pengguna', date: isoToday() },
           ...(S.stageLog || []).filter(x => x.stage !== 0),
         ];
-        if (typeof recordRiwayat === 'function') {
-          const outlineRows = (typeof CHAPTERS !== 'undefined' ? CHAPTERS : []).slice(0, 5).map(ch => `Bab ${ch[0]}: ${ch[1]}`);
-          recordRiwayat({
-            category: 'mulai',
-            kind: 'title-confirm',
-            noDocx: true,
-            sources: [],
-            layout: 'one-col',
-            title: old ? 'Perubahan Judul Penelitian' : 'Penetapan Judul Penelitian',
-            detail: `Judul aktif ditetapkan beserta outline awal Bab I–${outlineRows.length >= 6 ? 'VI' : 'V'}`,
-            researchTitle: S.title,
-            sections: [
-              { heading: 'Judul aktif yang ditetapkan', body: S.title },
-              { heading: 'Outline ringkas', body: outlineRows },
-            ],
+        if (typeof logRiwayatKeputusan === 'function') {
+          logRiwayatKeputusan({
+            mode: old ? 'change-title' : 'set-title',
+            before: old || '',
+            after: S.title,
           });
         }
       }
@@ -3180,6 +3169,7 @@ Object.assign(ACTIONS, {
       ok = fieldError('ctx-title', 'Judul terlalu pendek. Tulis judul lengkap, atau kosongkan dulu.');
     if (!ok) return focusFirstError();
     S.profile.semester = String(+sem);
+    const prevMethod = c.method || '';
     Object.assign(c, {
       method: $('#ctx-method').value,
       chapter: $('#ctx-chapter').value,
@@ -3190,6 +3180,9 @@ Object.assign(ACTIONS, {
     });
     S.profile.method = c.method === 'Belum ditentukan' ? '' : c.method;
     if (c.deadline) S.profile.deadline = c.deadline;
+    if (prevMethod && c.method && prevMethod !== c.method && typeof logRiwayatKeputusan === 'function') {
+      logRiwayatKeputusan({ mode: 'change-method', before: prevMethod, after: c.method });
+    }
     const nt = title ? titleCase(title) : '';
     if (nt && nt !== S.title) {
       const old = S.title;
@@ -3204,7 +3197,9 @@ Object.assign(ACTIONS, {
         { stage: 0, text: 'Judul dipilih', by: 'menurut pengguna', date: isoToday() },
         ...(S.stageLog || []).filter(x => x.stage !== 0),
       ];
-      record(old ? 'Judul aktif diganti dari Konteks' : 'Judul dicatat dari Konteks', S.title);
+      if (typeof logRiwayatKeputusan === 'function') {
+        logRiwayatKeputusan({ mode: old ? 'change-title' : 'set-title', before: old || '', after: S.title });
+      }
     }
     ensureGuide();
     S.guide.view = 'idea';
@@ -3213,7 +3208,6 @@ Object.assign(ACTIONS, {
       if (PARTS[S.guide.part]?.chapter !== +c.chapter && first) S.guide.part = first;
       syncTasksForChapter(+c.chapter);
     }
-    record('Konteks skripsi disimpan', [c.method, c.chapter ? 'Bab ' + CHAPTERS[+c.chapter - 1][0] : ''].filter(Boolean).join(' · '));
     synchronizeResearch();
     persist();
     render();
@@ -3312,9 +3306,19 @@ Object.assign(ACTIONS, {
     if (!exist) {
       reorderTasks(false);
       fillSlots();
-      record('Dijadikan Progres Aktif', t.title);
     }
+    if (typeof logRiwayatPenyusunanBab === 'function') logRiwayatPenyusunanBab([id]);
     const chNum = PARTS[id]?.chapter || 0;
+    if (chNum >= 1 && typeof logRiwayatAnalisaBabIfComplete === 'function') {
+      logRiwayatAnalisaBabIfComplete(chNum);
+    }
+    if (typeof paCombinedMilestoneState === 'function' && typeof buildCombinedManuscriptData === 'function' && typeof logRiwayatNaskahGabungan === 'function') {
+      const combState = paCombinedMilestoneState();
+      if (combState) {
+        const combMs = buildCombinedManuscriptData(combState);
+        if (combMs) logRiwayatNaskahGabungan(combMs);
+      }
+    }
     let returnedFromDone = false;
     if (chNum >= 1) {
       if (!S.progresMeta || typeof S.progresMeta !== 'object') S.progresMeta = {};
@@ -3327,61 +3331,6 @@ Object.assign(ACTIONS, {
         fit: '',
         confirmed: false,
       };
-    }
-    if (typeof recordRiwayat === 'function') {
-      const chDef = CHAPTERS[(chNum || 1) - 1] || ['I', 'Pendahuluan'];
-      const pMeta = PARTS[id] || { name: t.title, guide: '' };
-      const fields = S.guide?.fields?.[id] || {};
-      const fieldDefs = (chDef[2] || []).find(x => x[0] === id)?.[2] || [];
-      const filledPoints = fieldDefs
-        .map((fd, fi) => {
-          const lbl = String(fd || '').split('|')[0];
-          const val = String(fields['f' + fi] || '').trim();
-          return val ? `${lbl}: ${val}` : '';
-        })
-        .filter(Boolean);
-      const draftTxt = String(fields.draft || '').trim();
-      const missingLabels = fieldDefs
-        .filter((_, fi) => !String(fields['f' + fi] || '').trim())
-        .map(fd => String(fd || '').split('|')[0])
-        .slice(0, 3);
-      const sourceFiles = (S.files || [])
-        .filter(f => f.context === 'pedoman' || f.context === 'home-draft')
-        .map(f => f.name);
-      const sections = [
-        {
-          heading: 'Gambaran Penyusunan',
-          body: pMeta.guide || `Susun ${pMeta.name} secara terstruktur dan selaras dengan rumusan masalah serta tujuan penelitian.`,
-        },
-        {
-          heading: 'Contoh Penulisan',
-          body: draftTxt || (filledPoints.length ? filledPoints.join('\n') : `Rancangan awal ${pMeta.name} untuk topik penelitianmu telah disimpan dan siap dikembangkan.`),
-        },
-        {
-          heading: 'Bahan yang Perlu Kamu Lengkapi',
-          body: missingLabels.length
-            ? `Lengkapi rincian pendukung pada bagian ${missingLabels.join(', ')} beserta sumber rujukan yang relevan.`
-            : 'Periksa kembali kelengkapan rujukan pustaka serta keterkaitannya dengan bab sebelumnya.',
-        },
-      ];
-      const bibSamples = (S.biblio?.items || [])
-        .filter(it => it && !it.sample && it.title)
-        .slice(0, 2)
-        .map(it => `${it.authors || 'Penulis'} (${it.year || 'n.d.'}). ${it.title}.`);
-      if (bibSamples.length) {
-        sections.push({ heading: 'Referensi yang dikutip', body: bibSamples });
-      }
-      recordRiwayat({
-        category: 'mulai',
-        kind: 'bab-compose',
-        layout: 'one-col',
-        title: `Penyusunan Bab ${chDef[0]}: ${pMeta.name}`,
-        detail: 'Kerangka, contoh penulisan, dan bahan yang perlu dilengkapi',
-        researchTitle: S.activeResearch?.title || S.title || S.draft?.topic || 'Penelitian Skripsi',
-        sources: sourceFiles,
-        noDocx: false,
-        sections,
-      });
     }
     S.guide.view = 'guide';
     persist();
@@ -3453,31 +3402,7 @@ Object.assign(ACTIONS, {
     S.activeResearch = null;
     delete S.titleChosenAt;
     outputTab = 'design';
-    if (typeof recordRiwayat === 'function') {
-      const candidateTitles = typeof titleOptions === 'function' ? titleOptions().map(x => x[0]).filter(Boolean) : [];
-      const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
-      recordRiwayat({
-        category: 'mulai',
-        kind: 'design',
-        layout: 'one-col',
-        title: 'Rancangan & Opsi Judul Penelitian',
-        detail: 'Opsi judul, arah penelitian, dan kerangka awal berhasil disusun',
-        researchTitle: S.title || S.draft.topic || 'Penelitian Skripsi',
-        sources: pedomanSources,
-        noDocx: false,
-        sections: [
-          {
-            heading: 'Topik & Fenomena',
-            body: `${S.draft.topic}. ${S.draft.phenomenon}`,
-          },
-          ...(candidateTitles.length ? [{ heading: 'Pilihan Opsi Judul', body: candidateTitles }] : []),
-          {
-            heading: 'Arah Desain & Metode',
-            body: S.draft.idea || 'Rancangan awal siap ditinjau dan dikonsultasikan bersama pembimbing.',
-          },
-        ],
-      });
-    }
+    if (typeof logRiwayatRancanganJudul === 'function') logRiwayatRancanganJudul();
     persist();
     go('hasil-awal');
   },

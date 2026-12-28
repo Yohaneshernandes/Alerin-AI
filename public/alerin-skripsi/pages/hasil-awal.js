@@ -1012,21 +1012,11 @@ function chooseTitleModal(i) {
     });
   const ch = +(S.konteks?.chapter || 1);
   syncTasksForChapter(ch);
-  if (typeof recordRiwayat === 'function') {
-    const outlineRows = (typeof CHAPTERS !== 'undefined' ? CHAPTERS : []).slice(0, 5).map(c => `Bab ${c[0]}: ${c[1]}`);
-    recordRiwayat({
-      category: 'mulai',
-      kind: 'title-confirm',
-      noDocx: true,
-      sources: [],
-      layout: 'one-col',
-      title: old && old !== title ? 'Perubahan Judul Penelitian' : 'Penetapan Judul Penelitian',
-      detail: `Judul aktif ditetapkan beserta outline awal Bab I–${outlineRows.length >= 6 ? 'VI' : 'V'}`,
-      researchTitle: title,
-      sections: [
-        { heading: 'Judul aktif yang ditetapkan', body: title },
-        { heading: 'Outline ringkas', body: outlineRows },
-      ],
+  if (typeof logRiwayatKeputusan === 'function') {
+    logRiwayatKeputusan({
+      mode: old && old !== title ? 'change-title' : 'set-title',
+      before: old || '',
+      after: title,
     });
   }
   synchronizeResearch();

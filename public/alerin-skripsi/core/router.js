@@ -10,7 +10,7 @@ const pageNames = {
   mentor: 'Dukungan Mentor',
   profil: 'Data akun & personalisasi',
   pedoman: 'Pedoman Skripsi',
-  riwayat: 'Riwayat penelitian',
+  riwayat: 'Riwayat',
   pengaturan: 'Data Penggunaan',
   paket: 'Paket Alerin Skripsi',
   batasan: 'Ketentuan Penggunaan',
