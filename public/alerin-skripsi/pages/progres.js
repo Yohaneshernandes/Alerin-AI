@@ -1110,7 +1110,7 @@ async function downloadCoverOutlineDocx(item) {
 
   const docxLib = await ensureDocxLibrary();
   const { Document, Packer, Paragraph, TextRun, HeadingLevel, PageBreak } = docxLib;
-  const coverParagraphs = paDocxCoverParagraphs(cover, logoUrl, docxLib);
+  const coverParagraphs = paDocxCoverParagraphs(cover, logoUrl, docxLib, { hideNim: true });
 
   const bundle = typeof currentBundle === 'function' ? currentBundle(S.activeResearch?.index || 0) : null;
   const outlineLines = bundle?.outline && typeof outlineText === 'function'
@@ -1801,66 +1801,6 @@ function paCombinedMilestoneState(allItems) {
         : 'Selamat, kamu telah menyelesaikan draf proposal skripsi! Download drafnya di bawah ini',
     downloadLabel: kind === 'naskah' ? 'Unduh Keseluruhan Naskah' : 'Unduh Draf Proposal',
   };
-}
-
-function maybeRecordCombinedManuscriptHistory(ms) {
-  if (!ms || typeof recordHistoryEntry !== 'function') return;
-  const chNums = (ms.chapters || []).map(c => c.chIdx);
-  const firstRoman = CHAPTERS[chNums[0] - 1]?.[0] || 'I';
-  const lastRoman = CHAPTERS[(chNums[chNums.length - 1] || 3) - 1]?.[0] || (ms.kind === 'naskah' ? (CHAPTERS.length >= 6 ? 'VI' : 'V') : 'III');
-  const title =
-    ms.kind === 'naskah'
-      ? `Keseluruhan Naskah (Bab ${firstRoman}–${lastRoman})`
-      : 'Draf Proposal Skripsi (Bab I–III)';
-  const partNames = [
-    ...(ms.includeCover ? ['Halaman Sampul'] : []),
-    ...(ms.chapters || []).map(c => `Bab ${c.roman}`),
-  ];
-  const detail = partNames.length > 1
-    ? `${partNames.slice(0, -1).join(', ')}, dan ${partNames[partNames.length - 1]}`
-    : partNames[0] || 'Naskah Gabungan';
-  const sig =
-    `${ms.kind}:` +
-    (ms.chapters || [])
-      .map(c => `${c.chIdx}:${(c.subs || []).map(s => `${s.id}=${String(s.draftText || '').length}`).join(',')}`)
-      .join('|');
-  const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
-  const fullText = typeof paCombinedDraftPlainText === 'function' ? paCombinedDraftPlainText(ms) : '';
-
-  recordHistoryEntry({
-    category: 'mulai',
-    rwType: 'mulai-naskah',
-    title,
-    detail,
-    downloadable: true,
-    researchTitle: ms.cover?.title || S.title || S.draft?.topic || '',
-    sources: pedomanSources,
-    layout: 'single',
-    versionSig: sig,
-    sections: [
-      {
-        heading: 'Daftar Bagian yang Tergabung',
-        bullets: [
-          ...(ms.includeCover ? ['Halaman Sampul (tanpa NIM)'] : []),
-          ...(ms.chapters || []).map(c => `Bab ${c.roman}: ${c.title}`),
-        ],
-      },
-      {
-        heading: 'Catatan Tata Letak Word',
-        paragraphs: [
-          'Menggunakan format Times New Roman 12 pt, spasi 1,5, rata kiri-kanan, margin standar skripsi, tanpa NIM, dan dilengkapi Disclaimer Utama Alerin di bagian akhir.',
-        ],
-      },
-      ...(fullText
-        ? [
-            {
-              heading: 'Teks Lengkap Versi Saat Ini',
-              paragraphs: [fullText.length > 2600 ? fullText.slice(0, 2600) + '…' : fullText],
-            },
-          ]
-        : []),
-    ],
-  });
 }
 
 function buildCombinedManuscriptData(kindOrState) {
@@ -3050,6 +2990,11 @@ function executeProgresDelete(payload) {
 
     const tabLabel = tabKey === 'selesai' ? 'Selesai Dikerjakan' : 'Sedang Dikerjakan';
     const otherTabLabel = tabKey === 'selesai' ? 'Sedang Dikerjakan' : 'Selesai Dikerjakan';
+    if (isAll) {
+      record(`Progres ${tabLabel} dikosongkan`, `${ids.length} kartu dihapus dari tab ${tabLabel}`);
+    } else {
+      record('Kartu Progres Aktif dihapus', `${ids.length} kartu dihapus dari Progres Aktif`);
+    }
 
     if (typeof persist === 'function') persist();
     try {
@@ -3087,6 +3032,9 @@ function executeProgresDelete(payload) {
 
 function progresPage() {
   const allItems = buildProgresRecapItems();
+  if (typeof syncSelesaiToRiwayat === 'function') {
+    syncSelesaiToRiwayat({ allItems, persistOnAdd: true });
+  }
   const tabs = {
     sedang: allItems.filter(item => !item.isDone),
     selesai: allItems.filter(item => item.isDone),
@@ -3706,6 +3654,7 @@ function confirmComplete(id) {
   for (const f of taskFindings(t)) f.resolved = true;
   reorderTasks(false);
   fillSlots();
+  if (typeof syncSelesaiToRiwayat === 'function') syncSelesaiToRiwayat();
   synchronizeResearch();
   persist();
   closeModal(true);
@@ -3742,6 +3691,7 @@ Object.assign(ACTIONS, {
     t.deferReason = $('#defer-reason').value;
     t.resumeDate = $('#defer-date').value;
     fillSlots();
+    record('Pekerjaan ditunda', t.title);
     synchronizeResearch();
     if (!persist()) return render();
     closeModal(true);
@@ -3873,6 +3823,8 @@ Object.assign(ACTIONS, {
       ],
       async () => {
         t.review = await runReview(t);
+        const met = t.review.items.filter(i => i.status === 'met').length;
+        record('Tinjauan Alerin dijalankan', `${t.title} · ${met}/${t.review.items.length} kriteria terpenuhi`);
         persist();
         render();
         reviewModal(arg);
@@ -3890,6 +3842,7 @@ Object.assign(ACTIONS, {
       n = t?.review?.notes?.find(x => x.id === nid);
     if (!n) return;
     n.done = !n.done;
+    record(n.done ? 'Koreksi Alerin ditandai tuntas' : 'Koreksi Alerin dibuka lagi', n.title);
     persist();
     render();
     reviewModal(id);
@@ -3910,6 +3863,7 @@ Object.assign(ACTIONS, {
     }
     if (!ok) return focusFirstError();
     t.approval = { date: $('#ap-date').value, note: $('#ap-note').value.trim(), by: 'pengguna' };
+    record('Persetujuan dosen dicatat', t.title + ' · ' + dateLong(t.approval.date));
     persist();
     closeModal(true);
     render();
@@ -4062,6 +4016,9 @@ Object.assign(ACTIONS, {
       paSelectedId = id;
       paMobileOpenId = id;
       triggerPaFitTransition(id, 'to-selesai');
+      if (typeof syncSelesaiToRiwayat === 'function') {
+        syncSelesaiToRiwayat({ focusCardId: id, trigger: 'fit' });
+      }
       persist();
       render();
       toast('Bagian ditandai sudah sesuai dan dipindahkan ke Selesai Dikerjakan.');
@@ -4130,59 +4087,6 @@ Object.assign(ACTIONS, {
     progressTab = 'sedang';
     paSelectedId = arg;
     paMobileOpenId = arg;
-    if (typeof recordHistoryEntry === 'function') {
-      const chNum = item.chapterNum || 1;
-      const chDef = CHAPTERS[chNum - 1];
-      const chRoman = item.roman || chDef?.[0] || 'I';
-      const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
-      if (item.kind === 'periksa') {
-        const revObj = (S.reviews || []).find(x => x.id === item.sourceId);
-        const filesList = (revObj?.files || []).map(f => f.name).filter(Boolean);
-        const targetScope = chDef ? `Bab ${chRoman}` : item.scopeText || 'Naskah';
-        recordHistoryEntry({
-          category: 'periksa',
-          rwType: 'periksa-revisi',
-          title: `Penerapan Revisi ke ${targetScope}`,
-          detail: paClip(`Perbaikan diterapkan: ${val}`, 90),
-          downloadable: true,
-          researchTitle: revObj?.title || S.title || item.subtitle || '',
-          sources: filesList,
-          layout: 'compare',
-          leftColTitle: 'Sebelum',
-          leftColItems: [{ heading: targetScope, text: item.compareBefore || 'Kondisi sebelum penerapan revisi.' }],
-          rightColTitle: 'Sesudah Diterapkan',
-          rightColItems: [{ heading: targetScope, text: revObj?.paRevisionParagraph || val }],
-          afterSnippetHeading: 'Cuplikan Draf Bab Setelah Diperbarui',
-          afterSnippetText: revObj?.docPreviewText ? paClip(revObj.docPreviewText, 480) : revObj?.paRevisionParagraph || val,
-        });
-      } else {
-        S.historyRevisionCounts ??= {};
-        const nextN = (Number(S.historyRevisionCounts[item.id]) || 0) + 1;
-        S.historyRevisionCounts[item.id] = nextN;
-        const pid = typeof paPickChapterTargetPartId === 'function' ? paPickChapterTargetPartId(chNum, val) : '';
-        const subName = item.isCoverTask
-          ? 'Judul & Sampul'
-          : (pid && PARTS[pid] ? (typeof mulaiSubbabLabel === 'function' ? mulaiSubbabLabel(pid, PARTS[pid].name) : PARTS[pid].name) : chDef?.[1] || 'Bab ' + chRoman);
-        const updatedDraftText = pid && S.guide?.fields?.[pid]?.draft ? S.guide.fields[pid].draft : val;
-        const draftSources = (S.files || []).filter(f => f.context === 'home-draft').map(f => f.name);
-        recordHistoryEntry({
-          category: 'mulai',
-          rwType: 'mulai-perbaikan',
-          title: item.isCoverTask
-            ? `Perbaikan Ulang Judul & Sampul (Revisi ${nextN})`
-            : `Perbaikan Ulang Bab ${chRoman}: ${subName} (Revisi ${nextN})`,
-          detail: paClip(val, 92),
-          downloadable: true,
-          researchTitle: S.title || S.activeResearch?.title || item.subtitle || '',
-          sources: [...new Set([...pedomanSources, ...draftSources])],
-          layout: 'single',
-          sections: [
-            { heading: 'Ringkasan Arahan Pengguna', paragraphs: [val] },
-            { heading: 'Teks Hasil Perbaikan', paragraphs: [updatedDraftText] },
-          ],
-        });
-      }
-    }
     persist();
     render();
     const msg =
@@ -4415,8 +4319,6 @@ Object.assign(ACTIONS, {
       toast('Lengkapi dan selesaikan seluruh bab syarat terlebih dahulu.', 'warn');
       return;
     }
-    maybeRecordCombinedManuscriptHistory(ms);
-    persist();
     const modalTitle = ms.kind === 'naskah' ? 'Pratinjau Keseluruhan Naskah' : 'Pratinjau Draf Proposal Skripsi';
     const body = renderCombinedDraftPreviewModalBody(ms);
     const foot = `
@@ -4441,9 +4343,7 @@ Object.assign(ACTIONS, {
       const ok = await downloadCombinedDraftDocx(ms);
       if (!ok) return;
       const label = ms.kind === 'naskah' ? 'Keseluruhan Naskah Skripsi (.docx)' : 'Draf Proposal Skripsi (.docx)';
-      if (typeof maybeRecordCombinedManuscriptHistory === 'function') {
-        maybeRecordCombinedManuscriptHistory(ms);
-      }
+      if (typeof syncSelesaiToRiwayat === 'function') syncSelesaiToRiwayat();
       persist();
       toast(`${label} berhasil diunduh (0 kredit).`);
     } catch (err) {
@@ -4479,6 +4379,9 @@ Object.assign(ACTIONS, {
     }
     const map = ensureProgresMeta();
     map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
+    if (typeof syncSelesaiToRiwayat === 'function') {
+      syncSelesaiToRiwayat({ focusCardId: arg, trigger: 'download' });
+    }
     persist();
     progressTab = 'selesai';
     paSelectedId = item.id;
@@ -4555,6 +4458,9 @@ Object.assign(ACTIONS, {
     }
     const map = ensureProgresMeta();
     map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
+    if (typeof syncSelesaiToRiwayat === 'function') {
+      syncSelesaiToRiwayat({ focusCardId: arg, trigger: 'download' });
+    }
     persist();
     progressTab = 'selesai';
     paSelectedId = item.id;
@@ -4576,6 +4482,9 @@ Object.assign(ACTIONS, {
     }
     const map = ensureProgresMeta();
     map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString(), downloadedAt: new Date().toISOString() };
+    if (typeof syncSelesaiToRiwayat === 'function') {
+      syncSelesaiToRiwayat({ focusCardId: arg, trigger: 'download' });
+    }
     persist();
     progressTab = 'selesai';
     paSelectedId = item.id;
@@ -4606,33 +4515,10 @@ Object.assign(ACTIONS, {
     modal(`Perbandingan · ${e(item.title)}`, body, foot, 'pa-compare-modal');
   },
   'pa-apply-exec': arg => {
-    const all = buildProgresRecapItems();
-    const item = all.find(x => x.id === arg);
     const map = ensureProgresMeta();
-    map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString() };
-    if (item && item.kind === 'periksa' && typeof recordHistoryEntry === 'function') {
-      const revObj = (S.reviews || []).find(x => x.id === item.sourceId);
-      const chMatch = item.chapterNum && CHAPTERS[item.chapterNum - 1];
-      const targetScope = chMatch ? `Bab ${chMatch[0]}` : item.scopeText || 'Naskah';
-      const filesList = (revObj?.files || []).map(f => f.name).filter(Boolean);
-      recordHistoryEntry({
-        category: 'periksa',
-        rwType: 'periksa-revisi',
-        title: `Penerapan Revisi ke ${targetScope}`,
-        detail: `${(item.points || []).length || 1} perbaikan diterapkan pada ${item.scopeText || targetScope}`,
-        downloadable: true,
-        researchTitle: revObj?.title || S.title || item.subtitle || '',
-        sources: filesList,
-        layout: 'compare',
-        leftColTitle: 'Sebelum',
-        leftColItems: [{ heading: targetScope, text: item.compareBefore || 'Kondisi sebelum revisi.' }],
-        rightColTitle: 'Sesudah Diterapkan',
-        rightColItems: (item.points || []).length
-          ? item.points.map((pt, i) => ({ heading: `${i + 1}. ${pt.tag}`, text: pt.text }))
-          : [{ heading: targetScope, text: item.compareAfter || 'Perbaikan telah diterapkan.' }],
-        afterSnippetHeading: 'Cuplikan Draf Bab Setelah Diperbarui',
-        afterSnippetText: revObj?.docPreviewText ? paClip(revObj.docPreviewText, 480) : item.compareAfter || '',
-      });
+    map[arg] = { ...(map[arg] || {}), applied: true, appliedVia: 'apply', confirmed: true, appliedAt: new Date().toISOString() };
+    if (typeof syncSelesaiToRiwayat === 'function') {
+      syncSelesaiToRiwayat({ focusCardId: arg, trigger: 'apply' });
     }
     persist();
     closeModal(true);
@@ -4663,3 +4549,786 @@ Object.assign(ACTIONS, {
     toast('Panduan Progres Aktif ditampilkan kembali.');
   },
 });
+
+/* ===== Sinkronisasi Catatan Riwayat Otomatis dari Kartu Selesai Dikerjakan ===== */
+
+function rwHashSnapshot(obj) {
+  const str = JSON.stringify(obj || {});
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
+function detectPeriksaFocusLabel(r, item) {
+  const matchedRevs = (S.revisions || []).filter(
+    rv => !item.chapterNum || (rv.part && PARTS[rv.part]?.chapter === item.chapterNum) || (r?.sample && rv.sample),
+  );
+  const hasMedia = Array.isArray(r?.files) && r.files.some(f => /\.(jpg|jpeg|png|mp3|m4a)$/i.test(f?.name || ''));
+  const hasArahanText = /arahan|dosen|pembimbing|revisi|bimbingan/i.test(`${r?.focus || ''} ${r?.noteText || ''}`);
+  if (matchedRevs.length || hasMedia || hasArahanText) return 'Arahan Dosen';
+  const focus = String(r?.focus || '').replace(/[?.!]+$/g, '').trim();
+  if (focus && focus.length <= 42) return focus;
+  if (Array.isArray(r?.findings) && r.findings.length) return 'Temuan Alerin';
+  return 'Pemeriksaan Draf';
+}
+
+function buildSelesaiCardRiwayatSpec(item, opts = {}) {
+  if (!item) return null;
+
+  /* 1. Judul Penelitian (Mulai Skripsi) */
+  if (item.isCoverTask) {
+    const cover = paCoverData(item);
+    const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name).filter(Boolean);
+    const bundle = typeof currentBundle === 'function' ? currentBundle(S.activeResearch?.index || 0) : null;
+    const outlineGroups = bundle?.outline?.length
+      ? bundle.outline
+      : CHAPTERS.slice(0, 3).map(([rom, nm]) => [
+          `Bab ${rom}: ${nm}`,
+          (CHAPTERS.find(c => c[0] === rom)?.[2] || [])
+            .filter(x => partApplies(x[0]))
+            .slice(0, 4)
+            .map(([, subName]) => [subName, '']),
+        ]);
+    const outlineLines = outlineGroups.flatMap(([chTitle, subs]) => [
+      chTitle,
+      ...(subs || []).map(([subTitle, subDesc]) => (subDesc ? `- ${subTitle}: ${subDesc}` : `- ${subTitle}`)),
+    ]);
+    const customReason = item.meta?.fitReasonSavedAt && item.meta?.fitReason ? String(item.meta.fitReason).trim() : '';
+    const analysis = [
+      { label: 'Fokus Judul', text: item.fokusText || '' },
+      { label: 'Saran Bimbingan', text: item.saranText || '' },
+      ...(customReason ? [{ label: 'Catatan Perbaikanmu', text: customReason }] : []),
+    ].filter(x => x.text);
+
+    const plainText = [
+      'HASIL PENYUSUNAN JUDUL PENELITIAN',
+      `Judul Penelitian: ${cover.title}`,
+      ...(pedomanSources.length ? [`Sumber: ${pedomanSources.join(', ')}`] : []),
+      '',
+      'HALAMAN SAMPUL (TANPA NIM)',
+      cover.docType,
+      String(cover.title || '').toUpperCase(),
+      `Disusun oleh: ${cover.name}`,
+      `${cover.major} · ${cover.faculty}${cover.campus ? ` · ${cover.campus}` : ''} · ${cover.year}`,
+      '',
+      'OUTLINE RINGKAS',
+      ...outlineLines,
+      '',
+      'ANALISA & SARAN ALERIN',
+      ...analysis.map(a => `- ${a.label}: ${a.text}`),
+    ].join('\n').trim();
+
+    const snapshot = {
+      kind: 'mulai-cover',
+      layout: '1col',
+      researchTitle: cover.title,
+      sources: pedomanSources,
+      cover: clone(cover),
+      coverLogo: item.meta?.coverLogo || '',
+      hideNim: true,
+      outlineGroups: clone(outlineGroups),
+      outlineLines,
+      analysis,
+      plainText,
+      docxPayload: {
+        type: 'cover',
+        title: 'Hasil Penyusunan Judul Penelitian',
+        cover: clone(cover),
+        coverLogo: item.meta?.coverLogo || '',
+        hideNim: true,
+        outlineLines,
+        analysis,
+      },
+    };
+
+    return {
+      cardKey: 'mulai-judul',
+      category: 'mulai',
+      baseTitle: 'Hasil Penyusunan Judul Penelitian',
+      detail: `Halaman Sampul (tanpa NIM) dan outline awal • ${cover.title}`,
+      snapshot,
+    };
+  }
+
+  /* 2. Bab dari Mulai Skripsi */
+  if (item.isMulaiBab) {
+    const baseTitle = `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle}`;
+    const ms = buildMulaiManuscriptData(item.chapterNum || 1);
+    const chData =
+      ms.chapters.find(c => c.chIdx === item.chapterNum) ||
+      {
+        chIdx: item.chapterNum,
+        roman: item.roman,
+        title: item.chapterTitle,
+        subs: (item.subParts || []).map((sp, i) => ({
+          id: sp.id,
+          num: `${item.chapterNum}.${i + 1}`,
+          name: sp.name,
+          isSaved: sp.isSaved,
+          isComposed: Boolean(sp.summary),
+          draftText: sp.summary || '',
+          fieldPoints: [],
+        })),
+      };
+
+    const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name).filter(Boolean);
+    const draftSources = (S.files || []).filter(f => f.context === 'home-draft').map(f => f.name).filter(Boolean);
+    const sources = [...new Set([...pedomanSources, ...draftSources])];
+
+    const customReason = item.meta?.fitReasonSavedAt && item.meta?.fitReason ? String(item.meta.fitReason).trim() : '';
+    const analysis = [
+      { label: `Keselarasan Bab ${item.roman}`, text: item.keselarasan || '' },
+      { label: 'Saran Bimbingan', text: item.saran || '' },
+      ...(customReason ? [{ label: 'Catatan Perbaikanmu', text: customReason }] : []),
+    ].filter(x => x.text);
+
+    const subNames = (chData.subs || []).filter(s => s.isComposed || s.isSaved).map(s => s.name);
+    const detail = subNames.length
+      ? subNames.slice(0, 4).join(', ')
+      : `${(chData.subs || []).length} subbab Bab ${item.roman} selesai disusun`;
+
+    const draftTextLines = [];
+    for (const sub of chData.subs || []) {
+      draftTextLines.push(`${sub.num} ${sub.name}`);
+      if (sub.draftText) draftTextLines.push(sub.draftText);
+      for (const pt of sub.fieldPoints || []) {
+        draftTextLines.push(`- ${pt.label}: ${pt.value}`);
+      }
+      if (!sub.isComposed && !sub.draftText && !(sub.fieldPoints || []).length) {
+        draftTextLines.push(`[Bagian ${sub.num} ${sub.name}]`);
+      }
+      draftTextLines.push('');
+    }
+
+    const plainText = [
+      baseTitle.toUpperCase(),
+      `Judul Penelitian: ${ms.cover.title}`,
+      ...(sources.length ? [`Sumber: ${sources.join(', ')}`] : []),
+      '',
+      `BAB ${item.roman}: ${String(item.chapterTitle || '').toUpperCase()}`,
+      ...draftTextLines,
+      'ANALISA & SARAN ALERIN',
+      ...analysis.map(a => `- ${a.label}: ${a.text}`),
+    ].join('\n').trim();
+
+    const frozenCover = { ...clone(ms.cover), hideNim: true };
+    const frozenChapter = clone(chData);
+    const snapshot = {
+      kind: 'mulai-bab',
+      layout: '1col',
+      researchTitle: ms.cover.title,
+      sources,
+      chapter: frozenChapter,
+      analysis,
+      plainText,
+      docxPayload: {
+        type: 'bab',
+        title: baseTitle,
+        cover: frozenCover,
+        coverLogo: ms.coverLogo || '',
+        hideNim: true,
+        chapter: frozenChapter,
+        analysis,
+      },
+    };
+
+    return {
+      cardKey: item.id,
+      category: 'mulai',
+      baseTitle,
+      detail,
+      snapshot,
+    };
+  }
+
+  /* 3. Kartu dari Periksa Skripsi */
+  if (item.kind === 'periksa') {
+    const r = (S.reviews || []).find(x => x.id === item.sourceId);
+    const ms = buildPeriksaPreviewData(r);
+    const scopeShort = item.roman ? `Bab ${item.roman}` : (r?.scope || 'Naskah Skripsi');
+    const focusShort = detectPeriksaFocusLabel(r, item);
+    const fileSources = (r?.files || []).filter(f => f && f.ok !== false && f.name).map(f => f.name);
+    const sources = fileSources.length ? fileSources : ['Catatan pemeriksaan'];
+    const isApplyFlow = item.meta?.appliedVia === 'apply' || opts.trigger === 'apply';
+
+    const findings = Array.isArray(r?.findings) ? r.findings : [];
+    const matchedRevs = (S.revisions || []).filter(
+      rv => !item.chapterNum || (rv.part && PARTS[rv.part]?.chapter === item.chapterNum) || (r?.sample && rv.sample),
+    );
+    const linkedTasks = findings
+      .map(f => ({ f, t: f.taskId ? (S.tasks || []).find(x => x.id === f.taskId) : null }))
+      .filter(x => x.t);
+    const ignoredPairs = linkedTasks.filter(x => x.t.status === 'deferred' || (item.meta?.applied && x.t.status !== 'done'));
+    const appliedPairs = linkedTasks.filter(x => x.t.status === 'done');
+    const isPartialIgnored = !isApplyFlow && ignoredPairs.length > 0 && appliedPairs.length > 0;
+
+    let baseTitle = '';
+    let detail = '';
+    let leftCol = { title: '', items: [] };
+    let rightCol = { title: '', items: [] };
+
+    if (isApplyFlow) {
+      baseTitle = item.roman ? `Penerapan Revisi ke Bab ${item.roman}` : 'Penerapan Revisi ke Draf';
+      const rightItems = [
+        ...(item.points || []).map((pt, i) => ({
+          heading: `${i + 1}. ${pt.tag || 'Perbaikan'}`,
+          text: pt.text || '',
+        })),
+        ...(item.saran ? [{ heading: 'Ringkasan Penerapan', text: item.saran }] : []),
+      ];
+      leftCol = {
+        title: 'Sebelum',
+        items: [{ heading: 'Kondisi Awal Draf', text: item.compareBefore || `Draf awal pada ${item.scopeText}.` }],
+      };
+      rightCol = {
+        title: 'Sesudah Diterapkan',
+        items: rightItems,
+      };
+      const partNames = [...new Set(findings.map(f => PARTS[f.part]?.name).filter(Boolean))];
+      detail = partNames.length
+        ? `${item.points.length} perbaikan diterapkan pada ${partNames.slice(0, 3).join(', ')}`
+        : `${item.points.length} perbaikan diterapkan pada ${scopeShort}`;
+    } else if (isPartialIgnored) {
+      baseTitle = `Hasil Perbaikan ${scopeShort}: ${focusShort}`;
+      leftCol = {
+        title: 'Saran yang Diterapkan',
+        items: appliedPairs.map(({ f, t }, idx) => ({
+          heading: `${idx + 1}. ${PARTS[f.part]?.name || t.title}`,
+          text: f.fix || f.why || t.doing || t.reason || '',
+        })),
+      };
+      rightCol = {
+        title: 'Saran yang Diabaikan',
+        items: ignoredPairs.map(({ f, t }, idx) => ({
+          heading: `${idx + 1}. ${PARTS[f.part]?.name || t.title}`,
+          text: f.why || f.title || t.reason || '',
+        })),
+      };
+      detail = `${appliedPairs.length} saran diterapkan dan ${ignoredPairs.length} saran diabaikan pada ${scopeShort}`;
+    } else {
+      baseTitle = `Hasil Perbaikan ${scopeShort}: ${focusShort}`;
+      const leftItems = [];
+      const rightItems = [];
+      matchedRevs.forEach((rv, i) => {
+        const partName = rv.part && PARTS[rv.part] ? PARTS[rv.part].name : rv.topic || 'Arahan Dosen';
+        leftItems.push({
+          heading: `${leftItems.length + 1}. ${partName}`,
+          text: `“${rv.understanding?.maksud || rv.text}”`,
+        });
+        rightItems.push({
+          heading: `${rightItems.length + 1}. ${partName}`,
+          text: rv.understanding?.langkah || item.saran || '',
+        });
+      });
+      findings.forEach(f => {
+        const partName = f.part && PARTS[f.part] ? PARTS[f.part].name : 'Temuan Alerin';
+        leftItems.push({
+          heading: `${leftItems.length + 1}. ${partName}`,
+          text: `${f.title}${f.why ? `: ${f.why}` : ''}`,
+        });
+        rightItems.push({
+          heading: `${rightItems.length + 1}. ${partName}`,
+          text: f.fix || f.why || item.saran || '',
+        });
+      });
+      if (!leftItems.length && ms?.hasilItems?.length) {
+        ms.hasilItems.forEach((hp, i) => {
+          leftItems.push({
+            heading: `${i + 1}. ${hp.title}`,
+            text: hp.review?.[0] || '',
+          });
+          rightItems.push({
+            heading: `${i + 1}. ${hp.title}`,
+            text: hp.review?.[1] || hp.review?.[0] || item.saran || '',
+          });
+        });
+      }
+      if (!leftItems.length) {
+        leftItems.push({ heading: `1. ${scopeShort}`, text: item.compareBefore || item.keselarasan });
+        rightItems.push({ heading: `1. ${scopeShort}`, text: item.saran || item.compareAfter });
+      }
+      leftCol = {
+        title: matchedRevs.length ? 'Masukan / Arahan Dosen & Temuan' : 'Temuan Pemeriksaan',
+        items: leftItems,
+      };
+      rightCol = {
+        title: 'Hasil Perbaikan (Saran Alerin)',
+        items: rightItems,
+      };
+      detail = `${findings.length || leftItems.length} temuan dari ${scopeShort}${fileSources.length ? ` (${fileSources[0]})` : ''}`;
+    }
+
+    const draftSectionTitle = isApplyFlow
+      ? `Draf Lengkap ${scopeShort} Setelah Revisi`
+      : isPartialIgnored
+        ? `Draf ${scopeShort} Terakhir`
+        : `Draf ${scopeShort}`;
+    const draftBlocks = clone(ms?.draftBlocks || []);
+    const researchTitle = ms?.cover?.title || r?.title || S.title || 'Penelitian Skripsi';
+    const frozenCover = clone(ms?.cover || paCoverData(item));
+
+    const plainTextLines = [
+      baseTitle.toUpperCase(),
+      `Judul Penelitian: ${researchTitle}`,
+      `Sumber: ${sources.join(', ')}`,
+      '',
+      leftCol.title.toUpperCase(),
+      ...leftCol.items.map(it => `${it.heading}\n${it.text}`),
+      '',
+      rightCol.title.toUpperCase(),
+      ...rightCol.items.map(it => `${it.heading}\n${it.text}`),
+    ];
+    if (draftBlocks.length) {
+      plainTextLines.push('', draftSectionTitle.toUpperCase());
+      for (const blk of draftBlocks) {
+        plainTextLines.push(blk.subTitle || blk.heading || '', ...(blk.paragraphs || []), '');
+      }
+    }
+
+    const snapshot = {
+      kind: isApplyFlow ? 'periksa-revisi' : isPartialIgnored ? 'periksa-ignored' : 'periksa-mandiri',
+      layout: '2col',
+      researchTitle,
+      sources,
+      leftCol,
+      rightCol,
+      draftSection: {
+        title: draftSectionTitle,
+        blocks: draftBlocks,
+      },
+      plainText: plainTextLines.join('\n').trim(),
+      docxPayload: {
+        type: 'periksa',
+        title: baseTitle,
+        cover: frozenCover,
+        coverLogo: ms?.coverLogo || item.meta?.coverLogo || '',
+        hideNim: true,
+        scopeShort,
+        sources,
+        leftCol,
+        rightCol,
+        draftSectionTitle,
+        draftBlocks,
+      },
+    };
+
+    return {
+      cardKey: item.id,
+      category: 'periksa',
+      baseTitle,
+      detail,
+      snapshot,
+    };
+  }
+
+  return null;
+}
+
+function buildCombinedRiwayatSpec(kind, allItems) {
+  const items = Array.isArray(allItems) ? allItems : buildProgresRecapItems();
+  const babMap = new Map();
+  let coverItem = null;
+  for (const item of items) {
+    if (item.id === 'mulai-judul') coverItem = item;
+    else if (item.isMulaiBab && item.chapterNum) babMap.set(item.chapterNum, item);
+  }
+  const allChapterNums = CHAPTERS
+    .map((_, idx) => idx + 1)
+    .filter(chIdx => CHAPTERS[chIdx - 1][2].some(x => partApplies(x[0])));
+  const rawProposalNums =
+    typeof proposalChapters === 'function'
+      ? proposalChapters().filter(chIdx => allChapterNums.includes(chIdx))
+      : allChapterNums.slice(0, 3);
+  const proposalNums = rawProposalNums.length ? rawProposalNums : allChapterNums.slice(0, 3);
+
+  const isChapterReady = chIdx => {
+    const it = babMap.get(chIdx);
+    if (!it || !it.isDone) return false;
+    const chParts = CHAPTERS[chIdx - 1]?.[2]?.filter(x => partApplies(x[0])) || [];
+    if (!chParts.length) return false;
+    return typeof it.allSubPartsDone === 'boolean'
+      ? it.allSubPartsDone
+      : chParts.every(([pid]) => Boolean(S.guide?.saved?.[pid]) || S.tasks?.some(t => t.part === pid && t.status === 'done'));
+  };
+
+  const targetNums = kind === 'naskah' ? allChapterNums : proposalNums;
+  if (!targetNums.length || !targetNums.every(isChapterReady)) return null;
+
+  const stateObj = {
+    kind,
+    chapterNums: targetNums,
+    includeCover: Boolean(coverItem && coverItem.isDone),
+    guidelineLabel: paGuidelineStructureLabel(),
+  };
+  const ms = buildCombinedManuscriptData(stateObj);
+  if (!ms || !ms.chapters?.length) return null;
+
+  const firstRom = ms.chapters[0]?.roman || 'I';
+  const lastRom = ms.chapters.at(-1)?.roman || 'III';
+  const baseTitle = kind === 'naskah' ? 'Keseluruhan Naskah Skripsi' : `Draf Proposal Skripsi (Bab ${firstRom}–${lastRom})`;
+  const detailParts = [
+    ...(ms.includeCover ? ['Halaman Sampul'] : []),
+    ...ms.chapters.map(c => `Bab ${c.roman}`),
+  ];
+  const detail =
+    detailParts.length > 1
+      ? `${detailParts.slice(0, -1).join(', ')}, dan ${detailParts.at(-1)}`
+      : detailParts[0] || baseTitle;
+  const sources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name).filter(Boolean);
+  const frozenMs = clone({ ...ms, hideNim: true });
+
+  const snapshot = {
+    kind: 'mulai-combined',
+    layout: '1col',
+    researchTitle: ms.cover.title,
+    sources,
+    includeCover: Boolean(ms.includeCover),
+    cover: clone(ms.cover),
+    coverLogo: ms.coverLogo || '',
+    hideNim: true,
+    guidelineLabel: ms.guidelineLabel,
+    chapters: frozenMs.chapters,
+    disclaimerText: ms.disclaimerText,
+    plainText: paCombinedDraftPlainText(ms),
+    docxPayload: {
+      type: 'combined',
+      title: baseTitle,
+      ...frozenMs,
+    },
+  };
+
+  return {
+    cardKey: `combined:${kind}`,
+    category: 'mulai',
+    baseTitle,
+    detail,
+    snapshot,
+  };
+}
+
+function upsertRiwayatSnapshotSpec(spec) {
+  if (!spec || !spec.cardKey || !spec.snapshot) return false;
+  S.history = Array.isArray(S.history) ? S.history : [];
+  const draftHash = rwHashSnapshot({ baseTitle: spec.baseTitle, snapshot: spec.snapshot });
+  const existing = S.history.filter(h => h && h.cardKey === spec.cardKey);
+  if (existing.length) {
+    const latest = existing[0];
+    if (latest.draftHash === draftHash) return false;
+    const nextVer = Math.max(...existing.map(x => Number(x.version || 1))) + 1;
+    S.history.unshift({
+      id: uid(),
+      category: spec.category,
+      cardKey: spec.cardKey,
+      baseTitle: spec.baseTitle,
+      title: `${spec.baseTitle} (Versi ${nextVer})`,
+      version: nextVer,
+      draftHash,
+      detail: spec.detail,
+      time: new Date().toISOString(),
+      snapshot: spec.snapshot,
+    });
+    return true;
+  }
+  S.history.unshift({
+    id: uid(),
+    category: spec.category,
+    cardKey: spec.cardKey,
+    baseTitle: spec.baseTitle,
+    title: spec.baseTitle,
+    version: 1,
+    draftHash,
+    detail: spec.detail,
+    time: new Date().toISOString(),
+    snapshot: spec.snapshot,
+  });
+  return true;
+}
+
+function syncSelesaiToRiwayat(opts = {}) {
+  if (typeof S === 'undefined' || !S) return false;
+  const allItems = Array.isArray(opts.allItems) ? opts.allItems : buildProgresRecapItems();
+  const doneItems = allItems.filter(it => it.isDone);
+  let changed = false;
+
+  for (const item of doneItems) {
+    const itemOpts = opts.focusCardId === item.id ? { trigger: opts.trigger } : {};
+    const spec = buildSelesaiCardRiwayatSpec(item, itemOpts);
+    if (spec && upsertRiwayatSnapshotSpec(spec)) changed = true;
+  }
+
+  for (const kind of ['proposal', 'naskah']) {
+    const cSpec = buildCombinedRiwayatSpec(kind, allItems);
+    if (cSpec && upsertRiwayatSnapshotSpec(cSpec)) changed = true;
+  }
+
+  if (changed && opts.persistOnAdd && typeof persist === 'function') {
+    persist();
+  }
+  return changed;
+}
+window.syncSelesaiToRiwayat = syncSelesaiToRiwayat;
+
+async function downloadFrozenSnapshotDocx(entry) {
+  const payload = entry?.snapshot?.docxPayload;
+  if (!payload) {
+    toast('Konten .docx tidak tersedia untuk catatan ini.', 'warn');
+    return false;
+  }
+  const docxLib = await ensureDocxLibrary();
+  const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = docxLib;
+  const cover = payload.cover || paCoverData(null);
+  const safeBase = (entry.title || cover.title || 'Hasil_Alerin_Skripsi').slice(0, 42).replace(/[^a-zA-Z0-9]+/g, '_');
+  const filename = `${safeBase}.docx`;
+  let children = [];
+
+  if (payload.type === 'cover') {
+    children = [
+      ...paDocxCoverParagraphs(cover, payload.coverLogo || '', docxLib, { hideNim: true }),
+      new Paragraph({ children: [new PageBreak()] }),
+      new Paragraph({ text: 'Outline & Arah Penelitian Awal', heading: HeadingLevel.HEADING_1, spacing: { after: 200 } }),
+      new Paragraph({
+        spacing: { after: 180 },
+        children: [new TextRun({ text: 'Judul Penelitian: ', font: 'Times New Roman', bold: true }), new TextRun({ text: cover.title, font: 'Times New Roman' })],
+      }),
+      ...(payload.outlineLines || []).map(
+        line => new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: line, font: 'Times New Roman' })] }),
+      ),
+      new Paragraph({
+        spacing: { before: 220, after: 100 },
+        children: [new TextRun({ text: 'Analisa & Saran Alerin', font: 'Times New Roman', bold: true })],
+      }),
+      ...(payload.analysis || []).map(
+        a =>
+          new Paragraph({
+            spacing: { after: 110 },
+            children: [
+              new TextRun({ text: `• ${a.label}: `, font: 'Times New Roman', bold: true }),
+              new TextRun({ text: a.text, font: 'Times New Roman' }),
+            ],
+          }),
+      ),
+    ];
+  } else if (payload.type === 'bab') {
+    const ch = payload.chapter;
+    children = [...paDocxCoverParagraphs(cover, payload.coverLogo || '', docxLib, { hideNim: true })];
+    if (ch) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          heading: HeadingLevel.HEADING_1,
+          spacing: { after: 80 },
+          children: [new TextRun({ text: `BAB ${ch.roman}`, font: 'Times New Roman', size: 28, bold: true })],
+        }),
+      );
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 260 },
+          children: [new TextRun({ text: String(ch.title || '').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+        }),
+      );
+      for (const sub of ch.subs || []) {
+        children.push(
+          new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 180, after: 100 },
+            children: [new TextRun({ text: `${sub.num} ${sub.name}`, font: 'Times New Roman', size: 24, bold: true })],
+          }),
+        );
+        if (sub.draftText) {
+          for (const line of String(sub.draftText).split(/\r?\n+/).map(l => l.trim()).filter(Boolean)) {
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                indent: { firstLine: 720 },
+                spacing: { after: 140, line: 360 },
+                children: [new TextRun({ text: line, font: 'Times New Roman', size: 24 })],
+              }),
+            );
+          }
+        }
+        for (const pt of sub.fieldPoints || []) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              indent: { firstLine: 720 },
+              spacing: { after: 120, line: 360 },
+              children: [
+                new TextRun({ text: `${pt.label}: `, font: 'Times New Roman', size: 24, bold: true }),
+                new TextRun({ text: pt.value, font: 'Times New Roman', size: 24 }),
+              ],
+            }),
+          );
+        }
+      }
+      if ((payload.analysis || []).length) {
+        children.push(
+          new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 260, after: 120 },
+            children: [new TextRun({ text: `Analisa & Saran Alerin (Bab ${ch.roman})`, font: 'Times New Roman', size: 24, bold: true })],
+          }),
+        );
+        for (const a of payload.analysis) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 110, line: 340 },
+              children: [
+                new TextRun({ text: `• ${a.label}: `, font: 'Times New Roman', size: 24, bold: true }),
+                new TextRun({ text: a.text, font: 'Times New Roman', size: 24 }),
+              ],
+            }),
+          );
+        }
+      }
+    }
+  } else if (payload.type === 'combined') {
+    children = payload.includeCover ? [...paDocxCoverParagraphs(cover, payload.coverLogo || '', docxLib, { hideNim: true })] : [];
+    (payload.chapters || []).forEach((ch, idx) => {
+      if (payload.includeCover || idx > 0) children.push(new Paragraph({ children: [new PageBreak()] }));
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          heading: HeadingLevel.HEADING_1,
+          spacing: { after: 80 },
+          children: [new TextRun({ text: `BAB ${ch.roman}`, font: 'Times New Roman', size: 28, bold: true })],
+        }),
+      );
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 260 },
+          children: [new TextRun({ text: String(ch.title || '').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+        }),
+      );
+      for (const sub of ch.subs || []) {
+        children.push(
+          new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 180, after: 100 },
+            children: [new TextRun({ text: `${sub.num} ${sub.name}`, font: 'Times New Roman', size: 24, bold: true })],
+          }),
+        );
+        if (sub.draftText) {
+          for (const line of String(sub.draftText).split(/\r?\n+/).map(l => l.trim()).filter(Boolean)) {
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                indent: { firstLine: 720 },
+                spacing: { after: 140, line: 360 },
+                children: [new TextRun({ text: line, font: 'Times New Roman', size: 24 })],
+              }),
+            );
+          }
+        }
+        for (const pt of sub.fieldPoints || []) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              indent: { firstLine: 720 },
+              spacing: { after: 120, line: 360 },
+              children: [
+                new TextRun({ text: `${pt.label}: `, font: 'Times New Roman', size: 24, bold: true }),
+                new TextRun({ text: pt.value, font: 'Times New Roman', size: 24 }),
+              ],
+            }),
+          );
+        }
+      }
+    });
+    if (payload.disclaimerText) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          heading: HeadingLevel.HEADING_1,
+          spacing: { after: 180 },
+          children: [new TextRun({ text: 'DISCLAIMER UTAMA ALERIN', font: 'Times New Roman', size: 26, bold: true })],
+        }),
+      );
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          spacing: { after: 160, line: 360 },
+          children: [new TextRun({ text: payload.disclaimerText, font: 'Times New Roman', size: 24 })],
+        }),
+      );
+    }
+  } else if (payload.type === 'periksa') {
+    children = [...paDocxCoverParagraphs(cover, payload.coverLogo || '', docxLib, { hideNim: true })];
+    children.push(new Paragraph({ children: [new PageBreak()] }));
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 200 },
+        children: [new TextRun({ text: String(payload.title || 'HASIL PERBAIKAN').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+      }),
+    );
+    for (const col of [payload.leftCol, payload.rightCol]) {
+      if (!col) continue;
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 200, after: 100 },
+          children: [new TextRun({ text: col.title, font: 'Times New Roman', size: 24, bold: true })],
+        }),
+      );
+      for (const it of col.items || []) {
+        children.push(
+          new Paragraph({
+            spacing: { after: 110, line: 340 },
+            children: [
+              ...(it.heading ? [new TextRun({ text: `${it.heading}\n`, font: 'Times New Roman', size: 24, bold: true })] : []),
+              new TextRun({ text: it.text || '', font: 'Times New Roman', size: 24 }),
+            ],
+          }),
+        );
+      }
+    }
+    if ((payload.draftBlocks || []).length) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          heading: HeadingLevel.HEADING_1,
+          spacing: { after: 200 },
+          children: [new TextRun({ text: String(payload.draftSectionTitle || 'DRAF SKRIPSI').toUpperCase(), font: 'Times New Roman', size: 26, bold: true })],
+        }),
+      );
+      for (const blk of payload.draftBlocks) {
+        children.push(
+          new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 160, after: 90 },
+            children: [new TextRun({ text: blk.subTitle || blk.heading || '', font: 'Times New Roman', size: 24, bold: true })],
+          }),
+        );
+        for (const para of blk.paragraphs || []) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              indent: { firstLine: 720 },
+              spacing: { after: 140, line: 360 },
+              children: [new TextRun({ text: para, font: 'Times New Roman', size: 24 })],
+            }),
+          );
+        }
+      }
+    }
+  }
+
+  const blob = await Packer.toBlob(
+    new Document({
+      creator: 'Alerin Skripsi',
+      title: entry.title || 'Riwayat Alerin Skripsi',
+      sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children }],
+    }),
+  );
+  return await saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+window.downloadFrozenSnapshotDocx = downloadFrozenSnapshotDocx;

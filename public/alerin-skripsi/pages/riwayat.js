@@ -1,40 +1,43 @@
 'use strict';
-/* Halaman Riwayat & Pop-up Detail Riwayat (Baca-saja). */
+/* Halaman Riwayat & Modal Detail Hasil Tersimpan. */
 let rwFilterTab = 'all';
 let rwSearchQuery = '';
-let rwSavedScrollState = null;
 
-function captureRwScrollState() {
-  const mainEl = document.querySelector('.main') || document.querySelector('.app-body');
-  rwSavedScrollState = {
-    winX: window.scrollX || 0,
-    winY: window.scrollY || document.documentElement.scrollTop || 0,
-    mainTop: mainEl ? mainEl.scrollTop : 0,
-  };
+function rwIsDisallowedEntry(h) {
+  const title = String(h?.title || '').trim();
+  const detail = String(h?.detail || '').trim();
+  if (/^(?:Perubahan Metode Penelitian|Metode diperbarui)$/i.test(title)) return true;
+  if (/Perubahan Metode Penelitian/i.test(title) || /^Metode diperbarui$/i.test(title)) return true;
+  if (/^Metode diperbarui\b/i.test(detail) && !h?.snapshot) return true;
+  return false;
 }
 
-function restoreRwScrollState() {
-  if (!rwSavedScrollState) return;
-  const saved = rwSavedScrollState;
-  rwSavedScrollState = null;
-  lastFocus = null;
-  requestAnimationFrame(() => {
-    window.scrollTo({ left: saved.winX, top: saved.winY, behavior: 'auto' });
-    const mainEl = document.querySelector('.main') || document.querySelector('.app-body');
-    if (mainEl) mainEl.scrollTop = saved.mainTop;
-  });
+function rwVisibleHistory() {
+  const raw = Array.isArray(S?.history) ? S.history : [];
+  return raw.filter(h => h && !rwIsDisallowedEntry(h));
 }
 
-if (typeof window !== 'undefined') {
-  window.onRiwayatModalClosed = () => {
-    restoreRwScrollState();
-  };
+function historyRoute(h) {
+  if (h?.route) return h.route;
+  const t = h?.title || '';
+  if (/Judul dipilih|Judul diganti|Penyusunan Judul/.test(t)) return 'hasil-awal:titles';
+  if (/Rancangan penelitian disusun|Arah penelitian awal/.test(t)) return 'hasil-awal:design';
+  if (/Draf penelitian|Bab I .*Latar Belakang|Bab II .*Tinjauan|Konteks skripsi|Struktur dibuka/.test(t)) return 'mulai';
+  if (/Pemeriksaan|Pratinjau kondisi/.test(t)) return 'hasil-periksa';
+  if (/Kondisi penelitian disimpan|Kondisi terbaru/.test(t)) return 'periksa';
+  if (/Prioritas|Pekerjaan|Koreksi Alerin|Catatan bukti|Bukti pekerjaan|Tinjauan Alerin/.test(t)) return 'progres';
+  if (/Agenda|Saran timeline|Target/.test(t)) return 'peta';
+  if (/Daftar Pustaka|Daftar pustaka|Naskah|Sumber/.test(t)) return 'pustaka';
+  if (/Mentor/.test(t)) return 'mentor';
+  if (/Personalisasi|Semester/.test(t)) return 'profil';
+  if (/Data contoh|Paket/.test(t)) return 'pengaturan';
+  return 'mulai';
 }
 
 function historyCategory(h) {
   if (h?.category === 'periksa' || h?.category === 'mulai') return h.category;
   const txt = `${h?.title || ''} ${h?.detail || ''}`;
-  if (/Periksa Skripsi|Pemeriksaan|Penerapan Revisi|Temuan|Evaluasi|Hasil pemeriksaan/i.test(txt)) {
+  if (/Periksa Skripsi|Pemeriksaan|Temuan|Evaluasi|Pratinjau kondisi|Kondisi penelitian|Hasil pemeriksaan|Hasil Perbaikan|Penerapan Revisi/i.test(txt)) {
     return 'periksa';
   }
   return 'mulai';
@@ -47,19 +50,14 @@ function rwFormatTime(iso) {
 }
 
 function rwFilteredItems() {
-  const all = Array.isArray(S.history) ? S.history : [];
+  const all = rwVisibleHistory();
   const q = rwSearchQuery.trim().toLowerCase();
   return all.filter(h => {
     if (rwFilterTab !== 'all' && historyCategory(h) !== rwFilterTab) return false;
     if (!q) return true;
-    const hay = `${h.title || ''} ${h.detail || ''} ${h.researchTitle || ''} ${historyCategory(h) === 'periksa' ? 'Periksa Skripsi' : 'Mulai Skripsi'}`.toLowerCase();
+    const hay = `${h.title || ''} ${h.detail || ''} ${h.snapshot?.researchTitle || ''} ${historyCategory(h) === 'periksa' ? 'Periksa Skripsi' : 'Mulai Skripsi'}`.toLowerCase();
     return hay.includes(q);
   });
-}
-
-function rwItemIconSvg(cat) {
-  if (cat === 'periksa') return I('document');
-  return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m14.8 9.2-5.6 5.6L8 16l1.2-1.2 5.6-5.6a1.1 1.1 0 0 0 0-1.6 1.1 1.1 0 0 0-1.6 0Z"/></svg>';
 }
 
 function rwRenderListHtml() {
@@ -78,10 +76,11 @@ function rwRenderListHtml() {
       .map(h => {
         const cat = historyCategory(h);
         const catLabel = cat === 'periksa' ? 'Periksa Skripsi' : 'Mulai Skripsi';
+        const iconName = cat === 'periksa' ? 'document' : 'compass';
         return `
           <div class="rw-item">
             <div class="rw-item-icon" aria-hidden="true">
-              ${rwItemIconSvg(cat)}
+              ${I(iconName)}
             </div>
             <div class="rw-item-body">
               <div class="rw-item-content">
@@ -93,7 +92,9 @@ function rwRenderListHtml() {
                 ${h.detail ? `<div class="rw-item-detail">${e(h.detail)}</div>` : ''}
               </div>
               <div class="rw-item-action">
-                <button type="button" class="rw-btn-open" data-action="history-open:${e(h.id)}">Buka</button>
+                <button type="button" class="rw-btn-open" data-action="history-open:${e(h.id)}">
+                  <span>Buka</span>
+                </button>
               </div>
             </div>
           </div>
@@ -103,367 +104,11 @@ function rwRenderListHtml() {
   </div>`;
 }
 
-function rwNormalizeHistoryDetail(h) {
-  const cat = historyCategory(h);
-  const badgeLabel = cat === 'periksa' ? 'Periksa Skripsi' : 'Mulai Skripsi';
-  const researchTitle = String(h?.researchTitle || S.title || S.activeResearch?.title || S.draft?.topic || 'Penelitian Skripsi').trim();
-  const sources = Array.isArray(h?.sources) ? h.sources.filter(Boolean) : [];
-  const isCompare = h?.layout === 'compare' && (h?.leftColItems?.length || h?.rightColItems?.length);
-  const noDownload =
-    h?.downloadable === false ||
-    h?.rwType === 'mulai-keputusan' ||
-    h?.rwType === 'mulai-analisa' ||
-    /^(Penetapan Judul Penelitian|Perubahan Judul Penelitian|Perubahan Metode Penelitian|Analisa Penuh Bab)/i.test(h?.title || '');
-
-  const sections =
-    Array.isArray(h?.sections) && h.sections.length
-      ? h.sections
-      : [
-          {
-            heading: h?.title || 'Ringkasan Catatan',
-            paragraphs: [h?.detail || 'Catatan aktivitas tersimpan dari pengerjaan sebelumnya.'],
-          },
-        ];
-
-  return {
-    id: h?.id || '',
-    cat,
-    badgeLabel,
-    title: h?.title || 'Detail Riwayat',
-    timeText: rwFormatTime(h?.time),
-    researchTitle,
-    sources,
-    isCompare,
-    leftColTitle: h?.leftColTitle || 'Masukan / Arahan Dosen',
-    leftColItems: Array.isArray(h?.leftColItems) ? h.leftColItems : [],
-    rightColTitle: h?.rightColTitle || 'Saran Perbaikan (Saran Alerin)',
-    rightColItems: Array.isArray(h?.rightColItems) ? h.rightColItems : [],
-    afterSnippetHeading: h?.afterSnippetHeading || '',
-    afterSnippetText: h?.afterSnippetText || '',
-    sections,
-    downloadable: !noDownload,
-  };
-}
-
-function rwOpenHistoryModal(h) {
-  if (!h) return;
-  const d = rwNormalizeHistoryDetail(h);
-  captureRwScrollState();
-  lastFocus = document.activeElement;
-  modalDirty = false;
-  document.body.style.overflow = 'hidden';
-
-  const bodyContentHtml = d.isCompare
-    ? `
-      <div class="rw-compare-grid">
-        <div class="rw-col-card">
-          <h4 class="rw-col-title">${e(d.leftColTitle)}</h4>
-          <div class="rw-col-items">
-            ${d.leftColItems
-              .map(
-                it => `
-              <div class="rw-col-item">
-                ${it.heading ? `<div class="rw-col-item-head">${e(it.heading)}</div>` : ''}
-                ${it.text ? `<p class="rw-col-item-text">${e(it.text)}</p>` : ''}
-              </div>
-            `,
-              )
-              .join('')}
-          </div>
-        </div>
-        <div class="rw-col-card is-alerin">
-          <h4 class="rw-col-title">${e(d.rightColTitle)}</h4>
-          <div class="rw-col-items">
-            ${d.rightColItems
-              .map(
-                it => `
-              <div class="rw-col-item">
-                ${it.heading ? `<div class="rw-col-item-head">${e(it.heading)}</div>` : ''}
-                ${it.text ? `<p class="rw-col-item-text">${e(it.text)}</p>` : ''}
-              </div>
-            `,
-              )
-              .join('')}
-          </div>
-        </div>
-      </div>
-      ${
-        d.afterSnippetText
-          ? `<div class="rw-detail-content-box rw-snippet-box">
-              <div class="rw-sec-block">
-                <h4 class="rw-sec-heading">${e(d.afterSnippetHeading || 'Cuplikan Draf Bab Setelah Diperbarui')}</h4>
-                <p class="rw-sec-p">${e(d.afterSnippetText)}</p>
-              </div>
-            </div>`
-          : ''
-      }
-    `
-    : `
-      <div class="rw-detail-content-box">
-        ${d.sections
-          .map(
-            sec => `
-          <div class="rw-sec-block">
-            ${sec.heading ? `<h4 class="rw-sec-heading">${e(sec.heading)}</h4>` : ''}
-            ${(sec.paragraphs || []).map(p => `<p class="rw-sec-p">${e(p).replace(/\n/g, '<br>')}</p>`).join('')}
-            ${
-              sec.bullets?.length
-                ? `<ul class="rw-sec-list">${sec.bullets.map(b => `<li>${e(b)}</li>`).join('')}</ul>`
-                : ''
-            }
-          </div>
-        `,
-          )
-          .join('')}
-      </div>
-    `;
-
-  $('#overlay-root').innerHTML = `
-    <div class="overlay rw-detail-overlay" data-overlay="true">
-      <div class="rw-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="rw-modal-title">
-        <div class="rw-detail-head">
-          <div class="rw-detail-head-meta">
-            <span class="rw-cat-pill">${e(d.badgeLabel)}</span>
-            <h2 id="rw-modal-title" class="rw-detail-title">${e(d.title)}</h2>
-            ${d.timeText ? `<div class="rw-detail-time">${e(d.timeText)}</div>` : ''}
-          </div>
-          <button type="button" class="rw-detail-close" data-action="rw-close-modal" aria-label="Tutup">
-            ${I('close')}
-          </button>
-        </div>
-
-        <div class="rw-detail-body">
-          <div class="rw-detail-box">
-            <div class="rw-detail-box-label">Judul Penelitian</div>
-            <div class="rw-detail-box-value">${e(d.researchTitle)}</div>
-          </div>
-
-          ${
-            d.sources.length
-              ? `
-            <div class="rw-detail-box">
-              <div class="rw-detail-box-label">Sumber</div>
-              <div class="rw-source-chips">
-                ${d.sources.map(src => `<span class="rw-source-chip">${e(src)}</span>`).join('')}
-              </div>
-            </div>
-          `
-              : ''
-          }
-
-          <div class="rw-detail-section">
-            <h3 class="rw-detail-section-title">Isi Hasil Tersimpan</h3>
-            ${bodyContentHtml}
-          </div>
-        </div>
-
-        <div class="rw-detail-foot">
-          <div class="rw-detail-foot-left">
-            <button type="button" class="rw-foot-btn" data-action="rw-copy-detail:${e(d.id)}">Salin Hasil</button>
-            ${
-              d.downloadable
-                ? `<button type="button" class="rw-foot-btn" data-action="rw-download-detail:${e(d.id)}">Unduh (.docx)</button>`
-                : ''
-            }
-          </div>
-          <button type="button" class="rw-foot-close-btn" data-action="rw-close-modal">Tutup</button>
-        </div>
-      </div>
-    </div>
-  `;
-
-  requestAnimationFrame(() => {
-    $('#overlay-root .rw-detail-close')?.focus({ preventScroll: true });
-  });
-}
-
-function rwPlainText(h) {
-  const d = rwNormalizeHistoryDetail(h);
-  const lines = [
-    `[${d.badgeLabel}] ${d.title}`,
-    d.timeText ? `Waktu: ${d.timeText}` : '',
-    `Judul Penelitian: ${d.researchTitle}`,
-    d.sources.length ? `Sumber: ${d.sources.join(', ')}` : '',
-    '',
-    'ISI HASIL TERSIMPAN',
-    '',
-  ].filter(v => v !== undefined);
-
-  if (d.isCompare) {
-    lines.push(d.leftColTitle.toUpperCase());
-    for (const it of d.leftColItems) {
-      if (it.heading) lines.push(it.heading);
-      if (it.text) lines.push(it.text);
-      lines.push('');
-    }
-    lines.push(d.rightColTitle.toUpperCase());
-    for (const it of d.rightColItems) {
-      if (it.heading) lines.push(it.heading);
-      if (it.text) lines.push(it.text);
-      lines.push('');
-    }
-    if (d.afterSnippetText) {
-      lines.push(d.afterSnippetHeading || 'Cuplikan Draf Bab Setelah Diperbarui', d.afterSnippetText, '');
-    }
-  } else {
-    for (const sec of d.sections) {
-      if (sec.heading) lines.push(sec.heading);
-      for (const p of sec.paragraphs || []) lines.push(p);
-      for (const b of sec.bullets || []) lines.push(`• ${b}`);
-      lines.push('');
-    }
-  }
-
-  const disclaimer =
-    typeof PA_MAIN_DISCLAIMER_TEXT === 'string'
-      ? PA_MAIN_DISCLAIMER_TEXT
-      : 'Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman skripsi yang berlaku.';
-  lines.push('DISCLAIMER UTAMA ALERIN', disclaimer);
-  return lines.join('\n').trim();
-}
-
-async function rwDownloadHistoryDocx(h) {
-  const d = rwNormalizeHistoryDetail(h);
-  if (!d.downloadable) return false;
-  const docxLib =
-    typeof ensureDocxLibrary === 'function'
-      ? await ensureDocxLibrary()
-      : await (async () => {
-          await loadScript('vendor/docx.umd.js');
-          return window.docx;
-        })();
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docxLib;
-
-  const children = [
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { after: 100 },
-      children: [new TextRun({ text: d.badgeLabel.toUpperCase(), font: 'Times New Roman', size: 22, bold: true, color: '186DD8' })],
-    }),
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      heading: HeadingLevel.HEADING_1,
-      spacing: { after: 120 },
-      children: [new TextRun({ text: d.title, font: 'Times New Roman', size: 28, bold: true })],
-    }),
-    ...(d.timeText
-      ? [
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { after: 240 },
-            children: [new TextRun({ text: d.timeText, font: 'Times New Roman', size: 20, color: '64748B' })],
-          }),
-        ]
-      : []),
-    new Paragraph({
-      spacing: { after: 140, line: 360 },
-      children: [
-        new TextRun({ text: 'Judul Penelitian: ', font: 'Times New Roman', size: 24, bold: true }),
-        new TextRun({ text: d.researchTitle, font: 'Times New Roman', size: 24 }),
-      ],
-    }),
-  ];
-
-  if (d.sources.length) {
-    children.push(
-      new Paragraph({
-        spacing: { after: 180, line: 360 },
-        children: [
-          new TextRun({ text: 'Sumber: ', font: 'Times New Roman', size: 24, bold: true }),
-          new TextRun({ text: d.sources.join(', '), font: 'Times New Roman', size: 24 }),
-        ],
-      }),
-    );
-  }
-
-  const pushHeading = txt =>
-    children.push(
-      new Paragraph({
-        heading: HeadingLevel.HEADING_2,
-        spacing: { before: 220, after: 100 },
-        children: [new TextRun({ text: txt, font: 'Times New Roman', size: 24, bold: true })],
-      }),
-    );
-
-  const pushBody = txt => {
-    for (const line of String(txt || '').split(/\r?\n+/).filter(Boolean)) {
-      children.push(
-        new Paragraph({
-          alignment: AlignmentType.JUSTIFIED,
-          spacing: { after: 120, line: 360 },
-          children: [new TextRun({ text: line, font: 'Times New Roman', size: 24 })],
-        }),
-      );
-    }
-  };
-
-  if (d.isCompare) {
-    pushHeading(d.leftColTitle);
-    for (const it of d.leftColItems) {
-      if (it.heading) {
-        children.push(
-          new Paragraph({
-            spacing: { before: 80, after: 40, line: 360 },
-            children: [new TextRun({ text: it.heading, font: 'Times New Roman', size: 24, bold: true })],
-          }),
-        );
-      }
-      if (it.text) pushBody(it.text);
-    }
-    pushHeading(d.rightColTitle);
-    for (const it of d.rightColItems) {
-      if (it.heading) {
-        children.push(
-          new Paragraph({
-            spacing: { before: 80, after: 40, line: 360 },
-            children: [new TextRun({ text: it.heading, font: 'Times New Roman', size: 24, bold: true })],
-          }),
-        );
-      }
-      if (it.text) pushBody(it.text);
-    }
-    if (d.afterSnippetText) {
-      pushHeading(d.afterSnippetHeading || 'Cuplikan Draf Bab Setelah Diperbarui');
-      pushBody(d.afterSnippetText);
-    }
-  } else {
-    for (const sec of d.sections) {
-      if (sec.heading) pushHeading(sec.heading);
-      for (const p of sec.paragraphs || []) pushBody(p);
-      for (const b of sec.bullets || []) {
-        children.push(
-          new Paragraph({
-            indent: { left: 480 },
-            spacing: { after: 100, line: 360 },
-            children: [new TextRun({ text: `• ${b}`, font: 'Times New Roman', size: 24 })],
-          }),
-        );
-      }
-    }
-  }
-
-  const disclaimer =
-    typeof PA_MAIN_DISCLAIMER_TEXT === 'string'
-      ? PA_MAIN_DISCLAIMER_TEXT
-      : 'Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman skripsi yang berlaku.';
-
-  pushHeading('Disclaimer Utama Alerin');
-  pushBody(disclaimer);
-
-  const safeTitle = String(d.title || 'Riwayat_Alerin').slice(0, 44).replace(/[^a-zA-Z0-9]+/g, '_');
-  const filename = `${safeTitle}.docx`;
-  const blob = await Packer.toBlob(
-    new Document({
-      creator: 'Alerin Skripsi',
-      title: d.title,
-      sections: [{ properties: { page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1700 } } }, children }],
-    }),
-  );
-  return await saveFile(filename, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-}
-
 function riwayatPage() {
-  const all = Array.isArray(S.history) ? S.history : [];
+  if (typeof syncSelesaiToRiwayat === 'function') {
+    syncSelesaiToRiwayat({ persistOnAdd: true });
+  }
+  const all = rwVisibleHistory();
   const totalCount = all.length;
   const mulaiCount = all.filter(h => historyCategory(h) === 'mulai').length;
   const periksaCount = all.filter(h => historyCategory(h) === 'periksa').length;
@@ -472,7 +117,7 @@ function riwayatPage() {
     <div class="rw-page">
       <div class="rw-head">
         <h1 class="rw-title">Riwayat</h1>
-        <p class="rw-desc">Arsip hasil Mulai Skripsi dan Periksa Skripsi tersimpan di sini.</p>
+        <p class="rw-desc">Semua catatan hasil penyusunan dan perbaikan skripsimu tersimpan di sini.</p>
       </div>
 
       <section class="rw-card">
@@ -506,6 +151,305 @@ function riwayatPage() {
   `;
 }
 
+function rwRenderCoverSnapshotHtml(snap) {
+  const cover = snap.cover || {};
+  const outlineGroups = Array.isArray(snap.outlineGroups) ? snap.outlineGroups : [];
+  const analysis = Array.isArray(snap.analysis) ? snap.analysis : [];
+
+  return `
+    <div class="rw-saved-box">
+      <div class="rw-saved-block">
+        <div class="rw-saved-heading">Halaman Sampul (Tanpa NIM)</div>
+        <div class="rw-cover-card-mini">
+          <div class="rw-cover-mini-type">${e(cover.docType || 'SKRIPSI')}</div>
+          <div class="rw-cover-mini-title">${e(String(cover.title || '').toUpperCase())}</div>
+          <div class="rw-cover-mini-author">Disusun oleh: <strong>${e(cover.name || 'Mahasiswa')}</strong></div>
+          <div class="rw-cover-mini-meta">${e([cover.major, cover.faculty, cover.campus, cover.year].filter(Boolean).join(' · '))}</div>
+        </div>
+      </div>
+
+      ${
+        outlineGroups.length
+          ? `<div class="rw-saved-block">
+              <div class="rw-saved-heading">Outline</div>
+              <div class="rw-outline-list">
+                ${outlineGroups
+                  .map(
+                    ([chTitle, subs]) => `
+                  <div class="rw-outline-ch">
+                    <div class="rw-outline-ch-title">${e(chTitle)}</div>
+                    ${
+                      Array.isArray(subs) && subs.length
+                        ? `<ul class="rw-outline-subs">${subs
+                            .map(([st, sd]) => `<li><strong>${e(st)}</strong>${sd ? ` — ${e(sd)}` : ''}</li>`)
+                            .join('')}</ul>`
+                        : ''
+                    }
+                  </div>
+                `,
+                  )
+                  .join('')}
+              </div>
+            </div>`
+          : ''
+      }
+
+      ${
+        analysis.length
+          ? `<div class="rw-saved-block">
+              <div class="rw-saved-heading">Analisa &amp; Saran Alerin</div>
+              <ul class="rw-analysis-list">
+                ${analysis.map(a => `<li><strong>${e(a.label)}:</strong> ${e(a.text)}</li>`).join('')}
+              </ul>
+            </div>`
+          : ''
+      }
+    </div>
+  `;
+}
+
+function rwRenderChapterBlocksHtml(ch) {
+  if (!ch) return '';
+  const subs = Array.isArray(ch.subs) ? ch.subs : [];
+  return subs
+    .map(
+      sub => `
+      <div class="rw-saved-block">
+        <div class="rw-saved-heading">${e(sub.num)} ${e(sub.name)}</div>
+        ${
+          sub.draftText
+            ? String(sub.draftText)
+                .split(/\r?\n+/)
+                .map(line => line.trim())
+                .filter(Boolean)
+                .map(line => `<p class="rw-saved-para">${e(line)}</p>`)
+                .join('')
+            : ''
+        }
+        ${
+          Array.isArray(sub.fieldPoints) && sub.fieldPoints.length
+            ? sub.fieldPoints
+                .map(pt => `<p class="rw-saved-para"><strong>${e(pt.label)}:</strong> ${e(pt.value)}</p>`)
+                .join('')
+            : ''
+        }
+        ${
+          !sub.draftText && !(Array.isArray(sub.fieldPoints) && sub.fieldPoints.length)
+            ? `<p class="rw-saved-para rw-saved-empty-line">[Bagian ${e(sub.num)} ${e(sub.name)}]</p>`
+            : ''
+        }
+      </div>
+    `,
+    )
+    .join('');
+}
+
+function rwRenderBabSnapshotHtml(snap) {
+  const ch = snap.chapter;
+  const analysis = Array.isArray(snap.analysis) ? snap.analysis : [];
+  return `
+    <div class="rw-saved-box">
+      ${ch ? `<div class="rw-saved-ch-banner">BAB ${e(ch.roman)} · ${e(ch.title)}</div>` : ''}
+      ${rwRenderChapterBlocksHtml(ch)}
+      ${
+        analysis.length
+          ? `<div class="rw-saved-block">
+              <div class="rw-saved-heading">Analisa &amp; Saran Alerin</div>
+              <ul class="rw-analysis-list">
+                ${analysis.map(a => `<li><strong>${e(a.label)}:</strong> ${e(a.text)}</li>`).join('')}
+              </ul>
+            </div>`
+          : ''
+      }
+    </div>
+  `;
+}
+
+function rwRenderCombinedSnapshotHtml(snap) {
+  const cover = snap.cover || {};
+  const chapters = Array.isArray(snap.chapters) ? snap.chapters : [];
+  return `
+    <div class="rw-saved-box">
+      ${
+        snap.includeCover
+          ? `<div class="rw-saved-block">
+              <div class="rw-saved-heading">Halaman Sampul (Tanpa NIM)</div>
+              <div class="rw-cover-card-mini">
+                <div class="rw-cover-mini-type">${e(cover.docType || 'SKRIPSI')}</div>
+                <div class="rw-cover-mini-title">${e(String(cover.title || '').toUpperCase())}</div>
+                <div class="rw-cover-mini-author">Disusun oleh: <strong>${e(cover.name || 'Mahasiswa')}</strong></div>
+                <div class="rw-cover-mini-meta">${e([cover.major, cover.faculty, cover.campus, cover.year].filter(Boolean).join(' · '))}</div>
+              </div>
+            </div>`
+          : ''
+      }
+      ${chapters
+        .map(
+          ch => `
+        <div class="rw-saved-ch-section">
+          <div class="rw-saved-ch-banner">BAB ${e(ch.roman)} · ${e(ch.title)}</div>
+          ${rwRenderChapterBlocksHtml(ch)}
+        </div>
+      `,
+        )
+        .join('')}
+      ${
+        snap.disclaimerText
+          ? `<div class="rw-saved-block">
+              <div class="rw-saved-heading">Catatan Penting</div>
+              <p class="rw-saved-para">${e(snap.disclaimerText)}</p>
+            </div>`
+          : ''
+      }
+    </div>
+  `;
+}
+
+function rwRenderPeriksaSnapshotHtml(snap) {
+  const left = snap.leftCol || { title: 'Masukan', items: [] };
+  const right = snap.rightCol || { title: 'Hasil Perbaikan', items: [] };
+  const draftBlocks = Array.isArray(snap.draftSection?.blocks) ? snap.draftSection.blocks : [];
+
+  return `
+    <div class="rw-compare-grid">
+      <div class="rw-compare-col">
+        <div class="rw-compare-col-title">${e(left.title)}</div>
+        <div class="rw-compare-col-items">
+          ${(left.items || [])
+            .map(
+              it => `
+            <div class="rw-compare-item">
+              ${it.heading ? `<div class="rw-compare-item-head">${e(it.heading)}</div>` : ''}
+              <p class="rw-compare-item-text">${e(it.text || '')}</p>
+            </div>
+          `,
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="rw-compare-col is-blue">
+        <div class="rw-compare-col-title">${e(right.title)}</div>
+        <div class="rw-compare-col-items">
+          ${(right.items || [])
+            .map(
+              it => `
+            <div class="rw-compare-item">
+              ${it.heading ? `<div class="rw-compare-item-head">${e(it.heading)}</div>` : ''}
+              <p class="rw-compare-item-text">${e(it.text || '')}</p>
+            </div>
+          `,
+            )
+            .join('')}
+        </div>
+      </div>
+    </div>
+
+    ${
+      draftBlocks.length
+        ? `<div class="rw-saved-box rw-periksa-draft-box">
+            <div class="rw-saved-ch-banner">${e(snap.draftSection?.title || 'Draf Bab')}</div>
+            ${draftBlocks
+              .map(
+                blk => `
+              <div class="rw-saved-block">
+                <div class="rw-saved-heading">${e(blk.subTitle || blk.heading || '')}</div>
+                ${(blk.paragraphs || []).map(p => `<p class="rw-saved-para">${e(p)}</p>`).join('')}
+              </div>
+            `,
+              )
+              .join('')}
+          </div>`
+        : ''
+    }
+  `;
+}
+
+function openRiwayatDetailModal(h) {
+  if (!h) return;
+  lastFocus = document.activeElement;
+  modalDirty = false;
+  document.body.style.overflow = 'hidden';
+
+  const cat = historyCategory(h);
+  const catLabel = cat === 'periksa' ? 'Periksa Skripsi' : 'Mulai Skripsi';
+  const snap = h.snapshot || null;
+  const researchTitle = snap?.researchTitle || S?.title || S?.activeResearch?.title || 'Penelitian Skripsi';
+  const sources = Array.isArray(snap?.sources) ? snap.sources.filter(Boolean) : [];
+  const hasDocx = Boolean(snap?.docxPayload);
+
+  let contentHtml = '';
+  if (!snap) {
+    contentHtml = `
+      <div class="rw-saved-box">
+        <div class="rw-saved-block">
+          <div class="rw-saved-heading">${e(h.title)}</div>
+          <p class="rw-saved-para">${e(h.detail || 'Catatan aktivitas tersimpan.')}</p>
+        </div>
+      </div>
+    `;
+  } else if (snap.layout === '2col') {
+    contentHtml = rwRenderPeriksaSnapshotHtml(snap);
+  } else if (snap.kind === 'mulai-cover') {
+    contentHtml = rwRenderCoverSnapshotHtml(snap);
+  } else if (snap.kind === 'mulai-combined') {
+    contentHtml = rwRenderCombinedSnapshotHtml(snap);
+  } else {
+    contentHtml = rwRenderBabSnapshotHtml(snap);
+  }
+
+  const isWide = snap?.layout === '2col';
+
+  $('#overlay-root').innerHTML = `
+    <div class="overlay rw-modal-overlay" data-overlay="true">
+      <div class="rw-modal-card${isWide ? ' is-wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="rw-modal-title">
+        <div class="rw-modal-header">
+          <div class="rw-modal-head-copy">
+            <span class="rw-cat-pill">${e(catLabel)}</span>
+            <h2 id="rw-modal-title" class="rw-modal-title">${e(h.title)}</h2>
+            <div class="rw-modal-time">${e(rwFormatTime(h.time))}</div>
+          </div>
+          <button type="button" class="rw-modal-close" data-action="close-modal" aria-label="Tutup detail riwayat">
+            ${I('close')}
+          </button>
+        </div>
+
+        <div class="rw-modal-body">
+          <div class="rw-meta-box">
+            <div class="rw-meta-label">Judul Penelitian</div>
+            <div class="rw-meta-value">${e(researchTitle)}</div>
+          </div>
+
+          ${
+            sources.length
+              ? `<div class="rw-meta-box">
+                  <div class="rw-meta-label">Sumber</div>
+                  <div class="rw-source-chips">
+                    ${sources.map(src => `<span class="rw-source-chip">${e(src)}</span>`).join('')}
+                  </div>
+                </div>`
+              : ''
+          }
+
+          <div class="rw-saved-section-label">Isi Hasil Tersimpan</div>
+          ${contentHtml}
+        </div>
+
+        <div class="rw-modal-footer">
+          <div class="rw-modal-foot-left">
+            <button type="button" class="rw-foot-btn" data-action="rw-copy-snapshot:${e(h.id)}">Salin Hasil</button>
+            ${hasDocx ? `<button type="button" class="rw-foot-btn" data-action="rw-download-snapshot:${e(h.id)}">Unduh (.docx)</button>` : ''}
+          </div>
+          <button type="button" class="rw-foot-primary" data-action="close-modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  `;
+  requestAnimationFrame(() => {
+    $('#overlay-root .rw-modal-close')?.focus({ preventScroll: true });
+  });
+}
+
 document.addEventListener('input', ev => {
   if (ev.target?.id !== 'rw-search-input') return;
   rwSearchQuery = ev.target.value || '';
@@ -529,27 +473,29 @@ Object.assign(ACTIONS, {
     }
   },
   'history-open': arg => {
-    const h = (S.history || []).find(x => x.id === arg);
+    const h = rwVisibleHistory().find(x => x.id === arg);
     if (!h) return;
-    rwOpenHistoryModal(h);
+    openRiwayatDetailModal(h);
   },
-  'rw-close-modal': () => {
-    closeModal(true);
-  },
-  'rw-copy-detail': arg => {
-    const h = (S.history || []).find(x => x.id === arg);
+  'rw-copy-snapshot': arg => {
+    const h = rwVisibleHistory().find(x => x.id === arg);
     if (!h) return;
-    copyText(rwPlainText(h));
-    toast('Hasil riwayat disalin ke papan klip.');
+    const text = h.snapshot?.plainText || [h.title, h.detail].filter(Boolean).join('\n');
+    copyText(text);
+    toast('Hasil riwayat berhasil disalin.');
   },
-  'rw-download-detail': async arg => {
-    const h = (S.history || []).find(x => x.id === arg);
+  'rw-download-snapshot': async arg => {
+    const h = rwVisibleHistory().find(x => x.id === arg);
     if (!h) return;
-    try {
-      const ok = await rwDownloadHistoryDocx(h);
-      if (ok) toast('File Word (.docx) berhasil diunduh.');
-    } catch (err) {
-      toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+    if (typeof downloadFrozenSnapshotDocx === 'function' && h.snapshot?.docxPayload) {
+      try {
+        const ok = await downloadFrozenSnapshotDocx(h);
+        if (ok) toast('File .docx berhasil diunduh (0 kredit).');
+      } catch (err) {
+        toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
+      }
+      return;
     }
+    toast('Konten .docx tidak tersedia untuk catatan ini.', 'warn');
   },
 });

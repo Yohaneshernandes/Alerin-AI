@@ -225,16 +225,8 @@ document.addEventListener('change', async ev => {
   }
   if (el.id === 'guide-method') {
     const c = ensureKonteks();
-    const prevMethod = String(c.method || S.profile.method || '').trim();
     c.method = el.value;
     S.profile.method = el.value === 'Belum ditentukan' ? '' : el.value;
-    if (prevMethod && prevMethod !== el.value && typeof recordKeputusanPenelitianHistory === 'function') {
-      recordKeputusanPenelitianHistory({
-        kind: 'change-method',
-        before: prevMethod,
-        after: el.value,
-      });
-    }
     persist();
     render();
     $('#guide-method')?.focus({ preventScroll: true });
@@ -482,6 +474,7 @@ S = loadState();
 normalizeState();
 applySusunan();
 synchronizeResearch();
+if (typeof syncSelesaiToRiwayat === 'function') syncSelesaiToRiwayat({ persistOnAdd: true });
 render();
 syncAllTextareas();
 scheduleTextareaSync();
