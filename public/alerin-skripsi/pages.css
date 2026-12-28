@@ -13689,9 +13689,9 @@ body.dark-mode .alerin-toast-close:hover,
 }
 
 .peta-stage-card.done .peta-number-circle {
-  background: #F0FDF4;
-  outline-color: #DCFCE7;
-  color: #16A34A;
+  background: #E2E8F0;
+  outline-color: #CBD5E1;
+  color: #1E293B;
 }
 
 .peta-stage-text {
@@ -13754,10 +13754,10 @@ body.dark-mode .alerin-toast-close:hover,
 }
 
 .peta-status-done {
-  background: #F0FDF4;
-  outline: 1px #DCFCE7 solid;
+  background: #E2E8F0;
+  outline: 1px #CBD5E1 solid;
   outline-offset: -1px;
-  color: #16A34A;
+  color: #1E293B;
 }
 
 .peta-chevron-box {
@@ -13947,7 +13947,7 @@ body.dark-mode .alerin-toast-close:hover,
 }
 
 .peta-subcard-dot.done {
-  background: #16A34A;
+  background: #475569;
 }
 
 .peta-task-link,
@@ -14013,10 +14013,10 @@ body.dark-mode .alerin-toast-close:hover,
 }
 
 .peta-subcard-badge.done {
-  background: #F0FDF4;
-  outline: 1px #DCFCE7 solid;
+  background: #E2E8F0;
+  outline: 1px #CBD5E1 solid;
   outline-offset: -1px;
-  color: #16A34A;
+  color: #1E293B;
 }
 
 .peta-subcard-panel {
@@ -16664,9 +16664,9 @@ body.dark-mode .btn-peta-action-subtle,
     flex-shrink: 0 !important;
   }
   .peta-stage-card.done .peta-number-circle {
-    background: #DCFCE7 !important;
-    outline-color: #86EFAC !important;
-    color: #16A34A !important;
+    background: #E2E8F0 !important;
+    outline-color: #CBD5E1 !important;
+    color: #1E293B !important;
   }
   .peta-stage-card.active .peta-number-circle {
     background: #EEF5FF !important;
@@ -16838,7 +16838,7 @@ body.dark-mode .btn-peta-action-subtle,
     background: #2563EB !important;
   }
   .peta-subcard-dot.done {
-    background: #16A34A !important;
+    background: #475569 !important;
   }
   .peta-subcard-empty-text {
     color: #475569 !important;
@@ -16955,9 +16955,9 @@ body.dark-mode .btn-peta-action-subtle,
     color: #93C5FD !important;
   }
   body.dark .peta-panel-badge-wrap .peta-status-done {
-    background: #064E3B !important;
-    outline-color: #059669 !important;
-    color: #A7F3D0 !important;
+    background: #334155 !important;
+    outline-color: #475569 !important;
+    color: #F1F5F9 !important;
   }
 
   /* ========================================================
