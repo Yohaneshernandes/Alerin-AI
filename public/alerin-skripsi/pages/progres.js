@@ -378,9 +378,16 @@ function paClassifyPeriksaCard(r, chNum, chRoman, meta = {}) {
   };
 }
 
+function paFilterFindingsForChapter(findings, chNum) {
+  const list = Array.isArray(findings) ? findings : [];
+  if (!chNum || chNum <= 0) return list;
+  const scoped = list.filter(f => !f?.part || !PARTS[f.part] || PARTS[f.part].chapter === chNum);
+  return scoped.length ? scoped : list.filter(f => !f?.part || !PARTS[f.part]);
+}
+
 function paBuildPeriksaDiffPairs(r, item, chNum) {
   const pairs = [];
-  const findings = Array.isArray(r?.findings) ? r.findings : [];
+  const findings = paFilterFindingsForChapter(r?.findings, chNum);
   const matchedRevs = (S.revisions || []).filter(
     rv => !chNum || (rv.part && PARTS[rv.part]?.chapter === chNum) || (r?.sample && rv.sample),
   );
@@ -580,7 +587,7 @@ function buildProgresRecapItems() {
     const matchedRevs = (S.revisions || []).filter(
       rv => !chNum || (rv.part && PARTS[rv.part]?.chapter === chNum) || (r.sample && rv.sample),
     );
-    const findings = Array.isArray(r.findings) ? r.findings : [];
+    const findings = paFilterFindingsForChapter(r.findings, chNum);
     const points = [];
 
     for (const rv of matchedRevs.slice(0, 2)) {
@@ -1577,71 +1584,127 @@ function buildPeriksaPreviewData(r) {
   if (!r) return null;
   const cover = paCoverData({ subtitle: r.title || S.title });
   const metaMap = ensureProgresMeta();
-  const coverLogo = metaMap['mulai-judul']?.coverLogo || metaMap['rv:' + r.id]?.coverLogo || '';
+  const meta = metaMap['rv:' + r.id] || {};
+  const coverLogo = metaMap['mulai-judul']?.coverLogo || meta.coverLogo || '';
   const chNum = /^\d+$/.test(String(r.chapter || '')) ? +r.chapter : 0;
   const chDef = chNum && CHAPTERS[chNum - 1] ? CHAPTERS[chNum - 1] : null;
   const chRoman = chDef ? chDef[0] : '';
   const scopeTitle = r.scope || (chDef ? `Bab ${chDef[0]} · ${chDef[1]}` : 'Naskah Skripsi');
+  const classify = paClassifyPeriksaCard(r, chNum, chRoman, meta);
+  const isTerhubung = Boolean(classify.isTerhubung || classify.isApplied);
+
+  const scopedFindings = paFilterFindingsForChapter(r.findings, chNum);
+  const matchedRevs = (S.revisions || []).filter(
+    rv => !chNum || (rv.part && PARTS[rv.part]?.chapter === chNum) || (r.sample && rv.sample),
+  );
+
+  const isBoilerplateSnippet = txt =>
+    /(^|\n)\s*(SKRIPSI|TESIS|DISERTASI|PROPOSAL SKRIPSI|Diajukan untuk memenuhi|Disusun oleh\s*:|PROGRAM STUDI|FAKULTAS\s+|UNIVERSITAS\s+|BAB\s+[IVX0-9]+\b)/i.test(
+      String(txt || ''),
+    );
 
   const draftBlocks = [];
-  const rawPreview = String(r.docPreviewText || '').trim();
-  if (rawPreview) {
-    draftBlocks.push({
-      subTitle: chDef ? `${chDef[1]} (Naskah Terunggah)` : 'Naskah yang Diperiksa',
-      paragraphs: rawPreview
-        .split(/\r?\n+/)
-        .map(line => line.trim())
-        .filter(Boolean),
-    });
-  } else {
-    const detected = Array.isArray(r.detectedParts) ? r.detectedParts : [];
-    for (const det of detected) {
-      if (det && det.excerpt) {
+  for (const rv of matchedRevs) {
+    const partId = rv.part && PARTS[rv.part] ? rv.part : '';
+    const subIdx =
+      partId && chNum
+        ? Math.max(1, (CHAPTERS[chNum - 1]?.[2] || []).findIndex(x => x[0] === partId) + 1)
+        : 0;
+    const partName = partId ? PARTS[partId].name : rv.topic || 'Arahan Dosen';
+    const subTitle = `${chNum && subIdx ? `${chNum}.${subIdx} ` : ''}${partName} — Perbaikan Arahan Dosen`;
+    const paras = [];
+    const maksud = String(rv.understanding?.maksud || rv.text || '').trim();
+    const langkah = String(rv.understanding?.langkah || rv.text || '').trim();
+    if (maksud && !isBoilerplateSnippet(maksud)) paras.push(`Poin perhatian: ${maksud}`);
+    if (langkah) paras.push(`Rumusan perbaikan: ${langkah}`);
+    if (paras.length) draftBlocks.push({ subTitle, paragraphs: paras });
+  }
+
+  for (const f of scopedFindings) {
+    const partId = f.part && PARTS[f.part] ? f.part : '';
+    const subIdx =
+      partId && chNum
+        ? Math.max(1, (CHAPTERS[chNum - 1]?.[2] || []).findIndex(x => x[0] === partId) + 1)
+        : 0;
+    const partName = partId ? PARTS[partId].name : 'Temuan Alerin';
+    const fTitle = String(f.title || 'Perbaikan Temuan').trim();
+    const subTitle = `${chNum && subIdx ? `${chNum}.${subIdx} ` : ''}${partName} — ${fTitle}`;
+    const paras = [];
+    const loc = String(f.location || '').trim();
+    if (loc && loc.length <= 220 && !isBoilerplateSnippet(loc)) {
+      paras.push(`Titik temuan: ${loc}`);
+    }
+    if (f.why) paras.push(`Masalah temuan: ${String(f.why).trim()}`);
+    const fixText = String(f.fix || f.why || f.title || '').trim();
+    if (fixText) paras.push(`Rumusan perbaikan: ${fixText}`);
+    if (paras.length) draftBlocks.push({ subTitle, paragraphs: paras });
+  }
+
+  if (r.paRevisionParagraph && String(r.paRevisionParagraph).trim()) {
+    const revParas = String(r.paRevisionParagraph)
+      .trim()
+      .split(/\r?\n+/)
+      .map(l => l.trim())
+      .filter(l => l && !isBoilerplateSnippet(l));
+    if (revParas.length) {
+      draftBlocks.push({
+        subTitle: `Penyesuaian Draf (${chRoman ? `Bab ${chRoman}` : scopeTitle})`,
+        paragraphs: revParas,
+      });
+    }
+  }
+
+  if (!draftBlocks.length && Array.isArray(meta.appliedSuggestionItems) && meta.appliedSuggestionItems.length) {
+    for (const sg of meta.appliedSuggestionItems) {
+      if (!sg) continue;
+      const paras = [];
+      if (sg.afterText) paras.push(`Perbaikan diterapkan: ${String(sg.afterText).trim()}`);
+      if (paras.length) {
         draftBlocks.push({
-          subTitle: det.name || 'Bagian Naskah',
-          paragraphs: [String(det.excerpt).trim()],
+          subTitle: `${sg.subLabel || scopeTitle} — Perbaikan Diterapkan`,
+          paragraphs: paras,
         });
       }
     }
-    if (!draftBlocks.length && r.docExcerpt) {
-      draftBlocks.push({
-        subTitle: 'Cuplikan Naskah Terbaca',
-        paragraphs: [String(r.docExcerpt).trim()],
-      });
-    }
-    if (chNum) {
-      const chParts = (CHAPTERS[chNum - 1]?.[2] || []).filter(x => partApplies(x[0]));
-      for (let i = 0; i < chParts.length; i++) {
-        const [pid, pName] = chParts[i];
-        const fields = S.guide?.fields?.[pid] || {};
-        const dt = String(fields.draft || '').trim();
-        if (dt && !draftBlocks.some(b => b.subTitle.includes(pName))) {
-          draftBlocks.push({
-            subTitle: `${chNum}.${i + 1} ${PARTS[pid]?.name || pName}`,
-            paragraphs: dt.split(/\r?\n+/).map(l => l.trim()).filter(Boolean),
-          });
-        }
+  }
+
+  const rawHasilItems = typeof buildHasilPeriksaItems === 'function' ? buildHasilPeriksaItems(r) : [];
+  const hasilItems = chNum
+    ? rawHasilItems.filter(hp => !hp?.part || !PARTS[hp.part] || PARTS[hp.part].chapter === chNum)
+    : rawHasilItems;
+
+  if (!draftBlocks.length) {
+    for (const hp of hasilItems) {
+      const paras = (hp.review || []).map(p => String(p || '').trim()).filter(Boolean);
+      if (paras.length) {
+        draftBlocks.push({
+          subTitle: `${hp.title || scopeTitle} — Fokus Perbaikan`,
+          paragraphs: paras,
+        });
       }
     }
   }
 
-  if (r.noteText && String(r.noteText).trim()) {
-    draftBlocks.push({
-      subTitle: 'Catatan & Bahan Tambahan Pengguna',
-      paragraphs: String(r.noteText).trim().split(/\r?\n+/).map(l => l.trim()).filter(Boolean),
-    });
+  if (!draftBlocks.length && r.noteText && String(r.noteText).trim()) {
+    const noteParas = String(r.noteText)
+      .trim()
+      .split(/\r?\n+/)
+      .map(l => l.trim())
+      .filter(l => l && !isBoilerplateSnippet(l));
+    if (noteParas.length) {
+      draftBlocks.push({
+        subTitle: 'Catatan Perbaikan Pengguna',
+        paragraphs: noteParas,
+      });
+    }
   }
 
-  const hasilItems = typeof buildHasilPeriksaItems === 'function' ? buildHasilPeriksaItems(r) : [];
-  const findings = Array.isArray(r.findings) ? r.findings : [];
   const fileNames = (r.files || []).filter(f => f.ok !== false).map(f => f.name).filter(Boolean);
-  const wordCount =
-    r.wordCount ||
-    draftBlocks
-      .flatMap(b => b.paragraphs)
-      .join(' ')
-      .split(/\s+/)
-      .filter(Boolean).length;
+  const wordCount = draftBlocks
+    .flatMap(b => b.paragraphs)
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
 
   return {
     reviewId: r.id,
@@ -1651,19 +1714,19 @@ function buildPeriksaPreviewData(r) {
     chRoman,
     chapterTitle: chDef ? chDef[1] : scopeTitle,
     scopeTitle,
+    isTerhubung,
     fileNames,
     wordCount,
-    findingsCount: findings.length,
+    findingsCount: scopedFindings.length || r.findings?.length || 0,
     draftBlocks,
     hasilItems,
-    findings,
+    findings: scopedFindings,
   };
 }
 
 function renderPeriksaDraftPreviewModalBody(ms) {
-  const naskahTabLabel = ms.chRoman ? `Bab ${ms.chRoman}` : 'Naskah';
+  const naskahTabLabel = ms.chRoman ? `Perbaikan Bab ${ms.chRoman}` : 'Perbaikan Temuan';
   const jumpPills = [
-    '<button type="button" class="pa-draft-jump-pill" data-action="pa-draft-jump:cover">Sampul</button>',
     `<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:bab-${ms.chNum || 1}">${e(naskahTabLabel)}</button>`,
     '<button type="button" class="pa-draft-jump-pill" data-action="pa-draft-jump:perbaikan">Hasil Periksa</button>',
   ].join('');
@@ -1679,7 +1742,7 @@ function renderPeriksaDraftPreviewModalBody(ms) {
       `,
         )
         .join('')
-    : `<p class="pa-draft-sub-empty">[Konten draf ${e(ms.scopeTitle)} siap ditinjau dari catatan dan hasil pemeriksaan]</p>`;
+    : `<p class="pa-draft-sub-empty">[Belum ada temuan khusus yang perlu diperbaiki pada ${e(ms.scopeTitle)}]</p>`;
 
   const perbaikanHtml = ms.hasilItems.length
     ? ms.hasilItems
@@ -1706,25 +1769,27 @@ function renderPeriksaDraftPreviewModalBody(ms) {
           .join('')
       : '<p class="pa-draft-prose">Tidak ada temuan kritis tambahan pada cakupan ini.</p>';
 
+  const scopeHintText = ms.chRoman
+    ? `Fokus perbaikan temuan untuk Bab ${ms.chRoman} saja (sampul dan bagian lain yang sudah ada pada file tidak ditulis ulang).`
+    : 'Fokus perbaikan temuan sesuai cakupan pemeriksaan (sampul dan bagian yang sudah ada tidak ditulis ulang).';
+
   return `
     <div class="pa-draft-topbar">
       <div class="pa-draft-stats">
         <span class="pa-draft-stats-badge">${ms.findingsCount} temuan diperiksa</span>
-        <span>${ms.wordCount.toLocaleString('id-ID')} kata naskah</span>
+        <span>${ms.wordCount.toLocaleString('id-ID')} kata perbaikan</span>
       </div>
-      <div class="pa-draft-jump-bar" role="navigation" aria-label="Navigasi pratinjau draf pemeriksaan">
+      <div class="pa-draft-jump-bar" role="navigation" aria-label="Navigasi pratinjau perbaikan">
         ${jumpPills}
       </div>
     </div>
     <div class="pa-draft-scroll">
-      <article class="pa-draft-paper" aria-label="Pratinjau draf hasil periksa skripsi">
-        <header id="pa-draft-sec-cover" class="pa-draft-sheet pa-draft-cover-sheet-wrap">
-          ${paCoverSheetHtml(ms.cover, ms.coverLogo, true)}
-        </header>
+      <article class="pa-draft-paper" aria-label="Pratinjau perbaikan temuan skripsi">
         <section id="pa-draft-sec-bab-${ms.chNum || 1}" class="pa-draft-sheet pa-draft-chapter is-focused">
           <div class="pa-draft-ch-head">
-            <div class="pa-draft-ch-roman">${ms.chRoman ? `BAB ${e(ms.chRoman)}` : e(String(ms.scopeTitle || '').toUpperCase())}</div>
+            <div class="pa-draft-ch-roman">${ms.chRoman ? `PERBAIKAN BAB ${e(ms.chRoman)}` : e(String(ms.scopeTitle || '').toUpperCase())}</div>
             <div class="pa-draft-ch-name">${e(String(ms.chapterTitle || '').toUpperCase())}</div>
+            <p class="pa-draft-scope-note">${e(scopeHintText)}</p>
           </div>
           ${naskahBodyHtml}
         </section>
@@ -1742,11 +1807,7 @@ function renderPeriksaDraftPreviewModalBody(ms) {
 
 function paPeriksaDraftPlainText(ms) {
   const lines = [
-    ms.cover.docType,
-    String(ms.cover.title || '').toUpperCase(),
-    `${ms.cover.name} · ${ms.cover.major} · ${ms.cover.faculty} · ${ms.cover.year}`,
-    '',
-    ms.chRoman ? `BAB ${ms.chRoman}` : String(ms.scopeTitle || '').toUpperCase(),
+    ms.chRoman ? `PERBAIKAN BAB ${ms.chRoman}` : `PERBAIKAN ${String(ms.scopeTitle || '').toUpperCase()}`,
     String(ms.chapterTitle || '').toUpperCase(),
     '',
   ];
@@ -1765,15 +1826,14 @@ async function downloadPeriksaDraftDocx(ms) {
   const filename = `Draf_Perbaikan_${safeName}.docx`;
   const docxLib = await ensureDocxLibrary();
   const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, PageBreak } = docxLib;
-  const children = [...paDocxCoverParagraphs(ms.cover, ms.coverLogo, docxLib, { hideNim: !S.profile?.nim })];
+  const children = [];
 
-  children.push(new Paragraph({ children: [new PageBreak()] }));
   children.push(
     new Paragraph({
       alignment: AlignmentType.CENTER,
       heading: HeadingLevel.HEADING_1,
       spacing: { after: 80 },
-      children: [new TextRun({ text: ms.chRoman ? `BAB ${ms.chRoman}` : String(ms.scopeTitle || '').toUpperCase(), font: 'Times New Roman', size: 28, bold: true })],
+      children: [new TextRun({ text: ms.chRoman ? `PERBAIKAN BAB ${ms.chRoman}` : `PERBAIKAN ${String(ms.scopeTitle || '').toUpperCase()}`, font: 'Times New Roman', size: 28, bold: true })],
     }),
   );
   children.push(

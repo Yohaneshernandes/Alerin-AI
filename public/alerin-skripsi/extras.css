@@ -20818,6 +20818,15 @@ body.dark .pa-updated-banner-desc,
   margin-top: 3px;
 }
 
+.pa-draft-scope-note {
+  margin: 8px auto 0;
+  max-width: 520px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #64748B;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 .pa-draft-sub {
   margin-bottom: 20px;
 }
