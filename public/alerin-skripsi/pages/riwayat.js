@@ -405,9 +405,11 @@ function openRiwayatDetailModal(h) {
       <div class="rw-modal-card${isWide ? ' is-wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="rw-modal-title">
         <div class="rw-modal-header">
           <div class="rw-modal-head-copy">
-            <span class="rw-cat-pill">${e(catLabel)}</span>
+            <div class="rw-modal-meta-row">
+              <span class="rw-modal-cat-pill">${e(catLabel)}</span>
+              <span class="rw-modal-time">${e(rwFormatTime(h.time))}</span>
+            </div>
             <h2 id="rw-modal-title" class="rw-modal-title">${e(h.title)}</h2>
-            <div class="rw-modal-time">${e(rwFormatTime(h.time))}</div>
           </div>
           <button type="button" class="rw-modal-close" data-action="close-modal" aria-label="Tutup detail riwayat">
             ${I('close')}
