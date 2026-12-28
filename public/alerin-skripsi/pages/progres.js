@@ -3116,24 +3116,30 @@ function paConfirmSingleDeleteModal(item) {
   paDeleteModalIds = [item.id];
   paDeleteModalTabKey = '';
   const sourceLabel = item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi';
-  const summaryMeta = typeof paCardSummaryLine === 'function' ? paCardSummaryLine(item) : item.updatedLabel || '';
+  const summaryMeta = typeof paCardSummaryLine === 'function' ? paCardSummaryLine(item) : '';
   const titleHtml = `
     <span class="cfg-m-title-wrap pa-del-title-wrap">
       <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
-      <span class="cfg-m-title-text">Hapus “${e(item.title)}”?</span>
+      <span class="cfg-m-title-text">Hapus Kartu Progres?</span>
     </span>
   `;
   const body = `
     <div class="cfg-m-body pa-del-body">
-      <p class="cfg-m-lead pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
+      <p class="cfg-m-lead pa-del-desc">Kartu ini akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap aman di halaman Riwayat.</p>
       <div class="pa-del-preview-card">
         <div class="pa-del-preview-head">
-          <span class="pa-badge-left">${e(sourceLabel)}</span>
-          ${summaryMeta ? `<span class="pa-del-preview-sub">${e(summaryMeta)}</span>` : ''}
+          <div class="pa-del-preview-badges">
+            <span class="pa-badge-left">${e(sourceLabel)}</span>
+            ${item.linkBadge ? `<span class="pa-badge-right ${e(item.linkBadgeTone || '')}">${e(item.linkBadge)}</span>` : ''}
+          </div>
+          ${item.updatedLabel ? `<span class="pa-del-preview-time">${e(item.updatedLabel)}</span>` : ''}
         </div>
         <div class="pa-del-preview-row">
           <span class="pa-del-preview-ico">${paDocMiniIconHtml()}</span>
-          <strong class="pa-del-preview-title">${e(item.title)}</strong>
+          <div class="pa-del-preview-copy">
+            <strong class="pa-del-preview-title">${e(item.title)}</strong>
+            ${summaryMeta ? `<p class="pa-del-preview-sub">${e(summaryMeta)}</p>` : ''}
+          </div>
         </div>
       </div>
     </div>
@@ -3151,26 +3157,32 @@ function paConfirmBulkPartialDeleteModal(selectedItems) {
   const titleHtml = `
     <span class="cfg-m-title-wrap pa-del-title-wrap">
       <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
-      <span class="cfg-m-title-text">Hapus ${selectedItems.length} kartu progres terpilih?</span>
+      <span class="cfg-m-title-text">Hapus ${selectedItems.length} Kartu Progres?</span>
     </span>
   `;
   const body = `
     <div class="cfg-m-body pa-del-body">
-      <p class="cfg-m-lead pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
+      <p class="cfg-m-lead pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap aman di halaman Riwayat.</p>
       <div class="pa-del-preview-list">
         ${selectedItems
           .map(item => {
             const sourceLabel = item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi';
-            const summaryMeta = typeof paCardSummaryLine === 'function' ? paCardSummaryLine(item) : item.updatedLabel || '';
+            const summaryMeta = typeof paCardSummaryLine === 'function' ? paCardSummaryLine(item) : '';
             return `
           <div class="pa-del-preview-card">
             <div class="pa-del-preview-head">
-              <span class="pa-badge-left">${e(sourceLabel)}</span>
-              ${summaryMeta ? `<span class="pa-del-preview-sub">${e(summaryMeta)}</span>` : ''}
+              <div class="pa-del-preview-badges">
+                <span class="pa-badge-left">${e(sourceLabel)}</span>
+                ${item.linkBadge ? `<span class="pa-badge-right ${e(item.linkBadgeTone || '')}">${e(item.linkBadge)}</span>` : ''}
+              </div>
+              ${item.updatedLabel ? `<span class="pa-del-preview-time">${e(item.updatedLabel)}</span>` : ''}
             </div>
             <div class="pa-del-preview-row">
               <span class="pa-del-preview-ico">${paDocMiniIconHtml()}</span>
-              <strong class="pa-del-preview-title">${e(item.title)}</strong>
+              <div class="pa-del-preview-copy">
+                <strong class="pa-del-preview-title">${e(item.title)}</strong>
+                ${summaryMeta ? `<p class="pa-del-preview-sub">${e(summaryMeta)}</p>` : ''}
+              </div>
             </div>
           </div>
         `;
