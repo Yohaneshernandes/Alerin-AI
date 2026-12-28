@@ -74,23 +74,6 @@ function resolveProfileSubtitle() {
   return sem ? `${major} • ${sem}` : major;
 }
 /* Lengkapi data lama supaya cocok dengan bentuk data sekarang. Aman dijalankan berulang. */
-function isAllowedRiwayatItem(h) {
-  return Boolean(
-    h &&
-      typeof h === 'object' &&
-      [
-        'rancangan-judul',
-        'keputusan',
-        'penyusunan-bab',
-        'perbaikan-ulang',
-        'analisa-bab',
-        'naskah-gabungan',
-        'hasil-periksa',
-        'penerapan-revisi',
-      ].includes(h.kind),
-  );
-}
-
 function normalizeState() {
   if (!S.v6 && S.sample) {
     S = initialState(true);
@@ -141,8 +124,11 @@ function normalizeState() {
     S.biblio.folders.splice(b3Idx + 1, 0, 'Bab IV');
   }
   ensureGuide();
-  S.history = Array.isArray(S.history) ? S.history.filter(isAllowedRiwayatItem) : [];
-  if (S.sample && S.history.length === 0) {
+  S.history ??= [];
+  S.historyRevisionCounts ??= {};
+  S.historyCombinedRecorded ??= {};
+  S.historyAnalisaRecorded ??= {};
+  if (S.sample && (!Array.isArray(S.history) || S.history.length === 0 || S.history.every(x => !x?.rwType))) {
     S.history = sampleHistory();
   }
   for (const k of ['_pastAgenda', '_pendingOrder', 'refs', 'updates', 'removedFiles', 'draftStep', 'selectedTitle', 'lastResearchUpdate'])
@@ -188,39 +174,50 @@ function persist(message) {
     return false;
   }
 }
-function recordRiwayat(entry) {
-  if (!entry || !isAllowedRiwayatItem(entry)) return null;
+const ALLOWED_RW_TYPES = new Set([
+  'mulai-rancangan',
+  'mulai-keputusan',
+  'mulai-bab',
+  'mulai-perbaikan',
+  'mulai-analisa',
+  'mulai-naskah',
+  'periksa-hasil',
+  'periksa-revisi',
+]);
+
+function recordHistoryEntry(entry) {
+  if (!entry || !ALLOWED_RW_TYPES.has(entry.rwType)) return null;
   S.history ??= [];
-  if (entry.versionKey && S.history.some(x => x.versionKey === entry.versionKey)) {
+  if (entry.versionSig && S.history.some(x => x.rwType === entry.rwType && x.versionSig === entry.versionSig)) {
     return null;
   }
-  const cleanSources = Array.isArray(entry.sources)
-    ? [...new Set(entry.sources.map(s => String(s || '').trim()).filter(Boolean))]
-    : [];
   const item = {
-    id: entry.id || 'rw-' + uid(),
+    id: entry.id || uid(),
     category: entry.category === 'periksa' ? 'periksa' : 'mulai',
-    kind: entry.kind,
+    rwType: entry.rwType,
     title: String(entry.title || '').trim(),
     detail: String(entry.detail || '').trim(),
     time: entry.time || new Date().toISOString(),
-    researchTitle: String(entry.researchTitle || S.title || S.activeResearch?.title || 'Belum ditentukan').trim(),
-    sources: cleanSources,
-    downloadable:
-      typeof entry.downloadable === 'boolean'
-        ? entry.downloadable
-        : !['keputusan', 'analisa-bab'].includes(entry.kind),
-    ...(entry.downloadLabel ? { downloadLabel: String(entry.downloadLabel) } : {}),
-    ...(entry.versionKey ? { versionKey: String(entry.versionKey) } : {}),
-    ...(Array.isArray(entry.sections) ? { sections: entry.sections } : {}),
-    ...(entry.columns ? { columns: entry.columns } : {}),
+    downloadable: entry.downloadable !== false,
+    researchTitle: String(entry.researchTitle || S.title || S.activeResearch?.title || S.draft?.topic || '').trim(),
+    sources: Array.isArray(entry.sources) ? entry.sources.filter(Boolean) : [],
+    layout: entry.layout === 'compare' ? 'compare' : 'single',
+    sections: Array.isArray(entry.sections) ? entry.sections : [],
+    leftColTitle: entry.leftColTitle || '',
+    leftColItems: Array.isArray(entry.leftColItems) ? entry.leftColItems : [],
+    rightColTitle: entry.rightColTitle || '',
+    rightColItems: Array.isArray(entry.rightColItems) ? entry.rightColItems : [],
+    afterSnippetHeading: entry.afterSnippetHeading || '',
+    afterSnippetText: entry.afterSnippetText || '',
+    docxTitle: entry.docxTitle || entry.title || 'Riwayat_Alerin_Skripsi',
+    ...(entry.versionSig ? { versionSig: entry.versionSig } : {}),
   };
   S.history.unshift(item);
   return item;
 }
-function record() {
-  /* Hanya 5 catatan Mulai Skripsi dan 2 catatan Periksa Skripsi yang masuk ke Riwayat lewat recordRiwayat(). */
-}
+
+/* Dipertahankan sebagai no-op aman agar aktivitas lain tidak mencemari halaman Riwayat. */
+function record() {}
 const activeTasks = () => S.tasks.filter(t => !['deferred', 'done', 'queued'].includes(t.status)).slice(0, 3);
 function normalizeSkripsiPlanName(raw) {
   const lower = String(raw || '').trim().toLowerCase();
@@ -481,147 +478,241 @@ function initialState(empty = true) {
 }
 
 function sampleHistory() {
+  const sampleTitle = 'Pengaruh Strategi Pemasaran Digital terhadap Minat Beli Konsumen UMKM Kuliner';
   return [
     {
-      id: 'rw-sample-naskah',
+      id: 'h-sample-8',
       category: 'mulai',
-      kind: 'naskah-gabungan',
+      rwType: 'mulai-naskah',
       title: 'Draf Proposal Skripsi (Bab I–III)',
       detail: 'Halaman Sampul, Bab I, Bab II, dan Bab III',
       time: '2026-12-28T14:20:00+07:00',
-      researchTitle: 'Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang',
-      sources: ['Pedoman_Skripsi.pdf'],
       downloadable: true,
+      researchTitle: sampleTitle,
+      sources: ['Pedoman_Skripsi.pdf'],
+      layout: 'single',
       sections: [
         {
-          heading: 'Bagian yang Tergabung',
+          heading: 'Daftar Bagian yang Tergabung',
           bullets: [
-            'Halaman Sampul (format standar tanpa NIM)',
-            'Bab I · Pendahuluan',
-            'Bab II · Tinjauan Pustaka',
-            'Bab III · Metode Penelitian',
+            'Halaman Sampul (format bersih tanpa NIM)',
+            'Bab I: Pendahuluan',
+            'Bab II: Tinjauan Pustaka',
+            'Bab III: Metode Penelitian',
+          ],
+        },
+        {
+          heading: 'Catatan Tata Letak Word',
+          paragraphs: [
+            'Menggunakan font Times New Roman ukuran 12 pt, spasi 1,5, rata kiri-kanan, margin standar skripsi, serta Disclaimer Utama Alerin di bagian akhir dokumen.',
           ],
         },
         {
           heading: 'Ringkasan Naskah Gabungan',
-          text: 'Draf Proposal Skripsi (Bab I–III) telah terhimpun secara utuh untuk judul “Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang” dengan alur latar belakang, kajian teori konstruktivisme, serta rancangan metode campuran.',
-        },
-        {
-          heading: 'Catatan Tata Letak Word',
-          text: 'Dokumen diunduh dengan margin standar (kiri 4 cm, atas/bawah/kanan 3 cm), font Times New Roman 12 pt, spasi 1,5, tanpa NIM, dan dilengkapi Disclaimer Utama Alerin di bagian akhir.',
+          paragraphs: [
+            'Proposal disusun secara runtut mulai dari urgensi pemasaran digital UMKM kuliner, landasan teori pemasaran digital dan minat beli, hingga desain survei kuantitatif pada konsumen UMKM kuliner.',
+          ],
         },
       ],
     },
     {
-      id: 'rw-sample-revisi-bab',
+      id: 'h-sample-7',
       category: 'periksa',
-      kind: 'penerapan-revisi',
+      rwType: 'periksa-revisi',
       title: 'Penerapan Revisi ke Bab II',
       detail: '2 perbaikan diterapkan pada Landasan Teori dan Kerangka Berpikir',
       time: '2026-12-28T13:05:00+07:00',
-      researchTitle: 'Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang',
-      sources: ['Draft_Bab_II_Tinjauan_Pustaka.docx'],
       downloadable: true,
-      columns: {
-        leftTitle: 'Sebelum',
-        rightTitle: 'Sesudah Diterapkan',
-        items: [
-          {
-            heading: '1. Landasan Teori',
-            left: 'Uraian teori konstruktivisme belum merinci tahapan pembentukan makna.',
-            right: 'Menambahkan definisi konstruktivisme Jean Piaget beserta indikator skema, asimilasi, dan akomodasi.',
-          },
-          {
-            heading: '2. Kerangka Berpikir',
-            left: 'Alur keterkaitan media film dengan pengendalian diri mahasiswa masih terpisah.',
-            right: 'Menyambungkan alur kebutuhan informasi → pemaknaan melalui film → regulasi pengendalian diri mahasiswa.',
-          },
-        ],
-        snippetTitle: 'Cuplikan Draf Bab Setelah Diperbarui',
-        snippetText:
-          'Dalam perspektif konstruktivisme Jean Piaget, pemahaman mahasiswa dibentuk melalui proses skema, asimilasi, dan akomodasi saat menafsirkan pesan edukatif dalam film. Alur tersebut menjadi dasar dalam memetakan hubungan antara media film dan pengendalian diri.',
-      },
+      researchTitle: sampleTitle,
+      sources: ['Draf_Bab_II_Tinjauan_Pustaka.docx'],
+      layout: 'compare',
+      leftColTitle: 'Sebelum',
+      leftColItems: [
+        { heading: '1. Landasan Teori', text: 'Minat beli konsumen dipengaruhi oleh pemasaran digital secara umum.' },
+        { heading: '2. Kerangka Berpikir', text: 'Strategi pemasaran digital berhubungan langsung dengan minat beli.' },
+      ],
+      rightColTitle: 'Sesudah Diterapkan',
+      rightColItems: [
+        {
+          heading: '1. Landasan Teori',
+          text: 'Definisi minat beli (Ajzen, 1991) dan dimensi pemasaran digital (media sosial, konten promo, interaksi ulasan) dijabarkan lengkap beserta indikatornya.',
+        },
+        {
+          heading: '2. Kerangka Berpikir',
+          text: 'Alur keterkaitan dimensi pemasaran digital terhadap pembentukan minat beli diuraikan bertahap sebelum perumusan hipotesis.',
+        },
+      ],
+      afterSnippetHeading: 'Cuplikan Draf Bab Setelah Diperbarui',
+      afterSnippetText:
+        '2.1 Landasan Teori — Strategi pemasaran digital mencakup optimalisasi konten visual, konsistensi promosi media sosial, dan interaksi aktif dengan pelanggan UMKM kuliner yang membentuk dorongan minat beli konsumen.',
     },
     {
-      id: 'rw-sample-periksa',
+      id: 'h-sample-6',
       category: 'periksa',
-      kind: 'hasil-periksa',
+      rwType: 'periksa-hasil',
       title: 'Pemeriksaan Bab II: Arahan Dosen',
       detail: '3 temuan dari draf Bab II dan foto catatan bimbingan',
       time: '2026-12-28T10:12:00+07:00',
-      researchTitle: 'Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang',
-      sources: ['Draft_Bab_II_Tinjauan_Pustaka.docx', 'Catatan_Bimbingan.jpg'],
       downloadable: true,
-      columns: {
-        leftTitle: 'Masukan / Arahan Dosen',
-        rightTitle: 'Saran Perbaikan (Saran Alerin)',
-        items: [
-          {
-            heading: '1. Landasan Teori',
-            left: '“Definisi operasional konsep utama masih terlalu umum.”',
-            right: 'Tambahkan definisi dari sumber rujukan utama, lalu jelaskan indikatornya satu per satu secara terstruktur.',
-          },
-          {
-            heading: '2. Kerangka Berpikir',
-            left: '“Alur hubungan antarvariabel/fokus penelitian belum kelihatan.”',
-            right: 'Uraikan bagian pendidikan seksual dan media film terlebih dahulu sebelum menghubungkannya dengan pengendalian diri.',
-          },
-          {
-            heading: '3. Penelitian Terdahulu',
-            left: 'Temuan Tambahan Alerin: perbedaan dengan penelitianmu belum ditulis tegas.',
-            right: 'Tutup setiap ringkasan penelitian terdahulu dengan satu kalimat yang menegaskan perbedaannya dengan penelitianmu.',
-          },
-        ],
-      },
+      researchTitle: sampleTitle,
+      sources: ['Draf_Bab_II_Tinjauan_Pustaka.docx', 'Catatan_Bimbingan.jpg'],
+      layout: 'compare',
+      leftColTitle: 'Masukan / Arahan Dosen',
+      leftColItems: [
+        { heading: '1. Landasan Teori', text: '“Definisi minat beli masih terlalu umum.”' },
+        { heading: '2. Kerangka Berpikir', text: '“Alur hubungan antarvariabel belum kelihatan.”' },
+        {
+          heading: '3. Penelitian Terdahulu',
+          text: 'Temuan Tambahan Alerin: perbedaan dengan penelitianmu belum ditulis.',
+        },
+      ],
+      rightColTitle: 'Saran Perbaikan (Saran Alerin)',
+      rightColItems: [
+        {
+          heading: '1. Landasan Teori',
+          text: 'Tambahkan definisi dari sumber yang kamu pakai, lalu jelaskan indikatornya satu per satu.',
+        },
+        {
+          heading: '2. Kerangka Berpikir',
+          text: 'Uraikan bagian pemasaran digital yang diteliti sebelum menghubungkannya dengan minat beli.',
+        },
+        {
+          heading: '3. Penelitian Terdahulu',
+          text: 'Tutup setiap penelitian terdahulu dengan satu kalimat tentang bedanya dengan penelitianmu.',
+        },
+      ],
     },
     {
-      id: 'rw-sample-bab1',
+      id: 'h-sample-5',
       category: 'mulai',
-      kind: 'penyusunan-bab',
-      title: 'Penyusunan Bab I: Latar Belakang',
-      detail: 'Gambaran penyusunan, contoh penulisan, bahan pelengkap, dan referensi',
-      time: '2026-12-27T19:30:00+07:00',
-      researchTitle: 'Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang',
-      sources: ['Pedoman_Skripsi.pdf'],
+      rwType: 'mulai-bab',
+      title: 'Penyusunan Bab III: Metode Penelitian',
+      detail: '6 subbab, dari Pendekatan dan Desain sampai Teknik Analisis',
+      time: '2026-12-27T21:15:00+07:00',
       downloadable: true,
+      researchTitle: sampleTitle,
+      sources: ['Pedoman_Skripsi.pdf'],
+      layout: 'single',
       sections: [
         {
           heading: 'Gambaran Penyusunan',
-          text: 'Urutkan pemaparan dari kebutuhan pendidikan seksual mahasiswa, kondisi tabu di lingkungan sekitar, lalu alasan film dipilih sebagai media belajar mandiri.',
-        },
-        {
-          heading: 'Contoh Penulisan',
-          text: 'Keterbatasan diskusi terbuka mengenai kesehatan reproduksi mendorong sebagian mahasiswa mencari informasi secara mandiri melalui media audiovisual seperti film [lengkapi: data survei atau literatur pendukung].',
-        },
-        {
-          heading: 'Bahan yang Perlu Kamu Lengkapi',
-          bullets: [
-            'Tambahkan minimal 2–3 rujukan jurnal terbaru terkait media edukasi audiovisual.',
-            'Tegaskan konteks mahasiswa di Kota Malang sebagai batasan pengamatan awal.',
+          paragraphs: [
+            'Susun rancangan kuantitatif survei secara runtut mulai dari pendekatan penelitian, lokasi dan waktu, populasi dan sampel, instrumen kuesioner, keabsahan data, hingga teknik analisis statistik.',
           ],
         },
         {
-          heading: 'Referensi / DOI yang Dikutip',
-          bullets: [
-            'Orozco-Olvera, V., Shen, F., & Cluver, L. (2019). PLOS ONE. https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0209969',
+          heading: 'Contoh Penulisan',
+          paragraphs: [
+            'Penelitian ini menggunakan pendekatan kuantitatif dengan desain survei eksplanatori untuk menguji pengaruh strategi pemasaran digital terhadap minat beli konsumen UMKM kuliner.',
+          ],
+        },
+        {
+          heading: 'Bahan yang Perlu Kamu Lengkapi',
+          paragraphs: [
+            'Rumus penentuan ukuran sampel, kisi-kisi pernyataan kuesioner skala Likert, serta rencana uji validitas dan reliabilitas.',
           ],
         },
       ],
     },
     {
-      id: 'rw-sample-keputusan',
+      id: 'h-sample-4',
       category: 'mulai',
-      kind: 'keputusan',
-      title: 'Penetapan Judul Penelitian',
-      detail: 'Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang',
-      time: '2026-12-26T15:10:00+07:00',
-      researchTitle: 'Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang',
+      rwType: 'mulai-perbaikan',
+      title: 'Perbaikan Ulang Bab II: Landasan Teori (Revisi 1)',
+      detail: 'Definisi minat beli diperjelas dan dihubungkan dengan indikatornya',
+      time: '2026-12-27T20:41:00+07:00',
+      downloadable: true,
+      researchTitle: sampleTitle,
       sources: [],
+      layout: 'single',
+      sections: [
+        {
+          heading: 'Ringkasan Arahan Pengguna',
+          paragraphs: ['Definisi minat beli diperjelas dan dihubungkan langsung dengan indikator pengukurannya.'],
+        },
+        {
+          heading: 'Teks Hasil Perbaikan',
+          paragraphs: [
+            'Minat beli konsumen merupakan kecenderungan individu untuk merespons secara positif penawaran produk UMKM kuliner sebelum mengambil keputusan pembelian, yang tercermin melalui perhatian, ketertarikan, pencarian informasi, dan niat membeli.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'h-sample-3',
+      category: 'mulai',
+      rwType: 'mulai-bab',
+      title: 'Penyusunan Bab II: Tinjauan Pustaka',
+      detail: 'Landasan Teori, Penelitian Terdahulu, Kerangka Berpikir, dan Hipotesis',
+      time: '2026-12-27T19:30:00+07:00',
+      downloadable: true,
+      researchTitle: sampleTitle,
+      sources: ['Pedoman_Skripsi.pdf'],
+      layout: 'single',
+      sections: [
+        {
+          heading: 'Gambaran Penyusunan',
+          paragraphs: ['Bahas teori pemasaran digital, lanjutkan ke minat beli, lalu tunjukkan hubungan keduanya.'],
+        },
+        {
+          heading: 'Contoh Penulisan',
+          paragraphs: [
+            'Niat seseorang untuk melakukan suatu tindakan dipengaruhi oleh sikap, norma subjektif, dan persepsi kendali (Ajzen, 1991). Dalam penelitian ini, minat beli dipahami sebagai niat konsumen untuk membeli produk UMKM kuliner. [lengkapi: sumber definisi minat beli]',
+          ],
+        },
+        {
+          heading: 'Bahan yang Perlu Kamu Lengkapi',
+          paragraphs: ['Minimal tiga penelitian terdahulu yang relevan dan sumber definisi minat beli.'],
+        },
+        {
+          heading: 'Referensi yang dikutip',
+          paragraphs: [
+            'Ajzen, I. (1991). The theory of planned behavior. Organizational Behavior and Human Decision Processes, 50(2), 179–211.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'h-sample-2',
+      category: 'mulai',
+      rwType: 'mulai-analisa',
+      title: 'Analisa Penuh Bab I',
+      detail: 'Analisa keselarasan penuh Bab I dan saran bimbingan selesai disusun',
+      time: '2026-12-26T17:25:00+07:00',
       downloadable: false,
+      researchTitle: sampleTitle,
+      sources: [],
+      layout: 'single',
+      sections: [
+        {
+          heading: 'Keselarasan Bab I',
+          paragraphs: [
+            'Latar belakang, rumusan masalah, tujuan, dan manfaat penelitian sudah konsisten membahas strategi pemasaran digital dan minat beli konsumen UMKM kuliner.',
+          ],
+        },
+        {
+          heading: 'Saran Bimbingan',
+          paragraphs: [
+            'Pastikan data fenomena awal UMKM kuliner dilengkapi sumber tahun terbaru sebelum diajukan ke dosen pembimbing.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'h-sample-1',
+      category: 'mulai',
+      rwType: 'mulai-keputusan',
+      title: 'Penetapan Judul Penelitian',
+      detail: sampleTitle,
+      time: '2026-12-26T15:10:00+07:00',
+      downloadable: false,
+      researchTitle: sampleTitle,
+      sources: [],
+      layout: 'single',
       sections: [
         {
           heading: 'Judul aktif yang ditetapkan',
-          text: 'Peran Film sebagai Media Pendidikan Seksual pada Mahasiswa di Kota Malang',
+          paragraphs: [sampleTitle],
         },
         {
           heading: 'Outline ringkas',

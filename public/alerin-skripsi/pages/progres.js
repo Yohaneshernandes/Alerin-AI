@@ -1803,6 +1803,66 @@ function paCombinedMilestoneState(allItems) {
   };
 }
 
+function maybeRecordCombinedManuscriptHistory(ms) {
+  if (!ms || typeof recordHistoryEntry !== 'function') return;
+  const chNums = (ms.chapters || []).map(c => c.chIdx);
+  const firstRoman = CHAPTERS[chNums[0] - 1]?.[0] || 'I';
+  const lastRoman = CHAPTERS[(chNums[chNums.length - 1] || 3) - 1]?.[0] || (ms.kind === 'naskah' ? (CHAPTERS.length >= 6 ? 'VI' : 'V') : 'III');
+  const title =
+    ms.kind === 'naskah'
+      ? `Keseluruhan Naskah (Bab ${firstRoman}–${lastRoman})`
+      : 'Draf Proposal Skripsi (Bab I–III)';
+  const partNames = [
+    ...(ms.includeCover ? ['Halaman Sampul'] : []),
+    ...(ms.chapters || []).map(c => `Bab ${c.roman}`),
+  ];
+  const detail = partNames.length > 1
+    ? `${partNames.slice(0, -1).join(', ')}, dan ${partNames[partNames.length - 1]}`
+    : partNames[0] || 'Naskah Gabungan';
+  const sig =
+    `${ms.kind}:` +
+    (ms.chapters || [])
+      .map(c => `${c.chIdx}:${(c.subs || []).map(s => `${s.id}=${String(s.draftText || '').length}`).join(',')}`)
+      .join('|');
+  const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
+  const fullText = typeof paCombinedDraftPlainText === 'function' ? paCombinedDraftPlainText(ms) : '';
+
+  recordHistoryEntry({
+    category: 'mulai',
+    rwType: 'mulai-naskah',
+    title,
+    detail,
+    downloadable: true,
+    researchTitle: ms.cover?.title || S.title || S.draft?.topic || '',
+    sources: pedomanSources,
+    layout: 'single',
+    versionSig: sig,
+    sections: [
+      {
+        heading: 'Daftar Bagian yang Tergabung',
+        bullets: [
+          ...(ms.includeCover ? ['Halaman Sampul (tanpa NIM)'] : []),
+          ...(ms.chapters || []).map(c => `Bab ${c.roman}: ${c.title}`),
+        ],
+      },
+      {
+        heading: 'Catatan Tata Letak Word',
+        paragraphs: [
+          'Menggunakan format Times New Roman 12 pt, spasi 1,5, rata kiri-kanan, margin standar skripsi, tanpa NIM, dan dilengkapi Disclaimer Utama Alerin di bagian akhir.',
+        ],
+      },
+      ...(fullText
+        ? [
+            {
+              heading: 'Teks Lengkap Versi Saat Ini',
+              paragraphs: [fullText.length > 2600 ? fullText.slice(0, 2600) + '…' : fullText],
+            },
+          ]
+        : []),
+    ],
+  });
+}
+
 function buildCombinedManuscriptData(kindOrState) {
   const state = typeof kindOrState === 'object' && kindOrState ? kindOrState : paCombinedMilestoneState();
   if (!state) return null;
@@ -2268,14 +2328,12 @@ function applyProgresRevisionToDraftAndSiblings(sourceItem, noteText) {
     if (firstCh) touchedMulaiChapters.add(firstCh);
   }
 
-  let lastRevisedProse = '';
   for (const chNum of touchedMulaiChapters) {
     const pid = paPickChapterTargetPartId(chNum, cleanNote);
     if (!pid) continue;
     const chRoman = CHAPTERS[chNum - 1]?.[0] || String(chNum);
     const scopeLabel = `Bab ${chRoman} (${PARTS[pid]?.name || pid})`;
     const nextProse = paBuildRevisionProse(scopeLabel, cleanNote, effectiveTitle);
-    lastRevisedProse = nextProse;
     const curField = S.guide.fields[pid] || {};
     const curMeta = S.guide.meta[pid] || {};
     S.guide.fields[pid] = {
@@ -2300,7 +2358,6 @@ function applyProgresRevisionToDraftAndSiblings(sourceItem, noteText) {
     const chNum = /^\d+$/.test(String(r.chapter || '')) ? +r.chapter : 0;
     const scopeLabel = r.scope || (chNum && CHAPTERS[chNum - 1] ? `Bab ${CHAPTERS[chNum - 1][0]}` : 'Naskah Skripsi');
     const nextProse = paBuildRevisionProse(scopeLabel, cleanNote, effectiveTitle);
-    if (!lastRevisedProse) lastRevisedProse = nextProse;
     const baseDoc = String(r.docPreviewText || r.docExcerpt || r.noteText || '').trim();
     r.docPreviewText = paUpsertDraftRevisionBlock(baseDoc, r.paRevisionParagraph || '', nextProse);
     r.paRevisionParagraph = nextProse;
@@ -2319,11 +2376,7 @@ function applyProgresRevisionToDraftAndSiblings(sourceItem, noteText) {
     };
   }
 
-  return {
-    syncedCount: siblingItems.length,
-    effectiveTitle,
-    revisedText: lastRevisedProse || paBuildRevisionProse(sourceItem.scopeText || sourceItem.title || 'Skripsi', cleanNote, effectiveTitle),
-  };
+  return { syncedCount: siblingItems.length, effectiveTitle };
 }
 
 function paFitReasonBoxHtml(item) {
@@ -2355,19 +2408,13 @@ function paFitReasonBoxHtml(item) {
       <div class="pa-reason-actions">
         <button
           type="button"
-          class="pa-reason-cancel-btn"
-          data-action="pa-fit-cancel:${e(item.id)}"
-          ${isSaving ? 'disabled' : ''}
-        >Batal</button>
-        <button
-          type="button"
           class="pa-reason-save-btn${isSaving ? ' is-loading' : ''}"
           data-action="pa-fit-reason-save:${e(item.id)}"
           ${isSaving ? 'disabled aria-busy="true"' : ''}
         >${
           isSaving
             ? '<span class="pa-btn-spinner" aria-hidden="true"></span><span>Memperbarui Draf</span>'
-            : 'Perbaiki Bagian Ini'
+            : 'Simpan Catatan &amp; Perbarui'
         }</button>
       </div>
     </div>
@@ -2712,7 +2759,7 @@ function paDetailPanel(item) {
   const nextStepBtnHtml =
     fit === 'yes' || done
       ? item.chapterNum
-        ? `<button type="button" class="pa-next-step-btn" data-action="pa-apply-to-bab:${e(item.id)}"><span>Terapkan ke Draf Bab ${e(CHAPTERS[item.chapterNum - 1]?.[0] || String(item.chapterNum))}</span></button>`
+        ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${item.chapterNum}"><span>Lanjut ke Penyusunan Bab ${e(CHAPTERS[item.chapterNum - 1]?.[0] || String(item.chapterNum))}</span></button>`
         : `<button type="button" class="pa-next-step-btn" data-action="progres-to-periksa:${e(item.id)}"><span>Periksa Ulang Naskah</span></button>`
       : '';
 
@@ -4011,8 +4058,6 @@ Object.assign(ACTIONS, {
         applied: true,
         appliedAt: new Date().toISOString(),
       };
-      delete map[id].prevApplied;
-      delete map[id].prevFit;
       progressTab = 'selesai';
       paSelectedId = id;
       paMobileOpenId = id;
@@ -4024,15 +4069,7 @@ Object.assign(ACTIONS, {
     }
     if (cur.fit === 'no') {
       paFitTransition = null;
-      const wasDone = Boolean(cur.prevApplied);
-      map[id] = {
-        ...cur,
-        fit: cur.prevFit || (wasDone ? 'yes' : ''),
-        applied: wasDone,
-      };
-      delete map[id].prevApplied;
-      delete map[id].prevFit;
-      if (wasDone) progressTab = 'selesai';
+      map[id] = { ...cur, fit: '', applied: false };
       persist();
       render();
       return;
@@ -4042,8 +4079,6 @@ Object.assign(ACTIONS, {
     paUpdatedBannerItemId = '';
     map[id] = {
       ...cur,
-      prevApplied: wasDone,
-      prevFit: cur.fit || (wasDone ? 'yes' : ''),
       applied: false,
       fit: 'no',
       fitReason: '',
@@ -4056,27 +4091,6 @@ Object.assign(ACTIONS, {
     persist();
     render();
     requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus({ preventScroll: true }));
-  },
-  'pa-fit-cancel': arg => {
-    const map = ensureProgresMeta();
-    const cur = map[arg] || {};
-    const wasDone = Boolean(cur.prevApplied);
-    paFitTransition = null;
-    delete paRevisionDraftInput[arg];
-    map[arg] = {
-      ...cur,
-      fit: cur.prevFit || (wasDone ? 'yes' : ''),
-      applied: wasDone,
-      fitReason: '',
-      fitReasonSavedAt: '',
-    };
-    delete map[arg].prevApplied;
-    delete map[arg].prevFit;
-    progressTab = wasDone ? 'selesai' : 'sedang';
-    paSelectedId = arg;
-    paMobileOpenId = arg;
-    persist();
-    render();
   },
   'pa-fit-reason-save': async arg => {
     if (paSavingRevisionId) return;
@@ -4098,7 +4112,7 @@ Object.assign(ACTIONS, {
     paSavingRevisionId = arg;
     render();
     await new Promise(resolve => setTimeout(resolve, 1100));
-    const { syncedCount, revisedText } = applyProgresRevisionToDraftAndSiblings(item, val);
+    const { syncedCount } = applyProgresRevisionToDraftAndSiblings(item, val);
     delete paRevisionDraftInput[arg];
     paSavingRevisionId = '';
 
@@ -4110,19 +4124,64 @@ Object.assign(ACTIONS, {
       fitReason: '',
       fitReasonSavedAt: '',
     };
-    delete map[arg].prevApplied;
-    delete map[arg].prevFit;
 
     paUpdatedBannerItemId = arg;
     paDismissUpdatedBannerOnClose = false;
     progressTab = 'sedang';
     paSelectedId = arg;
     paMobileOpenId = arg;
-    if (typeof logRiwayatPerbaikanUlang === 'function') {
-      logRiwayatPerbaikanUlang(item, val, revisedText);
-    }
-    if (item.isMulaiBab && item.chapterNum && typeof logRiwayatAnalisaBabIfComplete === 'function') {
-      logRiwayatAnalisaBabIfComplete(item.chapterNum);
+    if (typeof recordHistoryEntry === 'function') {
+      const chNum = item.chapterNum || 1;
+      const chDef = CHAPTERS[chNum - 1];
+      const chRoman = item.roman || chDef?.[0] || 'I';
+      const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
+      if (item.kind === 'periksa') {
+        const revObj = (S.reviews || []).find(x => x.id === item.sourceId);
+        const filesList = (revObj?.files || []).map(f => f.name).filter(Boolean);
+        const targetScope = chDef ? `Bab ${chRoman}` : item.scopeText || 'Naskah';
+        recordHistoryEntry({
+          category: 'periksa',
+          rwType: 'periksa-revisi',
+          title: `Penerapan Revisi ke ${targetScope}`,
+          detail: paClip(`Perbaikan diterapkan: ${val}`, 90),
+          downloadable: true,
+          researchTitle: revObj?.title || S.title || item.subtitle || '',
+          sources: filesList,
+          layout: 'compare',
+          leftColTitle: 'Sebelum',
+          leftColItems: [{ heading: targetScope, text: item.compareBefore || 'Kondisi sebelum penerapan revisi.' }],
+          rightColTitle: 'Sesudah Diterapkan',
+          rightColItems: [{ heading: targetScope, text: revObj?.paRevisionParagraph || val }],
+          afterSnippetHeading: 'Cuplikan Draf Bab Setelah Diperbarui',
+          afterSnippetText: revObj?.docPreviewText ? paClip(revObj.docPreviewText, 480) : revObj?.paRevisionParagraph || val,
+        });
+      } else {
+        S.historyRevisionCounts ??= {};
+        const nextN = (Number(S.historyRevisionCounts[item.id]) || 0) + 1;
+        S.historyRevisionCounts[item.id] = nextN;
+        const pid = typeof paPickChapterTargetPartId === 'function' ? paPickChapterTargetPartId(chNum, val) : '';
+        const subName = item.isCoverTask
+          ? 'Judul & Sampul'
+          : (pid && PARTS[pid] ? (typeof mulaiSubbabLabel === 'function' ? mulaiSubbabLabel(pid, PARTS[pid].name) : PARTS[pid].name) : chDef?.[1] || 'Bab ' + chRoman);
+        const updatedDraftText = pid && S.guide?.fields?.[pid]?.draft ? S.guide.fields[pid].draft : val;
+        const draftSources = (S.files || []).filter(f => f.context === 'home-draft').map(f => f.name);
+        recordHistoryEntry({
+          category: 'mulai',
+          rwType: 'mulai-perbaikan',
+          title: item.isCoverTask
+            ? `Perbaikan Ulang Judul & Sampul (Revisi ${nextN})`
+            : `Perbaikan Ulang Bab ${chRoman}: ${subName} (Revisi ${nextN})`,
+          detail: paClip(val, 92),
+          downloadable: true,
+          researchTitle: S.title || S.activeResearch?.title || item.subtitle || '',
+          sources: [...new Set([...pedomanSources, ...draftSources])],
+          layout: 'single',
+          sections: [
+            { heading: 'Ringkasan Arahan Pengguna', paragraphs: [val] },
+            { heading: 'Teks Hasil Perbaikan', paragraphs: [updatedDraftText] },
+          ],
+        });
+      }
     }
     persist();
     render();
@@ -4356,6 +4415,8 @@ Object.assign(ACTIONS, {
       toast('Lengkapi dan selesaikan seluruh bab syarat terlebih dahulu.', 'warn');
       return;
     }
+    maybeRecordCombinedManuscriptHistory(ms);
+    persist();
     const modalTitle = ms.kind === 'naskah' ? 'Pratinjau Keseluruhan Naskah' : 'Pratinjau Draf Proposal Skripsi';
     const body = renderCombinedDraftPreviewModalBody(ms);
     const foot = `
@@ -4380,7 +4441,9 @@ Object.assign(ACTIONS, {
       const ok = await downloadCombinedDraftDocx(ms);
       if (!ok) return;
       const label = ms.kind === 'naskah' ? 'Keseluruhan Naskah Skripsi (.docx)' : 'Draf Proposal Skripsi (.docx)';
-      if (typeof logRiwayatNaskahGabungan === 'function') logRiwayatNaskahGabungan(ms);
+      if (typeof maybeRecordCombinedManuscriptHistory === 'function') {
+        maybeRecordCombinedManuscriptHistory(ms);
+      }
       persist();
       toast(`${label} berhasil diunduh (0 kredit).`);
     } catch (err) {
@@ -4542,44 +4605,34 @@ Object.assign(ACTIONS, {
     `;
     modal(`Perbandingan · ${e(item.title)}`, body, foot, 'pa-compare-modal');
   },
-  'pa-apply-to-bab': arg => {
-    const all = buildProgresRecapItems();
-    const item = all.find(x => x.id === arg);
-    if (!item || item.kind !== 'periksa') return;
-    const noteSummary = (item.points || []).map(pt => pt.text).join(' ') || item.saran || 'Perbaikan hasil Periksa Skripsi';
-    const pid = item.chapterNum ? paPickChapterTargetPartId(item.chapterNum, noteSummary) : '';
-    const beforeSnippet =
-      (pid && S.guide?.fields?.[pid]?.draft) ||
-      item.compareBefore ||
-      `Draf ${item.roman ? `Bab ${item.roman}` : item.scopeText || 'Skripsi'} sebelum penerapan revisi.`;
-    const { revisedText } = applyProgresRevisionToDraftAndSiblings(item, noteSummary);
-    const map = ensureProgresMeta();
-    map[arg] = { ...(map[arg] || {}), applied: true, appliedToDraft: true, confirmed: true, fit: 'yes', appliedAt: new Date().toISOString() };
-    const afterSnippet = (pid && S.guide?.fields?.[pid]?.draft) || revisedText || item.compareAfter;
-    if (typeof logRiwayatPenerapanRevisi === 'function') {
-      logRiwayatPenerapanRevisi(item, beforeSnippet, item.compareAfter, afterSnippet);
-    }
-    progressTab = 'selesai';
-    paSelectedId = item.id;
-    paMobileOpenId = item.id;
-    persist();
-    render();
-    toast(`Revisi berhasil diterapkan ke draf ${item.roman ? `Bab ${item.roman}` : 'Skripsi'}.`);
-  },
   'pa-apply-exec': arg => {
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     const map = ensureProgresMeta();
     map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString() };
-    if (item && item.kind === 'periksa') {
-      const noteSummary = (item.points || []).map(pt => pt.text).join(' ') || item.saran || '';
-      const pid = item.chapterNum ? paPickChapterTargetPartId(item.chapterNum, noteSummary) : '';
-      const beforeSnippet = (pid && S.guide?.fields?.[pid]?.draft) || item.compareBefore || '';
-      const { revisedText } = applyProgresRevisionToDraftAndSiblings(item, noteSummary);
-      const afterSnippet = (pid && S.guide?.fields?.[pid]?.draft) || revisedText || item.compareAfter;
-      if (typeof logRiwayatPenerapanRevisi === 'function') {
-        logRiwayatPenerapanRevisi(item, beforeSnippet, item.compareAfter, afterSnippet);
-      }
+    if (item && item.kind === 'periksa' && typeof recordHistoryEntry === 'function') {
+      const revObj = (S.reviews || []).find(x => x.id === item.sourceId);
+      const chMatch = item.chapterNum && CHAPTERS[item.chapterNum - 1];
+      const targetScope = chMatch ? `Bab ${chMatch[0]}` : item.scopeText || 'Naskah';
+      const filesList = (revObj?.files || []).map(f => f.name).filter(Boolean);
+      recordHistoryEntry({
+        category: 'periksa',
+        rwType: 'periksa-revisi',
+        title: `Penerapan Revisi ke ${targetScope}`,
+        detail: `${(item.points || []).length || 1} perbaikan diterapkan pada ${item.scopeText || targetScope}`,
+        downloadable: true,
+        researchTitle: revObj?.title || S.title || item.subtitle || '',
+        sources: filesList,
+        layout: 'compare',
+        leftColTitle: 'Sebelum',
+        leftColItems: [{ heading: targetScope, text: item.compareBefore || 'Kondisi sebelum revisi.' }],
+        rightColTitle: 'Sesudah Diterapkan',
+        rightColItems: (item.points || []).length
+          ? item.points.map((pt, i) => ({ heading: `${i + 1}. ${pt.tag}`, text: pt.text }))
+          : [{ heading: targetScope, text: item.compareAfter || 'Perbaikan telah diterapkan.' }],
+        afterSnippetHeading: 'Cuplikan Draf Bab Setelah Diperbarui',
+        afterSnippetText: revObj?.docPreviewText ? paClip(revObj.docPreviewText, 480) : item.compareAfter || '',
+      });
     }
     persist();
     closeModal(true);

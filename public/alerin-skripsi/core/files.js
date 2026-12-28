@@ -899,7 +899,6 @@ async function uploadFiles(files, context) {
     });
     await new Promise(r => setTimeout(r, 700));
     setContextUploadState(context, null, true);
-    record('Berkas ditambahkan', `${count} berkas`);
     persist();
     refreshFileLists(context);
     if (context === 'pedoman' && typeof showPedomanUploadModal === 'function') {

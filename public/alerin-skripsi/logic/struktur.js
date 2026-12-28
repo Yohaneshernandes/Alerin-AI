@@ -1069,16 +1069,14 @@ Object.assign(ACTIONS, {
       toast(`Lengkapi isian ${PARTS[arg].name} dulu, lalu klik Kerjakan.`);
       return;
     }
-    S.guide.saved[arg] = new Date().toISOString();
     const exist = S.tasks.find(x => x.part === arg && x.status !== 'done');
     const t = exist || partTask(arg, { source: 'mulai' });
     if (!exist) {
       reorderTasks(false);
       fillSlots();
     }
-    if (typeof logRiwayatPenyusunanBab === 'function') logRiwayatPenyusunanBab([arg]);
-    if (PARTS[arg]?.chapter && typeof logRiwayatAnalisaBabIfComplete === 'function') {
-      logRiwayatAnalisaBabIfComplete(PARTS[arg].chapter);
+    if (typeof recordPenyusunanBabAndAnalisaHistory === 'function') {
+      recordPenyusunanBabAndAnalisaHistory(arg);
     }
     S.guide.view = 'guide';
     persist();

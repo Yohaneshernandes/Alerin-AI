@@ -225,13 +225,13 @@ document.addEventListener('change', async ev => {
   }
   if (el.id === 'guide-method') {
     const c = ensureKonteks();
-    const prevMethod = c.method || '';
+    const prevMethod = String(c.method || S.profile.method || '').trim();
     c.method = el.value;
     S.profile.method = el.value === 'Belum ditentukan' ? '' : el.value;
-    if (prevMethod !== el.value && typeof logRiwayatKeputusan === 'function') {
-      logRiwayatKeputusan({
-        mode: 'change-method',
-        before: prevMethod || 'Belum ditentukan',
+    if (prevMethod && prevMethod !== el.value && typeof recordKeputusanPenelitianHistory === 'function') {
+      recordKeputusanPenelitianHistory({
+        kind: 'change-method',
+        before: prevMethod,
         after: el.value,
       });
     }

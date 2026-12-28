@@ -1012,10 +1012,11 @@ function chooseTitleModal(i) {
     });
   const ch = +(S.konteks?.chapter || 1);
   syncTasksForChapter(ch);
-  if (typeof logRiwayatKeputusan === 'function') {
-    logRiwayatKeputusan({
-      mode: old && old !== title ? 'change-title' : 'set-title',
-      before: old || '',
+  if (typeof recordKeputusanPenelitianHistory === 'function') {
+    recordKeputusanPenelitianHistory({
+      kind: old && old !== title ? 'change-title' : 'set-title',
+      title,
+      before: old,
       after: title,
     });
   }
