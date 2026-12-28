@@ -4946,7 +4946,8 @@ body.dark .cfg-files-empty-ico {
     min-height: 42px;
   }
 
-  .cfg-m-btn-primary {
+  .cfg-m-btn-primary,
+  .cfg-m-btn-danger {
     flex: 1 1 0;
     height: 42px;
     min-height: 42px;
@@ -17072,12 +17073,24 @@ body.dark .tg-btn-danger,
 
 /* Confirmation Modal Delete Progres Aktif */
 .modal.pa-delete-confirm-modal {
-  max-width: 480px;
+  max-width: 472px !important;
+}
+
+.modal.pa-delete-confirm-modal .modal-head {
+  align-items: flex-start !important;
+}
+
+.pa-del-title-wrap {
+  align-items: flex-start;
+}
+
+.pa-del-title-wrap .cfg-m-title-text {
+  padding-top: 6px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .pa-del-body {
-  display: flex;
-  flex-direction: column;
   gap: 14px;
 }
 
@@ -17088,37 +17101,64 @@ body.dark .tg-btn-danger,
   color: #475569;
 }
 
+.pa-del-desc strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
 .pa-del-preview-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 220px;
+  gap: 10px;
+  max-height: 226px;
   overflow-y: auto;
+  padding-right: 2px;
 }
 
 .pa-del-preview-card {
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #f8fafc;
-  padding: 12px 14px;
+  padding: 13px 15px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.pa-del-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pa-del-preview-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  line-height: 1.35;
 }
 
 .pa-del-preview-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   width: 100%;
 }
 
 .pa-del-preview-ico {
-  color: #475569;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #334155;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
@@ -17127,6 +17167,72 @@ body.dark .tg-btn-danger,
   font-weight: 700;
   color: #0f172a;
   line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.pa-del-scope-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pa-del-scope-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pa-del-scope-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.pa-del-scope-row.is-danger .pa-del-scope-dot {
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.pa-del-scope-row.is-safe .pa-del-scope-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+}
+
+.pa-del-scope-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pa-del-scope-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.pa-del-scope-row.is-danger .pa-del-scope-label {
+  color: #b91c1c;
+}
+
+.pa-del-scope-row.is-safe .pa-del-scope-label {
+  color: #15803d;
+}
+
+.pa-del-scope-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.45;
 }
 
 .pa-del-check-row {
@@ -17134,57 +17240,62 @@ body.dark .tg-btn-danger,
   align-items: flex-start;
   gap: 10px;
   cursor: pointer;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
   font-size: 13px;
   line-height: 1.5;
   color: #1e293b;
   font-weight: 500;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pa-del-check-row:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.pa-del-check-row.is-checked {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #7f1d1d;
 }
 
 .pa-del-check-row input[type="checkbox"] {
   width: 17px;
   height: 17px;
   margin-top: 2px;
-  accent-color: #2563eb;
+  accent-color: #dc2626;
   flex-shrink: 0;
   cursor: pointer;
 }
 
-.pa-del-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  padding: 9px 18px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-}
-
-.pa-del-btn-cancel {
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
-}
-
-.pa-del-btn-cancel:hover {
-  background: #f8fafc;
-}
-
-.pa-del-btn-danger {
-  border: 1px solid #dc2626;
-  background: #dc2626;
-  color: #ffffff;
-}
-
-.pa-del-btn-danger:hover:not(:disabled) {
-  background: #b91c1c;
-  border-color: #b91c1c;
-}
-
-.pa-del-btn-danger:disabled {
+.cfg-m-btn-danger:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .pa-del-title-wrap .cfg-m-title-text {
+    padding-top: 4px;
+  }
+
+  .pa-del-preview-card {
+    padding: 12px 13px;
+    border-radius: 12px;
+  }
+
+  .pa-del-scope-box {
+    padding: 11px 12px;
+    border-radius: 12px;
+  }
+
+  .pa-del-check-row {
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
 }
 
 /* Persistent Error Toast with Retry */
@@ -19311,23 +19422,50 @@ body.dark .pa-list-card.is-checked,
 body.dark .pa-select-bar,
 .dark .pa-select-bar,
 body.dark .pa-del-preview-card,
-.dark .pa-del-preview-card {
+.dark .pa-del-preview-card,
+body.dark .pa-del-scope-box,
+.dark .pa-del-scope-box {
   background: #132033;
   border-color: #273a52;
 }
 
-body.dark .pa-del-desc,
-.dark .pa-del-desc {
+body.dark .pa-del-preview-ico,
+.dark .pa-del-preview-ico {
+  background: #182538;
+  border-color: #273a52;
   color: #cbd5e1;
 }
 
+body.dark .pa-del-desc,
+.dark .pa-del-desc,
+body.dark .pa-del-preview-sub,
+.dark .pa-del-preview-sub {
+  color: #cbd5e1;
+}
+
+body.dark .pa-del-desc strong,
+.dark .pa-del-desc strong,
 body.dark .pa-del-preview-title,
 .dark .pa-del-preview-title,
-body.dark .pa-del-check-row,
-.dark .pa-del-check-row,
+body.dark .pa-del-scope-val,
+.dark .pa-del-scope-val,
 body.dark .pa-select-count,
 .dark .pa-select-count {
   color: #f1f5f9;
+}
+
+body.dark .pa-del-check-row,
+.dark .pa-del-check-row {
+  background: #132033;
+  border-color: #273a52;
+  color: #e2e8f0;
+}
+
+body.dark .pa-del-check-row.is-checked,
+.dark .pa-del-check-row.is-checked {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.48);
+  color: #fecaca;
 }
 
 body.dark .pa-card-progress,

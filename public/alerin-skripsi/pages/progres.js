@@ -289,6 +289,7 @@ let paCheckedIds = [];
 let paUsedSelectAll = false;
 let paPendingDeletePayload = null;
 let paDeleteModalIds = [];
+let paDeleteModalTabKey = '';
 
 if (typeof document !== 'undefined' && !window.__paDeleteBindings) {
   window.__paDeleteBindings = true;
@@ -297,6 +298,7 @@ if (typeof document !== 'undefined' && !window.__paDeleteBindings) {
     if (chk?.id === 'pa-del-all-check') {
       const btn = document.getElementById('pa-del-all-submit');
       if (btn) btn.disabled = !chk.checked;
+      chk.closest('.pa-del-check-row')?.classList.toggle('is-checked', Boolean(chk.checked));
     }
   });
   document.addEventListener('keydown', ev => {
@@ -2508,13 +2510,23 @@ function paDocMiniIconHtml() {
 
 function paConfirmSingleDeleteModal(item) {
   paDeleteModalIds = [item.id];
-  const modalTitle = `Hapus “${e(item.title)}”?`;
+  paDeleteModalTabKey = '';
   const sourceLabel = item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi';
+  const summaryMeta = typeof paCardSummaryLine === 'function' ? paCardSummaryLine(item) : item.updatedLabel || '';
+  const titleHtml = `
+    <span class="cfg-m-title-wrap pa-del-title-wrap">
+      <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
+      <span class="cfg-m-title-text">Hapus “${e(item.title)}”?</span>
+    </span>
+  `;
   const body = `
-    <div class="pa-del-body">
-      <p class="pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
+    <div class="cfg-m-body pa-del-body">
+      <p class="cfg-m-lead pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
       <div class="pa-del-preview-card">
-        <span class="pa-badge-left">${e(sourceLabel)}</span>
+        <div class="pa-del-preview-head">
+          <span class="pa-badge-left">${e(sourceLabel)}</span>
+          ${summaryMeta ? `<span class="pa-del-preview-sub">${e(summaryMeta)}</span>` : ''}
+        </div>
         <div class="pa-del-preview-row">
           <span class="pa-del-preview-ico">${paDocMiniIconHtml()}</span>
           <strong class="pa-del-preview-title">${e(item.title)}</strong>
@@ -2523,61 +2535,98 @@ function paConfirmSingleDeleteModal(item) {
     </div>
   `;
   const foot = `
-    <button type="button" class="pa-del-btn pa-del-btn-cancel" data-action="close-modal">Batal</button>
-    <button type="button" class="pa-del-btn pa-del-btn-danger" data-action="pa-delete-exec:single">Hapus</button>
+    <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" class="cfg-m-btn cfg-m-btn-danger" data-action="pa-delete-exec:single">Hapus</button>
   `;
-  modal(modalTitle, body, foot, 'pa-delete-confirm-modal');
+  modal(titleHtml, body, foot, 'cfg-confirm-modal pa-delete-confirm-modal');
 }
 
 function paConfirmBulkPartialDeleteModal(selectedItems) {
   paDeleteModalIds = selectedItems.map(x => x.id);
-  const modalTitle = `Hapus ${selectedItems.length} kartu progres terpilih?`;
+  paDeleteModalTabKey = '';
+  const titleHtml = `
+    <span class="cfg-m-title-wrap pa-del-title-wrap">
+      <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
+      <span class="cfg-m-title-text">Hapus ${selectedItems.length} kartu progres terpilih?</span>
+    </span>
+  `;
   const body = `
-    <div class="pa-del-body">
-      <p class="pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
+    <div class="cfg-m-body pa-del-body">
+      <p class="cfg-m-lead pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
       <div class="pa-del-preview-list">
         ${selectedItems
-          .map(
-            item => `
+          .map(item => {
+            const sourceLabel = item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi';
+            const summaryMeta = typeof paCardSummaryLine === 'function' ? paCardSummaryLine(item) : item.updatedLabel || '';
+            return `
           <div class="pa-del-preview-card">
-            <span class="pa-badge-left">${e(item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi')}</span>
+            <div class="pa-del-preview-head">
+              <span class="pa-badge-left">${e(sourceLabel)}</span>
+              ${summaryMeta ? `<span class="pa-del-preview-sub">${e(summaryMeta)}</span>` : ''}
+            </div>
             <div class="pa-del-preview-row">
               <span class="pa-del-preview-ico">${paDocMiniIconHtml()}</span>
               <strong class="pa-del-preview-title">${e(item.title)}</strong>
             </div>
           </div>
-        `,
-          )
+        `;
+          })
           .join('')}
       </div>
     </div>
   `;
   const foot = `
-    <button type="button" class="pa-del-btn pa-del-btn-cancel" data-action="close-modal">Batal</button>
-    <button type="button" class="pa-del-btn pa-del-btn-danger" data-action="pa-delete-exec:partial">Hapus</button>
+    <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" class="cfg-m-btn cfg-m-btn-danger" data-action="pa-delete-exec:partial">Hapus (${selectedItems.length})</button>
   `;
-  modal(modalTitle, body, foot, 'pa-delete-confirm-modal');
+  modal(titleHtml, body, foot, 'cfg-confirm-modal pa-delete-confirm-modal');
 }
 
-function paConfirmDeleteAllModal(tabs, allItems) {
-  paDeleteModalIds = allItems.map(x => x.id);
-  const sedangCount = tabs.sedang.length;
-  const selesaiCount = tabs.selesai.length;
-  const totalCards = allItems.length;
+function paConfirmDeleteAllModal(tabKey, targetItems, tabs) {
+  const safeTabKey = tabKey === 'selesai' ? 'selesai' : 'sedang';
+  paDeleteModalTabKey = safeTabKey;
+  paDeleteModalIds = targetItems.map(x => x.id);
+  const tabLabel = safeTabKey === 'selesai' ? 'Selesai Dikerjakan' : 'Sedang Dikerjakan';
+  const otherTabLabel = safeTabKey === 'selesai' ? 'Sedang Dikerjakan' : 'Selesai Dikerjakan';
+  const targetCount = targetItems.length;
+  const otherCount = safeTabKey === 'selesai' ? (tabs?.sedang?.length || 0) : (tabs?.selesai?.length || 0);
+  const safeItemsText = `${otherCount > 0 ? `Tab ${otherTabLabel} (${otherCount} kartu), ` : ''}Riwayat, Pedoman Skripsi, dan Daftar Pustaka`;
+  const titleHtml = `
+    <span class="cfg-m-title-wrap pa-del-title-wrap">
+      <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
+      <span class="cfg-m-title-text">Hapus semua di ${e(tabLabel)}?</span>
+    </span>
+  `;
   const body = `
-    <div class="pa-del-body">
-      <p class="pa-del-desc">Seluruh kartu di tab Sedang Dikerjakan (${sedangCount}) dan Selesai Dikerjakan (${selesaiCount}) akan dikosongkan dan Timeline Skripsi kembali belum aktif. Catatan hasil sebelumnya tetap aman di halaman Riwayat, begitu pula Pedoman Skripsi dan Daftar Pustakamu.</p>
+    <div class="cfg-m-body pa-del-body">
+      <p class="cfg-m-lead pa-del-desc">Seluruh ${targetCount} kartu pada tab <strong>${e(tabLabel)}</strong> akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui.</p>
+      <div class="pa-del-scope-box">
+        <div class="pa-del-scope-row is-danger">
+          <span class="pa-del-scope-dot" aria-hidden="true"></span>
+          <div class="pa-del-scope-copy">
+            <span class="pa-del-scope-label">Akan dihapus</span>
+            <strong class="pa-del-scope-val">Tab ${e(tabLabel)} (${targetCount} kartu)</strong>
+          </div>
+        </div>
+        <div class="pa-del-scope-row is-safe">
+          <span class="pa-del-scope-dot" aria-hidden="true"></span>
+          <div class="pa-del-scope-copy">
+            <span class="pa-del-scope-label">Tetap aman</span>
+            <strong class="pa-del-scope-val">${e(safeItemsText)}</strong>
+          </div>
+        </div>
+      </div>
       <label class="pa-del-check-row" for="pa-del-all-check">
         <input type="checkbox" id="pa-del-all-check">
-        <span>Saya paham seluruh progres aktif saat ini (${totalCards} kartu) akan dihapus.</span>
+        <span>Saya paham seluruh progres aktif di tab ${e(tabLabel)} (${targetCount} kartu) akan dihapus.</span>
       </label>
     </div>
   `;
   const foot = `
-    <button type="button" class="pa-del-btn pa-del-btn-cancel" data-action="close-modal">Batal</button>
-    <button type="button" id="pa-del-all-submit" class="pa-del-btn pa-del-btn-danger" data-action="pa-delete-exec:all" disabled>Ya, Hapus Semua</button>
+    <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" id="pa-del-all-submit" class="cfg-m-btn cfg-m-btn-danger" data-action="pa-delete-exec:all" disabled>Ya, Hapus Semua</button>
   `;
-  modal('Hapus semua progres skripsimu?', body, foot, 'pa-delete-confirm-modal');
+  modal(titleHtml, body, foot, 'cfg-confirm-modal pa-delete-confirm-modal');
 }
 
 function removeProgresItemFromState(id) {
@@ -2647,6 +2696,7 @@ function executeProgresDelete(payload) {
   if (!payload || !payload.mode) return;
   const isAll = payload.mode === 'all';
   const ids = Array.isArray(payload.ids) ? payload.ids : [];
+  const tabKey = payload.tabKey === 'selesai' ? 'selesai' : 'sedang';
 
   try {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -2656,25 +2706,17 @@ function executeProgresDelete(payload) {
       throw new Error('simulated-delete-error');
     }
 
-    if (isAll) {
-      S.reviews = [];
-      S.periksaSentToProgres = false;
-      S.revisions = [];
-      S.tasks = [];
-      S.guide = { view: '', part: 'background', fields: {}, guidance: {}, saved: {}, meta: {}, initialChapter: 0 };
-      S.title = '';
-      S.titleChosenAt = '';
-      S.draftReady = false;
-      S.draft = {};
-      S.draftSample = false;
-      S.sample = false;
+    for (const id of ids) removeProgresItemFromState(id);
+    S.sample = false;
+    if (buildProgresRecapItems().length === 0) {
       delete S.activeResearch;
-      S.konteks = { chapter: '', method: '', deadline: '', kendala: '', title: '', savedAt: '' };
-      S.progresMeta = {};
-      record('Semua Progres Aktif dikosongkan', `${ids.length} kartu dihapus dari Progres Aktif`);
+    }
+
+    const tabLabel = tabKey === 'selesai' ? 'Selesai Dikerjakan' : 'Sedang Dikerjakan';
+    const otherTabLabel = tabKey === 'selesai' ? 'Sedang Dikerjakan' : 'Selesai Dikerjakan';
+    if (isAll) {
+      record(`Progres ${tabLabel} dikosongkan`, `${ids.length} kartu dihapus dari tab ${tabLabel}`);
     } else {
-      for (const id of ids) removeProgresItemFromState(id);
-      S.sample = false;
       record('Kartu Progres Aktif dihapus', `${ids.length} kartu dihapus dari Progres Aktif`);
     }
 
@@ -2687,6 +2729,7 @@ function executeProgresDelete(payload) {
 
     paPendingDeletePayload = null;
     paDeleteModalIds = [];
+    paDeleteModalTabKey = '';
     paSelectMode = false;
     paCheckedIds = [];
     paUsedSelectAll = false;
@@ -2696,12 +2739,12 @@ function executeProgresDelete(payload) {
     render();
 
     if (isAll) {
-      toast('Semua Progres Aktif dikosongkan. Riwayat, Pedoman Skripsi, dan Daftar Pustaka tetap aman.');
+      toast(`Semua kartu di ${tabLabel} dikosongkan. ${otherTabLabel}, Riwayat, Pedoman Skripsi, dan Daftar Pustaka tetap aman.`);
     } else {
       toast(`${ids.length} kartu dihapus dari Progres Aktif. Catatan lama tetap tersimpan di Riwayat.`);
     }
   } catch (err) {
-    paPendingDeletePayload = { mode: payload.mode, ids: [...ids] };
+    paPendingDeletePayload = { mode: payload.mode, ids: [...ids], tabKey };
     closeModal(true);
     toast('Gagal menghapus kartu karena gangguan koneksi. Data tetap aman.', 'error', {
       persistent: true,
@@ -2795,7 +2838,7 @@ function progresPage() {
           ${
             paCheckedIds.length > 0
               ? `<button type="button" class="pa-select-delete-btn" data-action="pa-delete-selected">${
-                  paUsedSelectAll || (allItems.length > 1 && paCheckedIds.length === allItems.length)
+                  rawList.length > 0 && paCheckedIds.length === rawList.length && (paUsedSelectAll || rawList.length > 1)
                     ? 'Hapus Semua'
                     : `Hapus (${paCheckedIds.length})`
                 }</button>`
@@ -3590,8 +3633,10 @@ Object.assign(ACTIONS, {
       toast('Centang minimal satu kartu progres terlebih dahulu.', 'warn');
       return;
     }
-    if (paUsedSelectAll || (allItems.length > 1 && chosen.length === allItems.length)) {
-      paConfirmDeleteAllModal(tabs, allItems);
+    const allInCurrentTabSelected =
+      rawList.length > 0 && chosen.length === rawList.length && (paUsedSelectAll || rawList.length > 1);
+    if (allInCurrentTabSelected) {
+      paConfirmDeleteAllModal(progressTab, chosen, tabs);
       return;
     }
     if (chosen.length === 1) {
@@ -3609,7 +3654,11 @@ Object.assign(ACTIONS, {
         return;
       }
     }
-    executeProgresDelete({ mode, ids: [...paDeleteModalIds] });
+    executeProgresDelete({
+      mode,
+      ids: [...paDeleteModalIds],
+      tabKey: mode === 'all' ? paDeleteModalTabKey || progressTab : '',
+    });
   },
   'pa-retry-delete': () => {
     const pending = paPendingDeletePayload;
