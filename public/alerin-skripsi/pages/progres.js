@@ -2403,12 +2403,15 @@ function paUpdatedDraftBannerHtml(item) {
   `;
 }
 
-function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextStepHtml }) {
+function paReviewSectionHtml({ item, fit, done, subtitle, mobileSubtitle, downloadAction, nextStepHtml }) {
   const showActions = fit === 'yes' || (Boolean(done) && fit !== 'no');
   const circleCheckSvg =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>';
   const markCheckSvg =
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const subHtml = mobileSubtitle
+    ? `<span class="pk-dt-only">${subtitle}</span><span class="pk-mb-only">${mobileSubtitle}</span>`
+    : subtitle;
   const isEnteringSelesai =
     paFitTransition && paFitTransition.id === item.id && paFitTransition.kind === 'to-selesai';
   const actionsCardHtml = showActions
@@ -2442,7 +2445,7 @@ function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextSt
           <div class="pa-review-eval-top">
             <div class="pa-review-head">
               <h3 class="pa-review-title">Review Kembali Bagian Ini</h3>
-              <p class="pa-review-sub">${subtitle}</p>
+              <p class="pa-review-sub">${subHtml}</p>
             </div>
 
             <div class="pa-review-fit-btns">
@@ -2545,6 +2548,7 @@ function paCoverDetailPanel(item) {
         confirmed,
         done,
         subtitle: 'Apakah judul dan pratinjau halaman cover sudah sesuai?',
+        mobileSubtitle: 'Apakah judul dan cover sudah sesuai?',
         downloadAction: 'pa-download-cover',
         nextStepHtml:
           fit === 'yes' || done
@@ -2673,6 +2677,7 @@ function paBabDetailPanel(item) {
         confirmed,
         done,
         subtitle: `Apakah hasil penyusunan Bab ${e(item.roman)} sudah sesuai?`,
+        mobileSubtitle: `Apakah penyusunan Bab ${e(item.roman)} sudah sesuai?`,
         downloadAction: 'pa-download-bab-docx',
         nextStepHtml: nextStepBtnHtml,
       })}
@@ -2761,6 +2766,7 @@ function paDetailPanel(item) {
         confirmed,
         done,
         subtitle: `Apakah hasil pemeriksaan &amp; perbaikan ${e(scopeShort)} sudah sesuai?`,
+        mobileSubtitle: `Apakah perbaikan ${e(scopeShort)} sudah sesuai?`,
         downloadAction: 'pa-download-periksa-docx',
         nextStepHtml: nextStepBtnHtml,
       })}
