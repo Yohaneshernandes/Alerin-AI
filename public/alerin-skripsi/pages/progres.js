@@ -284,6 +284,31 @@ const PA_FILTERS = [
 let paFilter = 'all';
 let paSelectedId = '';
 let paMobileOpenId = '';
+let paSelectMode = false;
+let paCheckedIds = [];
+let paUsedSelectAll = false;
+let paPendingDeletePayload = null;
+let paDeleteModalIds = [];
+
+if (typeof document !== 'undefined' && !window.__paDeleteBindings) {
+  window.__paDeleteBindings = true;
+  document.addEventListener('change', ev => {
+    const chk = ev.target;
+    if (chk?.id === 'pa-del-all-check') {
+      const btn = document.getElementById('pa-del-all-submit');
+      if (btn) btn.disabled = !chk.checked;
+    }
+  });
+  document.addEventListener('keydown', ev => {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target?.classList?.contains('pa-list-card')) {
+      const action = ev.target.getAttribute('data-action');
+      if (action && typeof runAction === 'function') {
+        ev.preventDefault();
+        runAction(action, ev.target);
+      }
+    }
+  });
+}
 
 const isPaMobileViewport = () =>
   typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth <= 760;
@@ -716,12 +741,7 @@ function progresSyncContext(tabs) {
   `;
 }
 
-function paToolbar(tabs, currentList) {
-  const counts = {
-    all: currentList.length,
-    mulai: currentList.filter(x => x.kind === 'mulai').length,
-    periksa: currentList.filter(x => x.kind === 'periksa').length,
-  };
+function paToolbar(tabs) {
   return `
     <div class="pa-toolbar">
       <div class="pa-tabs" role="tablist" aria-label="Status progres aktif">
@@ -730,17 +750,6 @@ function paToolbar(tabs, currentList) {
             ${l} (${tabs[k].length})
           </button>
         `).join('')}
-      </div>
-      <div class="pa-filter-group" role="group" aria-label="Filter sumber progres">
-        <span class="pa-filter-label">Sumber:</span>
-        <div class="pa-filter-pills">
-          ${PA_FILTERS.map(([fk, fl]) => `
-            <button type="button" class="pa-filter-btn${paFilter === fk ? ' is-active' : ''}" data-action="pa-filter:${fk}" aria-pressed="${paFilter === fk}">
-              <span>${fl}</span>
-              <span class="pa-filter-count">${counts[fk]}</span>
-            </button>
-          `).join('')}
-        </div>
       </div>
     </div>
   `;
@@ -2474,6 +2483,234 @@ function paDetailPanel(item) {
   `;
 }
 
+function paCardSummaryLine(item) {
+  if (item.isMulaiBab) {
+    return `${item.chapterTitle} · ${item.doneCount}/${item.totalParts} subbab`;
+  }
+  if (item.isCoverTask) {
+    return item.subtitle || 'Penyusunan Judul & Sampul';
+  }
+  if (item.kind === 'periksa') {
+    const ptCount = Array.isArray(item.points) ? item.points.length : 0;
+    if (ptCount > 0) {
+      return item.isDone
+        ? `${ptCount}/${ptCount} temuan ditindaklanjuti`
+        : `${ptCount} temuan siap ditinjau`;
+    }
+    return item.subtitle || item.scopeText || 'Pemeriksaan naskah';
+  }
+  return item.subtitle || '';
+}
+
+function paDocMiniIconHtml() {
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`;
+}
+
+function paConfirmSingleDeleteModal(item) {
+  paDeleteModalIds = [item.id];
+  const modalTitle = `Hapus “${e(item.title)}”?`;
+  const sourceLabel = item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi';
+  const body = `
+    <div class="pa-del-body">
+      <p class="pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
+      <div class="pa-del-preview-card">
+        <span class="pa-badge-left">${e(sourceLabel)}</span>
+        <div class="pa-del-preview-row">
+          <span class="pa-del-preview-ico">${paDocMiniIconHtml()}</span>
+          <strong class="pa-del-preview-title">${e(item.title)}</strong>
+        </div>
+      </div>
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="pa-del-btn pa-del-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" class="pa-del-btn pa-del-btn-danger" data-action="pa-delete-exec:single">Hapus</button>
+  `;
+  modal(modalTitle, body, foot, 'pa-delete-confirm-modal');
+}
+
+function paConfirmBulkPartialDeleteModal(selectedItems) {
+  paDeleteModalIds = selectedItems.map(x => x.id);
+  const modalTitle = `Hapus ${selectedItems.length} kartu progres terpilih?`;
+  const body = `
+    <div class="pa-del-body">
+      <p class="pa-del-desc">Kartu yang dipilih akan dihapus dari Progres Aktif dan status terkait di Timeline Skripsi akan diperbarui. Catatan hasil sebelumnya tetap tersimpan di halaman Riwayat.</p>
+      <div class="pa-del-preview-list">
+        ${selectedItems
+          .map(
+            item => `
+          <div class="pa-del-preview-card">
+            <span class="pa-badge-left">${e(item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi')}</span>
+            <div class="pa-del-preview-row">
+              <span class="pa-del-preview-ico">${paDocMiniIconHtml()}</span>
+              <strong class="pa-del-preview-title">${e(item.title)}</strong>
+            </div>
+          </div>
+        `,
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="pa-del-btn pa-del-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" class="pa-del-btn pa-del-btn-danger" data-action="pa-delete-exec:partial">Hapus</button>
+  `;
+  modal(modalTitle, body, foot, 'pa-delete-confirm-modal');
+}
+
+function paConfirmDeleteAllModal(tabs, allItems) {
+  paDeleteModalIds = allItems.map(x => x.id);
+  const sedangCount = tabs.sedang.length;
+  const selesaiCount = tabs.selesai.length;
+  const totalCards = allItems.length;
+  const body = `
+    <div class="pa-del-body">
+      <p class="pa-del-desc">Seluruh kartu di tab Sedang Dikerjakan (${sedangCount}) dan Selesai Dikerjakan (${selesaiCount}) akan dikosongkan dan Timeline Skripsi kembali belum aktif. Catatan hasil sebelumnya tetap aman di halaman Riwayat, begitu pula Pedoman Skripsi dan Daftar Pustakamu.</p>
+      <label class="pa-del-check-row" for="pa-del-all-check">
+        <input type="checkbox" id="pa-del-all-check">
+        <span>Saya paham seluruh progres aktif saat ini (${totalCards} kartu) akan dihapus.</span>
+      </label>
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="pa-del-btn pa-del-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" id="pa-del-all-submit" class="pa-del-btn pa-del-btn-danger" data-action="pa-delete-exec:all" disabled>Ya, Hapus Semua</button>
+  `;
+  modal('Hapus semua progres skripsimu?', body, foot, 'pa-delete-confirm-modal');
+}
+
+function removeProgresItemFromState(id) {
+  const metaMap = ensureProgresMeta();
+  if (id.startsWith('rv:')) {
+    const revId = id.slice(3);
+    const removed = (S.reviews || []).find(r => r.id === revId);
+    S.reviews = (S.reviews || []).filter(r => r.id !== revId);
+    S.revisions = (S.revisions || []).filter(rv => rv.reviewId !== revId);
+    if (removed) {
+      const chNum = Number(removed.chapter || 0);
+      const stillHasCh = (S.reviews || []).some(r => Number(r.chapter || 0) === chNum);
+      if (!stillHasCh) {
+        S.tasks = (S.tasks || []).filter(t => !(t.source === 'periksa' && Number(PARTS[t.part]?.chapter || 0) === chNum));
+      }
+    }
+    if (!S.reviews.length) {
+      S.periksaSentToProgres = false;
+      S.tasks = (S.tasks || []).filter(t => t.source !== 'periksa');
+    }
+    delete metaMap[id];
+    return;
+  }
+
+  if (id.startsWith('mulai-bab:')) {
+    const chNum = Number(id.slice('mulai-bab:'.length) || 0);
+    const chDef = CHAPTERS[chNum - 1];
+    const partIds = chDef ? chDef[2].map(x => x[0]) : [];
+    for (const pid of partIds) {
+      if (S.guide?.saved) delete S.guide.saved[pid];
+      if (S.guide?.fields) delete S.guide.fields[pid];
+      if (S.guide?.meta) delete S.guide.meta[pid];
+    }
+    S.tasks = (S.tasks || []).filter(
+      t => !(t.source === 'mulai' && t.part && (partIds.includes(t.part) || PARTS[t.part]?.chapter === chNum)),
+    );
+    if (S.konteks && Number(S.konteks.chapter || 0) === chNum) {
+      S.konteks.chapter = '';
+    }
+    if (S.guide && Number(S.guide.initialChapter || 0) >= chNum) {
+      S.guide.initialChapter = 0;
+    }
+    if (S.guide?.part && partIds.includes(S.guide.part)) {
+      S.guide.part = '';
+    }
+    delete metaMap[id];
+    return;
+  }
+
+  if (id === 'mulai-judul') {
+    S.title = '';
+    S.titleChosenAt = '';
+    S.draftReady = false;
+    delete S.activeResearch;
+    S.draft = {};
+    S.draftSample = false;
+    if (S.konteks) {
+      S.konteks.title = '';
+      if (S.konteks.entryMode === 'belum') S.konteks.entryMode = '';
+    }
+    S.tasks = (S.tasks || []).filter(t => t.id !== 'mulai-judul' && t.part !== 'judul');
+    delete metaMap[id];
+  }
+}
+
+function executeProgresDelete(payload) {
+  if (!payload || !payload.mode) return;
+  const isAll = payload.mode === 'all';
+  const ids = Array.isArray(payload.ids) ? payload.ids : [];
+
+  try {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('offline');
+    }
+    if (typeof window !== 'undefined' && window.__paForceDeleteError) {
+      throw new Error('simulated-delete-error');
+    }
+
+    if (isAll) {
+      S.reviews = [];
+      S.periksaSentToProgres = false;
+      S.revisions = [];
+      S.tasks = [];
+      S.guide = { view: '', part: 'background', fields: {}, guidance: {}, saved: {}, meta: {}, initialChapter: 0 };
+      S.title = '';
+      S.titleChosenAt = '';
+      S.draftReady = false;
+      S.draft = {};
+      S.draftSample = false;
+      S.sample = false;
+      delete S.activeResearch;
+      S.konteks = { chapter: '', method: '', deadline: '', kendala: '', title: '', savedAt: '' };
+      S.progresMeta = {};
+      record('Semua Progres Aktif dikosongkan', `${ids.length} kartu dihapus dari Progres Aktif`);
+    } else {
+      for (const id of ids) removeProgresItemFromState(id);
+      S.sample = false;
+      record('Kartu Progres Aktif dihapus', `${ids.length} kartu dihapus dari Progres Aktif`);
+    }
+
+    if (typeof persist === 'function') persist();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+    } catch (storageErr) {
+      throw storageErr;
+    }
+
+    paPendingDeletePayload = null;
+    paDeleteModalIds = [];
+    paSelectMode = false;
+    paCheckedIds = [];
+    paUsedSelectAll = false;
+    paSelectedId = '';
+    paMobileOpenId = '';
+    closeModal(true);
+    render();
+
+    if (isAll) {
+      toast('Semua Progres Aktif dikosongkan. Riwayat, Pedoman Skripsi, dan Daftar Pustaka tetap aman.');
+    } else {
+      toast(`${ids.length} kartu dihapus dari Progres Aktif. Catatan lama tetap tersimpan di Riwayat.`);
+    }
+  } catch (err) {
+    paPendingDeletePayload = { mode: payload.mode, ids: [...ids] };
+    closeModal(true);
+    toast('Gagal menghapus kartu karena gangguan koneksi. Data tetap aman.', 'error', {
+      persistent: true,
+      actionLabel: 'Coba Lagi',
+      action: 'pa-retry-delete',
+    });
+  }
+}
+
 function progresPage() {
   const allItems = buildProgresRecapItems();
   const tabs = {
@@ -2488,65 +2725,153 @@ function progresPage() {
   const milestone = progressTab === 'selesai' && paFilter !== 'periksa' ? paCombinedMilestoneState(allItems) : null;
   const milestoneHtml = milestone ? paMilestoneCardHtml(milestone) : '';
 
+  const visibleIdSet = new Set(list.map(x => x.id));
+  paCheckedIds = paCheckedIds.filter(id => visibleIdSet.has(id));
+  if (!list.length && paSelectMode) {
+    paSelectMode = false;
+    paCheckedIds = [];
+    paUsedSelectAll = false;
+  }
+
   const isMobile = isPaMobileViewport();
   const selected = isMobile ? list.find(x => x.id === paMobileOpenId) || null : list.find(x => x.id === paSelectedId) || list[0] || null;
   if (!isMobile && selected) paSelectedId = selected.id;
   if (isMobile && paMobileOpenId && !selected) paMobileOpenId = '';
 
-  const cardInnerHtml = (item, isActive, includeChevron = false) => `
-    <div class="pa-card-badges">
-      <span class="pa-badge-left">${e(item.badgeLeft)}</span>
-      ${item.badgeRight ? `<span class="pa-badge-right${item.statusTone ? ` is-${item.statusTone}` : ''}">${e(item.badgeRight)}</span>` : ''}
-    </div>
-    <div class="pa-card-title">${e(item.title)}</div>
-    ${item.subtitle ? `<div class="pa-card-sub">${e(item.subtitle)}</div>` : ''}
+  const checkSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+  const cardInnerHtml = (item, isActive, includeChevron = false, isChecked = false) => `
     ${
-      includeChevron
-        ? `<div class="pa-card-foot-row">
-            <div class="pa-card-meta">${e(item.updatedLabel)}</div>
-            <span class="pa-acc-chev" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </div>`
-        : `<div class="pa-card-meta">${e(item.updatedLabel)}</div>`
+      paSelectMode
+        ? `<span class="pa-card-check${isChecked ? ' is-checked' : ''}" aria-hidden="true">${isChecked ? checkSvg : ''}</span>`
+        : ''
     }
+    <div class="pa-card-main">
+      <div class="pa-card-top">
+        <span class="pa-badge-left">${e(item.kind === 'mulai' ? 'Mulai Skripsi' : 'Periksa Skripsi')}</span>
+        <button
+          type="button"
+          class="pa-card-trash-btn"
+          data-action="pa-delete-one:${e(item.id)}"
+          aria-label="Hapus kartu ${e(item.title)}"
+          data-tooltip="Hapus kartu"
+        >${I('trash')}</button>
+      </div>
+      <div class="pa-card-title">${e(item.title)}</div>
+      <div class="pa-card-sub">${e(paCardSummaryLine(item))}</div>
+      <div class="pa-card-progress" aria-hidden="true">
+        <span class="pa-card-progress-fill" style="width:${Math.max(8, Math.min(100, Number(item.pct || 0)))}%"></span>
+      </div>
+      ${
+        includeChevron
+          ? `<div class="pa-card-foot-row">
+              <div class="pa-card-meta">${e(item.updatedLabel)}</div>
+              <span class="pa-acc-chev" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>`
+          : `<div class="pa-card-meta">${e(item.updatedLabel)}</div>`
+      }
+    </div>
   `;
 
-  const contentHtml = !list.length
-    ? paEmptyView(progressTab, totalCount, paFilter)
+  const allVisibleSelected = list.length > 0 && paCheckedIds.length === list.length;
+  const selectButtonHtml = rawList.length
+    ? `<button
+        type="button"
+        class="pa-select-mode-btn${paSelectMode ? ' is-select-all' : ''}${allVisibleSelected && paSelectMode ? ' is-all-checked' : ''}"
+        data-action="${paSelectMode ? 'pa-select-all' : 'pa-toggle-select-mode'}"
+        aria-pressed="${paSelectMode ? allVisibleSelected : false}"
+      >${paSelectMode ? 'Pilih Semua' : 'Pilih'}</button>`
+    : '';
+
+  const selectActionBarHtml = paSelectMode
+    ? `<div class="pa-select-bar" role="region" aria-label="Aksi pilih kartu progres">
+        <span class="pa-select-count">${
+          paCheckedIds.length > 0 ? `${paCheckedIds.length} kartu dipilih` : 'Centang kartu untuk dihapus'
+        }</span>
+        <div class="pa-select-actions">
+          <button type="button" class="pa-select-cancel-btn" data-action="pa-cancel-select-mode">Batal</button>
+          ${
+            paCheckedIds.length > 0
+              ? `<button type="button" class="pa-select-delete-btn" data-action="pa-delete-selected">${
+                  paUsedSelectAll || (allItems.length > 1 && paCheckedIds.length === allItems.length)
+                    ? 'Hapus Semua'
+                    : `Hapus (${paCheckedIds.length})`
+                }</button>`
+              : ''
+          }
+        </div>
+      </div>`
+    : '';
+
+  const leftListHtml = !list.length
+    ? `<div class="pa-left-empty">
+        <p class="pa-left-empty-text">${
+          paFilter === 'mulai'
+            ? 'Belum ada progres dari Mulai Skripsi di tab ini.'
+            : 'Belum ada progres dari Periksa Skripsi di tab ini.'
+        }</p>
+        <button type="button" class="pa-left-empty-btn" data-action="pa-filter:all">Tampilkan Semua</button>
+      </div>`
+    : `<div class="pa-list" role="listbox" aria-label="Daftar progres ${progressTab === 'sedang' ? 'sedang dikerjakan' : 'selesai dikerjakan'}">
+        ${list
+          .map(item => {
+            const isOpen = Boolean(selected && item.id === selected.id);
+            const isChecked = paCheckedIds.includes(item.id);
+            const cardAction = paSelectMode ? `pa-toggle-check:${e(item.id)}` : `pa-select:${e(item.id)}`;
+            if (isMobile) {
+              return `
+                <div class="pa-acc-item${isOpen && !paSelectMode ? ' is-open' : ''}${isChecked ? ' is-checked' : ''}">
+                  <div
+                    class="pa-list-card${isOpen && !paSelectMode ? ' is-selected' : ''}${isChecked ? ' is-checked' : ''}${paSelectMode ? ' is-check-mode' : ''} pa-acc-trigger"
+                    data-action="${cardAction}"
+                    role="option"
+                    tabindex="0"
+                    aria-selected="${paSelectMode ? isChecked : isOpen}"
+                    aria-expanded="${paSelectMode ? false : isOpen}"
+                  >
+                    ${cardInnerHtml(item, isOpen, true, isChecked)}
+                  </div>
+                  ${isOpen && !paSelectMode ? `<div class="pa-mobile-accordion-body">${paDetailPanel(item)}</div>` : ''}
+                </div>
+              `;
+            }
+            return `
+              <div
+                class="pa-list-card${isOpen ? ' is-selected' : ''}${isChecked ? ' is-checked' : ''}${paSelectMode ? ' is-check-mode' : ''}"
+                data-action="${cardAction}"
+                role="option"
+                tabindex="0"
+                aria-selected="${paSelectMode ? isChecked : isOpen}"
+              >
+                ${cardInnerHtml(item, isOpen, false, isChecked)}
+              </div>
+            `;
+          })
+          .join('')}
+      </div>`;
+
+  const contentHtml = !rawList.length
+    ? paEmptyView(progressTab, totalCount, 'all')
     : `
       ${milestoneHtml}
       <div class="pa-layout">
-        <div class="pa-list" role="listbox" aria-label="Daftar progres ${progressTab === 'sedang' ? 'sedang dikerjakan' : 'selesai dikerjakan'}">
-          ${list
-            .map(item => {
-              const isOpen = Boolean(selected && item.id === selected.id);
-              if (isMobile) {
-                return `
-                  <div class="pa-acc-item${isOpen ? ' is-open' : ''}">
-                    <button
-                      type="button"
-                      class="pa-list-card${isOpen ? ' is-selected' : ''} pa-acc-trigger"
-                      data-action="pa-select:${e(item.id)}"
-                      role="option"
-                      aria-selected="${isOpen}"
-                      aria-expanded="${isOpen}"
-                    >
-                      ${cardInnerHtml(item, isOpen, true)}
-                    </button>
-                    ${isOpen ? `<div class="pa-mobile-accordion-body">${paDetailPanel(item)}</div>` : ''}
-                  </div>
-                `;
-              }
-              return `
-                <button type="button" class="pa-list-card${isOpen ? ' is-selected' : ''}" data-action="pa-select:${e(item.id)}" role="option" aria-selected="${isOpen}">
-                  ${cardInnerHtml(item, isOpen, false)}
+        <section class="pa-left-panel" aria-label="Daftar kartu progres aktif">
+          <div class="pa-left-head">
+            <div class="pa-filter-pills" role="group" aria-label="Filter sumber progres">
+              ${PA_FILTERS.map(([fk, fl]) => `
+                <button type="button" class="pa-filter-btn${paFilter === fk ? ' is-active' : ''}" data-action="pa-filter:${fk}" aria-pressed="${paFilter === fk}">
+                  <span>${fl}</span>
                 </button>
-              `;
-            })
-            .join('')}
-        </div>
-        ${isMobile ? '' : `<div class="pa-detail-col">${selected ? paDetailPanel(selected) : ''}</div>`}
+              `).join('')}
+            </div>
+            ${selectButtonHtml}
+          </div>
+          ${selectActionBarHtml}
+          ${leftListHtml}
+        </section>
+        ${isMobile ? '' : `<div class="pa-detail-col">${selected ? paDetailPanel(selected) : paEmptyView(progressTab, totalCount, paFilter)}</div>`}
       </div>
     `;
 
@@ -2556,7 +2881,7 @@ function progresPage() {
         <h1 class="pa-title">Progres Aktif</h1>
         <p class="pa-subtitle">Rekap Hasil Mulai Skripsi dan Periksa Skripsi Ada di Sini</p>
       </div>
-      ${paToolbar(tabs, rawList)}
+      ${paToolbar(tabs)}
       <div role="tabpanel" data-progress-list="${progressTab}">${contentHtml}</div>
     </div>
   `;
@@ -3193,15 +3518,105 @@ Object.assign(ACTIONS, {
     progressTab = arg === 'selesai' ? 'selesai' : 'sedang';
     paSelectedId = '';
     paMobileOpenId = '';
+    paSelectMode = false;
+    paCheckedIds = [];
+    paUsedSelectAll = false;
     render();
   },
   'pa-filter': arg => {
     paFilter = ['mulai', 'periksa'].includes(arg) ? arg : 'all';
     paSelectedId = '';
     paMobileOpenId = '';
+    paCheckedIds = [];
+    paUsedSelectAll = false;
     render();
   },
+  'pa-toggle-select-mode': () => {
+    paSelectMode = true;
+    paCheckedIds = [];
+    paUsedSelectAll = false;
+    render();
+  },
+  'pa-cancel-select-mode': () => {
+    paSelectMode = false;
+    paCheckedIds = [];
+    paUsedSelectAll = false;
+    render();
+  },
+  'pa-select-all': () => {
+    const allItems = buildProgresRecapItems();
+    const rawList = allItems.filter(item => (progressTab === 'selesai' ? item.isDone : !item.isDone));
+    const list = paFilter === 'all' ? rawList : rawList.filter(item => item.kind === paFilter);
+    paSelectMode = true;
+    paCheckedIds = list.map(x => x.id);
+    paUsedSelectAll = true;
+    render();
+  },
+  'pa-toggle-check': arg => {
+    const id = String(arg || '');
+    if (!id) return;
+    paSelectMode = true;
+    paUsedSelectAll = false;
+    if (paCheckedIds.includes(id)) {
+      paCheckedIds = paCheckedIds.filter(x => x !== id);
+    } else {
+      paCheckedIds = [...paCheckedIds, id];
+    }
+    render();
+  },
+  'pa-delete-one': arg => {
+    const allItems = buildProgresRecapItems();
+    const item = allItems.find(x => x.id === arg);
+    if (!item) return;
+    paConfirmSingleDeleteModal(item);
+  },
+  'pa-delete-selected': () => {
+    const allItems = buildProgresRecapItems();
+    const tabs = {
+      sedang: allItems.filter(item => !item.isDone),
+      selesai: allItems.filter(item => item.isDone),
+    };
+    const rawList = tabs[progressTab] || [];
+    const list = paFilter === 'all' ? rawList : rawList.filter(item => item.kind === paFilter);
+    const chosen = list.filter(x => paCheckedIds.includes(x.id));
+    if (!chosen.length) {
+      toast('Centang minimal satu kartu progres terlebih dahulu.', 'warn');
+      return;
+    }
+    if (paUsedSelectAll || (allItems.length > 1 && chosen.length === allItems.length)) {
+      paConfirmDeleteAllModal(tabs, allItems);
+      return;
+    }
+    if (chosen.length === 1) {
+      paConfirmSingleDeleteModal(chosen[0]);
+      return;
+    }
+    paConfirmBulkPartialDeleteModal(chosen);
+  },
+  'pa-delete-exec': arg => {
+    const mode = arg === 'all' ? 'all' : arg === 'partial' ? 'partial' : 'single';
+    if (mode === 'all') {
+      const checkEl = document.getElementById('pa-del-all-check');
+      if (checkEl && !checkEl.checked) {
+        toast('Centang pernyataan persetujuan terlebih dahulu.', 'warn');
+        return;
+      }
+    }
+    executeProgresDelete({ mode, ids: [...paDeleteModalIds] });
+  },
+  'pa-retry-delete': () => {
+    const pending = paPendingDeletePayload;
+    if (!pending) {
+      ACTIONS['close-toast']?.();
+      return;
+    }
+    executeProgresDelete(pending);
+  },
   'pa-select': arg => {
+    if (paSelectMode) {
+      ACTIONS['pa-toggle-check']?.(arg);
+      return;
+    }
     if (isPaMobileViewport()) {
       paMobileOpenId = paMobileOpenId === arg ? '' : arg;
       paSelectedId = paMobileOpenId;

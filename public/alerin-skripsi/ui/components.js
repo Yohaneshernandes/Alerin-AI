@@ -316,7 +316,7 @@ function parseAlerinToast(rawMsg) {
     return { title: 'Laporan Respon Diterima', description: cleanDesc };
   if (lower.includes('disalin') || lower.includes('salin'))
     return { title: 'Berhasil Disalin', description: cleanDesc };
-  if (lower.includes('dihapus') || lower.includes('hapus'))
+  if (lower.includes('dihapus') || lower.includes('hapus') || lower.includes('dikosongkan'))
     return { title: 'Berhasil Dihapus', description: cleanDesc };
   if (lower.includes('disimpan') || lower.includes('simpan') || lower.includes('tersimpan'))
     return { title: 'Berhasil Disimpan', description: cleanDesc };
@@ -333,17 +333,24 @@ function parseAlerinToast(rawMsg) {
   return { title: 'Pemberitahuan', description: cleanDesc };
 }
 
-function toast(msg, type = '', ms = 4800) {
+function toast(msg, type = '', msOrOpts = 4800) {
   clearTimeout(toastTimer);
+  const opts = typeof msOrOpts === 'object' && msOrOpts !== null ? msOrOpts : { ms: msOrOpts };
+  const ms = typeof opts.ms === 'number' ? opts.ms : 4800;
+  const persistent = Boolean(opts.persistent) || ms <= 0;
+  const actionLabel = opts.actionLabel ? String(opts.actionLabel) : '';
+  const actionCmd = opts.action ? String(opts.action) : '';
   const parsed = parseAlerinToast(msg);
-  let title = parsed.title;
+  let title = opts.title || parsed.title;
   const description = parsed.description;
   const isErr = type === 'error';
   const isWarn = type === 'warn' || type === 'warning';
-  if (isErr && title === 'Pemberitahuan') title = 'Perhatian';
+  if (isErr && !opts.title && (title === 'Pemberitahuan' || title === 'Berhasil Dihapus')) {
+    title = msg.toLowerCase().includes('gagal menghapus') ? 'Gagal Menghapus' : 'Perhatian';
+  }
 
   const iconSvg = isErr
-    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12.5"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
     : isWarn
     ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`
     : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
@@ -351,7 +358,7 @@ function toast(msg, type = '', ms = 4800) {
   const iconClass = isErr ? 'error' : isWarn ? 'warn' : '';
 
   $('#toast-root').innerHTML = `
-    <div class="toast ${type}" role="status" aria-live="polite">
+    <div class="toast ${type}${persistent ? ' is-persistent' : ''}" role="${isErr ? 'alert' : 'status'}" aria-live="${isErr ? 'assertive' : 'polite'}">
       <div class="alerin-toast-main">
         <div class="alerin-toast-icon ${iconClass}">
           ${iconSvg}
@@ -361,6 +368,11 @@ function toast(msg, type = '', ms = 4800) {
           ${description ? `<p class="alerin-toast-desc">${e(description)}</p>` : ''}
         </div>
       </div>
+      ${
+        actionLabel && actionCmd
+          ? `<button type="button" class="alerin-toast-retry" data-action="${e(actionCmd)}">${e(actionLabel)}</button>`
+          : ''
+      }
       <button type="button" class="alerin-toast-close" data-action="close-toast" aria-label="Tutup notifikasi">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -370,17 +382,19 @@ function toast(msg, type = '', ms = 4800) {
     </div>
   `;
 
-  toastTimer = setTimeout(() => {
-    const t = $('#toast-root .toast');
-    if (t) {
-      t.classList.add('toast-out');
-      setTimeout(() => {
-        if ($('#toast-root .toast.toast-out')) $('#toast-root').innerHTML = '';
-      }, 200);
-    } else {
-      $('#toast-root').innerHTML = '';
-    }
-  }, ms);
+  if (!persistent) {
+    toastTimer = setTimeout(() => {
+      const t = $('#toast-root .toast');
+      if (t) {
+        t.classList.add('toast-out');
+        setTimeout(() => {
+          if ($('#toast-root .toast.toast-out')) $('#toast-root').innerHTML = '';
+        }, 200);
+      } else {
+        $('#toast-root').innerHTML = '';
+      }
+    }, ms);
+  }
 }
 function fieldError(id, msg) {
   const el = document.getElementById(id);
