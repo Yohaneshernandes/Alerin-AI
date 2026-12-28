@@ -292,6 +292,18 @@ let paDeleteModalIds = [];
 let paDeleteModalTabKey = '';
 let paSavingRevisionId = '';
 let paRevisionDraftInput = {};
+let paUpdatedBannerItemId = '';
+let paDismissUpdatedBannerOnClose = false;
+
+if (typeof window !== 'undefined') {
+  window.onProgresModalClosed = () => {
+    if (paDismissUpdatedBannerOnClose) {
+      paDismissUpdatedBannerOnClose = false;
+      paUpdatedBannerItemId = '';
+      if (typeof render === 'function') render();
+    }
+  };
+}
 
 if (typeof document !== 'undefined' && !window.__paDeleteBindings) {
   window.__paDeleteBindings = true;
@@ -2338,8 +2350,37 @@ function paReviewFooterHtml(itemId) {
   `;
 }
 
+function paUpdatedDraftBannerHtml(item) {
+  if (!item || paUpdatedBannerItemId !== item.id) return '';
+  const targetLabel = item.isCoverTask
+    ? 'Judul & Sampul'
+    : item.roman
+      ? `Bab ${item.roman}`
+      : item.scopeText || 'Draf Skripsi';
+  return `
+    <div class="pa-updated-banner" role="status" aria-live="polite">
+      <div class="pa-updated-banner-left">
+        <span class="pa-updated-banner-ico" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"/>
+            <polyline points="8.5 12.2 11 14.7 15.8 9.6"/>
+          </svg>
+        </span>
+        <div class="pa-updated-banner-copy">
+          <strong class="pa-updated-banner-title">Perbaikan sudah diterapkan di ${e(targetLabel)}</strong>
+          <p class="pa-updated-banner-desc">File draf terbaru sudah diperbarui dan dapat diakses melalui pratinjau draf.</p>
+        </div>
+      </div>
+      <button type="button" class="pa-updated-banner-btn" data-action="pa-open-updated-preview:${e(item.id)}">
+        <span>Lihat Pratinjau Draf</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  `;
+}
+
 function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextStepHtml }) {
-  const showActions = fit === 'yes' || Boolean(done);
+  const showActions = fit === 'yes' || (Boolean(done) && fit !== 'no');
   const circleCheckSvg =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>';
   const markCheckSvg =
@@ -2390,6 +2431,8 @@ function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextSt
 
           ${paFitReasonBoxHtml(item)}
         </div>
+
+        ${paUpdatedDraftBannerHtml(item)}
 
         ${actionsCardHtml}
 
@@ -3908,13 +3951,16 @@ Object.assign(ACTIONS, {
   'pa-fit': arg => {
     const [id, val] = arg.split('|');
     const map = ensureProgresMeta();
+    const cur = map[id] || {};
     if (val === 'yes') {
+      paUpdatedBannerItemId = '';
       map[id] = {
-        ...(map[id] || {}),
+        ...cur,
         fit: 'yes',
         applied: true,
         appliedAt: new Date().toISOString(),
       };
+      delete map[id].prevFitBeforeNo;
       record('Progres ditandai sudah sesuai', id);
       progressTab = 'selesai';
       paSelectedId = id;
@@ -3924,22 +3970,25 @@ Object.assign(ACTIONS, {
       toast('Bagian ditandai sudah sesuai dan dipindahkan ke Selesai Dikerjakan.');
       return;
     }
-    const nextFit = map[id]?.fit === 'no' ? '' : 'no';
-    map[id] = {
-      ...(map[id] || {}),
-      fit: nextFit,
-      ...(nextFit === 'no' ? { applied: false } : {}),
-    };
-    if (nextFit === 'no') {
-      progressTab = 'sedang';
-      paSelectedId = id;
-      paMobileOpenId = id;
+    if (cur.fit === 'no') {
+      const restoreFit = cur.prevFitBeforeNo || (cur.applied ? 'yes' : '');
+      map[id] = { ...cur, fit: restoreFit };
+      delete map[id].prevFitBeforeNo;
+      persist();
+      render();
+      return;
     }
+    paUpdatedBannerItemId = '';
+    map[id] = {
+      ...cur,
+      prevFitBeforeNo: cur.fit || (cur.applied ? 'yes' : ''),
+      fit: 'no',
+    };
+    paSelectedId = id;
+    paMobileOpenId = id;
     persist();
     render();
-    if (nextFit === 'no') {
-      requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus());
-    }
+    requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus());
   },
   'pa-fit-reason-save': async arg => {
     if (paSavingRevisionId) return;
@@ -3964,14 +4013,34 @@ Object.assign(ACTIONS, {
     const { syncedCount } = applyProgresRevisionToDraftAndSiblings(item, val);
     delete paRevisionDraftInput[arg];
     paSavingRevisionId = '';
+
+    const updatedCur = map[arg] || {};
+    const restoreFit = updatedCur.prevFitBeforeNo || (updatedCur.applied || item.isDone ? 'yes' : '');
+    map[arg] = { ...updatedCur, fit: restoreFit };
+    delete map[arg].prevFitBeforeNo;
+
+    paUpdatedBannerItemId = arg;
+    paDismissUpdatedBannerOnClose = false;
+    paSelectedId = arg;
+    paMobileOpenId = arg;
     record('Draf diperbarui dari catatan perbaikan', `${item.title}: ${paClip(val, 60)}`);
     persist();
     render();
     const msg =
       syncedCount > 1
-        ? `Draf pada ${syncedCount} progres dengan topik penelitian yang sama berhasil diperbarui. Buka Lihat pratinjau draf untuk meninjaunya.`
+        ? `Draf pada ${syncedCount} progres dengan topik penelitian yang sama berhasil diperbarui.`
         : 'Draf dan pratinjau draf berhasil diperbarui sesuai catatanmu.';
     toast(msg, 'success', { title: 'Draf Berhasil Diperbarui' });
+  },
+  'pa-open-updated-preview': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
+    if (!item || !item.viewAction) return;
+    const [actName, actArg] = String(item.viewAction).split(':');
+    paDismissUpdatedBannerOnClose = true;
+    if (ACTIONS[actName]) {
+      ACTIONS[actName](actArg);
+    }
   },
   'pa-goto-mulai': arg => {
     const chNum = +arg || 0;

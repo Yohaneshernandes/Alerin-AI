@@ -43,6 +43,9 @@ function closeModal(force = false) {
   document.body.style.overflow = '';
   modalDirty = false;
   modalBusy = false;
+  if (typeof window !== 'undefined' && typeof window.onProgresModalClosed === 'function') {
+    window.onProgresModalClosed();
+  }
   lastFocus?.focus?.();
 }
 async function processing(

@@ -18082,6 +18082,82 @@ body.dark .tg-btn-danger,
   color: #1e293b;
 }
 
+.pa-updated-banner {
+  background: #f0f7ff;
+  border: 1px solid #d6e6ff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pa-updated-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pa-updated-banner-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: #186dd8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pa-updated-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pa-updated-banner-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.pa-updated-banner-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.pa-updated-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid #186dd8;
+  background: #186dd8;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 6px rgba(24, 109, 216, 0.18);
+}
+
+.pa-updated-banner-btn:hover {
+  background: #125ab5;
+  border-color: #125ab5;
+}
+
 /* Lanjut ke Tahap Berikutnya Button (Always Highlighted Primary CTA) */
 .pa-next-step-btn {
   display: inline-flex;
@@ -19398,6 +19474,22 @@ body.dark .tg-btn-danger,
     justify-content: center;
     font-size: 12.5px;
   }
+
+  .pa-updated-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 13px 14px;
+  }
+
+  .pa-updated-banner-left {
+    align-items: flex-start;
+  }
+
+  .pa-updated-banner-btn {
+    width: 100%;
+    min-height: 42px;
+  }
 }
 
 /* Dark Mode — Progres Aktif */
@@ -19900,6 +19992,27 @@ body.dark .pa-next-step-btn,
 body.dark .pa-reason-analysis-item,
 .dark .pa-reason-analysis-item {
   color: #e2e8f0;
+}
+
+body.dark .pa-updated-banner,
+.dark .pa-updated-banner {
+  background: rgba(30, 58, 138, 0.18);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+body.dark .pa-updated-banner-ico,
+.dark .pa-updated-banner-ico {
+  color: #60a5fa;
+}
+
+body.dark .pa-updated-banner-title,
+.dark .pa-updated-banner-title {
+  color: #f1f5f9;
+}
+
+body.dark .pa-updated-banner-desc,
+.dark .pa-updated-banner-desc {
+  color: #cbd5e1;
 }
 
 /* Pratinjau Draf Skripsi Menyeluruh (tombol Lihat Hasil di Progres Aktif) */
