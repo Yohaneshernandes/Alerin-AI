@@ -1241,6 +1241,12 @@ function ideaPageView() {
     </div>
   `;
 }
+function isMulaiSubpartDone(pid) {
+  if (!pid) return false;
+  if (S.guide?.saved?.[pid]) return true;
+  return (S.tasks || []).some(t => t.part === pid && t.status === 'done');
+}
+
 function workspaceView() {
   ensureGuide();
   guideSeed();
@@ -1248,8 +1254,20 @@ function workspaceView() {
   let id = PARTS[S.guide.part] && partApplies(S.guide.part) ? S.guide.part : 'background';
   if ((PARTS[id]?.chapter || 1) < minAllowedStep) {
     const targetCh = CHAPTERS[Math.min(minAllowedStep, CHAPTERS.length) - 1];
-    const fallbackPart = targetCh?.[2]?.map(x => x[0]).find(partApplies);
+    const targetParts =
+      targetCh?.[2]
+        ?.map(x => x[0])
+        .filter(pid => partApplies(pid) && (targetCh[0] !== 1 || pid !== 'boundaries')) || [];
+    const fallbackPart = targetParts.find(pid => !isMulaiSubpartDone(pid)) || targetParts[0];
     if (fallbackPart) id = fallbackPart;
+  } else if (isMulaiSubpartDone(id)) {
+    const curCh = PARTS[id]?.chapter || 1;
+    const curChParts =
+      CHAPTERS[curCh - 1]?.[2]
+        ?.map(x => x[0])
+        .filter(pid => partApplies(pid) && (curCh !== 1 || pid !== 'boundaries')) || [];
+    const nextUndone = curChParts.find(pid => !isMulaiSubpartDone(pid));
+    if (nextUndone) id = nextUndone;
   }
   const p = PARTS[id],
     v = S.guide.fields[id] || {},
@@ -1482,11 +1500,20 @@ function workspaceView() {
         <label for="bab-substep-select" class="bab-substeps-title">Tahap Bab ${p.chapter}</label>
         <div class="bab-substeps-list">
           ${curChapterParts.map(cp => {
-            const isPartActive = cp[0] === id;
+            const isPartCompleted = isMulaiSubpartDone(cp[0]);
+            const isPartActive = !isPartCompleted && cp[0] === id;
             const subLabel = mulaiSubbabLabel(cp[0], cp[1]);
+            if (isPartCompleted) {
+              return `
+                <button type="button" class="bab-substep-btn is-completed is-locked" disabled aria-disabled="true" title="${e(subLabel)} sudah selesai dikerjakan">
+                  <span class="bab-substep-check" aria-hidden="true">${I('check')}</span>
+                  <span class="bab-substep-label">${e(subLabel)}</span>
+                </button>
+              `;
+            }
             return `
               <button type="button" class="bab-substep-btn ${isPartActive ? 'active' : ''}" data-action="guide-part:${cp[0]}">
-                <span>${e(subLabel)}</span>
+                <span class="bab-substep-label">${e(subLabel)}</span>
               </button>
             `;
           }).join('')}
@@ -1494,9 +1521,10 @@ function workspaceView() {
         <div class="bab-substeps-select-mobile bab-select-wrap">
           <select id="bab-substep-select" class="bab-select bab-substep-select" data-part-select="1" aria-label="Tahap Bab ${p.chapter}">
             ${curChapterParts.map(cp => {
-              const isPartActive = cp[0] === id;
+              const isPartCompleted = isMulaiSubpartDone(cp[0]);
+              const isPartActive = !isPartCompleted && cp[0] === id;
               const subLabel = mulaiSubbabLabel(cp[0], cp[1]);
-              return `<option value="${cp[0]}" ${isPartActive ? 'selected' : ''}>${e(subLabel)}</option>`;
+              return `<option value="${cp[0]}" ${isPartActive ? 'selected' : ''} ${isPartCompleted ? 'disabled' : ''}>${e(subLabel)}${isPartCompleted ? ' ✓ Selesai' : ''}</option>`;
             }).join('')}
           </select>
           <div class="bab-select-arrow" aria-hidden="true">
@@ -3252,6 +3280,12 @@ Object.assign(ACTIONS, {
     const minStep = mulaiMinAllowedStep();
     if (ch && ch < minStep) {
       toast(`Bab ${CHAPTERS[ch - 1]?.[0] || ch} tidak dapat dipilih karena kamu sudah menyelesaikan bab berikutnya.`, 'info');
+      return;
+    }
+    if (isMulaiSubpartDone(arg)) {
+      const subName =
+        arg === 'objectives' ? 'Tujuan' : arg === 'benefits' ? 'Manfaat' : PARTS[arg]?.name || 'Subbab ini';
+      toast(`${subName} sudah selesai dan tidak dapat dibuka kembali.`, 'info');
       return;
     }
     S.guide.part = arg;

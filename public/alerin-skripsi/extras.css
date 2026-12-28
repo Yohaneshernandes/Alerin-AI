@@ -24165,3 +24165,83 @@ body.dark .pt-done-summary-date,
 .dark .pt-done-summary-date {
   color: #94a3b8;
 }
+
+/* ==========================================================================
+   Mulai Skripsi — Completed Subbab Buttons (Monochrome + Checkmark + Locked)
+   Matches Timeline Skripsi (.idea-step-circle.completed / .is-locked)
+   ========================================================================== */
+.bab-substep-btn.is-completed,
+.bab-substep-btn.is-completed.is-locked,
+.bab-substep-btn.is-completed:disabled {
+  gap: 8px;
+  background: #F1F5F9 !important;
+  outline: 1.5px solid #CBD5E1 !important;
+  outline-offset: -1.5px;
+  color: #64748B !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+  opacity: 0.92;
+  pointer-events: auto !important;
+}
+
+.bab-substep-btn.is-completed:hover,
+.bab-substep-btn.is-completed:focus-visible,
+.bab-substep-btn.is-completed.is-locked:hover {
+  background: #F1F5F9 !important;
+  outline-color: #CBD5E1 !important;
+  color: #64748B !important;
+  transform: none !important;
+}
+
+.bab-substep-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #E2E8F0;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.bab-substep-check svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.5;
+}
+
+.bab-substep-btn.is-completed.is-locked .bab-substep-label {
+  color: #64748B;
+}
+
+body.dark .bab-substep-btn.is-completed,
+body.dark .bab-substep-btn.is-completed.is-locked,
+body.dark .bab-substep-btn.is-completed:disabled,
+.dark .bab-substep-btn.is-completed,
+.dark .bab-substep-btn.is-completed.is-locked,
+.dark .bab-substep-btn.is-completed:disabled {
+  background: #1E293B !important;
+  outline-color: #334155 !important;
+  color: #94A3B8 !important;
+}
+
+body.dark .bab-substep-btn.is-completed:hover,
+body.dark .bab-substep-btn.is-completed.is-locked:hover,
+.dark .bab-substep-btn.is-completed:hover,
+.dark .bab-substep-btn.is-completed.is-locked:hover {
+  background: #1E293B !important;
+  outline-color: #334155 !important;
+  color: #94A3B8 !important;
+}
+
+body.dark .bab-substep-check,
+.dark .bab-substep-check {
+  background: #334155;
+  color: #CBD5E1;
+}
+
+body.dark .bab-substep-btn.is-completed.is-locked .bab-substep-label,
+.dark .bab-substep-btn.is-completed.is-locked .bab-substep-label {
+  color: #94A3B8;
+}
