@@ -822,27 +822,29 @@ function ptOpenTargetDoneModal(targetInfo) {
   ptPendingDoneTarget = targetInfo;
   const checkSvg =
     '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-  const pillCheckSvg =
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-  const titleHtml = `
-    <span class="cfg-m-title-wrap">
-      <span class="cfg-m-title-ico is-blue" aria-hidden="true">${pillCheckSvg}</span>
-      <span class="cfg-m-title-text">Target Selesai</span>
-    </span>
-  `;
+  const targetIcoSvg =
+    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>';
+  const calIcoSvg =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+  const titleHtml = `<span class="pt-done-head-label">Target Selesai</span>`;
   const body = `
     <div class="cfg-m-body pt-done-modal-body">
       <div class="pt-done-hero">
-        <div class="pt-done-hero-ico" aria-hidden="true">${checkSvg}</div>
+        <div class="pt-done-hero-ring" aria-hidden="true">
+          <div class="pt-done-hero-ico">${checkSvg}</div>
+        </div>
         <h3 class="pt-done-hero-title">Target berhasil diselesaikan</h3>
         <p class="pt-done-hero-desc">Selamat, targetmu sudah tercapai sebelum tanggal yang dijadwalkan. Tambah target berikutnya saat kamu siap.</p>
       </div>
       <div class="pt-done-summary-card">
-        <div class="pt-done-summary-top">
-          <span class="pt-done-summary-badge">${pillCheckSvg}<span>Selesai</span></span>
-          ${targetInfo.dateText ? `<span class="pt-done-summary-date">${e(targetInfo.dateText)}</span>` : ''}
+        <div class="pt-done-summary-ico" aria-hidden="true">${targetIcoSvg}</div>
+        <div class="pt-done-summary-main">
+          <div class="pt-done-summary-top">
+            <div class="pt-done-summary-title">${e(targetInfo.title || 'Target Skripsi')}</div>
+            <span class="pt-done-summary-badge">Selesai</span>
+          </div>
+          ${targetInfo.dateText ? `<div class="pt-done-summary-date">${calIcoSvg}<span>${e(targetInfo.dateText)}</span></div>` : ''}
         </div>
-        <div class="pt-done-summary-title">${e(targetInfo.title || 'Target Skripsi')}</div>
       </div>
     </div>
   `;
