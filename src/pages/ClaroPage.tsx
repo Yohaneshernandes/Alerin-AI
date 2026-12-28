@@ -41,8 +41,8 @@ import {
   sortPinnedRiwayat,
 } from "@/utils/riwayatHistory";
 import LegalNotifIcon from "@/components/LegalNotifIcon";
+import LegalDocumentView from "@/components/LegalDocumentView";
 import {
-  LEGAL_DOC_UPDATES,
   OPEN_PROFILE_VIEW_EVENT,
   PENDING_PROFILE_VIEW_KEY,
   type LegalProfileView,
@@ -123,6 +123,12 @@ type SharedChatPreviewData = {
   ctaLabel?: string;
 };
 
+const URL_LEADING_TOKEN_REGEX = /^((?:https?:\/\/|ftp:\/\/|www\.|localhost(?::\d+)?(?:[/?#]|$)|[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(?:com|org|net|edu|gov|id|co|io|ai|app|dev|me|site|xyz|tech|link|info|biz|ac|sch|go|my|tv|gg|ly)(?:\.[a-z]{2,3})?(?::\d+)?(?=[/?#\s]|$)))/i;
+
+function lowercaseUrlHostPrefix(token: string): string {
+  return token.replace(/^((?:https?:\/\/|ftp:\/\/)?[^/?#\s]+)/i, (hostPart) => hostPart.toLowerCase());
+}
+
 // ─── Auto-Capitalize Awal Kalimat untuk Seluruh Input Teks & Pop-up ───────────
 export function capitalizeWords(str: string): string {
   if (!str) return str;
@@ -132,9 +138,20 @@ export function capitalizeWords(str: string): string {
     return `${pre}${proto.toLowerCase()}${punct}`;
   });
 
+  // Jika token pertama adalah URL/domain (mis. user mengetik z->Z lalu selesai .com -> Zonamediagroup.com),
+  // pastikan awalan URL/host kembali huruf kecil sambil menjaga huruf besar/kecil pada path/query.
+  result = result.replace(/^([\s"'‘“«(\[{]*)(\S+)/, (full, pre, token) => {
+    if (URL_LEADING_TOKEN_REGEX.test(token)) {
+      return `${pre}${lowercaseUrlHostPrefix(token)}`;
+    }
+    return full;
+  });
+
   const trimmed = result.trimStart();
   // Khusus ketika input diawali URL/link, jangan kapitalisasi huruf pertamanya
-  const startsWithUrl = /^(https?(:|\/|$)|www\.?|localhost(:|\/|$)|ftp(:|\/|$)|[a-zA-Z0-9-]+\.(com|org|net|edu|gov|id|co|io|ai|app|dev|me|site|xyz|tech|link)([:\/]|$))/i.test(trimmed);
+  const startsWithUrl =
+    /^(https?(:|\/|$)|www\.?|localhost(:|\/|$)|ftp(:|\/|$))/i.test(trimmed) ||
+    URL_LEADING_TOKEN_REGEX.test(trimmed);
 
   // Awal teks / awal kalimat (hanya jika BUKAN awalan URL)
   if (!startsWithUrl) {
@@ -142,16 +159,15 @@ export function capitalizeWords(str: string): string {
   }
 
   // Awal kalimat setelah tanda akhir kalimat (. ? !) atau baris baru (\n)
-  result = result.replace(/([.!?\n\r]+[\s"'‘“«(\[{]*)([a-z\u00E0-\u00FC])/gu, (m, pre, c, offset, fullStr) => {
-    const after = fullStr.slice(offset + pre.length);
-    if (/^(https?:\/\/|www\.|localhost|[a-z0-9-]+\.[a-z]{2,})/i.test(after)) {
-      return m; // jangan dikapitalisasi jika URL
+  result = result.replace(/([.!?\n\r]+[\s"'‘“«(\[{]*)(\S+)/gu, (m, pre, token, offset, fullStr) => {
+    if (URL_LEADING_TOKEN_REGEX.test(token)) {
+      return `${pre}${lowercaseUrlHostPrefix(token)}`;
     }
     const before = fullStr.slice(0, offset);
     if (pre.startsWith(".") && /[a-zA-Z0-9_-]$/.test(before) && !pre.includes(" ")) {
       return m; // bagian dari domain / nama file ekstensi
     }
-    return pre + c.toUpperCase();
+    return pre + token.replace(/^([a-z\u00E0-\u00FC])/u, (c) => c.toUpperCase());
   });
 
   return result;
@@ -308,7 +324,8 @@ function isImageRequest(text: string): boolean {
     /\b(?:bagan|diagram|flowchart|mindmap|mind\s*map|alur proses|struktur organisasi)\b/i.test(lower) ||
     /\b(?:rumus|formula|matematika|persamaan|kalkulasi|pythagoras|turunan|integral)\b/i.test(lower) ||
     /\b(?:file|files|dokumen|lampiran|ppt|pptx|powerpoint|excel|word|pdf)\b/i.test(lower) ||
-    /^(?:output\s+code|ouput\s+code|code|kode|koding|coding|output\s+link|ouput\s+link|link|tautan|url|output\s+file|ouput\s+file|file|dokumen|ppt|pptx|powerpoint|output\s+kolom|ouput\s+kolom|kolom|tabel)(?:\s+saja)?$/i.test(lower)
+    /\b(?:kolom\s*(?:panjang|pendek)(?:\s*1)?|tabel\s*(?:panjang|pendek)(?:\s*1)?|table\s*(?:panjang|pendek)(?:\s*1)?)\b/i.test(lower) ||
+    /^(?:output\s+code|ouput\s+code|code|kode|koding|coding|output\s+link|ouput\s+link|link|tautan|url|output\s+file|ouput\s+file|file|dokumen|ppt|pptx|powerpoint|output\s+kolom|ouput\s+kolom|kolom|tabel|table)(?:\s+saja)?$/i.test(lower)
   ) {
     if (!/\b(?:buatkan\s+gambar|generate\s+gambar|bikin\s+gambar|foto\s+saja|output\s+foto|ouput\s+foto|tampilkan\s+foto)\b/i.test(lower)) {
       return false;
@@ -963,7 +980,7 @@ function renderTextWithLinks(rawText: string) {
   if (!rawText) return null;
 
   // Regex mencari pola URL: http://, https://, www., localhost:PORT, dsb.
-  const urlRegex = /(https?:\/\/[^\s<>"'()]+|www\.[^\s<>"'()]+|localhost:[0-9]+[^\s<>"'()]*|[a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|id|co\.id|io|ai|app|dev|me)\b[^\s<>"'()]*)/gi;
+  const urlRegex = /(?:https?:\/\/[^\s<>"'()]+|www\.[^\s<>"'()]+|localhost:[0-9]+[^\s<>"'()]*|(?<![@\w.])[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(?:com|org|net|edu|gov|id|co|io|ai|app|dev|me|site|xyz|tech|link|info|biz|ac|sch|go|my|tv|gg|ly)(?:\.[a-z]{2,3})?(?::[0-9]+)?(?=[/?#\s.,!?;:)]|$)[^\s<>"'()]*)/gi;
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -986,21 +1003,18 @@ function renderTextWithLinks(rawText: string) {
       urlStr = urlStr.slice(0, -trailingPunct.length);
     }
 
-    // Pastikan awalan protokol tidak kapital (http://, https://, www., localhost:)
-    const displayUrl = urlStr
-      .replace(/^https?:\/\//i, (m) => m.toLowerCase())
-      .replace(/^www\./i, "www.")
-      .replace(/^localhost:/i, "localhost:");
+    // Pastikan awalan protokol dan domain tidak kapital (http://, https://, www., zonamediagroup.com, dsb.)
+    const displayUrl = lowercaseUrlHostPrefix(urlStr);
 
     let href = urlStr;
     if (/^https?:\/\//i.test(href)) {
-      href = href.replace(/^https?:\/\//i, (m) => m.toLowerCase());
+      href = lowercaseUrlHostPrefix(href);
     } else if (/^www\./i.test(href)) {
-      href = "https://" + href;
+      href = "https://" + lowercaseUrlHostPrefix(href);
     } else if (/^localhost:/i.test(href)) {
-      href = "http://" + href;
+      href = "http://" + lowercaseUrlHostPrefix(href);
     } else {
-      href = "https://" + href;
+      href = "https://" + lowercaseUrlHostPrefix(href);
     }
 
     parts.push(
@@ -2514,22 +2528,24 @@ Contohnya:
 Tabel kolom panjang 1 di atas memiliki sisi kanan yang tembus langsung ke tepi layar di tampilan mobile, sehingga kamu bisa menggeser (scroll) kolom ke kiri dan ke kanan secara leluasa tanpa terpotong margin.`
   ],
 
-  // ── 2b. KOLOM PANJANG (Tabel multi-kolom yang luas & bisa digeser kanan-kiri) ───
+  // ── 2b. KOLOM PANJANG / TABEL PANJANG (Tabel perbandingan luas bergaya ChatGPT dengan scroll horizontal) ───
   [
-    /\b(?:kolom\s*panjang|tabel\s*panjang)\b/i,
-    `Kalau Alerin memberikan **kolom panjang**, tampilannya berupa tabel multi-kolom yang luas dengan teks detail sehingga bisa kamu geser (scroll) ke kiri dan kanan secara leluasa:
+    /\b(?:kolom\s*panjang|tabel\s*panjang|table\s*panjang)\b/i,
+    `Berikut contoh tampilan **tabel panjang** berbentuk perbandingan berdampingan yang disusun berkolom luas agar seluruh uraian tetap terbaca rapi saat dibandingkan.
 
-Contohnya:
+### SWOT berdampingan
 
-| Bab | Judul | Isi Utama | Bobot Nilai | Status Pengerjaan |
-|---|---|---|---|---|
-| **BAB I** | Pendahuluan | Latar belakang, rumusan masalah, tujuan, manfaat, batasan | 15% | Siap Direvisi |
-| **BAB II** | Kajian Pustaka | Landasan teori, penelitian terdahulu, kerangka konseptual | 25% | Sedang Dikerjakan |
-| **BAB III** | Metodologi | Desain penelitian, populasi & sampel, teknik analisis data | 20% | Draf Awal |
-| **BAB IV** | Hasil & Pembahasan | Deskripsi data, hasil uji statistik, pembahasan teori | 30% | Belum Dimulai |
-| **BAB V** | Penutup | Kesimpulan, implikasi, keterbatasan, dan saran penelitian | 10% | Belum Dimulai |
+<!-- tabel-panjang -->
+| Mantra Riset | Cakrawala Akademik | Alerin AI | Asisten AI Umum |
+|---|---|---|---|
+| Alur spesifik untuk menghasilkan draf karya ilmiah per bab, sitasi dengan bukti yang dapat diklik menjadi nilai jual, ada penawaran simulasi sidang dan konsultasi mentor. | Cakupan database jurnal cukup luas untuk pencarian referensi awal, didukung fitur ringkasan otomatis serta catatan bimbingan dosen. | Pendampingan terintegrasi mulai dari pencarian topik, penyusunan draf per bab sesuai pedoman kampus, verifikasi sitasi, hingga persiapan sidang. | Sangat fleksibel untuk brainstorming cepat, merangkum teks bebas, serta membantu penyusunan kerangka awal di berbagai topik. |
+| Pada paket mahasiswa yang ditampilkan, beberapa aktivitas berbagi kredit, sehingga biaya riil bergantung pada pola penggunaan. Klaim akurasi sitasi dan kualitas draf tetap perlu diuji. | Cakupan integrasi penulisan masih terpisah antar menu. Informasi kuota pemakaian untuk akses penuh belum setara di semua fitur atau jenjang. | Kualitas output tetap bergantung pada kejelasan konteks penelitian dan unggahan pedoman skripsi dari masing-masing program studi. | Tidak memiliki alur khusus struktur bab skripsi kampus dan rentan menghasilkan referensi fiktif bila tidak diverifikasi ulang. |
+| Mengembangkan pengalaman terpadu dari penulisan hingga sidang dan meningkatkan nilai layanan mentor. | Memperluas kemitraan perpustakaan kampus dan memperkaya fitur ekspor otomatis ke format standar publikasi. | Menyatukan riset jurnal, pengecekan draf, parafrase akademik, serta Timeline Skripsi dalam satu ruang kerja mahasiswa. | Dapat dipadukan dengan alat bantu manajemen referensi eksternal untuk mempercepat proses penyuntingan. |
+| Persaingan dari asisten akademik dan AI umum, pembatasan penggunaan AI oleh kampus, risiko kehilangan kepercayaan jika draf atau sitasi keliru. | Ancaman perubahan kebijakan akses jurnal berbayar dan munculnya platform riset serupa dengan alur yang lebih ringkas. | Regulasi ketat kampus terhadap penggunaan AI tanpa transparansi serta tingginya ekspektasi akurasi penulisan ilmiah. | Risiko ketergantungan pengguna tanpa memahami metodologi dan potensi temuan kemiripan tinggi saat uji plagiarisme. |
 
-Tabel kolom panjang di atas memiliki 5 kolom lengkap dan teks detail sehingga bisa kamu geser (scroll) ke samping secara leluasa di layar HP.`
+### Penilaian praktis
+
+Tabel panjang berdampingan di atas dapat kamu geser ke kiri dan kanan secara leluasa sehingga tiap kolom tetap nyaman dibaca tanpa teks yang terhimpit.`
   ],
 
   // ── 2c. KOLOM / TABEL UMUM ──────────────────────────────────────────────────
@@ -3278,10 +3294,10 @@ const SUGGESTION_MAP: { pattern: RegExp; suggestions: string[] }[] = [
   { pattern: /ai|kecerdasan buatan|machine learning/i, suggestions: ["Aplikasi AI di bidang akademik", "Etika penggunaan AI untuk skripsi", "Referensi AI terbaru (2023-2024)"] },
   { pattern: /python|kode|coding|program|javascript|sql|database|api|web|react|frontend|backend/i, suggestions: ["Tambahkan error handling", "Jelaskan kode ini baris per baris", "Buat unit test untuk fungsi ini"] },
   { pattern: /ngasih file|output.*file|lampiran|contoh dokumen|buat file excel|contoh file|\b(?:file|files|dokumen|pptx?|powerpoint)\b/i, suggestions: ["Coba buat file PowerPoint (.pptx)", "Coba buat file Excel dengan banyak kolom", "Buatkan dokumen Panduan PDF & Word"] },
-  { pattern: /\b(?:kolom\s*(?:panjang\s*)?1|tabel\s*(?:panjang\s*)?1)\b/i, suggestions: ["Coba kolom panjang (berbingkai)", "Coba kolom pendek (fit layar)", "Ubah format tabel jadi Excel"] },
-  { pattern: /\b(?:kolom\s*panjang|tabel\s*panjang)\b/i, suggestions: ["Coba kolom panjang 1 (tembus layar)", "Coba kolom pendek (fit layar)", "Tambah kolom deadline & bobot"] },
-  { pattern: /\b(?:kolom\s*pendek|tabel\s*pendek)\b/i, suggestions: ["Coba kolom panjang 1 (tembus layar)", "Coba kolom panjang", "Tambah kolom deadline & bobot"] },
-  { pattern: /kolom|tabel/i, suggestions: ["Coba kolom panjang 1 (tembus layar)", "Coba kolom pendek (fit layar)", "Coba kolom panjang"] },
+  { pattern: /\b(?:kolom\s*(?:panjang\s*)?1|tabel\s*(?:panjang\s*)?1|table\s*(?:panjang\s*)?1)\b/i, suggestions: ["Coba tabel panjang", "Coba kolom pendek (fit layar)", "Ubah format tabel jadi Excel"] },
+  { pattern: /\b(?:kolom\s*panjang|tabel\s*panjang|table\s*panjang)\b/i, suggestions: ["Coba kolom panjang 1 (tembus layar)", "Coba kolom pendek (fit layar)", "Tambah kolom deadline & bobot"] },
+  { pattern: /\b(?:kolom\s*pendek|tabel\s*pendek|table\s*pendek)\b/i, suggestions: ["Coba tabel panjang", "Coba kolom panjang 1 (tembus layar)", "Tambah kolom deadline & bobot"] },
+  { pattern: /kolom|tabel|table/i, suggestions: ["Coba tabel panjang", "Coba kolom panjang 1 (tembus layar)", "Coba kolom pendek (fit layar)"] },
   { pattern: /referensi website|referensi ui|link referensi/i, suggestions: ["Buka Figma Community untuk UI Kit", "Cari inspirasi di Dribbble", "Buatkan ringkasan struktur dashboard"] },
 ];
 
@@ -3356,7 +3372,7 @@ const SOURCE_MAP: { pattern: RegExp; sources: ChatSource[] }[] = [
     { title: "Primer on Partial Least Squares Structural Equation Modeling", author: "Hair et al.", year: "2017" },
     { title: "Partial Least Squares: Konsep, Teknik dan Aplikasi Menggunakan SmartPLS 3.0", author: "Ghozali, I., & Latan, H.", year: "2015" },
   ]},
-  { pattern: /kolom|tabel/i, sources: [
+  { pattern: /kolom|tabel|table/i, sources: [
     { title: "Google Scholar — Panduan Format Penyajian Data & Tabel Akademik", author: "Google Scholar", year: "2024", url: "https://scholar.google.com" },
     { title: "SINTA — Pedoman Penulisan dan Standardisasi Tabel Karya Ilmiah", author: "Kemdikbudristek RI", year: "2023", url: "https://sinta.kemdikbud.go.id" },
     { title: "Scopus — Guidelines on Tabular Data and Scientific Results Presentation", author: "Elsevier", year: "2023", url: "https://www.scopus.com" },
@@ -3720,7 +3736,7 @@ const FEATURE_REC_MAP: { pattern: RegExp; rec: FeatureRec }[] = [
     rec: OFFICIAL_FEATURES.skripsi,
   },
   {
-    pattern: /visualisasi|grafik|chart|kpi|bagan|diagram|flowchart|mind\s*map|info\s*grafi[sk]|infografi[sk]|penulisan|tulisan|kolom|tabel|code|kode|koding|file|dokumen/i,
+    pattern: /visualisasi|grafik|chart|kpi|bagan|diagram|flowchart|mind\s*map|info\s*grafi[sk]|infografi[sk]|penulisan|tulisan|kolom|tabel|table|code|kode|koding|file|dokumen/i,
     rec: OFFICIAL_FEATURES.chat,
   },
 ];
@@ -12336,6 +12352,7 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
   let i = 0;
   let cursorRendered = false;
   let hasBleedMarker = false;
+  let hasLongTableMarker = false;
 
   let lastNonEmptyLineIdx = -1;
   for (let idx = lines.length - 1; idx >= 0; idx--) {
@@ -12352,10 +12369,14 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
     // Blank line → skip
     if (!line) { i++; continue; }
 
-    // HTML comment marker (misal: <!-- bleed-right --> atau <!-- tembus -->)
+    // HTML comment marker (misal: <!-- bleed-right -->, <!-- tembus -->, atau <!-- tabel-panjang -->)
     if (line.startsWith("<!--") && line.endsWith("-->")) {
       if (/bleed-right|tembus|kolom-panjang-1/i.test(line)) {
         hasBleedMarker = true;
+      }
+      if (/tabel-panjang|table-panjang|long-table/i.test(line)) {
+        hasBleedMarker = true;
+        hasLongTableMarker = true;
       }
       i++;
       continue;
@@ -12602,9 +12623,11 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
       const headers = rows[0] ? parseRow(rows[0]) : [];
       const body = rows.slice(1);
       const colCount = Math.max(headers.length, ...body.map(r => parseRow(r).length));
-      const isFitScreen = colCount <= 3;
-      const isBleedTable = !isFitScreen && (hasBleedMarker || /kolom\s*(?:panjang\s*)?1|tabel\s*(?:panjang\s*)?1|tembus\s*langsung\s*ke\s*tepi\s*layar/i.test(cleanText));
+      const isLongTable = hasLongTableMarker;
+      const isFitScreen = !isLongTable && colCount <= 3;
+      const isBleedTable = isLongTable || (!isFitScreen && (hasBleedMarker || /kolom\s*(?:panjang\s*)?1|tabel\s*(?:panjang\s*)?1|tembus\s*langsung\s*ke\s*tepi\s*layar/i.test(cleanText)));
       hasBleedMarker = false;
+      hasLongTableMarker = false;
       const colAligns = sepLine
         ? parseRow(sepLine).map(col => {
             const left = col.startsWith(":");
@@ -12620,8 +12643,10 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
           key={`tbl-${i}`}
           className={`my-3.5 select-text ${isFitScreen ? "overflow-hidden" : "overflow-x-auto"} ${
             isBleedTable
-              ? "-mr-4 md:mr-0 w-[calc(100%+16px)] md:w-full border-y border-neutral-300 bg-white"
-              : "w-full border-y border-neutral-300 bg-white"
+              ? `-mr-4 md:mr-0 w-[calc(100%+16px)] md:w-full border-y ${
+                  isLongTable ? "border-neutral-200 dark:border-slate-700" : "border-neutral-300"
+                } bg-white dark:bg-slate-900`
+              : "w-full border-y border-neutral-300 bg-white dark:bg-slate-900"
           }`}
           style={{
             WebkitOverflowScrolling: "touch",
@@ -12630,14 +12655,22 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
           }}
         >
             <table
-              className={`text-black border-collapse text-left ${
+              className={`text-black dark:text-slate-100 border-collapse text-left ${
                 isFitScreen
                   ? "w-full table-fixed text-[13px] sm:text-[0.9375rem]"
-                  : "w-max min-w-full text-[13px] sm:text-[0.9375rem]"
+                  : isLongTable
+                    ? "w-max min-w-full text-[14px] sm:text-[0.9375rem]"
+                    : "w-max min-w-full text-[13px] sm:text-[0.9375rem]"
               }`}
             >
               <thead>
-                <tr className="border-b border-neutral-300 bg-neutral-50/80">
+                <tr
+                  className={
+                    isLongTable
+                      ? "border-b border-neutral-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      : "border-b border-neutral-300 bg-neutral-50/80"
+                  }
+                >
                   {headers.map((h, ci) => {
                     let colWidthClass = "";
                     if (isFitScreen) {
@@ -12646,13 +12679,19 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
                       } else if (colCount === 3) {
                         colWidthClass = ci === 0 ? "w-[22%] sm:w-[20%]" : ci === 1 ? "w-[36%] sm:w-[35%]" : "w-[42%] sm:w-[45%]";
                       }
+                    } else if (isLongTable) {
+                      colWidthClass = "w-[272px] min-w-[272px] max-w-[290px] sm:w-[290px] sm:min-w-[290px] sm:max-w-[320px]";
                     }
                     return (
                       <th
                         key={ci}
-                        className={`py-2.5 sm:py-3 px-2 sm:px-3 text-center align-middle font-semibold text-black break-words border-r border-neutral-200/80 last:border-r-0 ${colWidthClass} ${
-                          !isFitScreen ? "whitespace-nowrap px-4" : ""
-                        } ${isBleedTable ? "last:pr-6 md:last:pr-4" : ""}`}
+                        className={`${
+                          isLongTable
+                            ? "py-3.5 px-4 text-center align-middle font-semibold text-black dark:text-white break-words border-r border-neutral-200 dark:border-slate-700 last:border-r-0"
+                            : `py-2.5 sm:py-3 px-2 sm:px-3 text-center align-middle font-semibold text-black break-words border-r border-neutral-200/80 last:border-r-0 ${
+                                !isFitScreen ? "whitespace-nowrap px-4" : ""
+                              }`
+                        } ${colWidthClass} ${isBleedTable ? "last:pr-6 md:last:pr-4" : ""}`}
                       >
                         {renderInlineMd(cleanMdText(h))}
                       </th>
@@ -12667,18 +12706,28 @@ function MarkdownRenderer({ text, isStreaming, compact }: { text: string; isStre
                   return (
                     <tr
                       key={ri}
-                      className={`${!isLastRow ? "border-b border-neutral-200" : ""} hover:bg-neutral-50/40 transition-colors`}
+                      className={`${
+                        !isLastRow
+                          ? isLongTable
+                            ? "border-b border-neutral-200 dark:border-slate-700"
+                            : "border-b border-neutral-200"
+                          : ""
+                      } hover:bg-neutral-50/40 dark:hover:bg-slate-800/30 transition-colors`}
                     >
                       {cells.map((cell, ci) => {
                         const cellAlign = colAligns[ci] || "text-left";
                         return (
                           <td
                             key={ci}
-                            className={`py-2.5 sm:py-3.5 px-2 sm:px-3 text-black leading-snug sm:leading-relaxed align-top break-words ${cellAlign} border-r border-neutral-200/70 last:border-r-0 ${
-                              ci === 0
-                                ? "font-semibold sm:font-medium text-black md:text-slate-900"
-                                : "text-black md:text-slate-800"
-                            } ${!isFitScreen ? "min-w-[120px] px-4" : ""} ${isBleedTable ? "last:pr-6 md:last:pr-4" : ""}`}
+                            className={`${
+                              isLongTable
+                                ? `py-4 px-4 text-slate-900 dark:text-slate-100 font-normal leading-[1.58] align-top break-words ${cellAlign} border-r border-neutral-200 dark:border-slate-700 last:border-r-0 w-[272px] min-w-[272px] max-w-[290px] sm:w-[290px] sm:min-w-[290px] sm:max-w-[320px]`
+                                : `py-2.5 sm:py-3.5 px-2 sm:px-3 text-black leading-snug sm:leading-relaxed align-top break-words ${cellAlign} border-r border-neutral-200/70 last:border-r-0 ${
+                                    ci === 0
+                                      ? "font-semibold sm:font-medium text-black md:text-slate-900"
+                                      : "text-black md:text-slate-800"
+                                  } ${!isFitScreen ? "min-w-[120px] px-4" : ""}`
+                            } ${isBleedTable ? "last:pr-6 md:last:pr-4" : ""}`}
                           >
                             {renderInlineMd(cleanMdText(cell))}
                           </td>
@@ -23660,7 +23709,6 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
-  const [captchaDone, setCaptchaDone] = useState(false);
   const [jenjang, setJenjang] = useState("");
   const [fase, setFase] = useState("");
   const [target, setTarget] = useState("");
@@ -23956,7 +24004,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
 
   const canProceed = [
     true,                    // 0: welcome
-    !!(namaLengkap.trim() && email.trim() && password.length >= 6 && agreeTerms && captchaDone), // 1: akun
+    !!(namaLengkap.trim() && email.trim() && password.length >= 8 && agreeTerms), // 1: akun
     !!jenjang,               // 2: jenjang (auto)
     !!universitas.trim(),    // 3: kampus
     !!prodi.trim(),          // 4: jurusan
@@ -24721,15 +24769,15 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                 {/* Top accent bar */}
                 <div className="h-[6px] bg-gradient-to-r from-[#60a5fa] to-[#6366f1]"/>
                 {/* Header inside card */}
-                <div className="flex flex-col items-center px-4 pb-3 pt-5">
-                  <h2 className="font-['Plus_Jakarta_Sans:Bold'] text-[22px] font-bold leading-[30px] tracking-[-0.45px] text-[#1b1b1c]">Daftar Akun</h2>
+                <div className="flex flex-col items-center px-6 pb-4 pt-6">
+                  <h2 className="font-['Plus_Jakarta_Sans:Bold'] text-[22px] font-bold leading-[30px] tracking-[-0.45px] text-[#1b1b1c]">Buat Akun Alerin</h2>
                   <p className="mt-1 w-full text-center font-['Plus_Jakarta_Sans:Regular'] text-[12px] leading-[19px] text-[#71717a]">Mulai perjalanan akademikmu bersama Alerin.</p>
                 </div>
-                <div className="space-y-[12px] px-[22px] pb-[12px] pt-1">
+                <div className="space-y-[14px] px-[24px] pb-[14px] pt-1">
                   {/* Nama Lengkap */}
                   <div className="space-y-[6px]">
                     <div className="flex items-center justify-between h-[23px]">
-                      <label className="font-['Plus_Jakarta_Sans'] font-semibold text-[14px] text-[#1b1b1c] leading-[21px]">Nama lengkap</label>
+                      <label className="font-['Plus_Jakarta_Sans'] font-semibold text-[14px] text-[#1b1b1c] leading-[21px]">Nama Lengkap</label>
                       <span className="font-['Plus_Jakarta_Sans:Medium'] text-[11px] font-medium leading-[16.5px] text-[#2563eb]">Wajib</span>
                     </div>
                     <div className="relative">
@@ -24764,7 +24812,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                   {/* Password */}
                   <div className="space-y-[6px]">
                     <div className="flex items-center justify-between h-[23px]">
-                      <label className="font-['Plus_Jakarta_Sans'] font-semibold text-[14px] text-[#1b1b1c] leading-[21px]">Kata sandi baru</label>
+                      <label className="font-['Plus_Jakarta_Sans'] font-semibold text-[14px] text-[#1b1b1c] leading-[21px]">Kata Sandi Baru</label>
                       <span className="font-['Plus_Jakarta_Sans:Medium'] text-[11px] font-medium leading-[16.5px] text-[#2563eb]">Wajib</span>
                     </div>
                     <div className="relative">
@@ -24774,12 +24822,12 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                         style={{ background: "#f8fafc" }}
                         onFocus={e => { e.currentTarget.style.outline = "2px solid #2563eb"; e.currentTarget.style.background = "#fff"; }}
                         onBlur={e => { e.currentTarget.style.outline = "none"; e.currentTarget.style.background = "#f8fafc"; }}
-                        placeholder="Buat kata sandi yang aman" />
+                        placeholder="Buat kata sandi minimal 8 karakter" />
                       <button type="button" onClick={() => setShowPass(p => !p)} className="absolute right-3.5 top-1/2 -translate-y-1/2">
                         <img src="/assets/4eafa.svg" alt="" />
                       </button>
                     </div>
-                    <div className="flex gap-[6px] items-center pt-[2px]">
+                    <div className="flex gap-[8px] items-center pt-[4px]">
                       <div className="flex-1 h-[5px] rounded-full overflow-hidden bg-[#dce9ff]">
                         <div className="h-full rounded-full transition-all" style={{ width: password.length >= 8 ? "100%" : password.length >= 5 ? "66%" : "33%", background: password.length >= 8 ? "#22c55e" : password.length >= 5 ? "#f59e0b" : "#ef4444" }} />
                       </div>
@@ -24788,63 +24836,44 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                       </span>
                     </div>
                   </div>
-
-                  {/* Captcha */}
-                  <button type="button" onClick={() => setCaptchaDone(p => !p)}
-                    className="w-full flex items-center justify-between p-[13px] rounded-[12px] h-[66px] transition-all"
-                    style={{ background: "rgba(248,250,252,0.7)", border: "1px solid rgba(226,232,240,0.9)", boxShadow: "0px_2px_8px_-2px_rgba(15,23,42,0.05)" }}>
-                    <div className="flex items-center gap-0">
-                      <div className="w-5 h-5 rounded-[4px] border flex items-center justify-center transition-all shrink-0 mr-3"
-                        style={captchaDone ? { borderColor: "#2563eb", background: "#2563eb", borderWidth: 2 } : { borderColor: "#cbd5e1", background: "white", borderWidth: 1 }}>
-                        {captchaDone && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>}
-                      </div>
-                      <div>
-                        <p className="font-['Plus_Jakarta_Sans'] font-semibold text-[14px] text-[#334155] text-left leading-[16px]">Saya bukan robot</p>
-                        <p className="font-['Plus_Jakarta_Sans'] font-normal text-[12px] text-[#94a3b8] text-left leading-[13.75px] mt-[2px]">Verifikasi pintar anti-bot</p>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-center pl-[9px] border-l border-[rgba(226,232,240,0.6)] shrink-0">
-                      <img src="/assets/a4b24.svg" alt="" />
-                      <span className="font-['Plus_Jakarta_Sans'] font-bold text-[9px] text-[#64748b] tracking-[0.45px] uppercase mt-[2px]">TURNSTILE</span>
-                    </div>
-                  </button>
                 </div>
 
-                {/* Bottom section: Terms → Masuk link → Lanjut → atau → Google */}
-                <div className="space-y-0 px-[22px] pb-[22px] pt-0">
+                {/* Bottom section: Terms → Masuk link → Lanjut → ATAU → Google */}
+                <div className="space-y-0 px-[24px] pb-[24px] pt-1">
                   {/* Terms */}
-                  <button type="button" onClick={() => setAgreeTerms(p => !p)} className="w-full flex items-start gap-[10px] text-left pb-[8px] pt-[4px]">
+                  <button type="button" onClick={() => setAgreeTerms(p => !p)} className="w-full flex items-start gap-[10px] text-left pb-[8px] pt-[6px] cursor-pointer">
                     <div className="w-4 h-4 mt-[2px] rounded-[4px] border flex items-center justify-center transition-all shrink-0"
                       style={agreeTerms ? { borderColor: "#2563eb", background: "#2563eb", borderWidth: 1 } : { borderColor: "#cbd5e1", background: "#f8fafc", borderWidth: 1 }}>
                       {agreeTerms && <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>}
                     </div>
-                    <p className="font-['Plus_Jakarta_Sans'] font-normal text-[14px] text-[#64748b] leading-[17px]">
+                    <p className="font-['Plus_Jakarta_Sans'] font-normal text-[13px] text-[#64748b] leading-[19px]">
                       {`Saya telah membaca dan menyetujui `}<span className="font-['Plus_Jakarta_Sans'] font-medium text-[#2563eb]">{`Syarat & Ketentuan`}</span>{` serta `}<span className="font-['Plus_Jakarta_Sans'] font-medium text-[#2563eb]">Kebijakan Privasi</span>{` Alerin.`}
                     </p>
                   </button>
                   {/* Sudah punya akun */}
-                  <div className="flex items-center justify-center gap-[2px] py-[10px]">
-                    <span className="font-['Plus_Jakarta_Sans'] font-normal text-[14px] text-[#64748b] leading-[20px]">Sudah punya akun Alerin?</span>
-                    <button onClick={() => setShowLogin(true)} className="font-['Plus_Jakarta_Sans'] font-bold text-[14px] text-[#2563eb] leading-[20px] ml-[2px]">Masuk</button>
+                  <div className="flex items-center justify-center gap-[4px] py-[10px]">
+                    <span className="font-['Plus_Jakarta_Sans'] font-normal text-[13.5px] text-[#64748b] leading-[20px]">Sudah punya akun?</span>
+                    <button type="button" onClick={() => setShowLogin(true)} className="font-['Plus_Jakarta_Sans'] font-bold text-[13.5px] text-[#2563eb] leading-[20px] cursor-pointer">Masuk</button>
                   </div>
                   {/* Lanjut */}
                   <button
+                    type="button"
                     disabled={!canProceed}
                     onClick={() => setShowEmailVerify(true)}
-                    className="w-full flex items-center justify-center gap-2 py-[14px] rounded-[12px] text-white font-['Inter'] font-bold text-[16px] leading-[24px] transition-all disabled:opacity-40 active:scale-[0.98]"
+                    className="w-full flex items-center justify-center gap-2 py-[13px] rounded-[12px] text-white font-['Inter'] font-bold text-[15px] leading-[22px] transition-all disabled:opacity-40 active:scale-[0.98] cursor-pointer"
                     style={{ background: "linear-gradient(90deg,#2563eb,#1d4ed8)", boxShadow: canProceed ? "0px 4px 6px -1px rgba(59,130,246,0.25),0px 2px 4px -2px rgba(59,130,246,0.25)" : "none" }}>
                     Lanjut
                     <img src="/assets/cec1a.svg" alt="" />
                   </button>
-                  {/* atau divider */}
-                  <div className="flex items-center gap-3 py-[2px]">
+                  {/* ATAU divider */}
+                  <div className="flex items-center gap-3 py-[10px]">
                     <div className="flex-1 h-px bg-[#e2e8f0]" />
-                    <span className="font-['Plus_Jakarta_Sans:Medium'] font-medium text-[12px] text-[#94a3b8] tracking-[0.3px]">Atau Melalui</span>
+                    <span className="font-['Plus_Jakarta_Sans:Medium'] font-medium text-[11px] uppercase text-[#94a3b8] tracking-[0.5px]">ATAU</span>
                     <div className="flex-1 h-px bg-[#e2e8f0]" />
                   </div>
                   {/* Google */}
-                  <button className="w-full flex items-center justify-center gap-3 py-[12px] rounded-[12px] font-['Plus_Jakarta_Sans'] font-semibold text-[#1b1b1c] text-[14px] leading-[21px] transition-all active:scale-[0.98]"
-                    style={{ background: "#f6f6f8" }}>
+                  <button type="button" className="w-full flex items-center justify-center gap-3 py-[12px] rounded-[12px] border border-[#e2e8f0]/70 font-['Plus_Jakarta_Sans'] font-semibold text-[#475569] text-[14px] leading-[21px] transition-all hover:bg-[#f1f5f9] active:scale-[0.98] cursor-pointer"
+                    style={{ background: "#f8fafc" }}>
                     <img src="/assets/676c7.svg" alt="" />
                     Daftar dengan Google
                   </button>
@@ -27553,7 +27582,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     </button>
                     <div>
                       <p className="text-base font-bold text-slate-900">{profileViewTitle[profileView]}</p>
-                      {profileView !== "edit-profile" && profileView !== "account-security" && profileView !== "manage-data" && (
+                      {profileView !== "edit-profile" && profileView !== "account-security" && profileView !== "manage-data" && profileView !== "privacy-policy" && profileView !== "terms" && (
                         <p className={`mt-0.5 ${profileView === "memory-summary" ? "text-[13px] text-[#4f4f51]" : "text-[11px] text-slate-400"}`}>
                           {profileView === "memory-summary"
                             ? "Baru saja diperbarui"
@@ -28098,120 +28127,12 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
                     </div>
                   )}
 
-                  {(profileView === "privacy-policy" || profileView === "terms") && (() => {
-                    const legalDoc =
-                      profileView === "privacy-policy"
-                        ? {
-                            heading: "Kebijakan Privasi Alerin",
-                            updatedAt: LEGAL_DOC_UPDATES.privacyPolicy.updatedAtLabel,
-                            intro:
-                              "Privasimu penting bagi kami. Kebijakan ini menjelaskan data yang Alerin simpan, cara penggunaannya, dan pilihan yang kamu miliki.",
-                            sections: [
-                              {
-                                title: "Data yang kami kumpulkan",
-                                description:
-                                  "Alerin menyimpan data akun, profil akademik, preferensi belajar, serta percakapan yang diperlukan untuk memberikan bantuan yang relevan.",
-                              },
-                              {
-                                title: "Cara kami menggunakan data",
-                                description:
-                                  "Data digunakan untuk mempersonalisasi jawaban, menampilkan progres akademik, menyimpan pengaturan, dan meningkatkan keamanan layanan.",
-                              },
-                              {
-                                title: "Penyimpanan dan keamanan",
-                                description:
-                                  "Kami menerapkan perlindungan teknis yang wajar untuk menjaga data dari akses, perubahan, atau penggunaan yang tidak sah.",
-                              },
-                              {
-                                title: "Kontrol pengguna",
-                                description:
-                                  "Kamu dapat mengubah data profil, menonaktifkan personalisasi, mengelola memori Alerin, atau menghapus riwayat melalui pengaturan Privasi & Data.",
-                              },
-                              {
-                                title: "Pembagian data",
-                                description:
-                                  "Alerin tidak menjual data pribadimu. Data hanya dibagikan jika diperlukan untuk menjalankan layanan atau memenuhi kewajiban hukum.",
-                              },
-                            ],
-                            footerTitle: "Pertanyaan tentang privasi?",
-                            footerDesc:
-                              "Hubungi tim Alerin melalui pusat bantuan jika kamu ingin menanyakan atau meminta penghapusan data.",
-                          }
-                        : {
-                            heading: "Ketentuan Penggunaan Alerin",
-                            updatedAt: LEGAL_DOC_UPDATES.termsOfUse.updatedAtLabel,
-                            intro:
-                              "Dengan menggunakan Alerin, kamu menyetujui ketentuan berikut. Bacalah informasi ini agar kamu memahami hak dan tanggung jawab selama menggunakan layanan.",
-                            sections: [
-                              {
-                                title: "Penggunaan layanan",
-                                description:
-                                  "Alerin ditujukan sebagai asisten akademik untuk membantu proses belajar, riset, penulisan, dan pengelolaan progres mahasiswa.",
-                              },
-                              {
-                                title: "Tanggung jawab akun",
-                                description:
-                                  "Kamu bertanggung jawab menjaga kerahasiaan informasi masuk, memberikan data yang benar, serta memastikan seluruh aktivitas akun dilakukan dengan aman.",
-                              },
-                              {
-                                title: "Integritas akademik",
-                                description:
-                                  "Hasil dari Alerin harus digunakan secara bertanggung jawab. Kamu tetap wajib mengikuti aturan kampus, melakukan verifikasi, dan mencantumkan sumber bila diperlukan.",
-                              },
-                              {
-                                title: "Batasan penggunaan",
-                                description:
-                                  "Kamu tidak diperkenankan menggunakan Alerin untuk tindakan ilegal, merugikan pihak lain, mengganggu layanan, atau mencoba mengakses sistem tanpa izin.",
-                              },
-                              {
-                                title: "Konten dan jawaban AI",
-                                description:
-                                  "Jawaban AI dapat mengandung kekeliruan. Pengguna bertanggung jawab meninjau ketepatan informasi sebelum menggunakannya untuk keputusan akademik.",
-                              },
-                              {
-                                title: "Perubahan layanan",
-                                description:
-                                  "Alerin dapat memperbarui fitur dan ketentuan dari waktu ke waktu. Perubahan penting akan diinformasikan melalui aplikasi.",
-                              },
-                            ],
-                            footerTitle: "Butuh bantuan?",
-                            footerDesc:
-                              "Hubungi pusat bantuan Alerin jika ada bagian dari ketentuan penggunaan yang ingin kamu tanyakan.",
-                          };
-
-                    return (
-                      <div className="mx-auto max-w-2xl md:mx-0 md:max-w-none">
-                        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 md:p-6">
-                          <p className="text-base font-bold text-slate-900">{legalDoc.heading}</p>
-                          <p className="mt-1 text-xs text-slate-500">Terakhir diperbarui: {legalDoc.updatedAt}</p>
-                          <p className="mt-3 text-sm leading-7 text-slate-600">{legalDoc.intro}</p>
-                        </div>
-
-                        <div className="mt-5 divide-y divide-slate-100 md:mt-6 md:grid md:grid-cols-2 md:gap-4 md:divide-y-0">
-                          {legalDoc.sections.map((section, idx) => {
-                            const isOddLast =
-                              legalDoc.sections.length % 2 === 1 && idx === legalDoc.sections.length - 1;
-                            return (
-                              <section
-                                key={section.title}
-                                className={`py-4 first:pt-0 last:pb-0 md:rounded-2xl md:border md:border-slate-200 md:bg-slate-50 md:p-5 md:first:pt-5 md:last:pb-5 ${
-                                  isOddLast ? "md:col-span-2" : ""
-                                }`}
-                              >
-                                <h2 className="text-sm font-bold text-[#1D293D]">{section.title}</h2>
-                                <p className="mt-1.5 text-sm leading-6 text-slate-500">{section.description}</p>
-                              </section>
-                            );
-                          })}
-                        </div>
-
-                        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 md:p-5">
-                          <p className="text-sm font-bold text-slate-800">{legalDoc.footerTitle}</p>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500">{legalDoc.footerDesc}</p>
-                        </div>
-                      </div>
-                    );
-                  })()}
+                  {(profileView === "privacy-policy" || profileView === "terms") && (
+                    <LegalDocumentView
+                      kind={profileView}
+                      onNavigateLegal={(target) => setProfileView(target)}
+                    />
+                  )}
 
                   {profileView === "privacy" && (
                     <div className="mx-auto max-w-xl">

@@ -21120,13 +21120,16 @@ body.dark .pk-submit-error,
   color: #f87171 !important;
 }
 
-.pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2 {
+.pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2,
+.pk-upload-block.invalid .pk-upload-zone-v2 {
   border-color: rgba(239, 68, 68, 0.52) !important;
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.08) !important;
 }
 
 body.dark .pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2,
-.dark .pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2 {
+.dark .pk-text-field-wrap.invalid #periksa-text.pk-textarea-v2,
+body.dark .pk-upload-block.invalid .pk-upload-zone-v2,
+.dark .pk-upload-block.invalid .pk-upload-zone-v2 {
   border-color: rgba(248, 113, 113, 0.55) !important;
   box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.12) !important;
 }

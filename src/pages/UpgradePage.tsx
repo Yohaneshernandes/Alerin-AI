@@ -1390,7 +1390,6 @@ export default function UpgradePage() {
 
     if (Object.keys(errors).length > 0) {
       setBizErrors(errors);
-      showToast("Harap periksa kembali kolom formulir yang belum sesuai atau melebihi batas karakter", "warning");
       const firstErrorField = (["name", "email", "institution", "purpose", "features"] as const).find(
         (key) => errors[key]
       );
@@ -4441,26 +4440,26 @@ export default function UpgradePage() {
             </div>
           </div>
 
+          {/* SECTION TITLE: FEATURE PICKER (di atas grid 2 kolom agar Ringkasan Paket sejajar dengan kartu fitur) */}
+          <div className="lg:col-span-12">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                Pilih Fitur Alerin
+              </h2>
+              <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80 inline-flex items-center gap-1 shadow-2xs">
+                <span>Dipilih:</span>
+                <strong className="text-[#1A73E8] font-bold">{selectedFeatures.size}</strong>
+                <span className="text-slate-400">/4</span>
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Pilih satu atau kombinasikan beberapa fitur sesuai{" "}
+              <span className="whitespace-nowrap">kebutuhan akademik Anda.</span>
+            </p>
+          </div>
+
           {/* LEFT COLUMN: FEATURE SELECTION */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-            {/* SECTION TITLE: FEATURE PICKER */}
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                  Pilih Fitur Alerin
-                </h2>
-                <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80 inline-flex items-center gap-1 shadow-2xs">
-                  <span>Dipilih:</span>
-                  <strong className="text-[#1A73E8] font-bold">{selectedFeatures.size}</strong>
-                  <span className="text-slate-400">/4</span>
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Pilih satu atau kombinasikan beberapa fitur sesuai{" "}
-                <span className="whitespace-nowrap">kebutuhan akademik Anda.</span>
-              </p>
-            </div>
-
             {/* 4 FEATURE CARDS: 2-COLUMN GRID */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {FEATURE_KEYS.map((key) => {
@@ -5746,7 +5745,7 @@ export default function UpgradePage() {
                   onClick={() => setModalPreviewTier("pro")}
                   className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
                     modalFeatureTier === "pro"
-                      ? "bg-slate-900 text-white shadow-xs"
+                      ? "bg-white text-slate-900 shadow-xs"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                 >

@@ -321,11 +321,20 @@ if (typeof window !== 'undefined') {
       const slot = document.getElementById('periksa-submit-err-slot');
       if (slot) slot.innerHTML = '';
       el.closest('.pk-text-field-wrap')?.classList.remove('invalid');
+      document.querySelector('.pk-upload-block')?.classList.remove('invalid');
     }
     const seekId = el?.dataset?.audioSeek;
     if (!seekId || !pkAudioEl || pkAudioId !== seekId || !pkAudioEl.duration) return;
     const pct = Number(el.value || 0) / 100;
     pkAudioEl.currentTime = pct * pkAudioEl.duration;
+  });
+  document.addEventListener('change', ev => {
+    if (ev.target?.id === 'upload-periksa' && ev.target.files?.length) {
+      const slot = document.getElementById('periksa-submit-err-slot');
+      if (slot) slot.innerHTML = '';
+      document.querySelector('.pk-text-field-wrap')?.classList.remove('invalid');
+      document.querySelector('.pk-upload-block')?.classList.remove('invalid');
+    }
   });
   document.addEventListener('click', ev => {
     if (!ev.target.closest('.pk-info-tip-wrap')) {
@@ -437,6 +446,7 @@ function placeFindings(findings, text, p) {
 async function runPeriksa() {
   const p = periksaScope();
   clearErrors();
+  document.querySelector('.pk-upload-block')?.classList.remove('invalid');
   p.title = String(p.title || S.title || 'Naskah Skripsi').trim();
   p.text = ($('#periksa-text')?.value ?? p.text ?? '').trim();
   if ($('#periksa-output')) p.outputFormat = $('#periksa-output').value || p.outputFormat || 'docx';
@@ -449,7 +459,9 @@ async function runPeriksa() {
     ok = false;
     if (!p.text) {
       const textWrap = document.querySelector('.pk-text-field-wrap');
+      const uploadBlock = document.querySelector('.pk-upload-block');
       textWrap?.classList.add('invalid');
+      uploadBlock?.classList.add('invalid');
       const errSlot = document.getElementById('periksa-submit-err-slot');
       if (errSlot) {
         errSlot.innerHTML = '<p class="field-error pk-submit-error" role="alert">Unggah file atau tulis teks bahan pemeriksaan terlebih dahulu.</p>';

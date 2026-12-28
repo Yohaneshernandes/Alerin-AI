@@ -73,11 +73,6 @@ export default function SaranLaporanModal({
         "Saran & laporan berhasil dikirim. Terima kasih atas masukanmu!",
         "success"
       );
-
-      // Tutup otomatis setelah tampilan sukses singkat
-      setTimeout(() => {
-        onClose();
-      }, 1300);
     }, 600);
   };
 
@@ -85,7 +80,9 @@ export default function SaranLaporanModal({
     <div
       className="fixed inset-0 z-[350] flex items-center justify-center p-4 backdrop-blur-sm animate-[gemini-fade-in_0.2s_ease-out]"
       style={{ backgroundColor: "rgba(0, 0, 0, 0.65)" }}
-      onClick={onClose}
+      onClick={() => {
+        if (!isSuccess) onClose();
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="saran-laporan-title"
@@ -101,7 +98,7 @@ export default function SaranLaporanModal({
         {/* State Berhasil */}
         {isSuccess ? (
           <div className="p-8 text-center flex flex-col items-center justify-center">
-            <div className="w-16 h-16 rounded-full bg-blue-50 text-[#347CEA] dark:bg-blue-950/60 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center mb-4 shadow-sm animate-bounce">
+            <div className="w-16 h-16 rounded-full bg-blue-50 text-[#347CEA] dark:bg-blue-950/60 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center mb-4 shadow-sm">
               <svg
                 width="32"
                 height="32"
