@@ -290,6 +290,8 @@ let paUsedSelectAll = false;
 let paPendingDeletePayload = null;
 let paDeleteModalIds = [];
 let paDeleteModalTabKey = '';
+let paSavingRevisionId = '';
+let paRevisionDraftInput = {};
 
 if (typeof document !== 'undefined' && !window.__paDeleteBindings) {
   window.__paDeleteBindings = true;
@@ -2082,19 +2084,214 @@ function paMilestoneCardHtml(milestone) {
   `;
 }
 
+function paNormalizeTopicTitle(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function paUpsertDraftRevisionBlock(existingText, oldInserted, nextInserted) {
+  const base = String(existingText || '').trim();
+  const prev = String(oldInserted || '').trim();
+  const next = String(nextInserted || '').trim();
+  if (!next) return base;
+  if (prev && base.includes(prev)) {
+    return base.replace(prev, next).replace(/\n{3,}/g, '\n\n').trim();
+  }
+  if (!base) return next;
+  return `${base}\n\n${next}`;
+}
+
+function paBuildRevisionProse(scopeLabel, noteText, titleCtx) {
+  const raw = String(noteText || '').replace(/\s+/g, ' ').trim();
+  const noLead = raw.replace(/^(?:tolong|mohon|coba|harap|bantu)\s+/i, '').trim();
+  const titlePart = titleCtx ? ` pada penelitian “${titleCtx}”` : '';
+  if (noLead.length >= 110 && /[.!?]/.test(raw)) {
+    const ended = /[.!?]$/.test(noLead) ? noLead : `${noLead}.`;
+    return `${ended} Penyesuaian pada ${scopeLabel}${titlePart} ini diselaraskan langsung dengan konteks pembahasan dan arahan pembimbing.`;
+  }
+  const cleanClause = noLead.replace(/[.!?]+$/g, '').trim();
+  const lowerClause = cleanClause ? cleanClause.charAt(0).toLowerCase() + cleanClause.slice(1) : 'penyesuaian fokus pembahasan';
+  return `Penyesuaian draf ${scopeLabel}${titlePart} difokuskan untuk ${lowerClause}, sehingga uraian dan alur pembahasan menjadi lebih tajam serta selaras dengan arahan pembimbing.`;
+}
+
+function paPickChapterTargetPartId(chNum, noteText) {
+  const chDef = CHAPTERS[chNum - 1];
+  if (!chDef) return '';
+  const applicable = chDef[2].filter(x => partApplies(x[0]));
+  if (!applicable.length) return '';
+  const low = String(noteText || '').toLowerCase();
+  const keywordPairs = [
+    ['latar', 'background'],
+    ['rumus', 'questions'],
+    ['tujuan', 'objectives'],
+    ['manfaat', 'objectives'],
+    ['batasan', 'scope'],
+    ['ruang lingkup', 'scope'],
+    ['sistematika', 'organization'],
+    ['teori', 'theory'],
+    ['terdahulu', 'prior'],
+    ['kerangka', 'framework'],
+    ['hipotesis', 'hypothesis'],
+    ['desain', 'design'],
+    ['metode', 'design'],
+    ['jenis penelitian', 'design'],
+    ['populasi', 'population'],
+    ['sampel', 'population'],
+    ['instrumen', 'collection'],
+    ['pengumpulan', 'collection'],
+    ['definisi', 'definition'],
+    ['operasional', 'definition'],
+    ['analisis', 'analysis'],
+    ['gambaran', 'data'],
+    ['hasil', 'results'],
+    ['pembahasan', 'discussion'],
+    ['implikasi', 'implications'],
+    ['kesimpulan', 'conclusion'],
+    ['simpulan', 'conclusion'],
+    ['keterbatasan', 'limitations'],
+    ['saran', 'recommendations'],
+  ];
+  for (const [kw, pidHint] of keywordPairs) {
+    if (low.includes(kw)) {
+      const matched = applicable.find(([pid]) => pid === pidHint);
+      if (matched) return matched[0];
+    }
+  }
+  const savedFirst = applicable.find(([pid]) => Boolean(S.guide?.saved?.[pid]));
+  return (savedFirst || applicable[0])[0];
+}
+
+function applyProgresRevisionToDraftAndSiblings(sourceItem, noteText) {
+  const cleanNote = String(noteText || '').replace(/\s+/g, ' ').trim();
+  const nowIso = new Date().toISOString();
+  const metaMap = ensureProgresMeta();
+  const allItems = buildProgresRecapItems();
+
+  let sourceTitle = S.title || S.activeResearch?.title || sourceItem.subtitle || S.draft?.topic || '';
+  if (sourceItem.kind === 'periksa') {
+    const srcRev = (S.reviews || []).find(r => r.id === sourceItem.sourceId);
+    sourceTitle = srcRev?.title || sourceItem.subtitle || sourceTitle;
+  }
+  const sourceNorm = paNormalizeTopicTitle(sourceTitle);
+
+  const titleCmdMatch = cleanNote.match(
+    /(?:ubah|ganti|revisi|perbarui)?\s*judul(?:\s+baru|\s+skripsi)?\s*(?:menjadi|ke|:|=)\s*["“']?([^"”'\n]+)["”']?/i,
+  );
+  let effectiveTitle = sourceTitle;
+  if (titleCmdMatch && titleCmdMatch[1] && titleCmdMatch[1].trim().length >= 8) {
+    const nextTitle = titleCmdMatch[1].trim().replace(/[.]+$/, '').trim();
+    effectiveTitle = nextTitle;
+    if (!sourceNorm || paNormalizeTopicTitle(S.title) === sourceNorm || sourceItem.kind === 'mulai') {
+      S.title = nextTitle;
+      if (S.activeResearch) S.activeResearch.title = nextTitle;
+      if (S.konteks) S.konteks.title = nextTitle;
+      if (S.review && (!S.review.title || paNormalizeTopicTitle(S.review.title) === sourceNorm)) {
+        S.review.title = nextTitle;
+      }
+    }
+    for (const rv of S.reviews || []) {
+      const rvNorm = paNormalizeTopicTitle(rv.title || S.title);
+      if (!sourceNorm || rvNorm === sourceNorm) rv.title = nextTitle;
+    }
+  }
+
+  const siblingItems = allItems.filter(it => {
+    if (it.id === sourceItem.id) return true;
+    if (!sourceNorm) return false;
+    if (it.kind === 'periksa') {
+      const rv = (S.reviews || []).find(r => r.id === it.sourceId);
+      const tNorm = paNormalizeTopicTitle(rv?.title || it.subtitle || S.title);
+      return tNorm === sourceNorm;
+    }
+    const mNorm = paNormalizeTopicTitle(S.title || it.subtitle || S.activeResearch?.title);
+    return mNorm === sourceNorm;
+  });
+
+  if (typeof ensureGuide === 'function') ensureGuide();
+  if (!S.guide.fields) S.guide.fields = {};
+  if (!S.guide.saved) S.guide.saved = {};
+  if (!S.guide.meta) S.guide.meta = {};
+
+  const touchedMulaiChapters = new Set();
+  for (const sib of siblingItems) {
+    if (sib.isMulaiBab && sib.chapterNum) {
+      if (sib.id === sourceItem.id || sourceItem.chapterNum === 0 || sourceItem.chapterNum === sib.chapterNum) {
+        touchedMulaiChapters.add(sib.chapterNum);
+      }
+    }
+  }
+  if (sourceItem.isMulaiBab && sourceItem.chapterNum) touchedMulaiChapters.add(sourceItem.chapterNum);
+  if (sourceItem.isCoverTask && !touchedMulaiChapters.size && siblingItems.some(x => x.isMulaiBab)) {
+    const firstCh = siblingItems.find(x => x.isMulaiBab)?.chapterNum;
+    if (firstCh) touchedMulaiChapters.add(firstCh);
+  }
+
+  for (const chNum of touchedMulaiChapters) {
+    const pid = paPickChapterTargetPartId(chNum, cleanNote);
+    if (!pid) continue;
+    const chRoman = CHAPTERS[chNum - 1]?.[0] || String(chNum);
+    const scopeLabel = `Bab ${chRoman} (${PARTS[pid]?.name || pid})`;
+    const nextProse = paBuildRevisionProse(scopeLabel, cleanNote, effectiveTitle);
+    const curField = S.guide.fields[pid] || {};
+    const curMeta = S.guide.meta[pid] || {};
+    S.guide.fields[pid] = {
+      ...curField,
+      draft: paUpsertDraftRevisionBlock(curField.draft || '', curMeta.paRevisionParagraph || '', nextProse),
+    };
+    if (!S.guide.saved[pid]) S.guide.saved[pid] = nowIso;
+    S.guide.meta[pid] = { ...curMeta, paRevisionParagraph: nextProse, paRevisionAt: nowIso };
+  }
+
+  const hasCoverSibling = siblingItems.some(it => it.isCoverTask);
+  if (hasCoverSibling) {
+    const coverPrev = metaMap['mulai-judul']?.lastIdeaNote || '';
+    if (!S.draft || typeof S.draft !== 'object') S.draft = {};
+    S.draft.idea = paUpsertDraftRevisionBlock(S.draft.idea || '', coverPrev, cleanNote);
+    S.draftSample = false;
+  }
+
+  for (const r of S.reviews || []) {
+    const rvId = `rv:${r.id}`;
+    if (!siblingItems.some(it => it.id === rvId)) continue;
+    const chNum = /^\d+$/.test(String(r.chapter || '')) ? +r.chapter : 0;
+    const scopeLabel = r.scope || (chNum && CHAPTERS[chNum - 1] ? `Bab ${CHAPTERS[chNum - 1][0]}` : 'Naskah Skripsi');
+    const nextProse = paBuildRevisionProse(scopeLabel, cleanNote, effectiveTitle);
+    const baseDoc = String(r.docPreviewText || r.docExcerpt || r.noteText || '').trim();
+    r.docPreviewText = paUpsertDraftRevisionBlock(baseDoc, r.paRevisionParagraph || '', nextProse);
+    r.paRevisionParagraph = nextProse;
+    r.wordCount = r.docPreviewText.split(/\s+/).filter(Boolean).length;
+    r.focus = cleanNote;
+  }
+
+  for (const sib of siblingItems) {
+    const prevMeta = metaMap[sib.id] || {};
+    metaMap[sib.id] = {
+      ...prevMeta,
+      fitReason: cleanNote,
+      fitReasonSavedAt: nowIso,
+      draftUpdatedAt: nowIso,
+      ...(sib.isCoverTask ? { lastIdeaNote: cleanNote } : {}),
+      ...(sib.id === sourceItem.id ? { fit: 'no' } : {}),
+    };
+  }
+
+  return { syncedCount: siblingItems.length, effectiveTitle };
+}
+
 function paFitReasonBoxHtml(item) {
   const meta = item.meta || {};
   if (meta.fit !== 'no') return '';
+  const isSaving = paSavingRevisionId === item.id;
+  const draftValue =
+    typeof paRevisionDraftInput[item.id] === 'string' ? paRevisionDraftInput[item.id] : meta.fitReason || '';
   const placeholder = item.isCoverTask
-    ? 'Contoh: Fokus judul masih terlalu umum, tambahkan konteks lokasi atau variabel utama...'
+    ? 'Contoh: Perjelas fokus judul, tambahkan konteks lokasi atau variabel utama'
     : item.isMulaiBab
-      ? `Contoh: Bagian subbab di Bab ${item.roman} perlu diperjelas arahnya atau disesuaikan dengan catatan dosen...`
-      : 'Contoh: Temuan perbaikan perlu difokuskan pada metode penelitian...';
-  const gotoAction =
-    item.kind === 'periksa'
-      ? `progres-to-periksa:${e(item.id)}`
-      : `pa-goto-mulai:${item.chapterNum || 0}`;
-  const gotoLabel = item.kind === 'periksa' ? 'Periksa Ulang' : 'Ubah di Mulai Skripsi';
+      ? `Contoh: Perjelas subbab di Bab ${item.roman} dan sesuaikan dengan catatan dosen`
+      : 'Contoh: Perjelas rumusan masalah dan sesuaikan dengan catatan dosen';
   return `
     <div class="pa-reason-box" role="region" aria-label="Alasan belum sesuai">
       <label class="pa-reason-label" for="pa-reason-${e(item.id)}">Bagian mana yang belum sesuai?</label>
@@ -2102,16 +2299,25 @@ function paFitReasonBoxHtml(item) {
         id="pa-reason-${e(item.id)}"
         class="pa-reason-input"
         data-pa-fit-reason="${e(item.id)}"
-        rows="2"
+        rows="3"
         placeholder="${e(placeholder)}"
-      >${e(meta.fitReason || '')}</textarea>
+        ${isSaving ? 'disabled' : ''}
+      >${e(draftValue)}</textarea>
       <div class="pa-reason-actions">
-        <button type="button" class="pa-reason-save-btn" data-action="pa-fit-reason-save:${e(item.id)}">Simpan Catatan &amp; Perbarui Saran</button>
-        <button type="button" class="pa-reason-goto-btn" data-action="${gotoAction}">${gotoLabel}</button>
+        <button
+          type="button"
+          class="pa-reason-save-btn${isSaving ? ' is-loading' : ''}"
+          data-action="pa-fit-reason-save:${e(item.id)}"
+          ${isSaving ? 'disabled aria-busy="true"' : ''}
+        >${
+          isSaving
+            ? '<span class="pa-btn-spinner" aria-hidden="true"></span><span>Memperbarui Draf</span>'
+            : 'Simpan Catatan &amp; Perbarui'
+        }</button>
       </div>
       ${
-        meta.fitReasonSavedAt && meta.fitReason
-          ? `<p class="pa-reason-saved-note">Catatan perbaikan tersimpan dan saran Alerin sudah disesuaikan.</p>`
+        meta.fitReasonSavedAt && meta.fitReason && !isSaving
+          ? '<p class="pa-reason-saved-note">Catatan perbaikan tersimpan dan draf pada pratinjau sudah diperbarui.</p>'
           : ''
       }
     </div>
@@ -2134,16 +2340,15 @@ function paReviewFooterHtml(itemId) {
 
 function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextStepHtml }) {
   const showActions = fit === 'yes' || Boolean(done);
+  const circleCheckSvg =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>';
+  const markCheckSvg =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   const actionsCardHtml = showActions
     ? `
         <div class="pa-review-action-card">
           <div class="pa-cover-action-btns">
             ${nextStepHtml}
-            ${
-              done
-                ? `<button type="button" class="pa-reopen-btn" data-action="pa-reopen:${e(item.id)}">Kembalikan ke Sedang Dikerjakan</button>`
-                : ''
-            }
             <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
@@ -2172,8 +2377,14 @@ function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextSt
             </div>
 
             <div class="pa-review-fit-btns">
-              <button type="button" class="pa-fit-btn pa-fit-yes-outline${fit === 'yes' ? ' is-yes' : ''}" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="${fit === 'yes'}">Sudah sesuai</button>
-              <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">Belum sesuai</button>
+              ${
+                showActions
+                  ? `<span class="pa-fit-mark is-yes" aria-label="Sudah sesuai">${markCheckSvg}<span>Sudah sesuai</span></span>`
+                  : `<button type="button" class="pa-fit-btn pa-fit-yes-outline" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="false">${circleCheckSvg}<span>Sudah sesuai</span></button>`
+              }
+              <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">${
+                fit === 'no' ? markCheckSvg : ''
+              }<span>Belum sesuai</span></button>
             </div>
           </div>
 
@@ -3730,7 +3941,8 @@ Object.assign(ACTIONS, {
       requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus());
     }
   },
-  'pa-fit-reason-save': arg => {
+  'pa-fit-reason-save': async arg => {
+    if (paSavingRevisionId) return;
     const all = buildProgresRecapItems();
     const item = all.find(x => x.id === arg);
     if (!item) return;
@@ -3742,19 +3954,24 @@ Object.assign(ACTIONS, {
         ta.classList.add('is-invalid');
         ta.focus();
       }
-      toast('Tuliskan alasan atau bagian yang kurang sesuai terlebih dahulu.', 'warn');
+      toast('Tuliskan alasan atau bagian yang belum sesuai terlebih dahulu.', 'warn');
       return;
     }
-    map[arg] = {
-      ...(map[arg] || {}),
-      fit: 'no',
-      fitReason: val,
-      fitReasonSavedAt: new Date().toISOString(),
-    };
-    record('Catatan perbaikan dicatat', `${item.title}: ${paClip(val, 60)}`);
+    paRevisionDraftInput[arg] = val;
+    paSavingRevisionId = arg;
+    render();
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    const { syncedCount } = applyProgresRevisionToDraftAndSiblings(item, val);
+    delete paRevisionDraftInput[arg];
+    paSavingRevisionId = '';
+    record('Draf diperbarui dari catatan perbaikan', `${item.title}: ${paClip(val, 60)}`);
     persist();
     render();
-    toast('Catatan perbaikan disimpan dan Analisa Alerin diperbarui.');
+    const msg =
+      syncedCount > 1
+        ? `Draf pada ${syncedCount} progres dengan topik penelitian yang sama berhasil diperbarui. Buka Lihat pratinjau draf untuk meninjaunya.`
+        : 'Draf dan pratinjau draf berhasil diperbarui sesuai catatanmu.';
+    toast(msg, 'success', { title: 'Draf Berhasil Diperbarui' });
   },
   'pa-goto-mulai': arg => {
     const chNum = +arg || 0;
