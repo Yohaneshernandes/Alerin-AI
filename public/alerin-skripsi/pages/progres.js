@@ -2501,10 +2501,10 @@ function paBabDetailPanel(item) {
   let nextStepBtnHtml = '';
   if (fit === 'yes' || done) {
     if (item.nextPending) {
-      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}"><span>Lanjut ke Tahap Berikutnya: ${e(item.nextPending.name)}</span></button>`;
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}"><span>Lanjut ke ${e(item.nextPending.name)}</span></button>`;
     } else if (nextChapterIdx) {
       const nextRoman = CHAPTERS[nextChapterIdx - 1]?.[0] || String(nextChapterIdx);
-      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${nextChapterIdx}"><span>Lanjut ke Bab Berikutnya: Bab ${e(nextRoman)}</span></button>`;
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${nextChapterIdx}"><span>Lanjut ke Penyusunan Bab ${e(nextRoman)}</span></button>`;
     }
   }
 
