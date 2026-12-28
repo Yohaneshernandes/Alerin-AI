@@ -2980,6 +2980,21 @@ function focusTaskInProgres(id) {
     paFilter = 'all';
     paSelectedId = `mulai-bab:${chNum}`;
     paMobileOpenId = paSelectedId;
+  } else if (t?.source === 'periksa') {
+    const matchedRev =
+      (S.reviews || []).find(
+        rv =>
+          (Array.isArray(rv.findings) && rv.findings.some(f => f.taskId === id)) ||
+          (t.part && PARTS[t.part]?.chapter && Number(rv.chapter || 0) === PARTS[t.part].chapter),
+      ) || (typeof latestReview === 'function' ? latestReview() : null);
+    const cardId = matchedRev ? `rv:${matchedRev.id}` : '';
+    const targetRecap = cardId ? buildProgresRecapItems().find(item => item.id === cardId) : null;
+    progressTab = targetRecap?.isDone ? 'selesai' : t.status === 'done' ? 'selesai' : 'sedang';
+    paFilter = 'all';
+    if (cardId) {
+      paSelectedId = cardId;
+      paMobileOpenId = cardId;
+    }
   } else {
     progressTab = t && t.status === 'done' ? 'selesai' : 'sedang';
   }

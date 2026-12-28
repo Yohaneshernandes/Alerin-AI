@@ -390,8 +390,28 @@ Object.assign(ACTIONS, {
       reorderTasks(true, 'Ada temuan pemeriksaan baru');
       fillSlots();
     }
+    const targetCardId = 'rv:' + r.id;
+    const targetRecap =
+      typeof buildProgresRecapItems === 'function'
+        ? buildProgresRecapItems().find(item => item.id === targetCardId)
+        : null;
+    if (typeof progressTab !== 'undefined') progressTab = targetRecap?.isDone ? 'selesai' : 'sedang';
+    if (typeof paFilter !== 'undefined') paFilter = 'all';
+    if (typeof paSelectMode !== 'undefined') paSelectMode = false;
+    if (typeof paCheckedIds !== 'undefined') paCheckedIds = [];
+    if (typeof paUsedSelectAll !== 'undefined') paUsedSelectAll = false;
+    if (typeof paSelectedId !== 'undefined') paSelectedId = targetCardId;
+    if (typeof paMobileOpenId !== 'undefined') paMobileOpenId = targetCardId;
     persist();
     go('progres');
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        document.querySelector('.pa-list-card.is-active, .pa-list-card.is-mobile-open')?.scrollIntoView?.({
+          block: 'nearest',
+          behavior: S.settings?.motion ? 'smooth' : 'auto',
+        });
+      });
+    }
     toast(added ? 'Hasil pemeriksaan dikirim ke Progres Aktif.' : 'Membuka Progres Aktif.');
   },
   'hp-copy-item': arg => {
