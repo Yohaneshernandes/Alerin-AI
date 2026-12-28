@@ -19322,22 +19322,53 @@ body.dark .tg-btn-danger,
   }
 
   .pa-empty-card {
-    padding: 34px 18px;
+    padding: 26px 16px;
+    border-radius: 14px;
+    gap: 7px;
+  }
+
+  .pa-empty-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    margin-bottom: 2px;
+  }
+
+  .pa-empty-ico svg {
+    width: 20px;
+    height: 20px;
   }
 
   .pa-empty-title {
-    font-size: 16.5px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .pa-empty-desc {
+    font-size: 12px;
+    line-height: 1.5;
+    max-width: 290px;
   }
 
   .pa-empty-actions {
     flex-direction: column;
     width: 100%;
+    margin-top: 6px;
+    gap: 8px;
   }
 
   .pa-empty-btn-primary,
   .pa-empty-btn-secondary {
     width: 100%;
-    min-height: 44px;
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    border-radius: 9px;
+  }
+
+  .pa-empty-btn-riwayat .ico {
+    width: 14px;
+    height: 14px;
   }
 
   .pa-compare-wrap {
