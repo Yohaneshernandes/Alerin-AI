@@ -865,7 +865,7 @@ function paEmptyView(tabKey, totalCount, activeFilter = 'all') {
           </svg>
         </div>
         <h2 class="pa-empty-title">Semua Progres Sudah Selesai</h2>
-        <p class="pa-empty-desc">Seluruh hasil Mulai Skripsi dan Periksa Skripsi saat ini sudah selesai ditinjau dan diterapkan.</p>
+        <p class="pa-empty-desc is-desktop-single-line">Seluruh hasil Mulai Skripsi dan Periksa Skripsi saat ini sudah selesai ditinjau dan diterapkan.</p>
         <div class="pa-empty-actions">
           <button type="button" class="btn pa-empty-btn-secondary" data-action="pa-tab:selesai">Lihat Selesai Dikerjakan</button>
         </div>

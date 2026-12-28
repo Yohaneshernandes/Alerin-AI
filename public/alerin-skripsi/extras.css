@@ -18902,6 +18902,13 @@ body.dark .tg-btn-danger,
   color: #64748b;
 }
 
+@media (min-width: 769px) {
+  .pa-empty-desc.is-desktop-single-line {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
 .pa-empty-actions {
   margin-top: 10px;
   display: flex;
