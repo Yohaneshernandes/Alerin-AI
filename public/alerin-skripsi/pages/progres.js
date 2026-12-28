@@ -4673,13 +4673,10 @@ function buildSelesaiCardRiwayatSpec(item, opts = {}) {
         })),
       };
 
-    const subNames = (chData.subs || [])
-      .filter(s => s.isComposed || s.isSaved || item.subParts?.some(sp => sp.id === s.id && sp.isSaved))
-      .map(s => s.name)
-      .filter(Boolean);
-    const baseTitle = subNames.length
-      ? `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle} (${subNames.join(', ')})`
-      : `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle}`;
+    const completedSubs = (chData.subs || []).filter(
+      s => s.isComposed || s.isSaved || item.subParts?.some(sp => sp.id === s.id && sp.isSaved),
+    );
+    const subNames = completedSubs.map(s => s.name).filter(Boolean);
     const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name).filter(Boolean);
     const draftSources = (S.files || []).filter(f => f.context === 'home-draft').map(f => f.name).filter(Boolean);
     const sources = [...new Set([...pedomanSources, ...draftSources])];
@@ -4690,6 +4687,20 @@ function buildSelesaiCardRiwayatSpec(item, opts = {}) {
       { label: 'Saran Bimbingan', text: item.saran || '' },
       ...(customReason ? [{ label: 'Catatan Perbaikanmu', text: customReason }] : []),
     ].filter(x => x.text);
+
+    const frozenCover = { ...clone(ms.cover), hideNim: true };
+    const frozenChapter = clone(chData);
+    const prevSame = (Array.isArray(S.history) ? S.history : []).find(h => h && h.cardKey === item.id);
+    const sameContent =
+      prevSame?.snapshot?.kind === 'mulai-bab' &&
+      rwBabContentSig(prevSame.snapshot) === rwBabContentSig({ chapter: frozenChapter, analysis });
+    const focusedSubName =
+      sameContent && prevSame?.focusedSubName
+        ? prevSame.focusedSubName
+        : rwPickSingleBabSubName(completedSubs, prevSame?.snapshot, S.guide);
+    const baseTitle = focusedSubName
+      ? `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle} (${focusedSubName})`
+      : `Hasil Penyusunan Bab ${item.roman}: ${item.chapterTitle}`;
 
     const keselarasanText =
       analysis.find(
@@ -4730,8 +4741,6 @@ function buildSelesaiCardRiwayatSpec(item, opts = {}) {
       ...analysis.map(a => `- ${a.label}: ${a.text}`),
     ].join('\n').trim();
 
-    const frozenCover = { ...clone(ms.cover), hideNim: true };
-    const frozenChapter = clone(chData);
     const snapshot = {
       kind: 'mulai-bab',
       layout: '1col',
@@ -4755,6 +4764,7 @@ function buildSelesaiCardRiwayatSpec(item, opts = {}) {
       cardKey: item.id,
       category: 'mulai',
       baseTitle,
+      focusedSubName,
       detail,
       snapshot,
     };
@@ -5025,6 +5035,47 @@ function buildCombinedRiwayatSpec(kind, allItems) {
   };
 }
 
+function rwBabContentSig(snap) {
+  return rwHashSnapshot({
+    chapter: snap?.chapter || null,
+    analysis: snap?.analysis || [],
+  });
+}
+
+function rwPickSingleBabSubName(composedSubs, prevSnapshot, guideState) {
+  const list = Array.isArray(composedSubs) ? composedSubs.filter(Boolean) : [];
+  if (!list.length) return '';
+  const prevSubs = Array.isArray(prevSnapshot?.chapter?.subs) ? prevSnapshot.chapter.subs : [];
+  if (prevSubs.length) {
+    const prevDoneKeys = new Set(
+      prevSubs.filter(s => s && (s.isComposed || s.isSaved)).map(s => s.id || s.name).filter(Boolean),
+    );
+    const added = list.filter(s => !prevDoneKeys.has(s.id || s.name));
+    if (added.length) {
+      let best = added[added.length - 1];
+      let bestTs = '';
+      for (const s of added) {
+        const ts = String(guideState?.meta?.[s.id]?.paRevisionAt || guideState?.saved?.[s.id] || '');
+        if (ts && ts >= bestTs) {
+          bestTs = ts;
+          best = s;
+        }
+      }
+      return best?.name || '';
+    }
+  }
+  let best = list[list.length - 1];
+  let bestTs = '';
+  for (const s of list) {
+    const ts = String(guideState?.meta?.[s.id]?.paRevisionAt || guideState?.saved?.[s.id] || '');
+    if (ts && ts >= bestTs) {
+      bestTs = ts;
+      best = s;
+    }
+  }
+  return best?.name || '';
+}
+
 function upsertRiwayatSnapshotSpec(spec) {
   if (!spec || !spec.cardKey || !spec.snapshot) return false;
   S.history = Array.isArray(S.history) ? S.history : [];
@@ -5039,7 +5090,8 @@ function upsertRiwayatSnapshotSpec(spec) {
       category: spec.category,
       cardKey: spec.cardKey,
       baseTitle: spec.baseTitle,
-      title: `${spec.baseTitle} (Versi ${nextVer})`,
+      title: spec.baseTitle,
+      ...(spec.focusedSubName ? { focusedSubName: spec.focusedSubName } : {}),
       version: nextVer,
       draftHash,
       detail: spec.detail,
@@ -5054,6 +5106,7 @@ function upsertRiwayatSnapshotSpec(spec) {
     cardKey: spec.cardKey,
     baseTitle: spec.baseTitle,
     title: spec.baseTitle,
+    ...(spec.focusedSubName ? { focusedSubName: spec.focusedSubName } : {}),
     version: 1,
     draftHash,
     detail: spec.detail,
@@ -5063,22 +5116,30 @@ function upsertRiwayatSnapshotSpec(spec) {
   return true;
 }
 
-function rwNormalizeBabHistoryEntry(h) {
-  if (!h || h.snapshot?.kind !== 'mulai-bab') return false;
+function rwNormalizeBabHistoryEntry(h, prevSnapshot) {
+  if (!h) return false;
+  let mutated = false;
+  const cleanOldTitle = String(h.title || '').replace(/\s*\(Versi\s+\d+\)\s*$/i, '').trim();
+  if (cleanOldTitle && cleanOldTitle !== h.title) {
+    h.title = cleanOldTitle;
+    mutated = true;
+  }
+  if (h.snapshot?.kind !== 'mulai-bab') return mutated;
+
   const snap = h.snapshot;
   const ch = snap.chapter;
-  if (!ch || !ch.roman || !ch.title) return false;
+  if (!ch || !ch.roman || !ch.title) return mutated;
   const subs = Array.isArray(ch.subs) ? ch.subs : [];
-  const subNames = subs
-    .filter(s => s && (s.isComposed || s.isSaved))
-    .map(s => s.name)
-    .filter(Boolean);
-  const expectedBase = subNames.length
-    ? `Hasil Penyusunan Bab ${ch.roman}: ${ch.title} (${subNames.join(', ')})`
+  const composedSubs = subs.filter(s => s && (s.isComposed || s.isSaved) && s.name);
+  const pickedSub =
+    (prevSnapshot ? rwPickSingleBabSubName(composedSubs, prevSnapshot, null) : '') ||
+    (h.focusedSubName && composedSubs.some(s => s.name === h.focusedSubName) ? h.focusedSubName : '') ||
+    composedSubs[composedSubs.length - 1]?.name ||
+    '';
+
+  const expectedBase = pickedSub
+    ? `Hasil Penyusunan Bab ${ch.roman}: ${ch.title} (${pickedSub})`
     : `Hasil Penyusunan Bab ${ch.roman}: ${ch.title}`;
-  const verMatch = String(h.title || '').match(/\(Versi\s+(\d+)\)\s*$/i);
-  const verNum = Number(h.version || (verMatch ? verMatch[1] : 1) || 1);
-  const expectedTitle = verNum > 1 ? `${expectedBase} (Versi ${verNum})` : expectedBase;
 
   const analysis = Array.isArray(snap.analysis) ? snap.analysis : [];
   const keselarasanText =
@@ -5090,15 +5151,18 @@ function rwNormalizeBabHistoryEntry(h) {
   const m = String(keselarasanText).match(/sudah mencakup\s+\d+\s+dari\s+\d+\s+subbagian/i);
   const expectedDetail = m
     ? m[0].toLowerCase()
-    : `sudah mencakup ${Math.max(1, subNames.length || Number(ch.chComposedCount || 1))} dari ${Math.max(1, subs.length || Number(ch.totalParts || subNames.length || 1))} subbagian`;
+    : `sudah mencakup ${Math.max(1, composedSubs.length || Number(ch.chComposedCount || 1))} dari ${Math.max(1, subs.length || Number(ch.totalParts || composedSubs.length || 1))} subbagian`;
 
-  let mutated = false;
+  if (pickedSub && h.focusedSubName !== pickedSub) {
+    h.focusedSubName = pickedSub;
+    mutated = true;
+  }
   if (h.baseTitle !== expectedBase) {
     h.baseTitle = expectedBase;
     mutated = true;
   }
-  if (h.title !== expectedTitle) {
-    h.title = expectedTitle;
+  if (h.title !== expectedBase) {
+    h.title = expectedBase;
     mutated = true;
   }
   if (h.detail !== expectedDetail) {
@@ -5111,10 +5175,10 @@ function rwNormalizeBabHistoryEntry(h) {
   }
   if (mutated) {
     if (typeof snap.plainText === 'string') {
-      const oldHeader = `HASIL PENYUSUNAN BAB ${ch.roman}: ${String(ch.title || '').toUpperCase()}`;
-      const newHeader = expectedBase.toUpperCase();
-      if (snap.plainText.startsWith(`${oldHeader}\n`)) {
-        snap.plainText = newHeader + snap.plainText.slice(oldHeader.length);
+      const nlIdx = snap.plainText.indexOf('\n');
+      const firstLine = nlIdx >= 0 ? snap.plainText.slice(0, nlIdx) : snap.plainText;
+      if (/^HASIL PENYUSUNAN BAB\b/i.test(firstLine)) {
+        snap.plainText = expectedBase.toUpperCase() + (nlIdx >= 0 ? snap.plainText.slice(nlIdx) : '');
       }
     }
     h.draftHash = rwHashSnapshot({ baseTitle: expectedBase, snapshot: snap });
@@ -5125,9 +5189,16 @@ function rwNormalizeBabHistoryEntry(h) {
 function syncSelesaiToRiwayat(opts = {}) {
   if (typeof S === 'undefined' || !S) return false;
   let changed = false;
-  if (Array.isArray(S.history)) {
-    for (const h of S.history) {
-      if (rwNormalizeBabHistoryEntry(h)) changed = true;
+  if (Array.isArray(S.history) && S.history.length) {
+    const prevByKey = new Map();
+    for (let i = S.history.length - 1; i >= 0; i--) {
+      const h = S.history[i];
+      if (!h) continue;
+      const prevSnap = h.cardKey ? prevByKey.get(h.cardKey) : null;
+      if (rwNormalizeBabHistoryEntry(h, prevSnap)) changed = true;
+      if (h.cardKey && h.snapshot?.kind === 'mulai-bab') {
+        prevByKey.set(h.cardKey, h.snapshot);
+      }
     }
   }
   const allItems = Array.isArray(opts.allItems) ? opts.allItems : buildProgresRecapItems();
