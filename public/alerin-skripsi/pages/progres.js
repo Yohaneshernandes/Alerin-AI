@@ -297,6 +297,8 @@ let paDismissUpdatedBannerOnClose = false;
 let paFitTransition = null;
 let paFitTransitionTimer = 0;
 let paApplyModalState = null;
+let paNewResearchReveal = false;
+let paNewResearchRevealTimer = 0;
 
 function hasMulaiBabProgressCard(chNum) {
   const num = Number(chNum || 0);
@@ -495,6 +497,11 @@ if (typeof document !== 'undefined' && !window.__paDeleteBindings) {
     const chk = ev.target;
     if (chk?.id === 'pa-del-all-check') {
       const btn = document.getElementById('pa-del-all-submit');
+      if (btn) btn.disabled = !chk.checked;
+      chk.closest('.pa-del-check-row')?.classList.toggle('is-checked', Boolean(chk.checked));
+    }
+    if (chk?.id === 'pa-newres-check') {
+      const btn = document.getElementById('pa-newres-submit');
       if (btn) btn.disabled = !chk.checked;
       chk.closest('.pa-del-check-row')?.classList.toggle('is-checked', Boolean(chk.checked));
     }
@@ -2401,6 +2408,7 @@ async function downloadCombinedDraftDocx(ms) {
 function paMilestoneCardHtml(milestone) {
   if (!milestone) return '';
   const isNaskah = milestone.kind === 'naskah';
+  const showNewResearchBtn = isNaskah && Boolean(ensureProgresMeta().__fullManuscriptDownloaded);
   const chipsHtml = [
     ...(milestone.includeCover ? ['<span class="pa-ms-chip is-cover">Cover</span>'] : []),
     ...milestone.chaptersMeta.map(ch => `<span class="pa-ms-chip">Bab ${e(ch.roman)}</span>`),
@@ -2437,6 +2445,17 @@ function paMilestoneCardHtml(milestone) {
               </svg>
               <span>${e(milestone.downloadLabel)}</span>
             </button>
+            ${
+              showNewResearchBtn
+                ? `<button type="button" class="pa-milestone-new-btn${paNewResearchReveal ? ' is-revealing' : ''}" data-action="pa-new-research-confirm">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>Mulai Penelitian Baru</span>
+                  </button>`
+                : ''
+            }
           </div>
         </div>
 
@@ -3473,6 +3492,136 @@ function paConfirmDeleteAllModal(tabKey, targetItems, tabs) {
     <button type="button" id="pa-del-all-submit" class="cfg-m-btn cfg-m-btn-danger" data-action="pa-delete-exec:all" disabled>Ya, Hapus Semua</button>
   `;
   modal(titleHtml, body, foot, 'cfg-confirm-modal pa-delete-confirm-modal');
+}
+
+function paOpenNewResearchModal() {
+  const allItems = buildProgresRecapItems();
+  const totalCards = allItems.length;
+  const titleHtml = `<span class="cfg-m-title-text">Mulai penelitian baru?</span>`;
+  const body = `
+    <div class="cfg-m-body pa-del-body">
+      <p class="cfg-m-lead pa-del-desc">Seluruh kartu di Progres Aktif akan dikosongkan dan Timeline Skripsi kembali ke awal. Mulai Skripsi serta Beranda juga kembali ke kondisi awal agar kamu siap memulai penelitian baru.</p>
+      <div class="pa-newres-keep-box">
+        <div class="pa-newres-keep-title">Tetap tersimpan</div>
+        <p class="pa-newres-keep-desc">Hasil penelitian ini di Riwayat, Pedoman Skripsi, Daftar Pustaka, Personalisasi, dan Alerin Kalender.</p>
+      </div>
+      <label class="pa-del-check-row pa-newres-check-row" for="pa-newres-check">
+        <input type="checkbox" id="pa-newres-check">
+        <span>Saya paham seluruh progres aktif saat ini (${totalCards} kartu) akan dihapus.</span>
+      </label>
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+    <button type="button" id="pa-newres-submit" class="cfg-m-btn cfg-m-btn-primary" data-action="pa-new-research-exec" disabled>Ya, Mulai Penelitian Baru</button>
+  `;
+  modal(titleHtml, body, foot, 'cfg-confirm-modal pa-delete-confirm-modal pa-newres-modal');
+}
+
+function executeStartNewResearch() {
+  const checkEl = document.getElementById('pa-newres-check');
+  if (checkEl && !checkEl.checked) {
+    toast('Centang pernyataan persetujuan terlebih dahulu.', 'warn');
+    return;
+  }
+
+  if (typeof syncSelesaiToRiwayat === 'function') {
+    syncSelesaiToRiwayat({ persistOnAdd: false });
+  }
+
+  // Kosongkan Progres Aktif kedua tab, Periksa Skripsi aktif, dan milestone gabungan
+  S.reviews = [];
+  S.tasks = [];
+  S.revisions = [];
+  S.progresMeta = {};
+  S.periksaSentToProgres = false;
+  S.reviewReady = false;
+  S.activeReviewId = '';
+  S.hasilOpenedFromProgres = false;
+  S.needsReview = false;
+  S.review = { title: '', phase: 0, method: '', condition: '' };
+  S.periksa = {
+    mode: 'bab',
+    chapter: '1',
+    part: '',
+    prep: 'sempro',
+    text: '',
+    focus: '',
+    title: '',
+    outputFormat: 'docx',
+  };
+
+  // Pedoman Skripsi tetap aktif untuk penelitian baru; hapus berkas draf pemeriksaan penelitian lama
+  S.files = (S.files || []).filter(f => f && f.context === 'pedoman');
+
+  // Reset Mulai Skripsi (judul aktif & isian bab kosong lagi seperti awal) sambil menjaga susunan pedoman
+  const preservedSusunan = S.konteks?.susunan || 'umum';
+  S.title = '';
+  S.titleChosenAt = '';
+  delete S.activeResearch;
+  S.draft = {};
+  S.draftSample = false;
+  S.draftReady = false;
+  S.sample = false;
+  S.guide = {
+    view: '',
+    part: 'background',
+    fields: {},
+    guidance: {},
+    saved: {},
+    meta: {},
+    started: false,
+    lastView: '',
+    lastRoute: '',
+    lastPart: '',
+    initialChapter: 0,
+  };
+  S.konteks = {
+    chapter: '',
+    method: '',
+    deadline: '',
+    kendala: '',
+    title: '',
+    topic: '',
+    savedAt: '',
+    susunan: preservedSusunan,
+  };
+
+  // Reset Beranda & Timeline Skripsi ke awal (Personalisasi & Alerin Kalender tetap tersimpan)
+  S.position = null;
+  S.situation = null;
+  S.phase = 0;
+  S.stageLog = [];
+  S.home = { step: 'card', ans: {} };
+  if (typeof mulaiChangingTitle !== 'undefined') mulaiChangingTitle = false;
+  if (typeof window !== 'undefined') {
+    window.pkProgresSuggest = null;
+  }
+
+  // Daftar Pustaka tetap ada, munculkan saran jika sudah memiliki koleksi referensi
+  if (typeof sampleBiblio === 'function' && !S.biblio) S.biblio = sampleBiblio(true);
+  if (S.biblio) {
+    S.biblio.newResearchSuggest = Array.isArray(S.biblio.items) && S.biblio.items.length > 0;
+  }
+
+  paPendingDeletePayload = null;
+  paDeleteModalIds = [];
+  paDeleteModalTabKey = '';
+  paSelectMode = false;
+  paCheckedIds = [];
+  paUsedSelectAll = false;
+  paSelectedId = '';
+  paMobileOpenId = '';
+  paNewResearchReveal = false;
+  clearTimeout(paNewResearchRevealTimer);
+  paUpdatedBannerItemId = '';
+  progressTab = 'sedang';
+  paFilter = 'all';
+
+  if (typeof persist === 'function') persist();
+  closeModal(true);
+  render();
+  toast('Progres aktif dikosongkan. Tampilan kembali ke awal dan riwayat penelitian lama tetap tersimpan.');
 }
 
 function removeProgresItemFromState(id) {
@@ -4967,11 +5116,27 @@ Object.assign(ACTIONS, {
       if (!ok) return;
       const label = ms.kind === 'naskah' ? 'Keseluruhan Naskah Skripsi (.docx)' : 'Draf Proposal Skripsi (.docx)';
       if (typeof syncSelesaiToRiwayat === 'function') syncSelesaiToRiwayat();
+      if (ms.kind === 'naskah') {
+        const map = ensureProgresMeta();
+        map.__fullManuscriptDownloaded = true;
+        paNewResearchReveal = true;
+        clearTimeout(paNewResearchRevealTimer);
+        paNewResearchRevealTimer = setTimeout(() => {
+          paNewResearchReveal = false;
+        }, 1200);
+      }
       persist();
+      if (ms.kind === 'naskah') render();
       toast(`${label} berhasil diunduh (0 kredit).`);
     } catch (err) {
       toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
     }
+  },
+  'pa-new-research-confirm': () => {
+    paOpenNewResearchModal();
+  },
+  'pa-new-research-exec': () => {
+    executeStartNewResearch();
   },
   'pa-draft-goto-mulai': arg => {
     const chNum = +arg || 1;

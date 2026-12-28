@@ -554,11 +554,31 @@ function pustakaPage() {
     </div>
   `;
 
+  const newResearchSuggestHtml =
+    b.newResearchSuggest && Array.isArray(b.items) && b.items.length > 0
+      ? `
+        <div class="pustaka-newres-banner" role="region" aria-label="Saran koleksi Daftar Pustaka">
+          <div class="pustaka-newres-left">
+            <div class="pustaka-newres-ico" aria-hidden="true">${I('info')}</div>
+            <div class="pustaka-newres-copy">
+              <strong>Penelitian baru terdeteksi, apakah kamu ingin menghapus semua koleksi?</strong>
+              <p>Terdapat ${b.items.length} referensi tersimpan di Daftar Pustaka. Kamu bisa menghapus semua koleksi atau tetap menyimpannya.</p>
+            </div>
+          </div>
+          <div class="pustaka-newres-actions">
+            <button type="button" class="pustaka-newres-btn-keep" data-action="dp-keep-all-suggest">Tetap Simpan</button>
+            <button type="button" class="pustaka-newres-btn-clear" data-action="dp-clear-all-confirm">Hapus Semua Koleksi</button>
+          </div>
+        </div>
+      `
+      : '';
+
   return `
     <div class="pustaka-page-head">
       <h1>Daftar Pustaka</h1>
       <p>Buat, kelola, dan format daftar pustaka <br class="pustaka-mb-br">sesuai gaya sitasi yang kamu pilih.</p>
     </div>
+    ${newResearchSuggestHtml}
     ${journalBanner}
     <div class="pustaka-top-grid">
       ${inputCard}
@@ -610,8 +630,49 @@ Object.assign(ACTIONS, {
   'dp-reset': () => {
     S.biblio.form = blankSource();
     S.biblio.editing = null;
+    S.biblio.clearedByUser = false;
     persist();
     render();
+  },
+  'dp-keep-all-suggest': () => {
+    if (S.biblio) S.biblio.newResearchSuggest = false;
+    persist();
+    render();
+    toast('Koleksi Daftar Pustaka tetap disimpan.');
+  },
+  'dp-clear-all-confirm': () => {
+    const count = (S.biblio?.items || []).length;
+    if (!count) return;
+    const titleHtml = `
+      <span class="cfg-m-title-wrap">
+        <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
+        <span class="cfg-m-title-text">Hapus semua koleksi?</span>
+      </span>
+    `;
+    const body = `
+      <div class="cfg-m-body pa-del-body">
+        <p class="cfg-m-lead pa-del-desc">Sebanyak <strong>${count} sumber referensi</strong> di Daftar Pustaka Tersimpan akan dihapus untuk memulai penelitian baru. Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-danger" data-action="dp-clear-all-exec">Ya, Hapus Semua</button>
+    `;
+    modal(titleHtml, body, foot, 'cfg-confirm-modal pa-delete-confirm-modal');
+  },
+  'dp-clear-all-exec': () => {
+    const count = (S.biblio?.items || []).length;
+    S.biblio.items = [];
+    S.biblio.editing = null;
+    S.biblio.form = blankSource();
+    S.biblio.folder = '';
+    S.biblio.newResearchSuggest = false;
+    S.biblio.clearedByUser = true;
+    record('Koleksi Daftar Pustaka dikosongkan', `${count} sumber referensi dihapus`);
+    persist();
+    closeModal(true);
+    render();
+    toast('Semua koleksi Daftar Pustaka berhasil dihapus.');
   },
   'dp-doi': (arg, button, key) => {
     const raw = String(S.biblio.form.doi || '')
@@ -722,8 +783,49 @@ Object.assign(ACTIONS, {
     }
     S.biblio.form = blankSource();
     S.biblio.editing = null;
+    S.biblio.clearedByUser = false;
     persist();
     render();
+  },
+  'dp-keep-all-suggest': () => {
+    if (S.biblio) S.biblio.newResearchSuggest = false;
+    persist();
+    render();
+    toast('Koleksi Daftar Pustaka tetap disimpan.');
+  },
+  'dp-clear-all-confirm': () => {
+    const count = (S.biblio?.items || []).length;
+    if (!count) return;
+    const titleHtml = `
+      <span class="cfg-m-title-wrap">
+        <span class="cfg-m-title-ico is-danger" aria-hidden="true">${I('trash')}</span>
+        <span class="cfg-m-title-text">Hapus semua koleksi?</span>
+      </span>
+    `;
+    const body = `
+      <div class="cfg-m-body pa-del-body">
+        <p class="cfg-m-lead pa-del-desc">Sebanyak <strong>${count} sumber referensi</strong> di Daftar Pustaka Tersimpan akan dihapus untuk memulai penelitian baru. Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+    `;
+    const foot = `
+      <button type="button" class="cfg-m-btn cfg-m-btn-cancel" data-action="close-modal">Batal</button>
+      <button type="button" class="cfg-m-btn cfg-m-btn-danger" data-action="dp-clear-all-exec">Ya, Hapus Semua</button>
+    `;
+    modal(titleHtml, body, foot, 'cfg-confirm-modal pa-delete-confirm-modal');
+  },
+  'dp-clear-all-exec': () => {
+    const count = (S.biblio?.items || []).length;
+    S.biblio.items = [];
+    S.biblio.editing = null;
+    S.biblio.form = blankSource();
+    S.biblio.folder = '';
+    S.biblio.newResearchSuggest = false;
+    S.biblio.clearedByUser = true;
+    record('Koleksi Daftar Pustaka dikosongkan', `${count} sumber referensi dihapus`);
+    persist();
+    closeModal(true);
+    render();
+    toast('Semua koleksi Daftar Pustaka berhasil dihapus.');
   },
   'dp-delete': arg => {
     const it = S.biblio.items.find(x => x.id === arg);
