@@ -23915,6 +23915,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
       semester,
       bantuan: bantuanLabel,
       fase: bantuPilihan === "lainnya" ? tujuanLainnya.trim() : (fase === "Lainnya" ? faseLainnya : fase),
+      target: String(target || "").trim(),
     }));
     featureTimers.current.forEach(id => { clearTimeout(id); clearInterval(id); });
     featureTimers.current = [];
@@ -26419,6 +26420,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
         semester: string;
         bantuan: string;
         fase: string;
+        target: string;
       }>;
     } catch {
       return {};
@@ -26735,6 +26737,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
       semester,
       bantuan,
       fase: faseAkademik,
+      target: String(registrationProfile.target || "").trim(),
     }));
     completeProfileAction("Profil berhasil diperbarui.");
   };

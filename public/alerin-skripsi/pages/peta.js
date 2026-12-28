@@ -521,6 +521,7 @@ function petaPage() {
                 date: dateKey,
                 time: ev.time || '',
                 text: String(ev.label || '').trim(),
+                done: Boolean(ev.done),
                 calKey: dateKey,
                 calIndex: idx,
               });
@@ -532,48 +533,110 @@ function petaPage() {
     return out.sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
   };
 
+  const resolveSmartSuggestCopy = () => {
+    if (S.settings?.dismissedTargetSmartSuggest) return '';
+    let rawTarget = '';
+    try {
+      if (typeof readMainRegistrationProfile === 'function') {
+        rawTarget = String(readMainRegistrationProfile()?.target || '').trim();
+      } else {
+        const parsed = JSON.parse(localStorage.getItem('alerin-registration-profile') || '{}');
+        rawTarget = String(parsed?.target || '').trim();
+      }
+    } catch {}
+    if (!rawTarget) {
+      rawTarget = String(S.profile?.targetPersonalization || S.profile?.personalisasi?.target || '').trim();
+    }
+    if (!rawTarget) return '';
+    if (/^bulan\s*ini$/i.test(rawTarget)) {
+      return 'Tambahkan target 1 bulan dari sekarang, sesuaikan dengan <strong>tahap skripsimu.</strong>';
+    }
+    if (/1\s*[–\-]\s*3\s*bulan/i.test(rawTarget)) {
+      return 'Karena targetmu 3 bulan mendatang, kamu bisa mencicil untuk menambahkan target kecil 2 minggu ini.';
+    }
+    if (/lebih\s*dari\s*3\s*bulan/i.test(rawTarget)) {
+      return 'Waktumu memang masih lama, tapi jangan disepelein, tambah target yang bisa dicicil mulai dari sekarang.';
+    }
+    if (/belum\s*yakin/i.test(rawTarget)) {
+      return 'Kamu bisa mulai isi target dengan bimbingan/konsultasi ke dosen terlebih dahulu, coba targetkan di minggu ini.';
+    }
+    return '';
+  };
+
+  const smartSuggestHtml = (() => {
+    const msg = resolveSmartSuggestCopy();
+    if (!msg) return '';
+    const bulbSvg =
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>';
+    const closeSvg =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    return `
+      <div class="pt-smart-suggest" role="region" aria-label="Rekomendasi target berdasarkan personalisasi">
+        <span class="pt-smart-suggest-ico" aria-hidden="true">${bulbSvg}</span>
+        <p class="pt-smart-suggest-text">${msg}</p>
+        <button type="button" class="pt-smart-suggest-close" data-action="pt-dismiss-smart-suggest" aria-label="Hapus rekomendasi" title="Jangan tampilkan lagi">${closeSvg}</button>
+      </div>
+    `;
+  })();
+
   const calPetaTargets = readCalendarPetaTargets();
   const customTargets = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
   const upcomingAgendas = (S.agendas || [])
-    .filter(a => a.date >= isoToday() && !a.log && !a.done && !a.sample && a.kind !== 'alerin')
+    .filter(a => a.date >= isoToday() && !a.log && !a.sample && a.kind !== 'alerin')
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const renderTargetRow = ({ text, dateText, dLeft, isAgenda = false, actionsHtml = '' }) => {
+  const renderTargetRow = ({ text, dateText, dLeft, done = false, isAgenda = false, toggleAction = '', actionsHtml = '' }) => {
     const dLabel = formatDaysLabel(dLeft);
-    const pct = dLeft <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(dLeft, 60) * 1.35)));
+    const pct = done ? 100 : dLeft <= 0 ? 100 : Math.max(18, Math.min(100, Math.round(100 - Math.min(dLeft, 60) * 1.35)));
     const calIco =
       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+    const checkSvg =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    const leftIconHtml = done ? checkSvg : I('target');
+    const checkBtnHtml = toggleAction
+      ? `<button type="button" class="pt-row-icon-btn is-check${done ? ' is-checked' : ''}" data-action="${e(toggleAction)}" aria-label="${done ? `Batalkan status selesai ${e(text)}` : `Tandai selesai ${e(text)}`}" aria-pressed="${done}" title="${done ? 'Batalkan selesai' : 'Tandai target selesai'}">${checkSvg}</button>`
+      : '';
     return `
-      <div class="pt-target-item${isAgenda ? ' is-agenda' : ''}">
+      <div class="pt-target-item${isAgenda ? ' is-agenda' : ''}${done ? ' is-completed' : ''}">
         <div class="pt-target-row-top">
           <div class="pt-target-row-main">
-            <span class="pt-target-ico" aria-hidden="true">${I('target')}</span>
+            <span class="pt-target-ico${done ? ' is-done' : ''}" aria-hidden="true">${leftIconHtml}</span>
             <div class="pt-target-copy">
               <div class="pt-target-line">
-                <span class="pt-summary-text">${e(text)}</span>
+                <span class="pt-summary-text${done ? ' is-done' : ''}">${e(text)}</span>
               </div>
               <div class="pt-target-pills">
-                <span class="pt-target-date-pill">${calIco}<span>${e(dateText)}</span></span>
-                ${dLabel ? `<span class="pt-target-days-pill">${e(dLabel)}</span>` : ''}
+                <span class="pt-target-date-pill${done ? ' is-done' : ''}">${calIco}<span>${e(dateText)}</span></span>
+                ${
+                  done
+                    ? `<span class="pt-target-days-pill is-done">${checkSvg}<span>Selesai</span></span>`
+                    : dLabel
+                      ? `<span class="pt-target-days-pill">${e(dLabel)}</span>`
+                      : ''
+                }
               </div>
             </div>
           </div>
-          ${actionsHtml ? `<div class="pt-target-row-actions">${actionsHtml}</div>` : ''}
+          ${checkBtnHtml || actionsHtml ? `<div class="pt-target-row-actions">${checkBtnHtml}${actionsHtml}</div>` : ''}
         </div>
         <div class="pt-bar-track" aria-hidden="true">
-          <div class="pt-bar-fill" style="width: ${pct}%"></div>
+          <div class="pt-bar-fill${done ? ' is-done' : ''}" style="width: ${pct}%"></div>
         </div>
       </div>
     `;
   };
 
+  let doneCount = 0;
   const targetItemsHtml = [];
   for (const calItem of calPetaTargets) {
+    if (calItem.done) doneCount++;
     targetItemsHtml.push(
       renderTargetRow({
         text: calItem.text,
         dateText: formatDateAndOptionalTime(calItem.date, calItem.time),
         dLeft: daysLeft(calItem.date),
+        done: calItem.done,
+        toggleAction: `peta-cal-toggle-done:${calItem.calKey}|${calItem.calIndex}`,
         actionsHtml: `
           <button type="button" class="pt-row-icon-btn" data-action="peta-cal-edit:${e(calItem.calKey)}|${calItem.calIndex}" aria-label="Ubah target ${e(calItem.text)}" title="Ubah target">${I('edit')}</button>
           <button type="button" class="pt-row-icon-btn is-del" data-action="peta-cal-del-confirm:${e(calItem.calKey)}|${calItem.calIndex}" aria-label="Hapus target ${e(calItem.text)}" title="Hapus target">${I('trash')}</button>
@@ -583,11 +646,14 @@ function petaPage() {
   }
 
   for (const tItem of customTargets) {
+    if (tItem.done) doneCount++;
     targetItemsHtml.push(
       renderTargetRow({
         text: tItem.text,
         dateText: dateLong(tItem.date),
         dLeft: daysLeft(tItem.date),
+        done: Boolean(tItem.done),
+        toggleAction: `target-toggle-done:${tItem.id}`,
         actionsHtml: `
           <button type="button" class="pt-row-icon-btn" data-action="target-edit:${e(tItem.id)}" aria-label="Ubah target ${e(tItem.text)}" title="Ubah target">${I('edit')}</button>
           <button type="button" class="pt-row-icon-btn is-del" data-action="target-del-confirm:${e(tItem.id)}" aria-label="Hapus target ${e(tItem.text)}" title="Hapus target">${I('trash')}</button>
@@ -597,22 +663,28 @@ function petaPage() {
   }
 
   for (const ag of upcomingAgendas) {
+    if (ag.done) doneCount++;
     targetItemsHtml.push(
       renderTargetRow({
         text: ag.title,
         dateText: formatDateAndOptionalTime(ag.date, ag.time),
         dLeft: daysLeft(ag.date),
+        done: Boolean(ag.done),
         isAgenda: true,
+        toggleAction: ag.id ? `peta-agenda-toggle-done:${ag.id}` : '',
       }),
     );
   }
 
   const hasAnyTarget = targetItemsHtml.length > 0;
   const totalCount = targetItemsHtml.length;
+  const openCount = totalCount - doneCount;
   const statusLabel = hasAnyTarget
-    ? totalCount > 1
-      ? `${totalCount} Target Terjadwal`
-      : 'Terjadwal'
+    ? openCount === 0
+      ? 'Semua Selesai'
+      : totalCount > 1
+        ? `${totalCount} Target Terjadwal`
+        : 'Terjadwal'
     : 'Belum terjadwal';
   const footerNote = hasAnyTarget ? 'Diatur lewat Alerin Kalender.' : '';
 
@@ -643,6 +715,8 @@ function petaPage() {
           </button>
         </div>
       </div>
+
+      ${smartSuggestHtml}
 
       ${listBodyHtml}
 
@@ -737,6 +811,53 @@ Object.assign(ACTIONS, {
         <button type="button" class="cfg-m-btn cfg-m-btn-danger" data-action="peta-cal-del:${e(dateKey)}|${idx}">Hapus Target</button>`;
       modal(titleHtml, body, foot, 'cfg-confirm-modal');
     } catch {}
+  },
+  'pt-dismiss-smart-suggest': () => {
+    S.settings = S.settings || {};
+    S.settings.dismissedTargetSmartSuggest = true;
+    persist();
+    render();
+  },
+  'peta-cal-toggle-done': arg => {
+    const [dateKey, idxStr] = String(arg || '').split('|');
+    const idx = Number(idxStr);
+    try {
+      const raw = localStorage.getItem('alerin_calendar_events');
+      const map = raw ? JSON.parse(raw) : {};
+      const list = Array.isArray(map?.[dateKey]) ? map[dateKey] : [];
+      const cur = list[idx];
+      if (!cur) return;
+      const nextDone = !cur.done;
+      const nextList = list.map((ev, i) =>
+        i === idx ? { ...ev, done: nextDone, doneAt: nextDone ? new Date().toISOString() : '' } : ev,
+      );
+      localStorage.setItem('alerin_calendar_events', JSON.stringify({ ...(map || {}), [dateKey]: nextList }));
+      try {
+        window.parent?.dispatchEvent?.(new Event('alerin_calendar_change'));
+      } catch {}
+      persist();
+      render();
+      toast(nextDone ? 'Target ditandai selesai.' : 'Status selesai target dibatalkan.');
+    } catch {}
+  },
+  'target-toggle-done': arg => {
+    const list = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
+    const targetItem = list.find(x => x.id === arg);
+    if (!targetItem) return;
+    targetItem.done = !targetItem.done;
+    targetItem.doneAt = targetItem.done ? new Date().toISOString() : '';
+    persist();
+    render();
+    toast(targetItem.done ? 'Target ditandai selesai.' : 'Status selesai target dibatalkan.');
+  },
+  'peta-agenda-toggle-done': arg => {
+    const ag = (S.agendas || []).find(a => a && a.id === arg);
+    if (!ag) return;
+    ag.done = !ag.done;
+    ag.doneAt = ag.done ? new Date().toISOString() : '';
+    persist();
+    render();
+    toast(ag.done ? 'Target agenda ditandai selesai.' : 'Status selesai agenda dibatalkan.');
   },
   'peta-cal-del': arg => {
     const [dateKey, idxStr] = String(arg || '').split('|');

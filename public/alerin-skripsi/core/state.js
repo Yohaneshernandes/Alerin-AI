@@ -41,11 +41,20 @@ function syncProfileFromParent(profileObj) {
   const cleanLevel = String(reg.jenjang || '').trim();
   const cleanMajor = String(reg.prodi || '').trim();
   const semMatch = String(reg.semester || '').match(/\d+/);
+  const cleanTarget = String(reg.target || '').trim();
   if (cleanName) profileObj.name = cleanName;
   if (cleanCampus) profileObj.campus = cleanCampus;
   if (cleanLevel) profileObj.level = cleanLevel;
   if (cleanMajor) profileObj.major = cleanMajor;
   if (semMatch?.[0]) profileObj.semester = semMatch[0];
+  if (cleanTarget) {
+    if (profileObj.targetPersonalization && profileObj.targetPersonalization !== cleanTarget) {
+      if (typeof S !== 'undefined' && S?.settings) {
+        delete S.settings.dismissedTargetSmartSuggest;
+      }
+    }
+    profileObj.targetPersonalization = cleanTarget;
+  }
   return profileObj;
 }
 function resolveUserMajor() {

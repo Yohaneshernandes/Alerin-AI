@@ -15306,15 +15306,117 @@ body.dark .vl-btn-back:hover,
 .pt-target-days-pill {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   padding: 3px 9px;
   border-radius: 7px;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
-  color: #1D4ED8;
+  color: #186DD8;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
+}
+
+.pt-target-days-pill.is-done {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #186DD8;
+}
+
+.pt-target-days-pill.is-done svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.pt-target-date-pill.is-done {
+  color: #64748B;
+  border-color: #E2E8F0;
+}
+
+.pt-smart-suggest {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid #DCE6F5;
+  color: #1E293B;
+}
+
+.pt-smart-suggest-ico {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #186DD8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pt-smart-suggest-text {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #1E293B;
+}
+
+.pt-smart-suggest-text strong {
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.pt-smart-suggest-close {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #64748B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pt-smart-suggest-close:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+
+.pt-target-item.is-completed {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+.pt-target-ico.is-done {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #186DD8;
+}
+
+.pt-target-ico.is-done svg {
+  stroke: #186DD8;
+}
+
+.pt-summary-text.is-done {
+  color: #64748B;
+  text-decoration: line-through;
+  text-decoration-color: #94A3B8;
+}
+
+.pt-bar-fill.is-done {
+  background: #94A3B8;
 }
 
 .pt-target-row-actions {
@@ -15344,10 +15446,28 @@ body.dark .vl-btn-back:hover,
   color: #186DD8;
 }
 
+.pt-row-icon-btn.is-check:hover {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #186DD8;
+}
+
+.pt-row-icon-btn.is-check.is-checked {
+  background: #186DD8;
+  border-color: #186DD8;
+  color: #ffffff;
+}
+
+.pt-row-icon-btn.is-check.is-checked:hover {
+  background: #125AB5;
+  border-color: #125AB5;
+  color: #ffffff;
+}
+
 .pt-row-icon-btn.is-del:hover {
-  background: #FEF2F2;
-  border-color: #FECACA;
-  color: #DC2626;
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
 }
 
 .pt-row-icon-btn svg {
@@ -15418,8 +15538,34 @@ body.dark .vl-btn-back:hover,
     padding: 2.5px 9px;
   }
 
-  .pt-targets-list {
+  .pt-smart-suggest {
     order: 2;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 11px;
+  }
+
+  .pt-smart-suggest-ico {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    margin-top: 1px;
+  }
+
+  .pt-smart-suggest-text {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .pt-smart-suggest-close {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+  }
+
+  .pt-targets-list {
+    order: 3;
     gap: 8px;
   }
 
@@ -15430,11 +15576,11 @@ body.dark .vl-btn-back:hover,
   }
 
   .pt-target-item.is-empty-item {
-    order: 2;
+    order: 3;
   }
 
   .pt-empty-state {
-    order: 2;
+    order: 3;
     align-items: flex-start;
     gap: 12px;
     padding: 13px 14px;
@@ -15507,6 +15653,15 @@ body.dark .vl-btn-back:hover,
     grid-column: 3;
     grid-row: 2;
     align-self: center;
+    gap: 5px;
+  }
+
+  .pt-row-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border-color: #E2E8F0;
+    background: #FFFFFF;
   }
 
   .pt-target-date-pill,
@@ -15714,9 +15869,109 @@ body.dark-mode .pt-row-icon-btn:hover,
 body.dark .pt-row-icon-btn.is-del:hover,
 body.dark-mode .pt-row-icon-btn.is-del:hover,
 .dark .pt-row-icon-btn.is-del:hover {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(248, 113, 113, 0.35);
-  color: #fca5a5;
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #f1f5f9;
+}
+
+body.dark .pt-smart-suggest,
+body.dark-mode .pt-smart-suggest,
+.dark .pt-smart-suggest {
+  background: #132033;
+  border-color: #2b4466;
+  color: #e2e8f0;
+}
+
+body.dark .pt-smart-suggest-ico,
+body.dark-mode .pt-smart-suggest-ico,
+.dark .pt-smart-suggest-ico {
+  background: rgba(24, 109, 216, 0.2);
+  border-color: rgba(24, 109, 216, 0.38);
+  color: #93c5fd;
+}
+
+body.dark .pt-smart-suggest-text,
+body.dark-mode .pt-smart-suggest-text,
+.dark .pt-smart-suggest-text {
+  color: #cbd5e1;
+}
+
+body.dark .pt-smart-suggest-text strong,
+body.dark-mode .pt-smart-suggest-text strong,
+.dark .pt-smart-suggest-text strong {
+  color: #f1f5f9;
+}
+
+body.dark .pt-smart-suggest-close,
+body.dark-mode .pt-smart-suggest-close,
+.dark .pt-smart-suggest-close {
+  color: #94a3b8;
+}
+
+body.dark .pt-smart-suggest-close:hover,
+body.dark-mode .pt-smart-suggest-close:hover,
+.dark .pt-smart-suggest-close:hover {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+body.dark .pt-target-item.is-completed,
+body.dark-mode .pt-target-item.is-completed,
+.dark .pt-target-item.is-completed {
+  background: #101b2c;
+  border-color: #273a52;
+}
+
+body.dark .pt-target-ico.is-done,
+body.dark-mode .pt-target-ico.is-done,
+.dark .pt-target-ico.is-done {
+  background: rgba(24, 109, 216, 0.2);
+  border-color: rgba(24, 109, 216, 0.38);
+  color: #93c5fd;
+}
+
+body.dark .pt-target-ico.is-done svg,
+body.dark-mode .pt-target-ico.is-done svg,
+.dark .pt-target-ico.is-done svg {
+  stroke: #93c5fd;
+}
+
+body.dark .pt-summary-text.is-done,
+body.dark-mode .pt-summary-text.is-done,
+.dark .pt-summary-text.is-done {
+  color: #94a3b8;
+  text-decoration-color: #64748b;
+}
+
+body.dark .pt-target-days-pill.is-done,
+body.dark-mode .pt-target-days-pill.is-done,
+.dark .pt-target-days-pill.is-done {
+  background: rgba(24, 109, 216, 0.2);
+  border-color: rgba(24, 109, 216, 0.38);
+  color: #93c5fd;
+}
+
+body.dark .pt-bar-fill.is-done,
+body.dark-mode .pt-bar-fill.is-done,
+.dark .pt-bar-fill.is-done {
+  background: #475569;
+}
+
+body.dark .pt-row-icon-btn.is-check.is-checked,
+body.dark-mode .pt-row-icon-btn.is-check.is-checked,
+.dark .pt-row-icon-btn.is-check.is-checked {
+  background: #186dd8;
+  border-color: #186dd8;
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  body.dark .pt-row-icon-btn,
+  body.dark-mode .pt-row-icon-btn,
+  .dark .pt-row-icon-btn {
+    background: #0f172a;
+    border-color: #334155;
+  }
 }
 
 /* Initial Notice Banner below Target Terdekat on Peta Skripsi */
