@@ -468,9 +468,6 @@ function petaPage() {
                 <div class="peta-bab-detail-row"><strong>Sudah Dikerjakan:</strong> <span>${e(item.doneSummary)}</span></div>
                 <div class="peta-bab-detail-row"><strong>Perlu dilengkapi:</strong> <span>${e(item.needSummary)}</span></div>
               </div>
-              <div class="peta-bab-target-row">
-                <strong>Target terdekat:</strong> <span>${e(item.targetText)}</span>
-              </div>
             </div>
           </div>
         `;
