@@ -99,6 +99,13 @@ function normalizeState() {
   S.mentorNote ??= '';
   delete S.chatUnread;
   S.reviews ??= [];
+  for (const r of S.reviews) {
+    if (!r) continue;
+    if (!r.inspectionId) r.inspectionId = r.id;
+    if (r.sentToProgres === undefined && (r.sample || (Array.isArray(r.findings) && r.findings.some(f => f.taskId)))) {
+      r.sentToProgres = true;
+    }
+  }
   S.stageLog ??= [];
   S.home ??= { step: 'card', ans: {} };
   S.konteks ??= { chapter: '', method: '', deadline: '', kendala: '', title: '', savedAt: '' };
@@ -362,6 +369,8 @@ function initialState(empty = true) {
   s.reviews = [
     {
       id: 'rv-contoh',
+      inspectionId: 'insp-contoh',
+      sentToProgres: true,
       date: new Date(Date.now() - 2 * 864e5).toISOString(),
       mode: 'bab',
       prep: '',

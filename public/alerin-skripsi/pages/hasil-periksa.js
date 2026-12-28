@@ -339,6 +339,38 @@ Object.assign(ACTIONS, {
       go('progres');
       return;
     }
+    if (!r.inspectionId) r.inspectionId = r.id;
+    const dupSent = (S.reviews || []).find(
+      x => x && x.sentToProgres && (x.inspectionId || x.id) === r.inspectionId,
+    );
+    if (dupSent) {
+      const targetCardId = 'rv:' + dupSent.id;
+      const targetRecap =
+        typeof buildProgresRecapItems === 'function'
+          ? buildProgresRecapItems().find(item => item.id === targetCardId)
+          : null;
+      if (typeof progressTab !== 'undefined') progressTab = targetRecap?.isDone ? 'selesai' : 'sedang';
+      if (typeof paFilter !== 'undefined') paFilter = 'all';
+      if (typeof paSelectedId !== 'undefined') paSelectedId = targetCardId;
+      if (typeof paMobileOpenId !== 'undefined') paMobileOpenId = targetCardId;
+      persist();
+      go('progres');
+      toast('Hasil pemeriksaan sudah terkirim ke Progres Aktif.');
+      return;
+    }
+    const chNum = /^\d+$/.test(String(r.chapter || '')) ? +r.chapter : 0;
+    const hasMulaiBab =
+      chNum > 0 &&
+      typeof hasMulaiBabProgressCard === 'function'
+        ? hasMulaiBabProgressCard(chNum)
+        : chNum > 0 &&
+          ((CHAPTERS[chNum - 1]?.[2] || []).some(([pid]) => Boolean(S.guide?.saved?.[pid])) ||
+            (S.tasks || []).some(t => t.source === 'mulai' && t.part && PARTS[t.part]?.chapter === chNum));
+    r.hadMulaiBabAtSend = Boolean(hasMulaiBab);
+    r.sentBabCount = CHAPTERS.length;
+    r.sentSusunanKey = typeof susunanId === 'function' ? susunanId() : 'umum';
+    r.sentTitle = String(r.title || S.title || '').trim();
+    r.sentAt = new Date().toISOString();
     let added = 0;
     const unlinked = (r.findings || []).filter(f => !f.taskId);
     if (unlinked.length) {
@@ -412,7 +444,7 @@ Object.assign(ACTIONS, {
         });
       });
     }
-    toast(added ? 'Hasil pemeriksaan dikirim ke Progres Aktif.' : 'Membuka Progres Aktif.');
+    toast('Hasil pemeriksaan dikirim ke Progres Aktif.');
   },
   'hp-copy-item': arg => {
     const r = latestReview();

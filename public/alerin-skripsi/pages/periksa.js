@@ -545,6 +545,7 @@ async function runPeriksa() {
     const wordCount = text.split(/\s+/).filter(Boolean).length;
     const r = {
       id: 'rv-' + Date.now().toString(36),
+      inspectionId: 'insp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
       date: new Date().toISOString(),
       mode: p.mode,
       prep,
@@ -553,6 +554,9 @@ async function runPeriksa() {
       title: p.title,
       focus: p.focus,
       outputFormat: p.outputFormat || 'docx',
+      babCountAtCheck: CHAPTERS.length,
+      susunanAtCheck: typeof susunanId === 'function' ? susunanId() : 'umum',
+      sentToProgres: false,
       scope,
       files: read.files,
       pasted: titleOnly ? 0 : p.text.length,
@@ -575,60 +579,7 @@ async function runPeriksa() {
     /* Pemeriksaan baru menjawab catatan "judul aktif berubah". */
     S.needsReview = false;
     if (p.title && !S.title) S.review.title = p.title;
-    if (typeof recordHistoryEntry === 'function') {
-      const chMatch = /^\d+$/.test(String(r.chapter || '')) ? CHAPTERS[+r.chapter - 1] : null;
-      const scopeShort = chMatch ? `Bab ${chMatch[0]}` : scope;
-      const focusClean = String(r.focus || '').replace(/\s+/g, ' ').trim();
-      const focusSuffix = focusClean
-        ? focusClean.slice(0, 48) + (focusClean.length > 48 ? '…' : '')
-        : r.noteText
-          ? 'Arahan Dosen'
-          : 'Kelengkapan Draf';
-      const fileNames = (r.files || []).map(f => f.name).filter(Boolean);
-      const sourceTextParts = [];
-      if (r.noteText || r.pasted) sourceTextParts.push('draf');
-      if (fileNames.length) sourceTextParts.push(`${fileNames.length} file terunggah`);
-      const leftItems = [];
-      const rightItems = [];
-      if (findings.length) {
-        findings.slice(0, 6).forEach((f, idx) => {
-          const areaLabel = PARTS[f.part]?.name || f.location || `Bagian ${idx + 1}`;
-          leftItems.push({
-            heading: `${idx + 1}. ${areaLabel}`,
-            text: f.why || f.title || 'Temuan perlu ditinjau ulang.',
-          });
-          rightItems.push({
-            heading: `${idx + 1}. ${areaLabel}`,
-            text: f.fix || 'Sesuaikan bagian ini agar selaras dengan rumusan masalah dan pedoman skripsi.',
-          });
-        });
-      } else {
-        leftItems.push({
-          heading: '1. Catatan / Bahan Pemeriksaan',
-          text: r.noteText || r.docExcerpt || `Draf ${scope} telah diperiksa.`,
-        });
-        rightItems.push({
-          heading: '1. Saran Perbaikan Alerin',
-          text: strengths.length
-            ? `Bagian utama sudah baik (${strengths[0]?.[0] || 'struktur konsisten'}). Pastikan sitasi dan format penulisan sesuai pedoman skripsi.`
-            : 'Periksa kembali sitasi, konsistensi istilah, dan alur pembahasan sebelum konsultasi dosen.',
-        });
-      }
-      recordHistoryEntry({
-        category: 'periksa',
-        rwType: 'periksa-hasil',
-        title: `Pemeriksaan ${scopeShort}: ${focusSuffix}`,
-        detail: `${findings.length} temuan dari ${sourceTextParts.join(' dan ') || scope}`,
-        downloadable: true,
-        researchTitle: r.title || S.title || S.draft?.topic || 'Pemeriksaan Skripsi',
-        sources: fileNames,
-        layout: 'compare',
-        leftColTitle: 'Masukan / Arahan Dosen',
-        leftColItems: leftItems,
-        rightColTitle: 'Saran Perbaikan (Saran Alerin)',
-        rightColItems: rightItems,
-      });
-    }
+    record('Pemeriksaan selesai', `${scope} · ${findings.length} hal perlu diperbaiki, ${strengths.length} sudah kuat`);
     synchronizeResearch();
     resetPeriksaFormState();
     persist();

@@ -23263,3 +23263,461 @@ body.dark .rw-saved-ch-banner,
 
 
 
+
+/* ===== Periksa Skripsi Mandiri vs Terhubung ke Bab (Progres Aktif) ===== */
+.pa-card-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pa-badge-right.is-mandiri,
+.pa-pill-status.is-mandiri {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-weight: 600;
+}
+
+.pa-badge-right.is-linked,
+.pa-pill-status.is-linked {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #186dd8;
+  font-weight: 600;
+}
+
+.pa-badge-right.is-applied,
+.pa-pill-status.is-applied {
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+  color: #186dd8;
+  font-weight: 700;
+}
+
+.pa-badge-right.is-warn {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.pa-mandiri-info-line {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.pa-mandiri-info-line svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #64748b;
+}
+
+.pa-linked-diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pa-linked-diff-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pa-linked-before-box,
+.pa-linked-after-box {
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.pa-linked-before-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.pa-linked-after-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e293b;
+}
+
+.pa-linked-before-box strong,
+.pa-linked-after-box strong {
+  color: #0f172a;
+}
+
+.pa-linked-box-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 3px;
+}
+
+.pa-linked-box-label.is-blue {
+  color: #186dd8;
+}
+
+.pa-linked-before-box p,
+.pa-linked-after-box p {
+  margin: 0;
+}
+
+.pa-periksa-linked-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pa-periksa-mandiri-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pa-action-left-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #64748b;
+  flex: 1 1 200px;
+}
+
+.pa-linked-action-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pa-mandiri-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pa-reason-cancel-btn {
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pa-reason-cancel-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+/* Modal Tinjau & Terapkan ke Draf Bab [X] */
+.modal.wide.pa-apply-bab-modal {
+  max-width: 780px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.modal.pa-apply-bab-modal .modal-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  align-items: flex-start;
+}
+
+.pa-apply-modal-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pa-apply-modal-head-copy strong {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.pa-apply-modal-head-copy span {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.modal.pa-apply-bab-modal .modal-body {
+  padding: 16px 22px;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+
+.pa-apply-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pa-apply-info-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.pa-apply-info-callout svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #64748b;
+}
+
+.pa-apply-sugg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pa-apply-sugg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pa-apply-sugg-card.is-selected {
+  border: 1.5px solid #186dd8;
+  box-shadow: 0 2px 8px rgba(24, 109, 216, 0.08);
+}
+
+.pa-apply-sugg-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.pa-apply-chk {
+  width: 17px;
+  height: 17px;
+  accent-color: #186dd8;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pa-apply-sugg-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.pa-apply-sugg-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pa-apply-sugg-tag.is-blue {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #186dd8;
+}
+
+.pa-apply-sugg-tag.is-slate {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+.modal.pa-apply-bab-modal .modal-foot {
+  padding: 14px 22px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pa-apply-foot-count {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.pa-apply-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .pa-periksa-linked-actions,
+  .pa-periksa-mandiri-actions,
+  .pa-linked-action-right {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .pa-action-left-note {
+    flex: none;
+    text-align: center;
+  }
+
+  .pa-periksa-linked-actions .pa-copy-btn,
+  .pa-periksa-linked-actions .pa-next-step-btn,
+  .pa-periksa-mandiri-actions .pa-copy-btn,
+  .pa-periksa-mandiri-actions .pa-next-step-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .modal.pa-apply-bab-modal .modal-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pa-apply-foot-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .pa-apply-foot-actions .cfg-m-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Dark mode */
+body.dark .pa-badge-right.is-mandiri,
+.dark .pa-badge-right.is-mandiri,
+body.dark .pa-pill-status.is-mandiri,
+.dark .pa-pill-status.is-mandiri {
+  background: #132033;
+  border-color: #334966;
+  color: #cbd5e1;
+}
+
+body.dark .pa-badge-right.is-linked,
+.dark .pa-badge-right.is-linked,
+body.dark .pa-pill-status.is-linked,
+.dark .pa-pill-status.is-linked {
+  background: rgba(24, 109, 216, 0.2);
+  border-color: rgba(24, 109, 216, 0.42);
+  color: #93c5fd;
+}
+
+body.dark .pa-badge-right.is-applied,
+.dark .pa-badge-right.is-applied,
+body.dark .pa-pill-status.is-applied,
+.dark .pa-pill-status.is-applied {
+  background: rgba(24, 109, 216, 0.28);
+  border-color: #186dd8;
+  color: #bfdbfe;
+}
+
+body.dark .pa-mandiri-info-line,
+.dark .pa-mandiri-info-line,
+body.dark .pa-apply-info-callout,
+.dark .pa-apply-info-callout {
+  background: #132033;
+  border-color: #2c3f58;
+  color: #cbd5e1;
+}
+
+body.dark .pa-linked-before-box,
+.dark .pa-linked-before-box {
+  background: #132033;
+  border-color: #2c3f58;
+  color: #cbd5e1;
+}
+
+body.dark .pa-linked-after-box,
+.dark .pa-linked-after-box {
+  background: rgba(24, 109, 216, 0.16);
+  border-color: rgba(24, 109, 216, 0.36);
+  color: #e2e8f0;
+}
+
+body.dark .pa-linked-before-box strong,
+.dark .pa-linked-before-box strong,
+body.dark .pa-linked-after-box strong,
+.dark .pa-linked-after-box strong,
+body.dark .pa-apply-modal-head-copy strong,
+.dark .pa-apply-modal-head-copy strong,
+body.dark .pa-apply-sugg-title,
+.dark .pa-apply-sugg-title {
+  color: #f1f5f9;
+}
+
+body.dark .pa-apply-sugg-card,
+.dark .pa-apply-sugg-card {
+  background: #182538;
+  border-color: #2c3f58;
+}
+
+body.dark .pa-apply-sugg-card.is-selected,
+.dark .pa-apply-sugg-card.is-selected {
+  border-color: #186dd8;
+}
+
+body.dark .pa-apply-sugg-tag.is-blue,
+.dark .pa-apply-sugg-tag.is-blue {
+  background: rgba(24, 109, 216, 0.2);
+  border-color: rgba(24, 109, 216, 0.4);
+  color: #93c5fd;
+}
+
+body.dark .pa-apply-sugg-tag.is-slate,
+.dark .pa-apply-sugg-tag.is-slate {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+body.dark .pa-reason-cancel-btn,
+.dark .pa-reason-cancel-btn {
+  background: #132033;
+  border-color: #334966;
+  color: #cbd5e1;
+}
