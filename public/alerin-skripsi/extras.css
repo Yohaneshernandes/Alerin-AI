@@ -19434,10 +19434,43 @@ body.dark .tg-btn-danger,
     padding-top: 12px;
   }
 
-  .pa-review-eval-card,
-  .pa-review-eval-top,
+  .pa-review-eval-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .pa-review-eval-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
   .pa-review-action-card {
-    display: contents;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  body.dark .pa-review-eval-card,
+  .dark .pa-review-eval-card {
+    background: #132033;
+    border-color: #273a52;
+  }
+
+  body.dark .pa-review-action-card,
+  .dark .pa-review-action-card {
+    background: #0f1a2b;
+    border-color: #273a52;
   }
 
   .pa-review-fit-btns {
