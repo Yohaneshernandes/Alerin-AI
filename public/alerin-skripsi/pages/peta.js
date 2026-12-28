@@ -516,12 +516,12 @@ function petaPage() {
         for (const [dateKey, arr] of Object.entries(map)) {
           if (!Array.isArray(arr) || dateKey < todayStr) continue;
           arr.forEach((ev, idx) => {
-            if (ev && ev.showInPeta === true) {
+            if (ev && ev.showInPeta === true && !ev.done) {
               out.push({
                 date: dateKey,
                 time: ev.time || '',
                 text: String(ev.label || '').trim(),
-                done: Boolean(ev.done),
+                done: false,
                 calKey: dateKey,
                 calIndex: idx,
               });
@@ -580,9 +580,9 @@ function petaPage() {
   })();
 
   const calPetaTargets = readCalendarPetaTargets();
-  const customTargets = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
+  const customTargets = (typeof ensureTargetsList === 'function' ? ensureTargetsList() : []).filter(t => !t.done);
   const upcomingAgendas = (S.agendas || [])
-    .filter(a => a.date >= isoToday() && !a.log && !a.sample && a.kind !== 'alerin')
+    .filter(a => a.date >= isoToday() && !a.log && !a.done && !a.sample && a.kind !== 'alerin')
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const renderTargetRow = ({ text, dateText, dLeft, done = false, isAgenda = false, toggleAction = '', actionsHtml = '' }) => {
@@ -766,6 +766,92 @@ function petaPage() {
   `;
 }
 
+let ptPendingDoneTarget = null;
+
+function ptCommitCompletedTarget() {
+  const target = ptPendingDoneTarget;
+  ptPendingDoneTarget = null;
+  if (!target) return;
+  const nowIso = new Date().toISOString();
+  if (target.kind === 'cal') {
+    try {
+      const raw = localStorage.getItem('alerin_calendar_events');
+      const map = raw ? JSON.parse(raw) : {};
+      const list = Array.isArray(map?.[target.calKey]) ? map[target.calKey] : [];
+      if (list[target.calIndex]) {
+        const nextList = list.map((ev, i) =>
+          i === target.calIndex ? { ...ev, done: true, showInPeta: false, doneAt: nowIso } : ev,
+        );
+        localStorage.setItem('alerin_calendar_events', JSON.stringify({ ...(map || {}), [target.calKey]: nextList }));
+        try {
+          window.parent?.dispatchEvent?.(new Event('alerin_calendar_change'));
+        } catch {}
+      }
+    } catch {}
+  } else if (target.kind === 'custom') {
+    const list = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
+    const item = list.find(x => x.id === target.id);
+    if (item) {
+      item.done = true;
+      item.doneAt = nowIso;
+    }
+    if (S.target && (S.target.id === target.id || S.target.text === target.title)) {
+      S.target = {};
+    }
+  } else if (target.kind === 'agenda') {
+    const ag = (S.agendas || []).find(a => a && a.id === target.id);
+    if (ag) {
+      ag.done = true;
+      ag.doneAt = nowIso;
+    }
+  }
+  if (typeof persist === 'function') persist();
+  if (typeof render === 'function') render();
+}
+
+if (typeof window !== 'undefined') {
+  window.onPetaTargetModalClosed = () => {
+    if (ptPendingDoneTarget) {
+      ptCommitCompletedTarget();
+    }
+  };
+}
+
+function ptOpenTargetDoneModal(targetInfo) {
+  if (!targetInfo) return;
+  ptPendingDoneTarget = targetInfo;
+  const checkSvg =
+    '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const pillCheckSvg =
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const titleHtml = `
+    <span class="cfg-m-title-wrap">
+      <span class="cfg-m-title-ico is-blue" aria-hidden="true">${pillCheckSvg}</span>
+      <span class="cfg-m-title-text">Target Selesai</span>
+    </span>
+  `;
+  const body = `
+    <div class="cfg-m-body pt-done-modal-body">
+      <div class="pt-done-hero">
+        <div class="pt-done-hero-ico" aria-hidden="true">${checkSvg}</div>
+        <h3 class="pt-done-hero-title">Target berhasil diselesaikan</h3>
+        <p class="pt-done-hero-desc">Selamat, targetmu sudah tercapai sebelum tanggal yang dijadwalkan. Tambah target berikutnya saat kamu siap.</p>
+      </div>
+      <div class="pt-done-summary-card">
+        <div class="pt-done-summary-top">
+          <span class="pt-done-summary-badge">${pillCheckSvg}<span>Selesai</span></span>
+          ${targetInfo.dateText ? `<span class="pt-done-summary-date">${e(targetInfo.dateText)}</span>` : ''}
+        </div>
+        <div class="pt-done-summary-title">${e(targetInfo.title || 'Target Skripsi')}</div>
+      </div>
+    </div>
+  `;
+  const foot = `
+    <button type="button" class="cfg-m-btn cfg-m-btn-primary pt-done-ok-btn" data-action="close-modal">Mengerti</button>
+  `;
+  modal(titleHtml, body, foot, 'cfg-confirm-modal pt-done-modal');
+}
+
 Object.assign(ACTIONS, {
   'open-alerin-kalender': () => {
     if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
@@ -827,37 +913,35 @@ Object.assign(ACTIONS, {
       const list = Array.isArray(map?.[dateKey]) ? map[dateKey] : [];
       const cur = list[idx];
       if (!cur) return;
-      const nextDone = !cur.done;
-      const nextList = list.map((ev, i) =>
-        i === idx ? { ...ev, done: nextDone, doneAt: nextDone ? new Date().toISOString() : '' } : ev,
-      );
-      localStorage.setItem('alerin_calendar_events', JSON.stringify({ ...(map || {}), [dateKey]: nextList }));
-      try {
-        window.parent?.dispatchEvent?.(new Event('alerin_calendar_change'));
-      } catch {}
-      persist();
-      render();
-      toast(nextDone ? 'Target ditandai selesai.' : 'Status selesai target dibatalkan.');
+      ptOpenTargetDoneModal({
+        kind: 'cal',
+        calKey: dateKey,
+        calIndex: idx,
+        title: String(cur.label || '').trim(),
+        dateText: formatDateAndOptionalTime(dateKey, cur.time || ''),
+      });
     } catch {}
   },
   'target-toggle-done': arg => {
     const list = typeof ensureTargetsList === 'function' ? ensureTargetsList() : [];
     const targetItem = list.find(x => x.id === arg);
     if (!targetItem) return;
-    targetItem.done = !targetItem.done;
-    targetItem.doneAt = targetItem.done ? new Date().toISOString() : '';
-    persist();
-    render();
-    toast(targetItem.done ? 'Target ditandai selesai.' : 'Status selesai target dibatalkan.');
+    ptOpenTargetDoneModal({
+      kind: 'custom',
+      id: targetItem.id,
+      title: String(targetItem.text || '').trim(),
+      dateText: dateLong(targetItem.date),
+    });
   },
   'peta-agenda-toggle-done': arg => {
     const ag = (S.agendas || []).find(a => a && a.id === arg);
     if (!ag) return;
-    ag.done = !ag.done;
-    ag.doneAt = ag.done ? new Date().toISOString() : '';
-    persist();
-    render();
-    toast(ag.done ? 'Target agenda ditandai selesai.' : 'Status selesai agenda dibatalkan.');
+    ptOpenTargetDoneModal({
+      kind: 'agenda',
+      id: ag.id,
+      title: String(ag.title || '').trim(),
+      dateText: formatDateAndOptionalTime(ag.date, ag.time || ''),
+    });
   },
   'peta-cal-del': arg => {
     const [dateKey, idxStr] = String(arg || '').split('|');

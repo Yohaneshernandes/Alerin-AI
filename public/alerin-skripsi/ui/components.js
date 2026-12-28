@@ -46,8 +46,8 @@ function closeModal(force = false) {
   if (typeof window !== 'undefined' && typeof window.onProgresModalClosed === 'function') {
     window.onProgresModalClosed();
   }
-  if (typeof window !== 'undefined' && typeof window.onRiwayatModalClosed === 'function') {
-    window.onRiwayatModalClosed();
+  if (typeof window !== 'undefined' && typeof window.onPetaTargetModalClosed === 'function') {
+    window.onPetaTargetModalClosed();
   }
   lastFocus?.focus?.();
 }
