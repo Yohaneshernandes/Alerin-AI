@@ -3010,7 +3010,7 @@ Object.assign(ACTIONS, {
         </div>
         <div class="cfg-m-note">
           ${I('info')}
-          <span>Seluruh progres bab dan catatan yang sudah kamu kerjakan akan terhapus. Jika ingin disimpan, gunakan fitur <a href="#pengaturan" class="cfg-m-inline-link" data-action="mulai-go-data-penggunaan">Mulai Penelitian Baru</a>.</span>
+          <span>Seluruh progres bab dan catatan yang sudah kamu kerjakan akan terhapus.</span>
         </div>
       </div>
     `;
