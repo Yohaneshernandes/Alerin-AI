@@ -713,7 +713,7 @@ async function uploadFiles(files, context) {
       pct: 78,
       loadingTitle,
       doneTitle,
-      step: context === 'pedoman' ? 'Menyimpan pedoman kampus…' : 'Menyimpan berkas ke Alerin…',
+      step: context === 'pedoman' ? 'Menyimpan pedoman skripsi…' : 'Menyimpan berkas ke Alerin…',
     });
     await new Promise(r => setTimeout(r, 600));
     setContextUploadState(context, {

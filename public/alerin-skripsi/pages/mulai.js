@@ -892,7 +892,7 @@ function konteksView() {
                 ? 'Pilih salah satu opsi pada kartu <span class="ml-gate-desk-only">di samping </span><span class="ml-gate-mob-only">di bawah </span>untuk membuka pilihan bab.'
                 : hasPedoman
                   ? 'Susunan bab menyesuaikan <br class="ml-note-mobile-break" />pedoman skripsi yang kamu unggah.'
-                  : 'Susunan bab menggunakan struktur otomatis 5 Bab. Kamu tetap bisa mengunggah pedoman kampus di bagian atas.';
+                  : 'Susunan bab menggunakan struktur otomatis 5 Bab. Kamu tetap bisa mengunggah pedoman skripsi di bagian atas.';
 
               const babCardHtml = `
                 <section class="ml-card ml-bab-section${isPedomanGateLocked ? ' is-pedoman-locked' : ''}">

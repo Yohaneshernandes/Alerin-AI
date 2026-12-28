@@ -472,7 +472,7 @@ function pustakaPage() {
         <p>Redaksi mengikuti format output yang dipilih.</p>
       </div>
       <div class="pustaka-preview-banner">
-        Periksa nama penulis, tanda baca, dan kelengkapan sesuai pedoman kampus.
+        Periksa nama penulis, tanda baca, dan kelengkapan sesuai pedoman skripsi.
       </div>
       <div id="dp-preview" class="pustaka-preview-box">
         ${previewHtml()}

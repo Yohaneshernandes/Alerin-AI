@@ -781,7 +781,7 @@ function strukturRnd(id, c) {
     },
     design: {
       sub: 'Jelaskan model pengembangan dan alasan pemilihannya.',
-      info: 'Contoh ini memakai penelitian dan pengembangan. Sesuaikan model dengan pedoman kampusmu.',
+      info: 'Contoh ini memakai penelitian dan pengembangan. Sesuaikan model dengan pedoman skripsimu.',
       rows: [
         ['Model pengembangan', 'Sebutkan model seperti ADDIE, 4D, atau Borg & Gall, lalu jelaskan alasannya.'],
         ['Tahapan pengembangan', 'Uraikan kegiatan dan keluaran setiap tahap.'],

@@ -12,7 +12,7 @@ function showPedomanUploadModal(status) {
   const isSuccess = status === 'success';
   const title = isSuccess ? 'Upload Berhasil' : 'Upload Gagal';
   const desc = isSuccess
-    ? 'Pedoman Kampus Berhasil Diupload, Jika Ingin Mengubahnya, Klik <strong>Update Pedoman Kampus</strong>.'
+    ? 'Pedoman Skripsi Berhasil Diupload, Jika Ingin Mengubahnya, Klik <strong>Update Pedoman Skripsi</strong>.'
     : 'File yang kamu kirimkan mungkin tidak terbaca sebagian atau tidak sesuai dengan format seharusnya. Coba <strong>upload ulang</strong>, ya..';
   const icon = isSuccess ? I('check') : I('close');
 
@@ -40,7 +40,7 @@ function pdmDeleteFileConfirmModal(id) {
           <span>${e(ext)} • ${e(fileSize(f.size))}</span>
         </div>
       </div>
-      <p class="pdm-del-confirm-desc">Apakah kamu yakin ingin menghapus file pedoman kampus ini? Acuan pedoman yang sedang digunakan akan dihapus dan tindakan ini tidak dapat dibatalkan.</p>
+      <p class="pdm-del-confirm-desc">Apakah kamu yakin ingin menghapus file pedoman skripsi ini? Acuan pedoman yang sedang digunakan akan dihapus dan tindakan ini tidak dapat dibatalkan.</p>
     </div>
   `;
   const foot = `
@@ -63,8 +63,8 @@ function pedomanPage() {
   const ctaTitle = 'Lanjut kerjakan skripsimu';
   const ctaDesc = hasFiles
     ? isSixChapter
-      ? 'Alerin telah membaca pedoman kampusmu, struktur skripsi 6 bab dipilih sebagai acuan.'
-      : 'Alerin telah membaca pedoman kampusmu, struktur skripsi 5 bab dipilih sebagai acuan.'
+      ? 'Alerin telah membaca pedoman skripsimu, struktur skripsi 6 bab dipilih sebagai acuan.'
+      : 'Alerin telah membaca pedoman skripsimu, struktur skripsi 5 bab dipilih sebagai acuan.'
     : 'Alerin akan jadikan pedoman skripsi sebagai acuan penyusunan.';
 
   return `
@@ -82,7 +82,7 @@ function pedomanPage() {
               ? `
             <div class="pdm-card-header">
               <h2 class="pdm-card-title">Pedoman Skripsi</h2>
-              <label class="pdm-update-pill" for="upload-pedoman">${I('refresh')}<span>Update Pedoman Kampus</span></label>
+              <label class="pdm-update-pill" for="upload-pedoman">${I('refresh')}<span>Update Pedoman Skripsi</span></label>
             </div>
             <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
             <div class="pdm-uploaded-box" data-file-list="pedoman">
@@ -107,7 +107,7 @@ function pedomanPage() {
               </p>
             </div>
             <p class="pdm-note">
-              Hanya 1 pedoman kampus saja yang bisa diupload. Jika kamu ingin mengganti dengan yang baru, gunakan tombol Update Pedoman Kampus.
+              Hanya 1 pedoman skripsi saja yang bisa diupload. Jika kamu ingin mengganti dengan yang baru, gunakan tombol Update Pedoman Skripsi.
             </p>
           `
               : `
@@ -190,7 +190,7 @@ if (typeof ACTIONS !== 'undefined') {
       persist();
       closeModal(true);
       refreshFileLists(f.context);
-      toast('File pedoman kampus berhasil dihapus.');
+      toast('File pedoman skripsi berhasil dihapus.');
     },
   });
 }

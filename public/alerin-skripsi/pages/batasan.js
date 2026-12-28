@@ -11,7 +11,7 @@ function batasanPage() {
       'Mengecek keselarasan antar bab, kejelasan bahasa akademik, dan menerjemahkan catatan atau rekaman arahan dosen menjadi saran perbaikan yang terstruktur.',
     ],
     [
-      'Menyesuaikan acuan dengan pedoman kampus',
+      'Menyesuaikan acuan dengan pedoman skripsi',
       'Membaca pedoman penulisan resmi dari kampusmu agar saran struktur bab dan hasil pemeriksaan Alerin lebih selaras dengan ketentuan yang berlaku.',
     ],
     [
@@ -90,7 +90,7 @@ function batasanPage() {
               <span class="bts-callout-ico" aria-hidden="true">${I('info')}</span>
               <strong class="bts-callout-title">DISCLAIMER!</strong>
             </div>
-            <p>Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman kampus yang berlaku.</p>
+            <p>Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman skripsi yang berlaku.</p>
           </div>
         </section>
 

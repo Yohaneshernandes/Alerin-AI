@@ -66,7 +66,7 @@ function profilPage() {
           </button>
           <button type="button" class="pz-btn-guide" data-action="nav:pedoman">
             ${I('shield')}
-            <span>Pedoman Kampus</span>
+            <span>Pedoman Skripsi</span>
           </button>
         </div>
 

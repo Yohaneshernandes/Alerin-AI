@@ -1727,14 +1727,14 @@ async function downloadMulaiDraftDocx(ms) {
 }
 
 const PA_MAIN_DISCLAIMER_TEXT =
-  'Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman kampus yang berlaku.';
+  'Alerin hanya memberikan contoh dan gambaran. Draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri, serta dikonsultasikan bersama dosen pembimbing sesuai pedoman skripsi yang berlaku.';
 
 function paGuidelineStructureLabel() {
   const hasPedoman = Boolean(S.files?.some(f => f.context === 'pedoman') || S.pedoman?.uploaded);
   const chCount = CHAPTERS.length;
   const sus = typeof susunanId === 'function' ? susunanId() : 'umum';
   if (hasPedoman) {
-    return `Mengikuti Pedoman Kampus (${chCount} Bab)`;
+    return `Mengikuti Pedoman Skripsi (${chCount} Bab)`;
   }
   if (sus === 'hasil6') {
     return 'Mengikuti Struktur 6 Bab (Hasil Terpisah)';

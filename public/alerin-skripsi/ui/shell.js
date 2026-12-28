@@ -8,7 +8,7 @@ const SEARCH_ITEMS = [
   { group: 'Alur Utama', action: 'nav:peta', icon: 'map', title: 'Timeline Skripsi', desc: 'Lihat urutan bab dan target bimbingan', keys: 'timeline peta jalur milestone target' },
   { group: 'Alur Utama', action: 'nav:pustaka', icon: 'book', title: 'Daftar Pustaka', desc: 'Kelola sumber referensi dan sitasi', keys: 'daftar pustaka sumber referensi sitasi' },
   { group: 'Pendukung & Akun', action: 'calendar', icon: 'calendar', title: 'Kalender Alerin', desc: 'Jadwal target dan pengingat bimbingan', keys: 'kalender agenda jadwal deadline' },
-  { group: 'Pendukung & Akun', action: 'nav:pedoman', icon: 'shield', title: 'Pedoman Kampus', desc: 'Unggah panduan penyusunan program studi', keys: 'pedoman panduan kampus format' },
+  { group: 'Pendukung & Akun', action: 'nav:pedoman', icon: 'shield', title: 'Pedoman Skripsi', desc: 'Unggah panduan penyusunan program studi', keys: 'pedoman panduan skripsi kampus format' },
   { group: 'Pendukung & Akun', action: 'nav:mentor', icon: 'people', title: 'Dukungan Mentor', desc: 'Konsultasi bimbingan bersama mentor', keys: 'mentor bimbingan konsultasi dosen' },
   { group: 'Pendukung & Akun', action: 'nav:riwayat', icon: 'history', title: 'Riwayat Penelitian', desc: 'Arsip pengerjaan dan catatan aktivitas', keys: 'riwayat arsip catatan' },
   { group: 'Pendukung & Akun', action: 'nav:profil', icon: 'user', title: 'Data Akun & Personalisasi', desc: 'Profil mahasiswa, prodi, dan preferensi', keys: 'akun profil prodi nama personalisasi' },

@@ -130,7 +130,7 @@ function findIssues(text, ctx) {
               title: `Bagian ${name} belum ditemukan`,
               location: `Bab ${c[0]} · ${c[1]}`,
               why: `Bab ${c[0]} umumnya memuat ${name.toLowerCase()}. Alerin tidak menemukan judul bagian ini di naskahmu.`,
-              fix: `Tambahkan subbagian ${name}, atau abaikan temuan ini bila pedoman kampusmu memakai nama lain.`,
+              fix: `Tambahkan subbagian ${name}, atau abaikan temuan ini bila pedoman skripsimu memakai nama lain.`,
               part: id,
             });
         }

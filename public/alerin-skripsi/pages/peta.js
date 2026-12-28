@@ -655,7 +655,7 @@ function petaPage() {
       <section class="peta-intro-notice" aria-label="Informasi Awal Timeline Skripsi">
         <div class="peta-intro-main">
           <span class="peta-intro-ico" aria-hidden="true">${I('info')}</span>
-          <p class="peta-intro-text">Alur di bawah adalah tahapan skripsi secara umum. Setelah kamu upload <strong>Pedoman Kampus</strong>, atau menggunakan fitur <strong>Mulai Skripsi</strong>, maka timeline akan aktif dan menyesuaikan format bab dalam penyusunan skripsimu.</p>
+          <p class="peta-intro-text">Alur di bawah adalah tahapan skripsi secara umum. Setelah kamu upload <strong>Pedoman Skripsi</strong>, atau menggunakan fitur <strong>Mulai Skripsi</strong>, maka timeline akan aktif dan menyesuaikan format bab dalam penyusunan skripsimu.</p>
         </div>
         <button type="button" class="peta-intro-cta" data-action="nav:mulai">
           <span>Mulai Skripsi</span>

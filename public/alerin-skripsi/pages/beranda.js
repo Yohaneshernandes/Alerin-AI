@@ -43,7 +43,7 @@ const DESKTOP_BERANDA_CARDS = [
     advantages: [
       'Dapatkan hingga 5 Rekomendasi Judul Skripsi',
       'Penyusunan Skripsi dari Bab I sampai selesai',
-      'Panduan format skripsi sesuai dengan pedoman kampusmu',
+      'Panduan format skripsi sesuai dengan pedoman skripsimu',
       'Atasi kebingungan terkait struktur penyusunan skripsi',
     ],
     cta: 'Mulai Sekarang',
@@ -57,7 +57,7 @@ const DESKTOP_BERANDA_CARDS = [
     advantages: [
       'Analisis mendalam untuk bagian yang perlu dibenahi.',
       'Sinkronisasi materi mulai pendahuluan hingga simpulan.',
-      'Pengecekan format penulisan sesuai pedoman kampus.',
+      'Pengecekan format penulisan sesuai pedoman skripsi.',
       'Rekomendasi hasil perbaikan yang lebih relevan.',
     ],
     cta: 'Periksa Skripsimu',
@@ -67,7 +67,7 @@ const DESKTOP_BERANDA_CARDS = [
     spanClass: 'bd-card-wide',
     icon: 'book',
     title: 'Kelola Referensi Penelitian',
-    desc: 'Butuh sumber pendukung atau bingung format sitasi? Temukan referensi relevan dan rapikan daftar pustakamu sesuai pedoman kampus.',
+    desc: 'Butuh sumber pendukung atau bingung format sitasi? Temukan referensi relevan dan rapikan daftar pustakamu sesuai pedoman skripsi.',
     advantages: [
       'Bantuan penulisan sitasi sesuai format APA 7, IEEE, Harvard, dll.',
       'Dukungan fitur Cari Jurnal untuk lengkapi referensi penelitianmu.',

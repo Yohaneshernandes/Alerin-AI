@@ -24,7 +24,7 @@ const SKRIPSI_PLAN_TIERS = [
       'Kuota dasar untuk mencoba penyusunan dan pemeriksaan skripsi',
       'Rekomendasi hingga 3 opsi judul penelitian',
       'Pemeriksaan teks singkat untuk subbab atau bagian awal skripsi',
-      'Unggah berkas draf dan pedoman kampus hingga 5 MB',
+      'Unggah berkas draf dan pedoman skripsi hingga 5 MB',
       'Kapasitas penyimpanan hingga 5 file dan 5 sumber referensi',
       'Analisis dasar dan gambaran awal penyusunan skripsi',
     ],
