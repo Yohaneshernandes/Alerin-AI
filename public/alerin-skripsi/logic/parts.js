@@ -24,10 +24,10 @@ const CHAPTERS = [
     'II',
     'Tinjauan Pustaka',
     [
-      ['theory', 'Landasan Teori', ['Konsep atau variabel', 'Teori', 'Sumber referensi']],
-      ['prior', 'Penelitian Terdahulu', ['Artikel yang digunakan', 'Temuan yang dibandingkan', 'Perbedaan penelitian']],
+      ['theory', 'Landasan Teori', ['Konsep atau variabel', 'Teori', 'Sumber referensi|optional']],
+      ['prior', 'Penelitian Terdahulu', ['Artikel yang digunakan', 'Temuan yang dibandingkan|optional', 'Perbedaan penelitian']],
       ['framework', 'Kerangka Berpikir', ['Konsep penelitian', 'Alur hubungan variabel', 'Dasar teori']],
-      ['hypothesis', 'Hipotesis', ['Hipotesis 1', 'Hipotesis 2']],
+      ['hypothesis', 'Hipotesis', ['Hipotesis 1', 'Hipotesis 2|optional']],
     ],
   ],
   [

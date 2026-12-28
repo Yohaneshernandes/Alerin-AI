@@ -521,6 +521,7 @@ async function handleSkipDraftUpload(chSpec, file) {
       step: 'Konteks siap digunakan',
     });
     await new Promise(r => setTimeout(r, 700));
+    record('Draf konteks diunggah', `${label} · ${file.name}`);
     persist();
     setSkipDraftUploadState(null, true);
     toast(`Draf ${label} tersimpan sebagai konteks.`);
@@ -1510,7 +1511,7 @@ function workspaceView() {
     <!-- CARD 2: FORM / EDITOR (LATAR BELAKANG) -->
     <div class="idea-card bab-editor-card">
       <div class="idea-card-header ml-editor-card-head">
-        <h2 class="idea-card-title"><span>${e(activePartLabel)}</span>${id === 'hypothesis' ? '<span class="ml-opt-pill">Opsional</span>' : ''}</h2>
+        <h2 class="idea-card-title"><span>${e(activePartLabel)}</span></h2>
         ${skipGuidanceRestoreBtnHtml(p.chapter)}
       </div>
 
@@ -2748,241 +2749,6 @@ async function applyIdeaBantuan(isRenew = false) {
   );
 }
 
-function clipHistoryText(txt, max = 56) {
-  const clean = String(txt || '').replace(/\s+/g, ' ').trim();
-  if (!clean || clean.length <= max) return clean;
-  const cut = clean.slice(0, max - 1);
-  const sp = cut.lastIndexOf(' ');
-  return (sp > Math.floor(max * 0.5) ? cut.slice(0, sp) : cut).trim() + '…';
-}
-
-function activeOutlineLinesForHistory() {
-  try {
-    const bundle = typeof currentBundle === 'function' ? currentBundle(S.activeResearch?.index || 0) : null;
-    if (bundle?.outline?.length) {
-      return bundle.outline.map(([chName, subs]) => `${chName}: ${subs.map(s => s[0]).join(', ')}`);
-    }
-  } catch {}
-  return (typeof CHAPTERS !== 'undefined' ? CHAPTERS : []).slice(0, 3).map(ch => `Bab ${ch[0]}: ${ch[1]}`);
-}
-
-function recordRancanganDanOpsiJudulHistory() {
-  if (typeof recordHistoryEntry !== 'function') return;
-  const opts = typeof titleOptions === 'function' ? titleOptions() : [];
-  const rows = typeof rangkumanRows === 'function' ? rangkumanRows() : [];
-  const bundle = typeof currentBundle === 'function' ? currentBundle(0) : null;
-  const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
-  const topicShort = clipHistoryText(S.draft?.topic || 'Topik Penelitian', 48);
-  const designLines = (bundle?.design || []).map(([k, v]) => `${k}: ${v}`);
-  const titleLines = opts.map((t, idx) => `${idx + 1}. ${t[0]} (${t[1] || 'Opsi'}) — ${t[2] || ''}`);
-  const outlineLines = bundle?.outline?.length
-    ? bundle.outline.map(([chName, subs]) => `${chName}: ${subs.map(s => `${s[0]} (${clipHistoryText(s[1], 90)})`).join('; ')}`)
-    : activeOutlineLinesForHistory();
-
-  recordHistoryEntry({
-    category: 'mulai',
-    rwType: 'mulai-rancangan',
-    title: `Rancangan & Opsi Judul: ${topicShort}`,
-    detail: `Ringkasan rancangan 5 bagian dan ${opts.length || 3} opsi judul penelitian`,
-    downloadable: true,
-    researchTitle: S.title || opts[0]?.[0] || S.draft?.topic || 'Rancangan Penelitian',
-    sources: pedomanSources,
-    layout: 'single',
-    sections: [
-      {
-        heading: 'Ringkasan Isian Awal',
-        bullets: rows.map(([k, v]) => `${k}: ${v}`),
-      },
-      {
-        heading: 'Rancangan Penelitian (5 Bagian)',
-        bullets: designLines.length ? designLines : ['Rancangan penelitian disusun mengikuti topik dan metode terpilih.'],
-      },
-      {
-        heading: `Opsi Judul (${opts.length || 3} Pilihan) & Validasi Literatur`,
-        bullets: titleLines.length ? titleLines : ['Rekomendasi opsi judul disiapkan pada halaman Rancangan Awal.'],
-      },
-      {
-        heading: 'Outline Ringkas & Kerangka Berpikir',
-        bullets: outlineLines,
-      },
-    ],
-  });
-}
-
-function recordKeputusanPenelitianHistory({ kind = 'set-title', title = '', before = '', after = '' } = {}) {
-  if (typeof recordHistoryEntry !== 'function') return;
-  const activeTitle = title || S.title || S.activeResearch?.title || S.draft?.topic || '';
-  const outlineBullets = activeOutlineLinesForHistory();
-  if (kind === 'change-method') {
-    recordHistoryEntry({
-      category: 'mulai',
-      rwType: 'mulai-keputusan',
-      title: 'Perubahan Metode Penelitian',
-      detail: `Sebelum: ${before || 'Belum ditentukan'} → Sesudah: ${after}`,
-      downloadable: false,
-      researchTitle: activeTitle,
-      sources: [],
-      layout: 'single',
-      sections: [
-        { heading: 'Sebelum', paragraphs: [before || 'Belum ditentukan'] },
-        { heading: 'Sesudah', paragraphs: [after] },
-        ...(outlineBullets.length ? [{ heading: 'Outline ringkas', bullets: outlineBullets }] : []),
-      ],
-    });
-    return;
-  }
-  if (kind === 'change-title') {
-    recordHistoryEntry({
-      category: 'mulai',
-      rwType: 'mulai-keputusan',
-      title: 'Perubahan Judul Penelitian',
-      detail: clipHistoryText(after || activeTitle, 90),
-      downloadable: false,
-      researchTitle: after || activeTitle,
-      sources: [],
-      layout: 'single',
-      sections: [
-        { heading: 'Sebelum', paragraphs: [before || '-'] },
-        { heading: 'Sesudah', paragraphs: [after || activeTitle] },
-        ...(outlineBullets.length ? [{ heading: 'Outline ringkas', bullets: outlineBullets }] : []),
-      ],
-    });
-    return;
-  }
-  recordHistoryEntry({
-    category: 'mulai',
-    rwType: 'mulai-keputusan',
-    title: 'Penetapan Judul Penelitian',
-    detail: clipHistoryText(activeTitle, 90),
-    downloadable: false,
-    researchTitle: activeTitle,
-    sources: [],
-    layout: 'single',
-    sections: [
-      { heading: 'Judul aktif yang ditetapkan', paragraphs: [activeTitle] },
-      ...(outlineBullets.length ? [{ heading: 'Outline ringkas', bullets: outlineBullets }] : []),
-    ],
-  });
-}
-
-function recordPenyusunanBabAndAnalisaHistory(partId) {
-  if (typeof recordHistoryEntry !== 'function') return;
-  const part = PARTS[partId];
-  if (!part) return;
-  const chNum = part.chapter || 1;
-  const chDef = CHAPTERS[chNum - 1];
-  const chRoman = chDef?.[0] || String(chNum);
-  const chTitle = chDef?.[1] || `Bab ${chRoman}`;
-  const partLabel = typeof mulaiSubbabLabel === 'function' ? mulaiSubbabLabel(partId, part.name) : part.name;
-  const fields = S.guide?.fields?.[partId] || {};
-  const draftText = String(fields.draft || '').trim();
-  const fieldVals = (part.fields || [])
-    .map((f, idx) => {
-      const lbl = String(f || '').split('|')[0];
-      const val = String(fields['f' + idx] || '').trim();
-      return val ? `${lbl}: ${val}` : '';
-    })
-    .filter(Boolean);
-
-  const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
-  const draftSources = (S.files || []).filter(f => f.context === 'home-draft').map(f => f.name);
-  const sources = [...new Set([...pedomanSources, ...draftSources])];
-
-  const rows = typeof guidanceRows === 'function' ? guidanceRows(partId) : [];
-  const rowMap = Object.fromEntries(rows.map(([k, v]) => [k, v]));
-  const gambaran =
-    rowMap['Gambaran umum'] ||
-    rowMap['Arahan bagian'] ||
-    (typeof STEP_BY_PART !== 'undefined' ? STEP_BY_PART[partId] : '') ||
-    `Penyusunan ${partLabel} untuk Bab ${chRoman} (${chTitle}).`;
-  const contoh =
-    draftText ||
-    (fieldVals.length ? fieldVals.join('\n') : `Rancangan awal ${partLabel} telah tersusun untuk dilanjutkan ke Progres Aktif.`);
-  const bahan =
-    rowMap['Yang masih perlu kamu lengkapi'] ||
-    rowMap['Bahan yang perlu dilengkapi'] ||
-    'Lengkapi data pendukung dan rujukan primer dari daftar pustaka yang relevan.';
-  const bibItems = (S.biblio?.items || []).slice(0, 4);
-  const refsList = bibItems.map(it => {
-    const base = `${it.authors || 'Penulis'} (${it.year || 't.t.'}). ${it.title || 'Judul referensi'}.${it.journal ? ` ${it.journal}.` : ''}`;
-    return it.doi ? `${base} DOI: ${it.doi}` : base;
-  });
-
-  const sections = [
-    { heading: 'Gambaran Penyusunan', paragraphs: [gambaran] },
-    { heading: 'Contoh Penulisan', paragraphs: [contoh] },
-    { heading: 'Bahan yang Perlu Kamu Lengkapi', paragraphs: [bahan] },
-  ];
-  if (refsList.length) {
-    sections.push({ heading: 'Referensi yang dikutip', bullets: refsList });
-  }
-  if (draftSources.length) {
-    sections.push({ heading: 'Draf Acuan Terlampir', paragraphs: [draftSources.join(', ')] });
-  }
-
-  recordHistoryEntry({
-    category: 'mulai',
-    rwType: 'mulai-bab',
-    title: `Penyusunan Bab ${chRoman}: ${partLabel}`,
-    detail: clipHistoryText(`Kerangka, contoh penulisan, dan bahan yang perlu dilengkapi pada ${partLabel}`, 92),
-    downloadable: true,
-    researchTitle: S.title || S.activeResearch?.title || S.draft?.topic || '',
-    sources,
-    layout: 'single',
-    sections,
-  });
-
-  // Cek Analisa Penuh Bab setelah seluruh subbab di bab terkait selesai tersusun
-  const activeParts = (chDef?.[2] || []).filter(
-    x =>
-      partApplies(x[0]) &&
-      (chNum !== 1 || x[0] !== 'boundaries' || Boolean(S.guide?.saved?.boundaries)),
-  );
-  const allSaved = activeParts.length > 0 && activeParts.every(([pid]) => Boolean(S.guide?.saved?.[pid]));
-  if (allSaved) {
-    const subSummary = activeParts.map(([pid, pName]) => {
-      const f = S.guide?.fields?.[pid] || {};
-      const val = String(f.draft || Object.values(f).find(v => String(v || '').trim()) || '').trim();
-      const nm = typeof mulaiSubbabLabel === 'function' ? mulaiSubbabLabel(pid, pName) : pName;
-      return `${nm}: ${clipHistoryText(val || 'Tersusun', 90)}`;
-    });
-    const sig = `${chNum}:${activeParts.map(([pid]) => `${pid}@${S.guide?.saved?.[pid] || ''}`).join('|')}`;
-    recordHistoryEntry({
-      category: 'mulai',
-      rwType: 'mulai-analisa',
-      title: `Analisa Penuh Bab ${chRoman}`,
-      detail: `Analisa keselarasan penuh Bab ${chRoman} (${activeParts.length} subbab) selesai disusun`,
-      downloadable: false,
-      researchTitle: S.title || S.activeResearch?.title || S.draft?.topic || '',
-      sources: [],
-      layout: 'single',
-      versionSig: sig,
-      sections: [
-        {
-          heading: `Keselarasan Bab ${chRoman}`,
-          paragraphs: [
-            `Seluruh ${activeParts.length} subbab utama pada Bab ${chRoman} (${chTitle}) telah tersusun selaras dengan judul penelitian dan pendekatan yang dipilih.`,
-          ],
-        },
-        {
-          heading: 'Saran Bimbingan Alerin',
-          paragraphs: [
-            `Tinjau keterkaitan antarbagian pada Bab ${chRoman} dan pastikan rujukan pustaka serta data dukung sesuai pedoman skripsimu sebelum diajukan ke dosen pembimbing.`,
-          ],
-        },
-        {
-          heading: 'Subbab yang Tersusun',
-          bullets: subSummary,
-        },
-      ],
-    });
-  }
-}
-
-window.recordRancanganDanOpsiJudulHistory = recordRancanganDanOpsiJudulHistory;
-window.recordKeputusanPenelitianHistory = recordKeputusanPenelitianHistory;
-window.recordPenyusunanBabAndAnalisaHistory = recordPenyusunanBabAndAnalisaHistory;
-
 Object.assign(ACTIONS, {
   'skip-guidance-dismiss': ch => {
     ensureGuide();
@@ -3293,14 +3059,7 @@ Object.assign(ACTIONS, {
           { stage: 0, text: 'Judul dipilih', by: 'menurut pengguna', date: isoToday() },
           ...(S.stageLog || []).filter(x => x.stage !== 0),
         ];
-        if (typeof recordKeputusanPenelitianHistory === 'function') {
-          recordKeputusanPenelitianHistory({
-            kind: old ? 'change-title' : 'set-title',
-            title: S.title,
-            before: old,
-            after: S.title,
-          });
-        }
+        record(old ? 'Judul aktif diganti dari Mulai Skripsi' : 'Judul dicatat dari Mulai Skripsi', S.title);
       }
       c.title = nt;
     }
@@ -3405,7 +3164,6 @@ Object.assign(ACTIONS, {
       ok = fieldError('ctx-title', 'Judul terlalu pendek. Tulis judul lengkap, atau kosongkan dulu.');
     if (!ok) return focusFirstError();
     S.profile.semester = String(+sem);
-    const prevMethod = String(S.konteks?.method || S.profile?.method || '').trim();
     Object.assign(c, {
       method: $('#ctx-method').value,
       chapter: $('#ctx-chapter').value,
@@ -3430,21 +3188,7 @@ Object.assign(ACTIONS, {
         { stage: 0, text: 'Judul dipilih', by: 'menurut pengguna', date: isoToday() },
         ...(S.stageLog || []).filter(x => x.stage !== 0),
       ];
-      if (typeof recordKeputusanPenelitianHistory === 'function') {
-        recordKeputusanPenelitianHistory({
-          kind: old ? 'change-title' : 'set-title',
-          title: S.title,
-          before: old,
-          after: S.title,
-        });
-      }
-    }
-    if (prevMethod && c.method && prevMethod !== c.method && typeof recordKeputusanPenelitianHistory === 'function') {
-      recordKeputusanPenelitianHistory({
-        kind: 'change-method',
-        before: prevMethod,
-        after: c.method,
-      });
+      record(old ? 'Judul aktif diganti dari Konteks' : 'Judul dicatat dari Konteks', S.title);
     }
     ensureGuide();
     S.guide.view = 'idea';
@@ -3453,6 +3197,7 @@ Object.assign(ACTIONS, {
       if (PARTS[S.guide.part]?.chapter !== +c.chapter && first) S.guide.part = first;
       syncTasksForChapter(+c.chapter);
     }
+    record('Konteks skripsi disimpan', [c.method, c.chapter ? 'Bab ' + CHAPTERS[+c.chapter - 1][0] : ''].filter(Boolean).join(' · '));
     synchronizeResearch();
     persist();
     render();
@@ -3551,9 +3296,7 @@ Object.assign(ACTIONS, {
     if (!exist) {
       reorderTasks(false);
       fillSlots();
-    }
-    if (typeof recordPenyusunanBabAndAnalisaHistory === 'function') {
-      recordPenyusunanBabAndAnalisaHistory(id);
+      record('Dijadikan Progres Aktif', t.title);
     }
     const chNum = PARTS[id]?.chapter || 0;
     let returnedFromDone = false;
@@ -3639,9 +3382,7 @@ Object.assign(ACTIONS, {
     S.activeResearch = null;
     delete S.titleChosenAt;
     outputTab = 'design';
-    if (typeof recordRancanganDanOpsiJudulHistory === 'function') {
-      recordRancanganDanOpsiJudulHistory();
-    }
+    record('Rancangan dan opsi judul disusun', S.draft.topic);
     persist();
     go('hasil-awal');
   },
