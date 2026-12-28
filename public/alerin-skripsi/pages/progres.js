@@ -459,8 +459,8 @@ function buildProgresRecapItems() {
         r.noteText ||
         (hasFile ? `Berkas terunggah: ${r.files.map(f => f.name).join(', ')}` : `Draf awal pada ${scopeText}.`),
       compareAfter: points.map((pt, i) => `${i + 1}. [${pt.tag}] ${pt.text}`).join('\n') + `\n\nSaran: ${saran}`,
-      pct: meta.applied || allFindingsDone ? 100 : meta.confirmed ? 85 : meta.fit === 'yes' ? 75 : findings.length ? 35 : 50,
-      isDone: Boolean(meta.applied) || allFindingsDone,
+      pct: meta.applied || (meta.applied !== false && allFindingsDone) ? 100 : meta.confirmed ? 85 : meta.fit === 'yes' ? 75 : findings.length ? 35 : 50,
+      isDone: meta.fit !== 'no' && meta.applied !== false && (Boolean(meta.applied) || allFindingsDone),
       meta,
     });
   }
@@ -515,10 +515,11 @@ function buildProgresRecapItems() {
     const activeTitle = S.title || S.activeResearch?.title || S.draft?.topic || '';
     const hasPedoman = Boolean(S.files?.some(f => f.context === 'pedoman') || S.pedoman?.uploaded);
     const isDone =
-      Boolean(meta.applied) ||
-      (meta.applied !== false &&
-        chParts.length > 0 &&
-        chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done')));
+      meta.fit !== 'no' &&
+      (Boolean(meta.applied) ||
+        (meta.applied !== false &&
+          chParts.length > 0 &&
+          chParts.every(([pid]) => S.tasks?.some(t => t.part === pid && t.status === 'done'))));
     const statusBadge = isDone
       ? 'Sudah Diterapkan'
       : meta.fit === 'no'
@@ -2296,11 +2297,10 @@ function applyProgresRevisionToDraftAndSiblings(sourceItem, noteText) {
     const prevMeta = metaMap[sib.id] || {};
     metaMap[sib.id] = {
       ...prevMeta,
-      fitReason: cleanNote,
-      fitReasonSavedAt: nowIso,
+      fitReason: '',
+      fitReasonSavedAt: '',
       draftUpdatedAt: nowIso,
       ...(sib.isCoverTask ? { lastIdeaNote: cleanNote } : {}),
-      ...(sib.id === sourceItem.id ? { fit: 'no' } : {}),
     };
   }
 
@@ -2312,7 +2312,7 @@ function paFitReasonBoxHtml(item) {
   if (meta.fit !== 'no') return '';
   const isSaving = paSavingRevisionId === item.id;
   const draftValue =
-    typeof paRevisionDraftInput[item.id] === 'string' ? paRevisionDraftInput[item.id] : meta.fitReason || '';
+    typeof paRevisionDraftInput[item.id] === 'string' ? paRevisionDraftInput[item.id] : '';
   const placeholder = item.isCoverTask
     ? 'Contoh: Perjelas fokus judul, tambahkan konteks lokasi atau variabel utama'
     : item.isMulaiBab
@@ -2341,11 +2341,6 @@ function paFitReasonBoxHtml(item) {
             : 'Simpan Catatan &amp; Perbarui'
         }</button>
       </div>
-      ${
-        meta.fitReasonSavedAt && meta.fitReason && !isSaving
-          ? '<p class="pa-reason-saved-note">Catatan perbaikan tersimpan dan draf pada pratinjau sudah diperbarui.</p>'
-          : ''
-      }
     </div>
   `;
 }
@@ -2387,7 +2382,6 @@ function paUpdatedDraftBannerHtml(item) {
       </div>
       <button type="button" class="pa-updated-banner-btn" data-action="pa-open-updated-preview:${e(item.id)}">
         <span>Lihat Pratinjau Draf</span>
-        <span aria-hidden="true">→</span>
       </button>
     </div>
   `;
@@ -2424,6 +2418,8 @@ function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextSt
     : '';
   return `
       <div class="pa-review-section">
+        ${paUpdatedDraftBannerHtml(item)}
+
         <div class="pa-review-eval-card">
           <div class="pa-review-eval-top">
             <div class="pa-review-head">
@@ -2445,8 +2441,6 @@ function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextSt
 
           ${paFitReasonBoxHtml(item)}
         </div>
-
-        ${paUpdatedDraftBannerHtml(item)}
 
         ${actionsCardHtml}
 
@@ -3974,7 +3968,6 @@ Object.assign(ACTIONS, {
         applied: true,
         appliedAt: new Date().toISOString(),
       };
-      delete map[id].prevFitBeforeNo;
       record('Progres ditandai sudah sesuai', id);
       progressTab = 'selesai';
       paSelectedId = id;
@@ -3985,9 +3978,7 @@ Object.assign(ACTIONS, {
       return;
     }
     if (cur.fit === 'no') {
-      const restoreFit = cur.prevFitBeforeNo || (cur.applied ? 'yes' : '');
-      map[id] = { ...cur, fit: restoreFit };
-      delete map[id].prevFitBeforeNo;
+      map[id] = { ...cur, fit: '', applied: false };
       persist();
       render();
       return;
@@ -3995,9 +3986,12 @@ Object.assign(ACTIONS, {
     paUpdatedBannerItemId = '';
     map[id] = {
       ...cur,
-      prevFitBeforeNo: cur.fit || (cur.applied ? 'yes' : ''),
+      applied: false,
       fit: 'no',
+      fitReason: '',
+      fitReasonSavedAt: '',
     };
+    progressTab = 'sedang';
     paSelectedId = id;
     paMobileOpenId = id;
     persist();
@@ -4011,7 +4005,7 @@ Object.assign(ACTIONS, {
     if (!item) return;
     const ta = typeof document !== 'undefined' ? document.getElementById(`pa-reason-${arg}`) : null;
     const map = ensureProgresMeta();
-    const val = String(ta ? ta.value : map[arg]?.fitReason || '').trim();
+    const val = String(ta ? ta.value : '').trim();
     if (!val) {
       if (ta) {
         ta.classList.add('is-invalid');
@@ -4029,12 +4023,17 @@ Object.assign(ACTIONS, {
     paSavingRevisionId = '';
 
     const updatedCur = map[arg] || {};
-    const restoreFit = updatedCur.prevFitBeforeNo || (updatedCur.applied || item.isDone ? 'yes' : '');
-    map[arg] = { ...updatedCur, fit: restoreFit };
-    delete map[arg].prevFitBeforeNo;
+    map[arg] = {
+      ...updatedCur,
+      fit: '',
+      applied: false,
+      fitReason: '',
+      fitReasonSavedAt: '',
+    };
 
     paUpdatedBannerItemId = arg;
     paDismissUpdatedBannerOnClose = false;
+    progressTab = 'sedang';
     paSelectedId = arg;
     paMobileOpenId = arg;
     record('Draf diperbarui dari catatan perbaikan', `${item.title}: ${paClip(val, 60)}`);

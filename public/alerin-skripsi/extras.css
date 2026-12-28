@@ -18137,20 +18137,19 @@ body.dark .tg-btn-danger,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 8px 16px;
-  border-radius: 10px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 8px;
   border: 1px solid #186dd8;
   background: #186dd8;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
   transition: background 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 2px 6px rgba(24, 109, 216, 0.18);
+  box-shadow: 0 2px 5px rgba(24, 109, 216, 0.16);
 }
 
 .pa-updated-banner-btn:hover {
