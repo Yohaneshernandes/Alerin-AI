@@ -39,7 +39,7 @@ const CHAPTERS = [
       ['population', 'Populasi dan Sampel', ['Populasi', 'Sampel', 'Teknik pengumpulan data']],
       ['participants', 'Informan atau Partisipan', ['Karakteristik informan', 'Kriteria pemilihan']],
       ['collection', 'Pengumpulan Data dan Instrumen', ['Jenis dan sumber data', 'Instrumen penelitian']],
-      ['quality', 'Keabsahan Data dan Etika', ['Teknik pengujian keabsahan data', 'Ketentuan etika penelitian']],
+      ['quality', 'Keabsahan Data dan Etika', ['Teknik pengujian keabsahan data', 'Ketentuan etika penelitian|optional']],
       ['analysis', 'Teknik Analisis', ['Metode analisis', 'Tahapan analisis', 'Perangkat analisis']],
     ],
   ],
