@@ -11397,7 +11397,7 @@ body.dark .back-icon-circle {
   }
 }
 .brand-wordmark {
-  height: 16px !important;
+  height: 18.5px !important;
   width: auto !important;
   max-width: 100% !important;
   display: block !important;
@@ -11407,7 +11407,7 @@ body.dark .back-icon-circle {
 }
 @media (max-width: 768px) {
   .brand-wordmark {
-    height: 17.5px !important;
+    height: 20.5px !important;
     margin-top: 1px !important;
   }
 }
