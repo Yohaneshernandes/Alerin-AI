@@ -575,7 +575,58 @@ async function runPeriksa() {
     /* Pemeriksaan baru menjawab catatan "judul aktif berubah". */
     S.needsReview = false;
     if (p.title && !S.title) S.review.title = p.title;
-    record('Pemeriksaan selesai', `${scope} · ${findings.length} hal perlu diperbaiki, ${strengths.length} sudah kuat`);
+    if (typeof recordRiwayat === 'function') {
+      const hpItems = typeof buildHasilPeriksaItems === 'function' ? buildHasilPeriksaItems(r) : [];
+      const rwLeftItems = [];
+      const rwRightItems = [];
+      if (findings.length) {
+        findings.forEach((f, idx) => {
+          const partTitle = (PARTS[f.part]?.name) || f.title || `Temuan ${idx + 1}`;
+          rwLeftItems.push({
+            heading: `${idx + 1}. ${partTitle}`,
+            body: f.why || f.title || 'Perlu penyesuaian pada bagian ini.',
+          });
+          rwRightItems.push({
+            heading: `${idx + 1}. ${partTitle}`,
+            body: f.fix || 'Perbaiki bagian terkait sesuai saran pemeriksaan Alerin.',
+          });
+        });
+      } else {
+        hpItems.filter(it => it.id !== 'media-attachments' && it.id !== 'catatan-pemeriksaan').slice(0, 4).forEach((it, idx) => {
+          rwLeftItems.push({
+            heading: `${idx + 1}. ${it.title}`,
+            body: it.review?.[0] || `Pemeriksaan pada bagian ${it.title}.`,
+          });
+          rwRightItems.push({
+            heading: `${idx + 1}. ${it.title}`,
+            body: it.review?.[1] || 'Lanjutkan penyempurnaan bagian terkait agar selaras antar bab.',
+          });
+        });
+      }
+      const fileNames = (read.files || []).filter(f => f && f.name).map(f => f.name);
+      const hasPhotoOrAudio = (read.files || []).some(f => f.kind === 'image' || f.kind === 'audio');
+      const srcSummary = fileNames.length
+        ? fileNames.length === 1
+          ? fileNames[0]
+          : `${fileNames.length} berkas lampiran`
+        : 'catatan pemeriksaan';
+      recordRiwayat({
+        category: 'periksa',
+        kind: 'periksa-review',
+        layout: 'two-col',
+        title: `Pemeriksaan ${scope}${hasPhotoOrAudio ? ': Arahan Dosen' : ''}`,
+        detail: `${Math.max(1, rwLeftItems.length)} temuan dari ${srcSummary}`,
+        researchTitle: p.title || S.activeResearch?.title || S.title || S.draft?.topic || 'Penelitian Skripsi',
+        sources: fileNames,
+        noDocx: false,
+        columns: {
+          leftTitle: 'Masukan / Arahan Dosen',
+          leftItems: rwLeftItems,
+          rightTitle: 'Saran Perbaikan (Saran Alerin)',
+          rightItems: rwRightItems,
+        },
+      });
+    }
     synchronizeResearch();
     resetPeriksaFormState();
     persist();

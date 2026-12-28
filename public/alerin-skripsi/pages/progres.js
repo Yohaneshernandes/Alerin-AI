@@ -1045,7 +1045,8 @@ function dataUrlToUint8Array(dataUrl) {
   return bytes;
 }
 
-async function ensureDocxLibrary() {
+    if (typeof window !== 'undefined') window.ensureDocxLibrary = ensureDocxLibrary;
+    async function ensureDocxLibrary() {
   if (typeof window !== 'undefined' && window.docx) return window.docx;
   if (typeof docx !== 'undefined') return docx;
   if (typeof loadScript === 'function') {
@@ -4082,7 +4083,32 @@ Object.assign(ACTIONS, {
     progressTab = 'sedang';
     paSelectedId = arg;
     paMobileOpenId = arg;
-    record('Draf diperbarui dari catatan perbaikan', `${item.title}: ${paClip(val, 60)}`);
+    if (typeof recordRiwayat === 'function') {
+      S.revisionCounters ??= {};
+      const revNum = (Number(S.revisionCounters[item.id]) || 0) + 1;
+      S.revisionCounters[item.id] = revNum;
+      const isPeriksa = Boolean(item.isPeriksa);
+      const revSources = (S.files || [])
+        .filter(f => (isPeriksa ? f.context === 'periksa' : f.context === 'pedoman' || f.context === 'home-draft'))
+        .map(f => f.name);
+      recordRiwayat({
+        category: isPeriksa ? 'periksa' : 'mulai',
+        kind: 'bab-revision',
+        layout: 'one-col',
+        title: `Perbaikan Ulang ${item.roman ? 'Bab ' + item.roman + ': ' : ''}${item.subtitle || item.title} (Revisi ${revNum})`,
+        detail: paClip(val, 95),
+        researchTitle: S.activeResearch?.title || S.title || S.draft?.topic || 'Penelitian Skripsi',
+        sources: revSources,
+        noDocx: false,
+        sections: [
+          { heading: 'Catatan Perbaikan yang Diminta', body: val },
+          {
+            heading: 'Hasil Pembaruan Draf',
+            body: 'Draf dan pratinjau telah diperbarui mengikuti catatan perbaikanmu.',
+          },
+        ],
+      });
+    }
     persist();
     render();
     const msg =
@@ -4338,10 +4364,41 @@ Object.assign(ACTIONS, {
     try {
       const ok = await downloadCombinedDraftDocx(ms);
       if (!ok) return;
-      const label = ms.kind === 'naskah' ? 'Keseluruhan Naskah Skripsi (.docx)' : 'Draf Proposal Skripsi (.docx)';
-      record(`${label} diunduh`, ms.cover.title);
+      const label = ms.kind === 'naskah' ? 'Keseluruhan Naskah Skripsi' : 'Draf Proposal Skripsi (Bab I–III)';
+      const versionSig = JSON.stringify([
+        ms.kind,
+        ms.cover?.title || '',
+        (ms.chapters || []).map(ch => `${ch.roman}:${(ch.subchapters || []).map(s => (s.isComposed ? '1' : '0') + ':' + String(s.draftText || '').length).join(',')}`),
+      ]);
+      S.recordedDocVersions ??= {};
+      if (S.recordedDocVersions[ms.kind] !== versionSig && typeof recordRiwayat === 'function') {
+        S.recordedDocVersions[ms.kind] = versionSig;
+        const babList = (ms.chapters || []).map(c => `Bab ${c.roman}: ${c.title}`);
+        const babSummary = (ms.chapters || []).map(c => `Bab ${c.roman}`).join(', ');
+        const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
+        recordRiwayat({
+          category: 'mulai',
+          kind: 'combined-draft',
+          layout: 'one-col',
+          title: label,
+          detail: babSummary ? `Halaman Sampul, ${babSummary}` : 'Halaman Sampul dan draf gabungan tersusun',
+          researchTitle: ms.cover?.title || S.activeResearch?.title || S.title || 'Penelitian Skripsi',
+          sources: pedomanSources,
+          noDocx: false,
+          sections: [
+            {
+              heading: 'Struktur Dokumen Tersusun',
+              body: ['Halaman Sampul: Judul aktif dan identitas penyusun', ...babList],
+            },
+            {
+              heading: 'Ringkasan Kesiapan',
+              body: `Dokumen ${label} telah disusun dan dapat disalin atau diunduh dalam format Word (.docx).`,
+            },
+          ],
+        });
+      }
       persist();
-      toast(`${label} berhasil diunduh (0 kredit).`);
+      toast(`${label} (.docx) berhasil diunduh.`);
     } catch (err) {
       toast(err?.message || 'Gagal mengunduh file .docx.', 'error');
     }
@@ -4505,9 +4562,43 @@ Object.assign(ACTIONS, {
     modal(`Perbandingan · ${e(item.title)}`, body, foot, 'pa-compare-modal');
   },
   'pa-apply-exec': arg => {
+    const all = buildProgresRecapItems();
+    const item = all.find(x => x.id === arg);
     const map = ensureProgresMeta();
     map[arg] = { ...(map[arg] || {}), applied: true, confirmed: true, appliedAt: new Date().toISOString() };
-    record('Progres diterapkan', arg);
+    if (item && item.isPeriksa && typeof recordRiwayat === 'function') {
+      const r = (S.reviews || []).find(x => x.id === item.sourceId) || latestReview();
+      const reviewSources = (r?.files || []).filter(f => f && f.name).map(f => f.name);
+      const findings = Array.isArray(r?.findings) ? r.findings : [];
+      const leftItems = findings.length
+        ? findings.slice(0, 5).map((f, i) => ({
+            heading: `${i + 1}. ${(PARTS[f.part]?.name) || f.title || 'Bagian Terkait'}`,
+            body: f.why || f.title || item.compareBefore || 'Arahan perbaikan sebelumnya.',
+          }))
+        : [{ heading: '1. Kondisi Sebelumnya', body: item.compareBefore || 'Draf sebelum penerapan perbaikan.' }];
+      const rightItems = findings.length
+        ? findings.slice(0, 5).map((f, i) => ({
+            heading: `${i + 1}. ${(PARTS[f.part]?.name) || f.title || 'Bagian Terkait'}`,
+            body: f.fix || item.compareAfter || 'Perbaikan telah diterapkan pada draf bab.',
+          }))
+        : [{ heading: '1. Perbaikan yang Diterapkan', body: item.compareAfter || 'Rekomendasi perbaikan sudah diterapkan pada draf.' }];
+      recordRiwayat({
+        category: 'periksa',
+        kind: 'periksa-apply',
+        layout: 'two-col',
+        title: `Penerapan Revisi ke ${item.roman ? 'Bab ' + item.roman : item.title}`,
+        detail: `${leftItems.length} perbaikan diterapkan pada ${item.subtitle || item.title}`,
+        researchTitle: S.activeResearch?.title || S.title || S.draft?.topic || 'Penelitian Skripsi',
+        sources: reviewSources,
+        noDocx: false,
+        columns: {
+          leftTitle: 'Masukan / Arahan Dosen',
+          leftItems,
+          rightTitle: 'Perbaikan yang Diterapkan',
+          rightItems,
+        },
+      });
+    }
     persist();
     closeModal(true);
     paSelectedId = '';
@@ -4528,7 +4619,7 @@ Object.assign(ACTIONS, {
     S.settings.hideProgresGuide = true;
     persist();
     render();
-    toast('Panduan Progres Aktif disembunyikan. Kamu bisa melihatnya kembali lewat Data Penggunaan.');
+    toast('Panduan Progres Aktif disembunyikan.');
   },
   'show-progres-guide': () => {
     S.settings.hideProgresGuide = false;

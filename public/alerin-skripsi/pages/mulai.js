@@ -3059,7 +3059,23 @@ Object.assign(ACTIONS, {
           { stage: 0, text: 'Judul dipilih', by: 'menurut pengguna', date: isoToday() },
           ...(S.stageLog || []).filter(x => x.stage !== 0),
         ];
-        record(old ? 'Judul aktif diganti dari Mulai Skripsi' : 'Judul dicatat dari Mulai Skripsi', S.title);
+        if (typeof recordRiwayat === 'function') {
+          const outlineRows = (typeof CHAPTERS !== 'undefined' ? CHAPTERS : []).slice(0, 5).map(ch => `Bab ${ch[0]}: ${ch[1]}`);
+          recordRiwayat({
+            category: 'mulai',
+            kind: 'title-confirm',
+            noDocx: true,
+            sources: [],
+            layout: 'one-col',
+            title: old ? 'Perubahan Judul Penelitian' : 'Penetapan Judul Penelitian',
+            detail: `Judul aktif ditetapkan beserta outline awal Bab I–${outlineRows.length >= 6 ? 'VI' : 'V'}`,
+            researchTitle: S.title,
+            sections: [
+              { heading: 'Judul aktif yang ditetapkan', body: S.title },
+              { heading: 'Outline ringkas', body: outlineRows },
+            ],
+          });
+        }
       }
       c.title = nt;
     }
@@ -3312,6 +3328,61 @@ Object.assign(ACTIONS, {
         confirmed: false,
       };
     }
+    if (typeof recordRiwayat === 'function') {
+      const chDef = CHAPTERS[(chNum || 1) - 1] || ['I', 'Pendahuluan'];
+      const pMeta = PARTS[id] || { name: t.title, guide: '' };
+      const fields = S.guide?.fields?.[id] || {};
+      const fieldDefs = (chDef[2] || []).find(x => x[0] === id)?.[2] || [];
+      const filledPoints = fieldDefs
+        .map((fd, fi) => {
+          const lbl = String(fd || '').split('|')[0];
+          const val = String(fields['f' + fi] || '').trim();
+          return val ? `${lbl}: ${val}` : '';
+        })
+        .filter(Boolean);
+      const draftTxt = String(fields.draft || '').trim();
+      const missingLabels = fieldDefs
+        .filter((_, fi) => !String(fields['f' + fi] || '').trim())
+        .map(fd => String(fd || '').split('|')[0])
+        .slice(0, 3);
+      const sourceFiles = (S.files || [])
+        .filter(f => f.context === 'pedoman' || f.context === 'home-draft')
+        .map(f => f.name);
+      const sections = [
+        {
+          heading: 'Gambaran Penyusunan',
+          body: pMeta.guide || `Susun ${pMeta.name} secara terstruktur dan selaras dengan rumusan masalah serta tujuan penelitian.`,
+        },
+        {
+          heading: 'Contoh Penulisan',
+          body: draftTxt || (filledPoints.length ? filledPoints.join('\n') : `Rancangan awal ${pMeta.name} untuk topik penelitianmu telah disimpan dan siap dikembangkan.`),
+        },
+        {
+          heading: 'Bahan yang Perlu Kamu Lengkapi',
+          body: missingLabels.length
+            ? `Lengkapi rincian pendukung pada bagian ${missingLabels.join(', ')} beserta sumber rujukan yang relevan.`
+            : 'Periksa kembali kelengkapan rujukan pustaka serta keterkaitannya dengan bab sebelumnya.',
+        },
+      ];
+      const bibSamples = (S.biblio?.items || [])
+        .filter(it => it && !it.sample && it.title)
+        .slice(0, 2)
+        .map(it => `${it.authors || 'Penulis'} (${it.year || 'n.d.'}). ${it.title}.`);
+      if (bibSamples.length) {
+        sections.push({ heading: 'Referensi yang dikutip', body: bibSamples });
+      }
+      recordRiwayat({
+        category: 'mulai',
+        kind: 'bab-compose',
+        layout: 'one-col',
+        title: `Penyusunan Bab ${chDef[0]}: ${pMeta.name}`,
+        detail: 'Kerangka, contoh penulisan, dan bahan yang perlu dilengkapi',
+        researchTitle: S.activeResearch?.title || S.title || S.draft?.topic || 'Penelitian Skripsi',
+        sources: sourceFiles,
+        noDocx: false,
+        sections,
+      });
+    }
     S.guide.view = 'guide';
     persist();
     const i = activeTasks().indexOf(t);
@@ -3382,7 +3453,31 @@ Object.assign(ACTIONS, {
     S.activeResearch = null;
     delete S.titleChosenAt;
     outputTab = 'design';
-    record('Rancangan dan opsi judul disusun', S.draft.topic);
+    if (typeof recordRiwayat === 'function') {
+      const candidateTitles = typeof titleOptions === 'function' ? titleOptions().map(x => x[0]).filter(Boolean) : [];
+      const pedomanSources = (S.files || []).filter(f => f.context === 'pedoman').map(f => f.name);
+      recordRiwayat({
+        category: 'mulai',
+        kind: 'design',
+        layout: 'one-col',
+        title: 'Rancangan & Opsi Judul Penelitian',
+        detail: 'Opsi judul, arah penelitian, dan kerangka awal berhasil disusun',
+        researchTitle: S.title || S.draft.topic || 'Penelitian Skripsi',
+        sources: pedomanSources,
+        noDocx: false,
+        sections: [
+          {
+            heading: 'Topik & Fenomena',
+            body: `${S.draft.topic}. ${S.draft.phenomenon}`,
+          },
+          ...(candidateTitles.length ? [{ heading: 'Pilihan Opsi Judul', body: candidateTitles }] : []),
+          {
+            heading: 'Arah Desain & Metode',
+            body: S.draft.idea || 'Rancangan awal siap ditinjau dan dikonsultasikan bersama pembimbing.',
+          },
+        ],
+      });
+    }
     persist();
     go('hasil-awal');
   },

@@ -12,7 +12,6 @@ const SEARCH_ITEMS = [
   { group: 'Pendukung & Akun', action: 'nav:mentor', icon: 'people', title: 'Dukungan Mentor', desc: 'Konsultasi bimbingan bersama mentor', keys: 'mentor bimbingan konsultasi dosen' },
   { group: 'Pendukung & Akun', action: 'nav:riwayat', icon: 'history', title: 'Riwayat Penelitian', desc: 'Arsip pengerjaan dan catatan aktivitas', keys: 'riwayat arsip catatan' },
   { group: 'Pendukung & Akun', action: 'nav:profil', icon: 'user', title: 'Data Akun & Personalisasi', desc: 'Profil mahasiswa, prodi, dan preferensi', keys: 'akun profil prodi nama personalisasi' },
-  { group: 'Pendukung & Akun', action: 'nav:pengaturan', icon: 'settings', title: 'Data Penggunaan', desc: 'Kelola penyimpanan berkas dan reset data', keys: 'pengaturan data penggunaan reset ekspor' },
   { group: 'Pendukung & Akun', action: 'nav:paket', icon: 'layers', title: 'Paket Alerin Skripsi', desc: 'Informasi paket aktif dan batas kuota', keys: 'paket plus pro kuota harga', searchOnly: true },
   { group: 'Pendukung & Akun', action: 'nav:batasan', icon: 'info', title: 'Ketentuan Penggunaan', desc: 'Aturan penggunaan fitur Alerin Skripsi', keys: 'ketentuan aturan batasan privasi', searchOnly: true },
 ];
@@ -191,7 +190,6 @@ function profileMenu() {
     <div class="profile-menu-items">${[
       ['pedoman', 'Pedoman Skripsi', 'shield'],
       ['riwayat', 'Riwayat', 'clock'],
-      ['pengaturan', 'Data Penggunaan', 'settings'],
       ['batasan', 'Ketentuan Penggunaan', 'info'],
     ]
       .map(([r, t, i]) => `<button role="menuitem" data-action="nav:${r}">${I(i)}<span>${t}</span></button>`)

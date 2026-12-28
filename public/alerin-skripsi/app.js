@@ -225,9 +225,29 @@ document.addEventListener('change', async ev => {
   }
   if (el.id === 'guide-method') {
     const c = ensureKonteks();
+    const prevMethod = c.method || S.profile.method || '';
     c.method = el.value;
     S.profile.method = el.value === 'Belum ditentukan' ? '' : el.value;
-    record('Metode diperbarui', el.value);
+    if (prevMethod !== el.value && typeof recordRiwayat === 'function') {
+      const chapters = typeof CHAPTERS !== 'undefined' ? CHAPTERS : [];
+      recordRiwayat({
+        category: 'mulai',
+        kind: 'method-confirm',
+        noDocx: true,
+        sources: [],
+        layout: 'one-col',
+        title: 'Perubahan Metode Penelitian',
+        detail: `Metode aktif disesuaikan menjadi ${el.value}`,
+        researchTitle: S.activeResearch?.title || S.title || S.draft?.topic || 'Penelitian Skripsi',
+        sections: [
+          { heading: 'Metode aktif yang ditetapkan', body: el.value },
+          {
+            heading: 'Penyesuaian struktur bab',
+            body: chapters.slice(0, 5).map(ch => `Bab ${ch[0]}: ${ch[1]}`),
+          },
+        ],
+      });
+    }
     persist();
     render();
     $('#guide-method')?.focus({ preventScroll: true });

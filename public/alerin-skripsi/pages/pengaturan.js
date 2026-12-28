@@ -145,13 +145,12 @@ function cfgRenderSavedFilesDrawer(files) {
 
 function pengaturanPage() {
   const archived = hasArchive();
-  const savedFiles = cfgGetAllFiles();
 
   return `
     <div class="cfg-page">
       <div class="cfg-head">
-        <h1 class="cfg-title">Data Penggunaan</h1>
-        <p class="cfg-desc">Mulai ulang penelitian, pulihkan data dari cadangan, dan lihat berkas tersimpan.</p>
+        <h1 class="cfg-title">Kelola Penelitian</h1>
+        <p class="cfg-desc">Mulai ulang penelitian atau pulihkan data dari cadangan.</p>
       </div>
 
       <!-- Kartu Utama: Data di perangkat ini -->
@@ -197,31 +196,6 @@ function pengaturanPage() {
               }
             </div>
           </div>
-
-          <!-- Berkas Tersimpan -->
-          <div class="cfg-action-item cfg-files-block${cfgFilesOpen ? ' is-open' : ''}">
-            <div class="cfg-files-header">
-              <div class="cfg-action-left">
-                <span class="cfg-row-ico is-slate" aria-hidden="true">${I('file')}</span>
-                <div class="cfg-row-info">
-                  <div class="cfg-row-label">Berkas Tersimpan</div>
-                  <div class="cfg-row-desc">Kelola berkas yang pernah diunggah. Jika penyimpanan penuh, hapus berkas yang sudah tidak diperlukan.</div>
-                </div>
-              </div>
-              <div class="cfg-row-ctrl">
-                <button
-                  type="button"
-                  class="cfg-btn cfg-btn-default cfg-files-toggle-btn${cfgFilesOpen ? ' is-open' : ''}"
-                  data-action="cfg-toggle-files"
-                  aria-expanded="${cfgFilesOpen ? 'true' : 'false'}"
-                >
-                  ${I(cfgFilesOpen ? 'up' : 'down')}
-                  <span>${cfgFilesOpen ? 'Tutup' : 'Lihat'}</span>
-                </button>
-              </div>
-            </div>
-            ${cfgFilesOpen ? cfgRenderSavedFilesDrawer(savedFiles) : ''}
-          </div>
         </div>
       </section>
     </div>
@@ -238,10 +212,16 @@ function archiveCurrent() {
   localStorage.setItem(ARSIP, JSON.stringify(S));
 }
 function replaceState(next) {
-  const { settings, collapsed } = S;
+  const { settings, collapsed, history, recordedDocVersions, revisionCounters, audioUsage } = S;
   S = next;
   S.settings = settings;
   S.collapsed = collapsed;
+  if (Array.isArray(history) && history.length) {
+    S.history = history;
+  }
+  if (recordedDocVersions) S.recordedDocVersions = recordedDocVersions;
+  if (revisionCounters) S.revisionCounters = revisionCounters;
+  if (audioUsage) S.audioUsage = audioUsage;
   synchronizeResearch();
   persist();
   closeModal(true);
