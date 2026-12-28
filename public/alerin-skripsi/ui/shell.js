@@ -269,40 +269,64 @@ function petaTargetNotifSources() {
   return items.sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
 }
 
+function notifTimeMeta(dateStr, timeStr) {
+  const dLeft = typeof daysLeft === 'function' ? daysLeft(dateStr) : 0;
+  let pillTime = '';
+  if (dLeft === 0) {
+    const m = String(timeStr || '').trim().match(/^(\d{1,2})[:.](\d{2})$/);
+    if (m && dateStr) {
+      const targetMs = new Date(`${dateStr}T${m[1].padStart(2, '0')}:${m[2]}:00+07:00`).getTime();
+      const diffMin = Math.round((targetMs - Date.now()) / 60000);
+      if (diffMin > 0 && diffMin < 60) pillTime = `${diffMin} menit lagi`;
+      else if (diffMin >= 60) pillTime = `${Math.max(1, Math.round(diffMin / 60))} jam lagi`;
+      else pillTime = 'Hari ini';
+    } else {
+      pillTime = 'Hari ini';
+    }
+  } else if (dLeft === 1) {
+    pillTime = 'Besok';
+  } else if (dLeft > 1) {
+    pillTime = `${dLeft} hari lagi`;
+  } else {
+    pillTime = `Lewat ${Math.abs(dLeft)} hari`;
+  }
+
+  const datePart =
+    dLeft === 0
+      ? 'Hari ini'
+      : typeof dateNumeric === 'function'
+        ? dateNumeric(dateStr)
+        : dateStr;
+  const clockPart =
+    timeStr && typeof formatClockTime === 'function'
+      ? ` · ${formatClockTime(timeStr)} WIB`
+      : '';
+  const whenLine = `${datePart}${clockPart}`;
+
+  const reminder =
+    dLeft < 0
+      ? 'Jadwal target sudah lewat, segera cek dan perbarui progresmu ya.'
+      : dLeft === 0
+        ? 'Waktunya sudah dekat, pastikan semuanya siap ya.'
+        : dLeft === 1
+          ? 'Jadwalmu besok, jangan sampai kelewat ya.'
+          : 'Waktunya masih longgar, enak buat mulai dicicil pelan-pelan.';
+
+  return { pillTime, whenLine, reminder };
+}
+
 function notifItems() {
   const read = S.notificationReads || [];
   const targets = petaTargetNotifSources();
   return targets.map(t => {
-    const dLeft = typeof daysLeft === 'function' ? daysLeft(t.date) : 0;
-    const pillTime =
-      dLeft === 0
-        ? 'Hari ini'
-        : dLeft === 1
-          ? 'Besok'
-          : dLeft > 1
-            ? `${dLeft} hari lagi`
-            : `Lewat ${Math.abs(dLeft)} hari`;
-    const title =
-      dLeft === 0
-        ? `Hari ini target: ${t.label}`
-        : dLeft === 1
-          ? `Besok target: ${t.label}`
-          : dLeft > 1
-            ? `${dLeft} hari lagi: ${t.label}`
-            : `Target terlewat: ${t.label}`;
-    const whenText =
-      typeof formatDateAndOptionalTime === 'function'
-        ? formatDateAndOptionalTime(t.date, t.time)
-        : typeof dateLong === 'function'
-          ? dateLong(t.date)
-          : t.date;
-    const icon = dLeft <= 1 ? NOTIF_ICONS.check : dLeft <= 3 ? NOTIF_ICONS.alarm : NOTIF_ICONS.target;
+    const { pillTime, whenLine, reminder } = notifTimeMeta(t.date, t.time);
     return {
       id: t.id,
-      icon,
-      title,
-      detail: `Target Terdekat di Timeline Skripsi · ${whenText}. Ketuk untuk melihat jadwal di Timeline Skripsi.`,
+      icon: NOTIF_ICONS.target,
       time: pillTime,
+      when: whenLine,
+      title: t.label,
+      detail: reminder,
       action: 'peta-target-focus',
       unread: !read.includes(t.id),
     };
@@ -348,41 +372,42 @@ function notifsModal() {
         <div class="notif-modal-body">
           ${currentList.length === 0 ? `
             <div class="notif-empty-state">
-              <div class="notif-empty-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <div class="notif-empty-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                  <line x1="4" y1="4" x2="20" y2="20" />
                 </svg>
               </div>
-              <h4 class="notif-empty-title">Tidak ada notifikasi</h4>
-              <p class="notif-empty-desc">Belum ada target dari Tambah Target di Timeline Skripsi saat ini.</p>
+              <h4 class="notif-empty-title">Belum ada notifikasi</h4>
+              <p class="notif-empty-desc">Belum ada pengingat target yang masuk. Tambah jadwal di Kalender biar nggak kelewat.</p>
+              <button type="button" class="notif-empty-cta" data-action="peta-target-focus">Atur Target di Timeline</button>
             </div>
           ` : `
             <div class="notif-items-grid">
-              ${currentList.map(n => `
-                <button type="button" class="notif-item-card" data-action="notif-open:${e(n.id)}" data-target-action="${e(n.action || 'peta-target-focus')}">
+              ${currentList.map(n => {
+                const isUnread = !read.includes(n.id);
+                return `
+                <button type="button" class="notif-item-card${isUnread ? ' is-unread' : ''}" data-action="notif-open:${e(n.id)}" data-target-action="${e(n.action || 'peta-target-focus')}">
+                  <div class="notif-item-icon">
+                    ${n.icon}
+                    ${isUnread ? '<span class="notif-unread-dot" aria-label="Belum dibaca"></span>' : ''}
+                  </div>
                   <div class="notif-item-main">
-                    <div class="notif-item-head">
-                      <div class="notif-item-icon">
-                        ${n.icon}
-                      </div>
-                      <div class="notif-item-headline">
-                        <div class="notif-item-title-row">
-                          <h4 class="notif-item-title">${e(n.title)}</h4>
-                          ${!read.includes(n.id) ? '<span class="notif-unread-dot" aria-label="Belum dibaca"></span>' : ''}
-                        </div>
-                      </div>
+                    <div class="notif-item-top">
+                      <span class="notif-item-pill">${e(n.time)}</span>
+                      <span class="notif-item-when">${e(n.when)}</span>
                     </div>
+                    <h4 class="notif-item-title">${e(n.title)}</h4>
                     <p class="notif-item-desc">${e(n.detail || n.desc || '')}</p>
                   </div>
-                  <div class="notif-item-arrow">
+                  <div class="notif-item-arrow" aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="m9 18 6-6-6-6" />
                     </svg>
                   </div>
                 </button>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           `}
         </div>
