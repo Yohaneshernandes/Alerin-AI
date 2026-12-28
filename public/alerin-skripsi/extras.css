@@ -18157,6 +18157,143 @@ body.dark .tg-btn-danger,
   border-color: #125ab5;
 }
 
+/* Transition & Reveal Animations for Progres Aktif Review Actions */
+.pa-tab-btn.is-active.is-tab-entering {
+  animation: paTabPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pa-list-card.is-card-moved-in {
+  animation: paCardMovedIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pa-detail-col.is-detail-transition {
+  animation: paDetailFadeSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pa-fit-mark.is-mark-pop {
+  animation: paMarkPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.pa-review-action-card.is-actions-entering {
+  transform-origin: top center;
+  animation: paActionsSlideIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.pa-review-action-card.is-actions-entering .pa-cover-action-btns > * {
+  animation: paActionBtnIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pa-review-action-card.is-actions-entering .pa-cover-action-btns > *:nth-child(1) {
+  animation-delay: 0.09s;
+}
+
+.pa-review-action-card.is-actions-entering .pa-cover-action-btns > *:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.pa-review-action-card.is-actions-entering .pa-cover-action-btns > *:nth-child(3) {
+  animation-delay: 0.19s;
+}
+
+.pa-reason-box.is-reason-entering {
+  transform-origin: top center;
+  animation: paReasonReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pa-updated-banner {
+  animation: paActionsSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes paTabPopIn {
+  0% {
+    transform: translateY(-2px) scale(0.96);
+    background-color: rgba(24, 109, 216, 0.12);
+    border-radius: 8px;
+  }
+  65% {
+    transform: translateY(0) scale(1.03);
+    background-color: rgba(24, 109, 216, 0.08);
+    border-radius: 8px;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    background-color: transparent;
+  }
+}
+
+@keyframes paCardMovedIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px) scale(0.985);
+    box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.28);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    box-shadow: 0 0 0 3px rgba(24, 109, 216, 0.18);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    box-shadow: 0 0 0 0 rgba(24, 109, 216, 0);
+  }
+}
+
+@keyframes paDetailFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes paMarkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes paActionsSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes paActionBtnIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes paReasonReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scaleY(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
 /* Lanjut ke Tahap Berikutnya Button (Always Highlighted Primary CTA) */
 .pa-next-step-btn {
   display: inline-flex;

@@ -294,6 +294,16 @@ let paSavingRevisionId = '';
 let paRevisionDraftInput = {};
 let paUpdatedBannerItemId = '';
 let paDismissUpdatedBannerOnClose = false;
+let paFitTransition = null;
+let paFitTransitionTimer = 0;
+
+function triggerPaFitTransition(id, kind) {
+  clearTimeout(paFitTransitionTimer);
+  paFitTransition = { id, kind };
+  paFitTransitionTimer = setTimeout(() => {
+    paFitTransition = null;
+  }, 850);
+}
 
 if (typeof window !== 'undefined') {
   window.onProgresModalClosed = () => {
@@ -766,11 +776,13 @@ function progresSyncContext(tabs) {
 }
 
 function paToolbar(tabs) {
+  const animateTab =
+    paFitTransition && (paFitTransition.kind === 'to-selesai' || paFitTransition.kind === 'to-sedang-reason');
   return `
     <div class="pa-toolbar">
       <div class="pa-tabs" role="tablist" aria-label="Status progres aktif">
         ${PROGRESS_TABS.map(([k, l]) => `
-          <button type="button" class="pa-tab-btn${progressTab === k ? ' is-active' : ''}" data-action="pa-tab:${k}" role="tab" aria-selected="${progressTab === k}">
+          <button type="button" class="pa-tab-btn${progressTab === k ? ' is-active' : ''}${progressTab === k && animateTab ? ' is-tab-entering' : ''}" data-action="pa-tab:${k}" role="tab" aria-selected="${progressTab === k}">
             ${l} (${tabs[k].length})
           </button>
         `).join('')}
@@ -2311,6 +2323,10 @@ function paFitReasonBoxHtml(item) {
   const meta = item.meta || {};
   if (meta.fit !== 'no') return '';
   const isSaving = paSavingRevisionId === item.id;
+  const enterReason =
+    paFitTransition &&
+    paFitTransition.id === item.id &&
+    (paFitTransition.kind === 'open-reason' || paFitTransition.kind === 'to-sedang-reason');
   const draftValue =
     typeof paRevisionDraftInput[item.id] === 'string' ? paRevisionDraftInput[item.id] : '';
   const placeholder = item.isCoverTask
@@ -2319,7 +2335,7 @@ function paFitReasonBoxHtml(item) {
       ? `Contoh: Perjelas subbab di Bab ${item.roman} dan sesuaikan dengan catatan dosen`
       : 'Contoh: Perjelas rumusan masalah dan sesuaikan dengan catatan dosen';
   return `
-    <div class="pa-reason-box" role="region" aria-label="Alasan belum sesuai">
+    <div class="pa-reason-box${enterReason ? ' is-reason-entering' : ''}" role="region" aria-label="Alasan belum sesuai">
       <label class="pa-reason-label" for="pa-reason-${e(item.id)}">Bagian mana yang belum sesuai?</label>
       <textarea
         id="pa-reason-${e(item.id)}"
@@ -2393,9 +2409,11 @@ function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextSt
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>';
   const markCheckSvg =
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const isEnteringSelesai =
+    paFitTransition && paFitTransition.id === item.id && paFitTransition.kind === 'to-selesai';
   const actionsCardHtml = showActions
     ? `
-        <div class="pa-review-action-card">
+        <div class="pa-review-action-card${isEnteringSelesai ? ' is-actions-entering' : ''}">
           <div class="pa-cover-action-btns">
             ${nextStepHtml}
             <button type="button" class="pa-copy-btn pa-cover-copy-btn" data-action="pa-copy:${e(item.id)}">
@@ -2430,7 +2448,7 @@ function paReviewSectionHtml({ item, fit, done, subtitle, downloadAction, nextSt
             <div class="pa-review-fit-btns">
               ${
                 showActions
-                  ? `<span class="pa-fit-mark is-yes" aria-label="Sudah sesuai">${markCheckSvg}<span>Sudah sesuai</span></span>`
+                  ? `<span class="pa-fit-mark is-yes${isEnteringSelesai ? ' is-mark-pop' : ''}" aria-label="Sudah sesuai">${markCheckSvg}<span>Sudah sesuai</span></span>`
                   : `<button type="button" class="pa-fit-btn pa-fit-yes-outline" data-action="pa-fit:${e(item.id)}|yes" aria-pressed="false">${circleCheckSvg}<span>Sudah sesuai</span></button>`
               }
               <button type="button" class="pa-fit-btn pa-fit-no-outline${fit === 'no' ? ' is-no' : ''}" data-action="pa-fit:${e(item.id)}|no" aria-pressed="${fit === 'no'}">${
@@ -3114,12 +3132,16 @@ function progresPage() {
           .map(item => {
             const isOpen = Boolean(selected && item.id === selected.id);
             const isChecked = paCheckedIds.includes(item.id);
+            const isMovedIn =
+              paFitTransition &&
+              paFitTransition.id === item.id &&
+              (paFitTransition.kind === 'to-selesai' || paFitTransition.kind === 'to-sedang-reason');
             const cardAction = paSelectMode ? `pa-toggle-check:${e(item.id)}` : `pa-select:${e(item.id)}`;
             if (isMobile) {
               return `
                 <div class="pa-acc-item${isOpen && !paSelectMode ? ' is-open' : ''}${isChecked ? ' is-checked' : ''}">
                   <div
-                    class="pa-list-card${isOpen && !paSelectMode ? ' is-selected' : ''}${isChecked ? ' is-checked' : ''}${paSelectMode ? ' is-check-mode' : ''} pa-acc-trigger"
+                    class="pa-list-card${isOpen && !paSelectMode ? ' is-selected' : ''}${isChecked ? ' is-checked' : ''}${paSelectMode ? ' is-check-mode' : ''}${isMovedIn ? ' is-card-moved-in' : ''} pa-acc-trigger"
                     data-action="${cardAction}"
                     role="option"
                     tabindex="0"
@@ -3134,7 +3156,7 @@ function progresPage() {
             }
             return `
               <div
-                class="pa-list-card${isOpen ? ' is-selected' : ''}${isChecked ? ' is-checked' : ''}${paSelectMode ? ' is-check-mode' : ''}"
+                class="pa-list-card${isOpen ? ' is-selected' : ''}${isChecked ? ' is-checked' : ''}${paSelectMode ? ' is-check-mode' : ''}${isMovedIn ? ' is-card-moved-in' : ''}"
                 data-action="${cardAction}"
                 role="option"
                 tabindex="0"
@@ -3173,7 +3195,14 @@ function progresPage() {
           ${selectActionBarHtml}
           ${leftListHtml}
         </section>
-        ${isMobile ? '' : `<div class="pa-detail-col">${selected ? paDetailPanel(selected) : paEmptyView(progressTab, totalCount, paFilter)}</div>`}
+        ${isMobile ? '' : `<div class="pa-detail-col${
+          paFitTransition &&
+          selected &&
+          paFitTransition.id === selected.id &&
+          (paFitTransition.kind === 'to-selesai' || paFitTransition.kind === 'to-sedang-reason')
+            ? ' is-detail-transition'
+            : ''
+        }">${selected ? paDetailPanel(selected) : paEmptyView(progressTab, totalCount, paFilter)}</div>`}
       </div>
     `;
 
@@ -3972,17 +4001,21 @@ Object.assign(ACTIONS, {
       progressTab = 'selesai';
       paSelectedId = id;
       paMobileOpenId = id;
+      triggerPaFitTransition(id, 'to-selesai');
       persist();
       render();
       toast('Bagian ditandai sudah sesuai dan dipindahkan ke Selesai Dikerjakan.');
       return;
     }
     if (cur.fit === 'no') {
+      paFitTransition = null;
       map[id] = { ...cur, fit: '', applied: false };
       persist();
       render();
       return;
     }
+    const existingItem = buildProgresRecapItems().find(x => x.id === id);
+    const wasDone = Boolean(cur.applied || existingItem?.isDone);
     paUpdatedBannerItemId = '';
     map[id] = {
       ...cur,
@@ -3994,9 +4027,10 @@ Object.assign(ACTIONS, {
     progressTab = 'sedang';
     paSelectedId = id;
     paMobileOpenId = id;
+    triggerPaFitTransition(id, wasDone ? 'to-sedang-reason' : 'open-reason');
     persist();
     render();
-    requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus());
+    requestAnimationFrame(() => document.getElementById(`pa-reason-${id}`)?.focus({ preventScroll: true }));
   },
   'pa-fit-reason-save': async arg => {
     if (paSavingRevisionId) return;
