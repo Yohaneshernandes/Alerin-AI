@@ -27423,7 +27423,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] p-0">
-        <div className="mx-auto min-h-full max-w-5xl px-3 pt-20 pb-32 md:px-6 md:pt-16 md:pb-12">
+        <div className="mx-auto min-h-full max-w-5xl px-3 pt-20 pb-4 md:px-6 md:pt-16 md:pb-12">
           {/* Profile summary — follows the supplied Alerin profile layout */}
           <div className="relative -mt-1 h-[272px] rounded-2xl bg-white shadow-sm md:mb-3 md:mt-0 md:h-auto md:px-7 md:py-6">
             <div className="relative mb-1 flex h-full flex-col items-center md:mb-0 md:h-auto md:flex-row md:gap-4">
@@ -27540,7 +27540,7 @@ function ProfilTab({ onTab, onRegister, onLogin }: { onTab: (t: NavTab) => void;
           </button>
 
           {/* Main + sidebar layout */}
-          <div className="flex gap-3 pb-6">
+          <div className="flex gap-3 pb-0 md:pb-6">
             {/* Main column */}
             <div className="flex-1 min-w-0">
               {/* Sub-tabs */}
