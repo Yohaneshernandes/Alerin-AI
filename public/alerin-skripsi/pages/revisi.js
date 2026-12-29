@@ -287,7 +287,7 @@ function revisiPage() {
 function revContext() {
   const st = stageInfo();
   const pos = st.idx !== null && st.idx !== undefined ? stageName(st.idx) + (st.source ? ' · ' + st.source : '') : 'belum tercatat';
-  return `<section class="card rv-context" aria-label="Judul penelitian aktif"><span class="rv-context-ico">${I('document')}</span><div class="rv-context-copy"><span class="eyebrow">JUDUL PENELITIAN AKTIF</span><strong>${e(S.title || 'Judul penelitian belum ditentukan')}</strong><small>Posisi penelitian: ${e(pos)}</small></div>${B(S.title ? 'Lihat Konteks' : 'Isi Konteks Skripsi', 'guide-view:konteks', 'text', 'arrow')}</section>`;
+  return `<section class="card rv-context" aria-label="Judul penelitian aktif"><span class="rv-context-ico">${I('document')}</span><div class="rv-context-copy"><span class="eyebrow">JUDUL PENELITIAN AKTIF</span><strong>${e(S.title || 'Judul penelitian belum ditentukan')}</strong><small>Posisi penelitian: ${e(pos)}</small></div>${B(S.title ? 'Lihat Konteks' : 'Isi Konteks Skripsi', 'guide-view:konteks', 'text')}</section>`;
 }
 function revEmptyState(all, tab, q, stage) {
   let iconSvg = '';
@@ -508,9 +508,9 @@ function revPrimary(r, ph = revPhase(r)) {
   if (ph === 'konfirmasi') return B('Setujui Pemahaman', 'rev-ok:' + id, 'primary', 'check');
   if (ph === 'tautkan') return B('Tautkan ke Pekerjaan', 'rev-link:' + id, 'primary', 'link');
   if (ph === 'klarifikasi') return B('Tanyakan Ulang ke Dosen', 'rev-ask:' + id, 'primary');
-  if (ph === 'kerjakan' || ph === 'perbaikan') return B('Kerjakan Revisi', 'rev-work:' + id, 'primary', 'arrow');
-  if (ph === 'ditindaklanjuti') return t ? B('Buka Kartu', 'rev-work:' + id, 'primary', 'arrow') : '';
-  return B('Lihat Pekerjaan', 'rev-work:' + id, 'primary', 'arrow');
+  if (ph === 'kerjakan' || ph === 'perbaikan') return B('Kerjakan Revisi', 'rev-work:' + id, 'primary');
+  if (ph === 'ditindaklanjuti') return t ? B('Buka Kartu', 'rev-work:' + id, 'primary') : '';
+  return B('Lihat Pekerjaan', 'rev-work:' + id, 'primary');
 }
 function revSecondary(r, ph) {
   const id = r.id,
@@ -670,10 +670,6 @@ function revCard(r) {
           ` : `
             <button type="button" class="rv-btn-card-activate" data-action="rev-work:${r.id}">
               <span>Buka di Progres</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
             </button>
           `}
         </div>

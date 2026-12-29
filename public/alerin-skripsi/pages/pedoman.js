@@ -162,7 +162,6 @@ function pedomanPage() {
           </div>
           <button type="button" class="pdm-cta-btn" data-action="nav:mulai">
             <span>Mulai Skripsi</span>
-            ${I('arrow')}
           </button>
         </section>`
             : ''

@@ -195,7 +195,6 @@ function berandaDesktopProgressCardHtml(item) {
         </div>
         <button type="button" class="bd-active-cta" data-action="${ctaAction}">
           <span>Lihat di Progres Aktif</span>
-          ${DESKTOP_BERANDA_ICONS.arrowRight}
         </button>
       </div>
     </section>
@@ -217,7 +216,7 @@ function berandaDesktopActiveSection(items) {
       </div>
       ${
         canNavigateMore
-          ? `<div class="bd-active-more-wrap"><button type="button" class="bd-active-more-btn" data-action="nav:progres"><span>Lihat Progres Selengkapnya (${orderedTasks.length})</span>${DESKTOP_BERANDA_ICONS.arrowRight}</button></div>`
+          ? `<div class="bd-active-more-wrap"><button type="button" class="bd-active-more-btn" data-action="nav:progres"><span>Lihat Progres Selengkapnya (${orderedTasks.length})</span></button></div>`
           : ''
       }
     `
@@ -368,7 +367,6 @@ function berandaView() {
           ${bdCardIllustration(card.route)}
           <button type="button" class="bd-cta-btn" data-action="nav:${card.route}">
             <span>${card.cta}</span>
-            ${DESKTOP_BERANDA_ICONS.arrowRight}
           </button>
         </div>
       </section>
@@ -563,10 +561,6 @@ function priorityCard(p) {
           </div>
           <button type="button" class="btn primary b18-btn-mulai" data-action="home-work:${t.id}">
             <span>Kerjakan Sekarang</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
           </button>
         </div>
         ${critList.length ? `<div class="b18-criteria-block"><strong class="b18-criteria-title">Indikator Pekerjaan Selesai:</strong><ul class="b18-criteria-list">${critList.map(c => `<li><span>${e(c)}</span></li>`).join('')}</ul></div>` : ''}
@@ -617,7 +611,6 @@ function homeStrip(p) {
     kondIsPlaceholder = false;
   }
 
-  const stripArrow = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
   const checkIco = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>`;
   const kondisiIco = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`;
 
@@ -636,7 +629,7 @@ function homeStrip(p) {
           checkedBtnText
             ? `<div class="b18-strip-card-action">
           <button type="button" class="btn text b18-btn-strip-link" data-action="${checkedAction}">
-            <span>${e(checkedBtnText)}</span>${stripArrow}
+            <span>${e(checkedBtnText)}</span>
           </button>
         </div>`
             : ''
@@ -654,7 +647,7 @@ function homeStrip(p) {
         </div>
         <div class="b18-strip-card-action">
           <button type="button" class="btn text b18-btn-strip-link" data-action="situasi-pick">
-            <span>Perbarui Kondisi</span>${stripArrow}
+            <span>Perbarui Kondisi</span>
           </button>
         </div>
       </div>
@@ -676,8 +669,7 @@ function directionNotice(p) {
         : `tertaut ke “${t.title}” di antrean`;
   const head = list.length > 1 ? `${list.length} arahan dosen belum ditindaklanjuti` : 'Ada arahan dosen yang menunggu';
   const infoIco = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
-  const arrowIco = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
-  return `<section class="b18-notice" aria-label="Pemberitahuan arahan dosen"><span class="b18-notice-ico" aria-hidden="true">${infoIco}</span><div class="b18-notice-body"><strong>${head}</strong><p class="small">${e(r.topic || 'Arahan dosen')} · Bimbingan ${dateLong(r.date)} · ${e(REV_PHASE[revPhase(r)][0])}, ${e(where)}. ${topId ? 'Belum menjadi Prioritas Utama.' : ''}</p></div><button type="button" class="btn b18-notice-btn" data-action="nav:revisi"><span>Lihat Arahan</span>${arrowIco}</button></section>`;
+  return `<section class="b18-notice" aria-label="Pemberitahuan arahan dosen"><span class="b18-notice-ico" aria-hidden="true">${infoIco}</span><div class="b18-notice-body"><strong>${head}</strong><p class="small">${e(r.topic || 'Arahan dosen')} · Bimbingan ${dateLong(r.date)} · ${e(REV_PHASE[revPhase(r)][0])}, ${e(where)}. ${topId ? 'Belum menjadi Prioritas Utama.' : ''}</p></div><button type="button" class="btn b18-notice-btn" data-action="nav:revisi"><span>Lihat Arahan</span></button></section>`;
 }
 
 /* ---------- Akses lain ---------- */
@@ -700,12 +692,6 @@ function homeShortcuts(p) {
             <p>Gunakan fitur ini jika kamu ingin memeriksa hasil skripsi saat ini.</p>
           </div>
         </div>
-        <div class="b18-shortcut-arrow">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </div>
       </button>
 
       <button type="button" class="home-shortcut b18-shortcut-btn" data-action="nav:revisi">
@@ -720,12 +706,6 @@ function homeShortcuts(p) {
             <strong>Revisi Dosen</strong>
             <p>Gunakan fitur ini, jika kamu memiliki revisi atau arahan dari Dosen</p>
           </div>
-        </div>
-        <div class="b18-shortcut-arrow">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#186DD8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
         </div>
       </button>
     </div>
@@ -1019,7 +999,7 @@ function situasiModal() {
     'Perbarui kondisi',
     `<p class="small muted">Kondisi pengerjaan dicatat terpisah dari posisi penelitian. ${st.confirmed ? 'Posisimu tetap ' + e(positionLabel(st.idx)) + '.' : 'Posisimu belum dikonfirmasi.'}</p><div class="stuck-grid b18-situasi">${SITUASI.map(
       s =>
-        `<button type="button" class="stuck-option ${cur === s.id ? 'featured' : ''}" data-action="situasi-set:${s.id}" ${cur === s.id ? 'aria-current="true"' : ''}><strong>${s.label}</strong><span>${s.ket}</span>${I('arrow')}</button>`,
+        `<button type="button" class="stuck-option ${cur === s.id ? 'featured' : ''}" data-action="situasi-set:${s.id}" ${cur === s.id ? 'aria-current="true"' : ''}><strong>${s.label}</strong><span>${s.ket}</span></button>`,
     ).join('')}</div>`,
     B('Batal', 'close-modal'),
     true,
@@ -1058,7 +1038,7 @@ function parallelModal() {
     return modal(
       'Kerjakan sambil menunggu',
       box + `<div class="mt">${note(`Pekerjaan ini sudah ada di Progres Aktif (${e(taskState(existing)[1])}). Alerin tidak membuat pekerjaan baru.`)}</div>`,
-      B('Tutup', 'close-modal') + B('Lihat di Progres Aktif', 'home-focus:' + existing.id, 'primary', 'arrow'),
+      B('Tutup', 'close-modal') + B('Lihat di Progres Aktif', 'home-focus:' + existing.id, 'primary'),
     );
   const where =
     n >= 3
@@ -1150,7 +1130,7 @@ Object.assign(ACTIONS, {
     ujiProgresGagal = false;
     render();
     if (Array.isArray(S.tasks)) toast(was ? 'Progres Aktif berhasil dimuat ulang.' : 'Progres Aktif dimuat ulang.');
-    else toast('Progres Aktif masih belum dapat dimuat. Muat ulang halaman atau hubungi Admin.', 'error', 6500);
+    else toast('Progres Aktif masih belum dapat dimuat. Unduh salinan data di Data Penggunaan, lalu hubungi Admin.', 'error', 6500);
   },
   'toggle-bd-card': (routeName, btn) => {
     if (!window.matchMedia('(max-width: 760px)').matches) return;

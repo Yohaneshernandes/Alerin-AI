@@ -4204,7 +4204,7 @@ function showTask(id, alasan = '') {
     <section class="b18-ws-card">
       <div class="between mb">
         <div class="b18-ws-card-eyebrow">ISIAN PANDUAN · ${e(p.name)}</div>
-        ${B('Buka di Mulai Skripsi', 'guide-part:' + t.part, 'text small', 'arrow')}
+        ${B('Buka di Mulai Skripsi', 'guide-part:' + t.part, 'text small')}
       </div>
       ${p.fields.map((f, i) => {
         const [label, opt] = f.split('|');
@@ -4432,7 +4432,7 @@ Object.assign(ACTIONS, {
       return modal(
         'Pekerjaan ditunda',
         `<p><strong>${e(t.title)}</strong> tersimpan di Ditunda beserta isian, bukti, dan tautan arahannya.</p><p class="mt">${dep.map(x => '“' + e(x.title) + '”').join(', ')} tetap menunggu sampai pekerjaan ini selesai.</p>${par ? `<p class="mt">Yang siap dikerjakan sekarang: <strong>${e(par.title)}</strong>.</p>` : ''}`,
-        B('Tutup', 'close-modal') + (par ? B('Kerjakan ' + par.title, 'task:' + par.id, 'primary', 'arrow') : ''),
+        B('Tutup', 'close-modal') + (par ? B('Kerjakan ' + par.title, 'task:' + par.id, 'primary') : ''),
       );
     toast('Pekerjaan tersimpan di daftar Ditunda.');
   },

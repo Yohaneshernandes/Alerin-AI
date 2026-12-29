@@ -832,12 +832,11 @@ function hasilAwalPage() {
         </div>
         <button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles">
           <span>Bandingkan Opsi Judul (${opts.length})</span>
-          ${I('arrow')}
         </button>
       </div>
     `
     : rows.length
-      ? `<div class="ha-design-footer ha-design-footer-only"><button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles"><span>Bandingkan Opsi Judul (${opts.length})</span>${I('arrow')}</button></div>`
+      ? `<div class="ha-design-footer ha-design-footer-only"><button type="button" class="ml-btn-primary ha-compare-btn" data-action="output-tab:titles"><span>Bandingkan Opsi Judul (${opts.length})</span></button></div>`
       : '';
   const design = `
     <section class="output-section ha-design-card">
@@ -1012,14 +1011,7 @@ function chooseTitleModal(i) {
     });
   const ch = +(S.konteks?.chapter || 1);
   syncTasksForChapter(ch);
-  if (typeof recordKeputusanPenelitianHistory === 'function') {
-    recordKeputusanPenelitianHistory({
-      kind: old && old !== title ? 'change-title' : 'set-title',
-      title,
-      before: old,
-      after: title,
-    });
-  }
+  record(old && old !== title ? 'Judul diganti' : 'Judul dipilih', title);
   synchronizeResearch();
   persist();
   render();
@@ -1075,10 +1067,6 @@ function showTitleChosenModal(i, title) {
           </div>
           <button type="button" class="pilih-modal-btn-primary" data-action="go-progres-judul:${i}">
             <span>Bawa ke Progres Aktif</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
           </button>
         </div>
       </div>

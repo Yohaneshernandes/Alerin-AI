@@ -730,10 +730,6 @@ function petaPage() {
         </div>
         <button type="button" class="peta-intro-cta" data-action="nav:mulai">
           <span>Mulai Skripsi</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"/>
-            <polyline points="12 5 19 12 12 19"/>
-          </svg>
         </button>
       </section>
     `

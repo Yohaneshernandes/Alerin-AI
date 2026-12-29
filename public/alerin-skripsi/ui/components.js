@@ -471,7 +471,7 @@ function pageHead(title, desc, action = '', label = '', ico = 'plus', eyebrow = 
   return `<div class="page-head"><div class="eyebrow">${eyebrow}</div><div class="between"><div><h1>${title}</h1><p>${desc}</p></div>${action ? B(label, action, cls, ico) : ''}</div></div>`;
 }
 function pageEmpty(title, desc, action, label, ico = 'document') {
-  return `<div class="card empty">${I(ico)}<h3>${title}</h3><p>${desc}</p>${action ? B(label, action, 'primary', 'arrow') : ''}</div>`;
+  return `<div class="card empty">${I(ico)}<h3>${title}</h3><p>${desc}</p>${action ? B(label, action, 'primary') : ''}</div>`;
 }
 function uploadZone(context, label = 'Tambahkan dokumen', formats = '', size = limit().mb) {
   const ok = uploadAllowed(context),

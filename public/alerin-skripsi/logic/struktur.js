@@ -959,8 +959,8 @@ function strukturView() {
     done = !open && S.tasks.find(x => x.part === id && x.status === 'done'),
     has = open || done;
   const main = has
-    ? B('Lihat di Progres Aktif <span aria-hidden="true">→</span>', 'lihat-pekerjaan:' + has.id, 'primary')
-    : B('Jadikan Progres Aktif <span aria-hidden="true">→</span>', 'struktur-jadikan:' + id, 'primary');
+    ? B('Lihat di Progres Aktif', 'lihat-pekerjaan:' + has.id, 'primary')
+    : B('Jadikan Progres Aktif', 'struktur-jadikan:' + id, 'primary');
   const status = has
     ? `<p class="struktur-status small">${done ? 'Bagian ini sudah dicatat selesai di Progres Aktif.' : 'Bagian ini sudah ada di Progres Aktif.'}</p>`
     : '';
@@ -1074,9 +1074,7 @@ Object.assign(ACTIONS, {
     if (!exist) {
       reorderTasks(false);
       fillSlots();
-    }
-    if (typeof recordPenyusunanBabAndAnalisaHistory === 'function') {
-      recordPenyusunanBabAndAnalisaHistory(arg);
+      record('Dijadikan Progres Aktif', t.title);
     }
     S.guide.view = 'guide';
     persist();

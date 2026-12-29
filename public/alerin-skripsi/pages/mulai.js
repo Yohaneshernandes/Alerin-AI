@@ -703,7 +703,6 @@ function mulaiPedomanBannerHtml() {
       <div class="ml-pedoman-ctrl">
         <button type="button" class="ml-pedoman-nav-btn" data-action="nav:pedoman">
           <span>${activePedoman ? 'Lihat pedoman' : 'Unggah pedoman'}</span>
-          ${I('arrow')}
         </button>
       </div>
     </section>
@@ -815,7 +814,6 @@ function konteksView() {
                 <p class="ml-bab-note">Rekomendasi Judul dari Alerin disesuaikan dengan <br class="ml-note-mobile-break" />Topik Penelitian.</p>
                 <button type="button" class="ml-btn-primary" data-action="mulai-next">
                   <span>Mulai Penyusunan Judul</span>
-                  ${I('arrow')}
                 </button>
               </div>
             </section>
@@ -958,7 +956,6 @@ function konteksView() {
                       ${isPedomanGateLocked ? 'disabled aria-disabled="true"' : ''}
                     >
                       <span>Lanjut ke Bab ${e(selectedRomawi)}</span>
-                      ${I('arrow')}
                     </button>
                   </div>
                 </section>
@@ -1233,7 +1230,6 @@ function ideaPageView() {
             <p class="ml-bab-note">Topik dan fenomena penelitian wajib diisi.</p>
             <button type="button" class="ml-btn-primary" data-action="build-draft">
               <span>Susun Rekomendasi Judul</span>
-              ${I('arrow')}
             </button>
           </div>
         </div>
