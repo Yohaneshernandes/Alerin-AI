@@ -2141,8 +2141,8 @@ function paCombinedMilestoneState(allItems) {
     badgeLabel: kind === 'naskah' ? 'Keseluruhan Naskah Siap Diunduh' : 'Draf Proposal Siap Diunduh',
     headline:
       kind === 'naskah'
-        ? 'Selamat, kamu telah menyelesaikan draf skripsimu! Download drafnya di bawah ini'
-        : 'Selamat, kamu telah menyelesaikan draf proposal skripsi! Unggah draf terbarumu di sini.',
+        ? 'Selamat, kamu telah menyelesaikan draf skripsimu! Unduh draf terbarumu di sini.'
+        : 'Selamat, kamu telah menyelesaikan draf proposal skripsi! Unduh draf terbarumu di sini.',
     downloadLabel: kind === 'naskah' ? 'Unduh Keseluruhan Naskah' : 'Unduh Draf Proposal',
   };
 }
@@ -2214,7 +2214,7 @@ function buildCombinedManuscriptData(kindOrState) {
 function renderCombinedDraftPreviewModalBody(ms) {
   const jumpPills = [
     ...(ms.includeCover
-      ? [`<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:cover">Halaman Sampul</button>`]
+      ? [`<button type="button" class="pa-draft-jump-pill is-active" data-action="pa-draft-jump:cover">Cover</button>`]
       : []),
     ...ms.chapters.map(
       (ch, i) =>
