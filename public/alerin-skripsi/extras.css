@@ -20612,7 +20612,7 @@ body.dark .pa-updated-banner-desc,
 .modal.pa-draft-preview-modal {
   width: calc(100% - 48px);
   max-width: 720px;
-  max-height: min(740px, calc(100dvh - 96px));
+  max-height: min(640px, calc(100dvh - 148px)) !important;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid #dce4ef;
@@ -20942,7 +20942,7 @@ body.dark .pa-updated-banner-desc,
   .modal.pa-draft-preview-modal {
     width: calc(100vw - 32px);
     max-width: calc(100vw - 32px);
-    max-height: calc(100dvh - 88px);
+    max-height: min(620px, calc(100dvh - 148px)) !important;
     border-radius: 16px;
   }
 
