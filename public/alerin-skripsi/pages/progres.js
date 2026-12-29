@@ -3036,11 +3036,19 @@ function paCoverDetailPanel(item) {
         downloadAction: 'pa-download-cover',
         nextStepHtml:
           fit === 'yes' || done
-            ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1"><span>Lanjut ke Penyusunan Bab 1</span></button>`
+            ? `<button type="button" class="pa-next-step-btn" data-action="guide-bab:1">${paNoOrphanBtnLabelHtml('Lanjut ke Penyusunan Bab 1')}</button>`
             : '',
       })}
     </section>
   `;
+}
+
+function paNoOrphanBtnLabelHtml(rawText) {
+  const words = String(rawText || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length < 3) return `<span>${e(words.join(' '))}</span>`;
+  const head = words.slice(0, -2).join(' ');
+  const tail = words.slice(-2).join(' ');
+  return `<span class="pa-btn-wrap-label">${e(head)} <span class="pa-mb-nowrap-pair">${e(tail)}</span></span>`;
 }
 
 function paBabDetailPanel(item) {
@@ -3058,10 +3066,10 @@ function paBabDetailPanel(item) {
   let nextStepBtnHtml = '';
   if (fit === 'yes' || done) {
     if (item.nextPending) {
-      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}"><span>Lanjut ke ${e(item.nextPending.name)}</span></button>`;
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-part:${e(item.nextPending.id)}">${paNoOrphanBtnLabelHtml(`Lanjut ke ${item.nextPending.name}`)}</button>`;
     } else if (nextChapterIdx) {
       const nextRoman = CHAPTERS[nextChapterIdx - 1]?.[0] || String(nextChapterIdx);
-      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${nextChapterIdx}"><span>Lanjut ke Penyusunan Bab ${e(nextRoman)}</span></button>`;
+      nextStepBtnHtml = `<button type="button" class="pa-next-step-btn" data-action="guide-bab:${nextChapterIdx}">${paNoOrphanBtnLabelHtml(`Lanjut ke Penyusunan Bab ${nextRoman}`)}</button>`;
     }
   }
 
@@ -3195,8 +3203,8 @@ function paDetailPanel(item) {
 
   if (item.isTerhubung) {
     const applyBtnHtml = meta.appliedToMulai
-      ? `<button type="button" class="pa-next-step-btn" data-action="pa-focus-card:mulai-bab:${item.chapterNum}"><span>Lihat Hasil Penyusunan Bab ${e(item.roman)}</span></button>`
-      : `<button type="button" class="pa-next-step-btn" data-action="pa-open-apply-bab-modal:${e(item.id)}"><span>Tinjau &amp; Terapkan ke Draf Bab ${e(item.roman)}</span></button>`;
+      ? `<button type="button" class="pa-next-step-btn" data-action="pa-focus-card:mulai-bab:${item.chapterNum}">${paNoOrphanBtnLabelHtml(`Lihat Hasil Penyusunan Bab ${item.roman}`)}</button>`
+      : `<button type="button" class="pa-next-step-btn" data-action="pa-open-apply-bab-modal:${e(item.id)}">${paNoOrphanBtnLabelHtml(`Tinjau & Terapkan ke Draf Bab ${item.roman}`)}</button>`;
     const leftNoteText = meta.appliedToMulai
       ? `Perbaikan sudah diterapkan ke kartu Hasil Penyusunan Bab ${item.roman}.`
       : `File .docx akhir diunduh di kartu Hasil Penyusunan Bab ${item.roman}.`;
