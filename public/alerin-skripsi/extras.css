@@ -11351,10 +11351,16 @@ body.dark .back-icon-circle {
 }
 @media (min-width: 761px) {
   body:not(.collapsed) .sidebar .brand-name {
-    padding-left: 0 !important;
+    padding-left: 8px !important;
     display: flex !important;
     align-items: center !important;
     height: 30px !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    transition: opacity 0.15s ease !important;
+  }
+  body:not(.collapsed) .sidebar .brand-home-link:hover {
+    opacity: 0.78 !important;
   }
   .sidebar .brand-actions {
     gap: 6px !important;
@@ -11407,6 +11413,11 @@ body.dark .back-icon-circle {
   user-select: none !important;
 }
 @media (max-width: 768px) {
+  .sidebar .brand-home-link {
+    padding-left: 6px !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+  }
   .brand-wordmark {
     height: 20.5px !important;
     margin-top: 1px !important;
