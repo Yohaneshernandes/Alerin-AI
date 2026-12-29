@@ -152,7 +152,7 @@ const FEATURE_DETAILS: Record<
   jurnal: {
     name: "Alerin Jurnal",
     tag: "Scopus & SINTA",
-    desc: "Kembangkan riset lebih optimal dengan akses yang lebih luas ke berbagai referensi dan sumber ilmiah untuk memperkaya perspektif penelitian.",
+    desc: "Kembangkan penelitian dengan pencarian jurnal lebih luas, analisis literatur mendalam, dan pemetaan penelitian yang terstruktur.",
     capabilities: [
       "Kuota Cari Jurnal, Literature Review dan Peta Penelitian lebih besar",
       "Literature Review dengan analisis mendalam",
@@ -166,7 +166,7 @@ const FEATURE_DETAILS: Record<
     ],
     tierDetails: {
       plus: {
-        desc: "Kembangkan riset lebih optimal dengan akses yang lebih luas ke berbagai referensi dan sumber ilmiah untuk memperkaya perspektif penelitian.",
+        desc: "Kembangkan penelitian dengan pencarian jurnal lebih luas, analisis literatur mendalam, dan pemetaan penelitian yang terstruktur.",
         capabilities: [
           "Kuota Cari Jurnal, Literature Review dan Peta Penelitian lebih besar",
           "Literature Review dengan analisis mendalam",
@@ -180,7 +180,7 @@ const FEATURE_DETAILS: Record<
         ],
       },
       pro: {
-        desc: "Jelajahi riset tanpa batas dengan akses terluas untuk analisis mendalam dan eksplorasi akademik tingkat lanjut.",
+        desc: "Dukung riset tingkat lanjut melalui pencarian jurnal, analisis literatur mendalam, dan pemetaan penelitian dengan kapasitas penggunaan tertinggi.",
         capabilities: [
           "Akses Cari Jurnal, Literature Review dan Peta Penelitian paling tinggi",
           "Literature Review dengan analisis jurnal paling maksimal",
@@ -198,7 +198,7 @@ const FEATURE_DETAILS: Record<
   skripsi: {
     name: "Alerin Skripsi",
     tag: "Bimbingan Bab 1 - 5",
-    desc: "Bingung mulai dari mana? Alerin siap mendampingi langkah awal hingga proposal skripsimu.",
+    desc: "Susun skripsimu lebih terarah dengan panduan penelitian, pemeriksaan, dan rekomendasi perbaikan yang lebih mendalam.",
     capabilities: [
       "Kuota penyusunan dan pemeriksaan skripsi lebih besar",
       "Rekomendasi hingga 4 opsi judul penelitian",
@@ -209,7 +209,7 @@ const FEATURE_DETAILS: Record<
     ],
     tierDetails: {
       plus: {
-        desc: "Bingung mulai dari mana? Alerin siap mendampingi langkah awal hingga proposal skripsimu.",
+        desc: "Susun skripsimu lebih terarah dengan panduan penelitian, pemeriksaan, dan rekomendasi perbaikan yang lebih mendalam.",
         capabilities: [
           "Kuota penyusunan dan pemeriksaan skripsi lebih besar",
           "Rekomendasi hingga 4 opsi judul penelitian",
@@ -220,7 +220,7 @@ const FEATURE_DETAILS: Record<
         ],
       },
       pro: {
-        desc: "Pendampingan skripsi lebih intens untuk kamu yang mengejar target sidang.",
+        desc: "Optimalkan seluruh tahapan skripsimu dengan akses lebih luas, analisis mendalam, dan arahan penelitian yang komprehensif.",
         capabilities: [
           "Akses penyusunan, pemeriksaan, dan revisi skripsi paling leluasa hingga tahap persiapan sidang",
           "Rekomendasi hingga 5 opsi judul penelitian",
@@ -235,7 +235,7 @@ const FEATURE_DETAILS: Record<
   parafrase: {
     name: "Alerin Parafrase",
     tag: "Parafrase Akademik",
-    desc: "Menulis ulang teks dengan mode dan tingkat perubahan yang lebih lengkap.",
+    desc: "Kembangkan kualitas tulisan dengan pilihan mode parafrase, tingkat perubahan, dan gaya penulisan yang lebih luas.",
     capabilities: [
       "Penggunaan lebih besar",
       "Pilihan mode parafrase",
@@ -247,7 +247,7 @@ const FEATURE_DETAILS: Record<
     ],
     tierDetails: {
       plus: {
-        desc: "Menulis ulang teks dengan mode dan tingkat perubahan yang lebih lengkap.",
+        desc: "Kembangkan kualitas tulisan dengan pilihan mode parafrase, tingkat perubahan, dan gaya penulisan yang lebih luas.",
         capabilities: [
           "Penggunaan lebih besar",
           "Pilihan mode parafrase",
@@ -259,7 +259,7 @@ const FEATURE_DETAILS: Record<
         ],
       },
       pro: {
-        desc: "Penggunaan lebih maksimal dengan mode dan tingkat perubahan yang lengkap.",
+        desc: "Dukung kebutuhan penulisan tingkat lanjut dengan fleksibilitas parafrase, pengolahan teks lebih panjang, dan kapasitas penggunaan tertinggi.",
         capabilities: [
           "Penggunaan maksimum",
           "Pilihan mode parafrase",
@@ -316,13 +316,13 @@ const PRICING_DATABASE: Record<
     },
     original_yearly: 948000,
     description: "Eksplorasi jurnal terindeks, analisis literatur, dan peta penelitian.",
-    badges: ["Literature Review hingga 500 Jurnal", "Peta Penelitian cakupan 500 Jurnal"],
+    badges: ["Akses 350M+ Artikel Ilmiah", "Analisis Literatur & Sitasi"],
     tierCopy: {
       plus: {
-        badges: ["Literature Review hingga 500 Jurnal", "Peta Penelitian cakupan 500 Jurnal"],
+        badges: ["Akses 350M+ Artikel Ilmiah", "Analisis Literatur & Sitasi"],
       },
       pro: {
-        badges: ["Literature Review Lebih Maksimal", "Jaringan Peta Penelitian Tanpa Batas"],
+        badges: ["Akses 350M+ Artikel Ilmiah", "Analisis Literatur & Sitasi"],
       },
     },
     icon: "5ad2c.svg",
@@ -340,13 +340,13 @@ const PRICING_DATABASE: Record<
     },
     original_yearly: 948000,
     description: "Pendamping skripsi dari perencanaan, penyusunan, hingga revisi dosen.",
-    badges: ["Jatah Pemeriksaan Maksimal", "Fokus Jelang Sempro & Sidang"],
+    badges: ["Peta & Progres Skripsi", "Pemeriksaan & Arahan Revisi"],
     tierCopy: {
       plus: {
-        badges: ["Jatah Pemeriksaan Maksimal", "Fokus Jelang Sempro & Sidang"],
+        badges: ["Peta & Progres Skripsi", "Pemeriksaan & Arahan Revisi"],
       },
       pro: {
-        badges: ["Mendapat Pengalaman Penuh", "Kejar Momen Sidang Lebih Cepat"],
+        badges: ["Peta & Progres Skripsi", "Pemeriksaan & Arahan Revisi"],
       },
     },
     icon: "4d2e9.svg",
@@ -364,13 +364,13 @@ const PRICING_DATABASE: Record<
     },
     original_yearly: 828000,
     description: "Tingkatkan kualitas tulisan sesuai gaya, bahasa, dan tingkat perubahan.",
-    badges: ["Parafrase Teks Lebih Maksimal", "Mode dan Tingkat Perubahan Lengkap"],
+    badges: ["5 Mode Parafrase", "Makna & Konteks Terjaga"],
     tierCopy: {
       plus: {
-        badges: ["Parafrase Teks Lebih Maksimal", "Mode dan Tingkat Perubahan Lengkap"],
+        badges: ["5 Mode Parafrase", "Makna & Konteks Terjaga"],
       },
       pro: {
-        badges: ["Parafrase Teks Lebih Panjang", "Mode dan Tingkat Perubahan Lengkap"],
+        badges: ["5 Mode Parafrase", "Makna & Konteks Terjaga"],
       },
     },
     icon: "377ce.svg",
@@ -1143,6 +1143,14 @@ export default function UpgradePage() {
     [currentDuration, featureDurations, featureTiers, currentTier]
   );
 
+  const getDurationDiscountAmount = useCallback(
+    (normalPrice: number, durationOverride?: "7d" | "30d" | "1y") => {
+      const dur = durationOverride ?? currentDuration;
+      return dur === "30d" ? Math.round(normalPrice * 0.1) : 0;
+    },
+    [currentDuration]
+  );
+
   const getOriginalYearly = useCallback(
     (key: string, tierOverride?: "plus" | "pro") => {
       const item = PRICING_DATABASE[key];
@@ -1516,6 +1524,7 @@ export default function UpgradePage() {
   const {
     subtotal,
     originalTotal,
+    monthlyDiscount,
     bundlingRate,
     bundlingLabel,
     bundlingDiscount,
@@ -1526,6 +1535,7 @@ export default function UpgradePage() {
   } = useMemo(() => {
     let sub = 0;
     let orig = 0;
+    let mDiscount = 0;
 
     FEATURE_KEYS.forEach((key) => {
       const tier = featureTiers[key] || "plus";
@@ -1534,6 +1544,7 @@ export default function UpgradePage() {
       if (selectedFeatures.has(key)) {
         sub += price;
         orig += dur === "1y" ? getOriginalYearly(key, tier) : price;
+        mDiscount += getDurationDiscountAmount(price, dur);
       }
     });
 
@@ -1552,15 +1563,16 @@ export default function UpgradePage() {
       label = "Paket Komplit 35%";
     }
 
-    const bDiscount = Math.round(sub * rate);
+    const afterMonthly = Math.max(0, sub - mDiscount);
+    const bDiscount = Math.round(afterMonthly * rate);
     const annSavings = currentDuration === "1y" ? orig - sub : 0;
 
     let vDiscount = 0;
     if (appliedVoucher && appliedVoucher.type === "fixed") {
-      vDiscount = Math.min(appliedVoucher.amount, sub - bDiscount);
+      vDiscount = Math.min(appliedVoucher.amount, Math.max(0, afterMonthly - bDiscount));
     }
 
-    const total = Math.max(0, sub - bDiscount - vDiscount);
+    const total = Math.max(0, afterMonthly - bDiscount - vDiscount);
 
     let infoTitle = "";
     let infoBadge = "";
@@ -1600,6 +1612,7 @@ export default function UpgradePage() {
     return {
       subtotal: sub,
       originalTotal: orig,
+      monthlyDiscount: mDiscount,
       bundlingRate: rate,
       bundlingLabel: label,
       bundlingDiscount: bDiscount,
@@ -1613,7 +1626,7 @@ export default function UpgradePage() {
         desc: infoDesc,
       },
     };
-  }, [currentDuration, selectedFeatures, featureTiers, featureDurations, appliedVoucher, getPrice, getOriginalYearly]);
+  }, [currentDuration, selectedFeatures, featureTiers, featureDurations, appliedVoucher, getPrice, getOriginalYearly, getDurationDiscountAmount]);
 
   // Voucher apply handler
   const handleApplyVoucher = () => {
@@ -2007,13 +2020,19 @@ export default function UpgradePage() {
               <span className="block text-[11px] font-bold text-slate-800">Detail Harga</span>
             )}
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">
-                {isDesktopPage ? "Harga Normal" : "Subtotal"}
-              </span>
+              <span className="text-slate-500">Subtotal Harga Normal</span>
               <span className="font-medium text-slate-700 tabular-nums">
                 {formatRupiah(subtotal)}
               </span>
             </div>
+            {monthlyDiscount > 0 && (
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Diskon 10%</span>
+                <span className="font-semibold text-emerald-600 tabular-nums">
+                  -{formatRupiah(monthlyDiscount)}
+                </span>
+              </div>
+            )}
             {bundlingDiscount > 0 && (
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500">Diskon Bundling</span>
@@ -2115,9 +2134,9 @@ export default function UpgradePage() {
               <span className="text-[13px] font-bold text-slate-900 block">
                 {isDesktopPage ? "Total Pembayaran" : "Total Biaya"}
               </span>
-              {bundlingDiscount + voucherDiscount > 0 && (
+              {monthlyDiscount + bundlingDiscount + voucherDiscount > 0 && (
                 <span className="text-[11px] font-medium text-emerald-600 block mt-0.5">
-                  Hemat {formatRupiah(bundlingDiscount + voucherDiscount)}
+                  Hemat {formatRupiah(monthlyDiscount + bundlingDiscount + voucherDiscount)}
                 </span>
               )}
             </div>
@@ -4477,6 +4496,8 @@ export default function UpgradePage() {
                 const isSelectedElsewhere = !isOwned && selectedFeatures.has(key) && !isSelected;
                 const featureTier = currentTier;
                 const price = getPrice(key, featureTier, currentDuration);
+                const durationDiscountAmt = getDurationDiscountAmount(price, currentDuration);
+                const finalCardPrice = price - durationDiscountAmt;
                 const tierCopy = item.tierCopy?.[featureTier];
                 const cardDescription = item.description;
                 const cardBadges = tierCopy ? tierCopy.badges : item.badges;
@@ -4525,17 +4546,23 @@ export default function UpgradePage() {
                         </div>
 
                         <div className="text-right shrink-0">
-                          {currentDuration === "1y" && (
-                            <span className="text-[11px] text-slate-400 line-through mr-1 block">
-                              {formatRupiah(getOriginalYearly(key, featureTier))}
-                            </span>
-                          )}
-                          <div className="flex items-baseline justify-end whitespace-nowrap">
-                            <span className="text-sm sm:text-base font-extrabold text-slate-900 whitespace-nowrap">
-                              {formatRupiah(price)}
-                            </span>
-                            <span className="text-xs sm:text-sm text-slate-500 font-normal whitespace-nowrap">
-                              {durationLabel}
+                          <div className="flex items-baseline justify-end gap-1.5 flex-wrap">
+                            {(currentDuration === "1y" || durationDiscountAmt > 0) && (
+                              <span className="text-[11px] sm:text-xs text-slate-400 line-through whitespace-nowrap">
+                                {formatRupiah(
+                                  currentDuration === "1y"
+                                    ? getOriginalYearly(key, featureTier)
+                                    : price
+                                )}
+                              </span>
+                            )}
+                            <span className="inline-flex items-baseline whitespace-nowrap">
+                              <span className="text-sm sm:text-base font-extrabold text-slate-900 whitespace-nowrap">
+                                {formatRupiah(finalCardPrice)}
+                              </span>
+                              <span className="text-xs sm:text-sm text-slate-500 font-normal whitespace-nowrap">
+                                {durationLabel}
+                              </span>
                             </span>
                           </div>
                         </div>
@@ -4749,6 +4776,16 @@ export default function UpgradePage() {
                   </span>
                 </div>
 
+                {/* Duration 10% Discount Line */}
+                {monthlyDiscount > 0 && (
+                  <div className="flex justify-between items-center gap-2 text-brand-600 font-medium">
+                    <span className="truncate">Diskon 10%</span>
+                    <span className="shrink-0 whitespace-nowrap tabular-nums font-semibold text-right">
+                      -{formatRupiah(monthlyDiscount)}
+                    </span>
+                  </div>
+                )}
+
                 {/* Bundling Discount Line */}
                 {bundlingDiscount > 0 && (
                   <div className="flex justify-between items-center gap-2 text-brand-600 font-medium">
@@ -4821,11 +4858,6 @@ export default function UpgradePage() {
                     <span className="text-base sm:text-lg font-bold text-slate-900 block">Total Biaya</span>
                   </div>
                   <div className="text-right">
-                    {subtotal > 0 && (bundlingDiscount > 0 || voucherDiscount > 0 || currentDuration === "1y") && (
-                      <span className="text-xs text-slate-400 line-through block">
-                        {formatRupiah(currentDuration === "1y" ? originalTotal : subtotal)}
-                      </span>
-                    )}
                     <span className="text-2xl sm:text-3xl font-extrabold text-[#1A73E8] tracking-tight">
                       {formatRupiah(grandTotal)}
                     </span>
@@ -4874,11 +4906,6 @@ export default function UpgradePage() {
                 <span className="text-lg font-extrabold text-slate-900 leading-tight shrink-0">
                   {formatRupiah(grandTotal)}
                 </span>
-                {(bundlingDiscount > 0 || voucherDiscount > 0) && (
-                  <span className="text-xs text-slate-400 line-through truncate min-w-0">
-                    {formatRupiah(subtotal)}
-                  </span>
-                )}
               </div>
             </div>
             <button
@@ -5323,12 +5350,12 @@ export default function UpgradePage() {
                     </svg>
                   </div>
                   <div>
-                    <h4 className="text-xs font-extrabold text-slate-900">Aktivasi Otomatis &amp; Aman</h4>
-                    <p className="text-[11px] text-slate-500">Paket langsung aktif setelah pembayaran</p>
+                    <h4 className="text-xs font-extrabold text-slate-900">Pembayaran Aman &amp; Terlindungi</h4>
+                    <p className="text-[11px] text-slate-500">Transaksi diproses secara aman dan mudah.</p>
                   </div>
                 </div>
                 <p className="text-[11.5px] leading-relaxed text-slate-600">
-                  Invoice resmi dapat langsung diunduh setelah transaksi selesai. Butuh bantuan? Hubungi{" "}
+                  Invoice resmi dapat diunduh setelah transaksi berhasil. Butuh bantuan? Hubungi{" "}
                   <span className="font-semibold text-[#1A73E8]">support@alerin.id</span>.
                 </p>
               </div>
@@ -5482,11 +5509,6 @@ export default function UpgradePage() {
                       <span className="text-lg font-extrabold text-slate-900 leading-tight shrink-0">
                         {formatRupiah(grandTotal)}
                       </span>
-                      {(bundlingDiscount > 0 || voucherDiscount > 0) && (
-                        <span className="text-xs text-slate-400 line-through truncate min-w-0">
-                          {formatRupiah(subtotal)}
-                        </span>
-                      )}
                     </div>
                   </div>
                   <button
@@ -5793,11 +5815,33 @@ export default function UpgradePage() {
                         <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">{detail.name}</h3>
                         {renderTierToggle("hidden md:inline-flex")}
                       </div>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
                         {renderTierToggle("inline-flex md:hidden")}
-                        <p className="text-xs font-bold text-[#1A73E8]">
-                          {formatRupiah(getPrice(activeModalFeatureKey, modalFeatureTier, currentDuration))}{durationLabel}
-                        </p>
+                        {(() => {
+                          const modalNormalPrice = getPrice(
+                            activeModalFeatureKey,
+                            modalFeatureTier,
+                            currentDuration
+                          );
+                          const modalDiscountAmt = getDurationDiscountAmount(
+                            modalNormalPrice,
+                            currentDuration
+                          );
+                          const modalFinalPrice = modalNormalPrice - modalDiscountAmt;
+                          return (
+                            <p className="text-xs font-bold text-[#1A73E8] flex items-baseline gap-1.5 flex-wrap">
+                              {modalDiscountAmt > 0 && (
+                                <span className="text-[11px] font-medium text-slate-400 line-through">
+                                  {formatRupiah(modalNormalPrice)}
+                                </span>
+                              )}
+                              <span>
+                                {formatRupiah(modalFinalPrice)}
+                                {durationLabel}
+                              </span>
+                            </p>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -6112,14 +6156,14 @@ export default function UpgradePage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eff6ff] text-[#1A73E8]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xs">
                       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                         <polyline points="22 4 12 14.01 9 11.01" />
                       </svg>
                     </div>
                     <h3 id="already-purchased-dialog-title" className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                      Paket Ini Sudah Kamu Beli
+                      Paket Ini Sedang Aktif
                     </h3>
                   </div>
                   <button
@@ -6135,7 +6179,7 @@ export default function UpgradePage() {
                 </div>
 
                 <p className="mt-4 text-[13.5px] leading-relaxed text-slate-600">
-                  Paket ini sudah kamu beli dan kamu sedang berada di paket ini saat ini.
+                  Kamu sedang menggunakan paket ini dan tidak perlu melakukan pembelian ulang.
                 </p>
 
                 <div className="mt-4 rounded-2xl border border-blue-100 bg-[#eff6ff]/70 p-3.5 space-y-2 text-xs">
@@ -6146,13 +6190,13 @@ export default function UpgradePage() {
                   <div className="h-px bg-blue-100" />
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-500">Paket Aktif</span>
-                    <span className="font-bold text-[#1A73E8]">{activeBadge}</span>
+                    <span className="font-semibold text-slate-900">{activeBadge}</span>
                   </div>
                   <div className="h-px bg-blue-100" />
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-500">Status</span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-[#1A73E8]">
-                      Aktif Saat Ini
+                      Aktif
                     </span>
                   </div>
                 </div>

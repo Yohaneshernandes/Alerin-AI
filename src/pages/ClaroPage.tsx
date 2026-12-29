@@ -24850,7 +24850,7 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                       {agreeTerms && <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>}
                     </div>
                     <p className="font-['Plus_Jakarta_Sans'] font-normal text-[13px] text-[#64748b] leading-[19px]">
-                      {`Saya telah membaca dan menyetujui `}<span className="font-['Plus_Jakarta_Sans'] font-medium text-[#2563eb]">{`Syarat & Ketentuan`}</span>{` serta `}<span className="font-['Plus_Jakarta_Sans'] font-medium text-[#2563eb]">Kebijakan Privasi</span>{` Alerin.`}
+                      {`Saya telah membaca dan menyetujui `}<span className="font-['Plus_Jakarta_Sans'] font-medium text-[#2563eb]">{`Kebijakan Privasi`}</span>{` serta `}<span className="font-['Plus_Jakarta_Sans'] font-medium text-[#2563eb]">Ketentuan Penggunaan</span>{` Alerin.`}
                     </p>
                   </button>
                   {/* Sudah punya akun */}
@@ -25731,9 +25731,6 @@ function RegisterModal({ onClose, onFinish, initialLogin = false }: { onClose: (
                       })}
                     </div>
                   </div>
-                  <p className="mt-3 text-center text-[12.5px] font-medium text-[#64748b]">
-                    Dipilih {fiturLainnya.length} dari {MAX_FITUR} fitur (minimal 1)
-                  </p>
                 </>
               );
             }

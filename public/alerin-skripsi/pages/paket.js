@@ -3,12 +3,12 @@
 
 const SKRIPSI_PLAN_PRICES = {
   '7d': {
-    plus: { amount: 'Rp35.000', suffix: '/7 hari' },
-    pro: { amount: 'Rp47.000', suffix: '/7 hari' },
+    plus: { amount: 'Rp32.000', suffix: '/7 hari' },
+    pro: { amount: 'Rp52.000', suffix: '/7 hari' },
   },
   '30d': {
-    plus: { amount: 'Rp79.000', suffix: '/bulan' },
-    pro: { amount: 'Rp107.000', suffix: '/bulan' },
+    plus: { amount: 'Rp42.000', suffix: '/bulan' },
+    pro: { amount: 'Rp62.000', suffix: '/bulan' },
   },
 };
 
@@ -47,7 +47,7 @@ const SKRIPSI_PLAN_TIERS = [
     key: 'pro',
     name: 'Pro',
     upgradeArg: 'Pro',
-    desc: 'Pendampingan skripsi lebih intens untuk kamu yang mengejar target sidang.',
+    desc: 'Optimalkan seluruh tahapan skripsimu dengan akses lebih luas, analisis mendalam, dan arahan penelitian yang komprehensif.',
     features: [
       'Akses penyusunan, pemeriksaan, dan revisi skripsi paling leluasa hingga persiapan sidang',
       'Rekomendasi hingga 5 opsi judul penelitian',
