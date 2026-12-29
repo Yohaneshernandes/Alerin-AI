@@ -1594,6 +1594,7 @@ body.dark .pz-footnote {
   align-items: center;
   gap: 12px;
   min-width: 0;
+  max-width: 100%;
   flex: 1;
 }
 
@@ -1787,6 +1788,10 @@ body.dark .pz-footnote {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: #F8FAFC;
   border: 1px solid #DCE4EF;
   border-radius: 12px;
@@ -5321,6 +5326,10 @@ body.dark .cfg-m-summary {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 10px 12px;
   border-radius: 10px;
   background: #FFFFFF;
@@ -5362,6 +5371,9 @@ body.dark .cfg-m-summary {
 
 .ctx-upload-progress-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   margin-top: 10px;
 }
 
@@ -5376,12 +5388,17 @@ body.dark .cfg-m-summary {
   align-items: baseline;
   column-gap: 6px;
   row-gap: 2px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   line-height: 1.4;
 }
 
 .ml-skip-uploading .ml-draft-uploading-name {
-  overflow-wrap: break-word;
-  word-break: normal;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   color: #475569;
   font-weight: 500;
 }
@@ -5398,11 +5415,17 @@ body.dark .cfg-m-summary {
   justify-content: space-between !important;
   flex-wrap: nowrap !important;
   gap: 10px !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .ml-skip-uploading .ml-draft-uploading-step {
   min-width: 0;
   flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ml-skip-uploading .ml-draft-uploading-pct {
@@ -5446,10 +5469,13 @@ body.dark .cfg-m-summary {
   font-weight: 600;
   line-height: 1.35;
   color: #0F172A;
+  min-width: 0;
+  max-width: 100%;
   overflow: visible;
   text-overflow: clip;
   white-space: normal;
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ml-skip-file-sub {
@@ -6078,6 +6104,9 @@ body.dark .cfg-m-btn-cancel:hover {
 
 /* Main Sections */
 .ml-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #DCE4EF;
   border-radius: 18px;
@@ -6227,6 +6256,9 @@ body.dark .cfg-m-btn-cancel:hover {
   display: flex;
   flex-direction: column;
   gap: 9px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .ml-title-input {
@@ -13270,6 +13302,9 @@ body.dark .bab-editor-footer,
 
 .ml-draft-uploading {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   background: #f8fbff;
   border: 1.5px solid #bfdbfe;
   border-radius: 14px;
@@ -13293,6 +13328,8 @@ body.dark .bab-editor-footer,
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -13336,7 +13373,9 @@ body.dark .bab-editor-footer,
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  flex: 1 1 auto;
+  max-width: 100%;
+  flex: 1 1 0%;
+  overflow: hidden;
 }
 
 .ml-draft-uploading-title {
@@ -13349,16 +13388,21 @@ body.dark .bab-editor-footer,
   display: flex;
   align-items: center;
   gap: 5px;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   font-size: 12px;
   color: #64748b;
 }
 
 .ml-draft-uploading-name {
+  min-width: 0;
+  max-width: 100%;
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ml-draft-uploading-size {
@@ -13423,12 +13467,19 @@ body.dark .bab-editor-footer,
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .ml-draft-uploading-step {
   font-size: 12px;
   font-weight: 500;
   color: #475569;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ml-draft-uploading.is-complete .ml-draft-uploading-step {
@@ -24843,4 +24894,81 @@ body.dark .pustaka-newres-btn-keep,
   background: #0f172a;
   border-color: #334155;
   color: #e2e8f0;
+}
+
+/* Mobile Anti-Outframe Containment (Upload Progress, File Rows, Cards) */
+@media (max-width: 760px) {
+  .pk-page-v2,
+  .pk-dt-layout,
+  .pk-card-v2,
+  .pk-section-v2,
+  .pk-section-materials,
+  .pk-upload-block,
+  .pk-guide-card,
+  .ml-card,
+  .ml-field-group,
+  .ml-skip-strip,
+  .pdm-card-main,
+  .pdm-card-side,
+  .pdm-uploaded-box,
+  .pa-detail-col,
+  .pa-detail-card,
+  .pa-milestone-card,
+  .ctx-upload-progress-wrap {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .pk-upload-zone-v2,
+  .ml-upload-box,
+  .pdm-upload-zone,
+  .ml-draft-uploading,
+  .ml-skip-uploading,
+  .pk-dt-filelist-card,
+  .ml-skip-file-row,
+  .pdm-del-file-chip,
+  .pk-del-file-chip,
+  .file-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .ml-draft-uploading-top,
+  .ml-draft-uploading-meta,
+  .ml-draft-uploading-subline,
+  .ml-draft-uploading-foot,
+  .ml-skip-file-left,
+  .ml-skip-file-meta,
+  .pk-dt-frow,
+  .pk-dt-fleft,
+  .pdm-uploaded-file,
+  .file-row .file-copy {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .ml-draft-uploading-meta {
+    flex: 1 1 0% !important;
+    width: 0 !important;
+  }
+
+  .ml-draft-uploading-name,
+  .ml-skip-uploading .ml-draft-uploading-name,
+  .ml-draft-uploading-step,
+  .ml-skip-uploading .ml-draft-uploading-step,
+  .ml-skip-file-name,
+  .pk-dt-fname,
+  .pdm-uploaded-name,
+  .file-row .file-copy strong {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
 }
