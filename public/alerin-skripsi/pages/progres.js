@@ -2837,7 +2837,7 @@ function paReviewFooterHtml(itemId) {
             </span>
             <span>Jangan lupa untuk membawa rancangan penelitianmu kepada dosen pembimbing, jika ada revisi atau arahan, kamu bisa gunakan fitur <button type="button" class="pa-inline-link" data-action="progres-to-periksa:${e(itemId)}">Periksa &amp; Revisi</button>.</span>
           </div>
-          <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan bahasamu sendiri.</p>
+          <p class="pa-review-disclaimer">Alerin hanya memberikan contoh dan gambaran, draf skripsi harus tetap dikembangkan dengan pikiran dan <span class="pa-mb-nowrap-pair">bahasamu sendiri.</span></p>
         </div>
   `;
 }
