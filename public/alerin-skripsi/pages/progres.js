@@ -2428,14 +2428,14 @@ function paMilestoneCardHtml(milestone) {
 
       <div class="pa-milestone-body">
         <div class="pa-milestone-main">
-          <h2 class="pa-milestone-title">${e(milestone.headline)}</h2>
+          <h2 class="pa-milestone-title">${paNoOrphanBtnLabelHtml(milestone.headline)}</h2>
           <div class="pa-milestone-actions">
             <button type="button" class="pa-milestone-preview-btn" data-action="pa-combined-preview:${e(milestone.kind)}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
-              <span>Lihat Pratinjau</span>
+              ${paNoOrphanBtnLabelHtml('Lihat Pratinjau')}
             </button>
             <button type="button" class="pa-milestone-download-btn" data-action="pa-combined-download:${e(milestone.kind)}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2443,7 +2443,7 @@ function paMilestoneCardHtml(milestone) {
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span>${e(milestone.downloadLabel)}</span>
+              ${paNoOrphanBtnLabelHtml(milestone.downloadLabel)}
             </button>
             ${
               showNewResearchBtn
@@ -2452,7 +2452,7 @@ function paMilestoneCardHtml(milestone) {
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span>Mulai Penelitian Baru</span>
+                    ${paNoOrphanBtnLabelHtml('Mulai Penelitian Baru')}
                   </button>`
                 : ''
             }
@@ -2472,7 +2472,7 @@ function paMilestoneCardHtml(milestone) {
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
           </span>
-          <span>File ini menggabungkan draf bab yang sudah selesai. Periksa kembali tata letak akhir (margin, nomor halaman, daftar isi, dan daftar pustaka) di Microsoft Word.</span>
+          <span class="pa-milestone-note-text">File ini menggabungkan draf bab yang sudah selesai. Periksa kembali tata letak akhir (margin, nomor halaman, daftar isi, dan daftar pustaka) di <span class="pa-mb-nowrap-pair">Microsoft Word.</span></span>
         </div>
       </div>
     </section>
