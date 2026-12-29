@@ -129,6 +129,7 @@ function download(name, content, type = 'text/plain;charset=utf-8') {
   return saveFile(name, content, type);
 }
 const UPLOAD_RULES = {
+  pedoman: ['pdf'],
   periksa: ['docx', 'pdf', 'txt', 'm4a', 'mp3', 'jpg', 'jpeg', 'png'],
   'home-draft': ['pdf', 'docx'],
   'home-naskah': ['pdf', 'docx'],

@@ -84,7 +84,7 @@ function pedomanPage() {
               <h2 class="pdm-card-title">Pedoman Skripsi</h2>
               <label class="pdm-update-pill" for="upload-pedoman">${I('refresh')}<span>Update Pedoman Skripsi</span></label>
             </div>
-            <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
+            <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf">
             <div class="pdm-uploaded-box" data-file-list="pedoman">
               <div class="pdm-uploaded-top">
                 <div class="pdm-uploaded-meta-left">
@@ -120,9 +120,9 @@ function pedomanPage() {
                 </svg>
               </div>
               <p class="pdm-upload-title">Unggah di Sini</p>
-              <p class="pdm-upload-format">PDF atau DOCX · Maksimal ${typeof limit === 'function' ? limit().pedomanMb : 15} MB</p>
+              <p class="pdm-upload-format">Format PDF · Maksimal ${typeof limit === 'function' ? limit().pedomanMb : 15} MB</p>
               <p class="pdm-upload-hint">Klik untuk memilih atau letakkan di sini.</p>
-              <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf,.docx,.doc">
+              <input class="native-input" id="upload-pedoman" type="file" data-file-context="pedoman" accept=".pdf">
             </label>
             <div class="file-list" data-file-list="pedoman"></div>
           `
