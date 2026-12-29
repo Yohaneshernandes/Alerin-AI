@@ -2472,7 +2472,7 @@ function paMilestoneCardHtml(milestone) {
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
           </span>
-          <span class="pa-milestone-note-text">File ini menggabungkan draf bab yang sudah selesai. Periksa kembali tata letak akhir (margin, nomor halaman, daftar isi, dan daftar pustaka) di <span class="pa-mb-nowrap-pair">Microsoft Word.</span></span>
+          <span class="pa-milestone-note-text">File ini menggabungkan draf bab yang sudah selesai. Periksa kembali tata letak akhir <br class="pa-desk-only-br" /><span class="pa-desk-nowrap-line">(margin, nomor halaman, daftar isi, dan daftar pustaka) di <span class="pa-mb-nowrap-pair">Microsoft Word.</span></span></span>
         </div>
       </div>
     </section>

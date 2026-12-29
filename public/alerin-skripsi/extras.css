@@ -22269,6 +22269,22 @@ button .opt,
     padding: 9px 13px;
     line-height: 1.45;
   }
+
+  .pa-desk-only-br {
+    display: inline !important;
+  }
+
+  .pa-desk-nowrap-line {
+    white-space: nowrap;
+  }
+}
+
+.pa-desk-only-br {
+  display: none;
+}
+
+.pa-desk-nowrap-line {
+  display: inline;
 }
 
 @media (min-width: 761px) and (max-width: 980px) {
