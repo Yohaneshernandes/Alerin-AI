@@ -22300,9 +22300,9 @@ button .opt,
 }
 
 .pa-ms-chip.is-cover {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #186dd8;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
 }
 
 .pa-milestone-note {
@@ -22421,18 +22421,57 @@ button .opt,
 
   .pa-milestone-contents {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 7px;
     padding-top: 2px;
   }
 
   .pa-milestone-chips {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
 
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(5):last-child) > .pa-ms-chip {
+    grid-column: span 2;
+  }
+
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(5):last-child) > .pa-ms-chip:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(7):last-child) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(7):last-child) > .pa-ms-chip {
+    grid-column: span 3;
+  }
+
+  .pa-milestone-chips:has(> .pa-ms-chip:nth-child(7):last-child) > .pa-ms-chip:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+
   .pa-ms-chip {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
     font-size: 11.5px;
-    padding: 4.5px 10px;
+    padding: 5px 8px;
   }
 
   .pa-milestone-note {
@@ -22512,9 +22551,9 @@ body.dark .pa-ms-chip,
 
 body.dark .pa-ms-chip.is-cover,
 .dark .pa-ms-chip.is-cover {
-  background: rgba(24, 109, 216, 0.18);
-  border-color: rgba(24, 109, 216, 0.38);
-  color: #93c5fd;
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
 }
 
 body.dark .pa-milestone-note,
