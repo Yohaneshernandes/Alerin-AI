@@ -3838,8 +3838,8 @@ function UpgradePremiumModal({ open, onClose }: { open: boolean; onClose: () => 
 
   const durationPriceMap: Record<PlanKey, Record<"7d" | "30d", string>> = {
     gratis: { "7d": "Gratis", "30d": "Gratis" },
-    plus: { "7d": "Rp35.000", "30d": "Rp79.000" },
-    pro: { "7d": "Rp47.000", "30d": "Rp107.000" },
+    plus: { "7d": "Rp42.000", "30d": "Rp79.000" },
+    pro: { "7d": "Rp59.000", "30d": "Rp99.000" },
   };
   const durationSuffix = selectedDuration === "7d" ? "/7 hari" : "/bulan";
 

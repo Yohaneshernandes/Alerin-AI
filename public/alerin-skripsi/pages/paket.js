@@ -4,10 +4,10 @@
 const SKRIPSI_PLAN_PRICES = {
   '7d': {
     plus: { amount: 'Rp32.000', suffix: '/7 hari' },
-    pro: { amount: 'Rp52.000', suffix: '/7 hari' },
+    pro: { amount: 'Rp42.000', suffix: '/7 hari' },
   },
   '30d': {
-    plus: { amount: 'Rp42.000', suffix: '/bulan' },
+    plus: { amount: 'Rp52.000', suffix: '/bulan' },
     pro: { amount: 'Rp62.000', suffix: '/bulan' },
   },
 };

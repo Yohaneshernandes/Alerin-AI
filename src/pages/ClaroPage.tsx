@@ -28886,7 +28886,7 @@ export default function AlerinPage() {
                   id: "pkg-jurnal-limit",
                   tier: requestedTier,
                   duration: "7_hari",
-                  price: requestedTier === "pro" ? 47000 : 35000,
+                  price: requestedTier === "pro" ? 59000 : 42000,
                   remainingPercent: 0,
                 }
               : pkg
@@ -28902,7 +28902,7 @@ export default function AlerinPage() {
                   id: "pkg-skripsi-limit",
                   tier: requestedTier,
                   duration: "1_bulan",
-                  price: requestedTier === "pro" ? 107000 : 79000,
+                  price: requestedTier === "pro" ? 62000 : 52000,
                   remainingPercent: 0,
                 }
               : pkg
@@ -28918,7 +28918,7 @@ export default function AlerinPage() {
                   id: "pkg-parafrase-limit",
                   tier: requestedTier,
                   duration: "1_bulan",
-                  price: requestedTier === "pro" ? 93000 : 69000,
+                  price: requestedTier === "pro" ? 39000 : 25000,
                   remainingPercent: 0,
                 }
               : pkg
@@ -28933,7 +28933,7 @@ export default function AlerinPage() {
                   ...pkg,
                   id: "pkg-chat-plus-limit",
                   tier: requestedTier,
-                  price: requestedTier === "pro" ? 80000 : 59000,
+                  price: requestedTier === "pro" ? 69000 : 59000,
                   remainingPercent: 0,
                 }
               : pkg

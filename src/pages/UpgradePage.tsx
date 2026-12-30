@@ -202,7 +202,7 @@ const FEATURE_DETAILS: Record<
     capabilities: [
       "Kuota penyusunan dan pemeriksaan skripsi lebih besar",
       "Rekomendasi hingga 4 opsi judul penelitian",
-      "Pemeriksaan teks lebih panjang, mulai dari per bab hingga draf proposal",
+      "Pemeriksaan teks lebih panjang, mulai dari draf per bab, proposal hingga keseluruhan naskah",
       "Unggah rekaman audio bimbingan hingga 15 MB",
       "Kapasitas penyimpanan hingga 20 file dan 20 sumber referensi",
       "Analisis dan gambaran penyusunan skripsi lebih mendalam",
@@ -213,7 +213,7 @@ const FEATURE_DETAILS: Record<
         capabilities: [
           "Kuota penyusunan dan pemeriksaan skripsi lebih besar",
           "Rekomendasi hingga 4 opsi judul penelitian",
-          "Pemeriksaan teks lebih panjang, mulai dari per bab hingga draf proposal",
+          "Pemeriksaan teks lebih panjang, mulai dari draf per bab, proposal hingga keseluruhan naskah",
           "Unggah rekaman audio bimbingan hingga 15 MB",
           "Kapasitas penyimpanan hingga 20 file dan 20 sumber referensi",
           "Analisis dan gambaran penyusunan skripsi lebih mendalam",
@@ -280,7 +280,10 @@ const PRICING_DATABASE: Record<
     name: string;
     tag: string;
     prices: Record<"7d" | "30d" | "1y", number>;
+    proPrices?: Record<"7d" | "30d" | "1y", number>;
+    final30dPrices?: { plus: number; pro: number };
     original_yearly: number;
+    original_yearly_pro?: number;
     description: string;
     badges: string[];
     tierCopy?: Record<"plus" | "pro", { badges: string[] }>;
@@ -294,11 +297,21 @@ const PRICING_DATABASE: Record<
     name: "Alerin Chat",
     tag: "Diskusi & Riset",
     prices: {
-      "7d": 25000,
-      "30d": 59000,
+      "7d": 29000,
+      "30d": 66000,
       "1y": 566000,
     },
+    proPrices: {
+      "7d": 39000,
+      "30d": 77000,
+      "1y": 662000,
+    },
+    final30dPrices: {
+      plus: 59000,
+      pro: 69000,
+    },
     original_yearly: 708000,
+    original_yearly_pro: 828000,
     description: "Asisten AI untuk kebutuhan akademik, riset, dan analisis materi.",
     badges: ["Akses Model Premium", "Analisis Akademik Mendalam"],
     icon: "05de5.svg",
@@ -310,11 +323,21 @@ const PRICING_DATABASE: Record<
     name: "Alerin Jurnal",
     tag: "Scopus & SINTA",
     prices: {
-      "7d": 35000,
-      "30d": 79000,
+      "7d": 42000,
+      "30d": 88000,
       "1y": 758000,
     },
+    proPrices: {
+      "7d": 59000,
+      "30d": 110000,
+      "1y": 950000,
+    },
+    final30dPrices: {
+      plus: 79000,
+      pro: 99000,
+    },
     original_yearly: 948000,
+    original_yearly_pro: 1188000,
     description: "Eksplorasi jurnal terindeks, analisis literatur, dan peta penelitian.",
     badges: ["Akses 350M+ Artikel Ilmiah", "Analisis Literatur & Sitasi"],
     tierCopy: {
@@ -334,11 +357,21 @@ const PRICING_DATABASE: Record<
     name: "Alerin Skripsi",
     tag: "Sarjana (S1)",
     prices: {
-      "7d": 35000,
-      "30d": 79000,
-      "1y": 758000,
+      "7d": 32000,
+      "30d": 58000,
+      "1y": 499000,
     },
-    original_yearly: 948000,
+    proPrices: {
+      "7d": 42000,
+      "30d": 69000,
+      "1y": 595000,
+    },
+    final30dPrices: {
+      plus: 52000,
+      pro: 62000,
+    },
+    original_yearly: 624000,
+    original_yearly_pro: 744000,
     description: "Pendamping skripsi dari perencanaan, penyusunan, hingga revisi dosen.",
     badges: ["Peta & Progres Skripsi", "Pemeriksaan & Arahan Revisi"],
     tierCopy: {
@@ -358,11 +391,21 @@ const PRICING_DATABASE: Record<
     name: "Alerin Parafrase",
     tag: "Humanized AI",
     prices: {
-      "7d": 29000,
-      "30d": 69000,
-      "1y": 662000,
+      "7d": 15000,
+      "30d": 28000,
+      "1y": 240000,
     },
-    original_yearly: 828000,
+    proPrices: {
+      "7d": 29000,
+      "30d": 43000,
+      "1y": 374000,
+    },
+    final30dPrices: {
+      plus: 25000,
+      pro: 39000,
+    },
+    original_yearly: 300000,
+    original_yearly_pro: 468000,
     description: "Tingkatkan kualitas tulisan sesuai gaya, bahasa, dan tingkat perubahan.",
     badges: ["5 Mode Parafrase", "Makna & Konteks Terjaga"],
     tierCopy: {
@@ -1136,6 +1179,7 @@ export default function UpgradePage() {
       const base = item.prices[dur];
       const tier = tierOverride ?? featureTiers[key] ?? currentTier ?? "plus";
       if (tier === "pro") {
+        if (item.proPrices) return item.proPrices[dur];
         return Math.round((base * 1.35) / 1000) * 1000;
       }
       return base;
@@ -1144,9 +1188,20 @@ export default function UpgradePage() {
   );
 
   const getDurationDiscountAmount = useCallback(
-    (normalPrice: number, durationOverride?: "7d" | "30d" | "1y") => {
+    (
+      normalPrice: number,
+      durationOverride?: "7d" | "30d" | "1y",
+      keyOverride?: string,
+      tierOverride?: "plus" | "pro"
+    ) => {
       const dur = durationOverride ?? currentDuration;
-      return dur === "30d" ? Math.round(normalPrice * 0.1) : 0;
+      if (dur !== "30d") return 0;
+      const item = keyOverride ? PRICING_DATABASE[keyOverride] : undefined;
+      if (item?.final30dPrices) {
+        const tier = tierOverride ?? "plus";
+        return Math.max(0, normalPrice - item.final30dPrices[tier]);
+      }
+      return Math.round(normalPrice * 0.1);
     },
     [currentDuration]
   );
@@ -1157,6 +1212,7 @@ export default function UpgradePage() {
       if (!item) return 0;
       const tier = tierOverride ?? featureTiers[key] ?? currentTier ?? "plus";
       if (tier === "pro") {
+        if (item.original_yearly_pro) return item.original_yearly_pro;
         return Math.round((item.original_yearly * 1.35) / 1000) * 1000;
       }
       return item.original_yearly;
@@ -1544,7 +1600,7 @@ export default function UpgradePage() {
       if (selectedFeatures.has(key)) {
         sub += price;
         orig += dur === "1y" ? getOriginalYearly(key, tier) : price;
-        mDiscount += getDurationDiscountAmount(price, dur);
+        mDiscount += getDurationDiscountAmount(price, dur, key, tier);
       }
     });
 
@@ -4496,7 +4552,7 @@ export default function UpgradePage() {
                 const isSelectedElsewhere = !isOwned && selectedFeatures.has(key) && !isSelected;
                 const featureTier = currentTier;
                 const price = getPrice(key, featureTier, currentDuration);
-                const durationDiscountAmt = getDurationDiscountAmount(price, currentDuration);
+                const durationDiscountAmt = getDurationDiscountAmount(price, currentDuration, key, featureTier);
                 const finalCardPrice = price - durationDiscountAmt;
                 const tierCopy = item.tierCopy?.[featureTier];
                 const cardDescription = item.description;
@@ -5825,7 +5881,9 @@ export default function UpgradePage() {
                           );
                           const modalDiscountAmt = getDurationDiscountAmount(
                             modalNormalPrice,
-                            currentDuration
+                            currentDuration,
+                            activeModalFeatureKey,
+                            modalFeatureTier
                           );
                           const modalFinalPrice = modalNormalPrice - modalDiscountAmt;
                           return (

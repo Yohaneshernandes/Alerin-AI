@@ -92,8 +92,8 @@ const PARAFRASE_PRICING: Record<
   ParafrasePackageTier,
   Record<ParafrasePackageDuration, number>
 > = {
-  plus: { "7d": 29000, "30d": 69000 },
-  pro: { "7d": 39000, "30d": 93000 },
+  plus: { "7d": 15000, "30d": 25000 },
+  pro: { "7d": 29000, "30d": 39000 },
 };
 
 const PARAFRASE_LIMIT_COPY: FeatureLimitCopy = {
